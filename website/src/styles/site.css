@@ -277,3 +277,33 @@ html[lang='zh'] [data-only='en'],
 html[lang='en'] [data-only='zh'] {
   display: none;
 }
+
+/* --------------------------------------------------- 主题图标与 hero 贴纸 */
+/* 浅色显示太阳、深色显示月亮；纯 CSS 切换，首屏不闪。 */
+.theme-icon-moon {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-icon-sun {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-icon-moon {
+  display: inline;
+}
+
+/* hero 贴纸的默认描边改为 currentColor，由这里跟随主题换色 */
+.hero__stage {
+  color: #2a2a2a;
+}
+
+html[data-theme='dark'] .hero__stage {
+  color: #faedcd;
+}
+
+/* 状态行里现在多了一个「重置筛选」按钮 */
+.explorer__status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}

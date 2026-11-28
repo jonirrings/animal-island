@@ -87,7 +87,7 @@ const main = async () => {
 
     if (!meta.zh) problems.push(`${id}: 缺少 zh`);
 
-    icons.push({ id, zh: meta.zh ?? id, comp: toPascal(id), cat, svg });
+    icons.push({ id, zh: meta.zh ?? id, comp: `${toPascal(id)}Icon`, cat, svg });
   }
 
   if (problems.length > 0) {

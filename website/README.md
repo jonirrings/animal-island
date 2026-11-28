@@ -53,7 +53,7 @@ pnpm --filter @animal-island/website fonts
 ```
 
 脚本会扫描 `src/**/*.{astro,js,jsx,svelte}` 与 `src/data/icons.json`（936 个
-图标中文名），汇总成 1192 个字符，然后裁出 4 个字体文件写回 `public/fonts/`，
+图标中文名），汇总成当前文案用到的字符（本次为 1234 个），然后裁出 4 个字体文件写回 `public/fonts/`，
 并把字符清单存到 `scripts/font-subset-chars.txt`（供 review 与 diff）。
 
 源字体默认从 [lxgw/yozai-font](https://github.com/lxgw/yozai-font) 的 v0.868
@@ -62,6 +62,45 @@ release 下载到 `scripts/fonts-src/`（已 gitignore）；离线环境可用
 
 生成完会**回读字体的 cmap 自检覆盖**，任一字符缺字形就报错退出 —— 子集化
 最容易出的错是「以为覆盖了其实没有」。
+
+### 常见问题：`pnpm fonts` 报缺少 fonttools
+
+症状：
+
+```
+缺少 fonttools。安装：pip install fonttools brotli
+[ELIFECYCLE] Command failed with exit code 1.
+```
+
+原因：`fonts` 脚本调用的是系统的 `python3`，而 `fonttools` 只装在仓库自带的
+`website/scripts/.venv` 里（Python 3.14 + fonttools 4.69.1），两者不是同一个解释器。
+仓库不把 venv 写进脚本，所以直接跑 `pnpm fonts` 会落到没有依赖的系统 Python 上。
+
+不改脚本的三种处理方式：
+
+1. **直接用 venv 的解释器跑同一份脚本**（最省事，效果与 `pnpm fonts` 一致）：
+
+   ```sh
+   website/scripts/.venv/bin/python website/scripts/subset-fonts.py
+   ```
+
+2. **激活 venv 后再跑 pnpm 命令**（适合连续执行多条 pnpm 脚本）：
+
+   ```sh
+   source website/scripts/.venv/bin/activate
+   pnpm --filter @animal-island/website fonts
+   deactivate
+   ```
+
+3. **给系统 Python 安装依赖**（会改全局环境，通常不推荐）：
+
+   ```sh
+   pip install fonttools brotli
+   ```
+
+> `fonts:check` 只比对字符清单，不需要 fonttools，可以直接跑。
+> 如果 `.venv` 丢失，可以重建：`python3 -m venv website/scripts/.venv`，再
+> `website/scripts/.venv/bin/pip install fonttools brotli`（需要网络）。
 
 ### 改文案后
 
