@@ -1,0 +1,32 @@
+{
+  "name": "@animal-island/icon-core",
+  "version": "1.0.0",
+  "description": "Framework-agnostic icon props logic shared by the four Animal Island icon packages.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && fix-esm-extensions dist .js",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "test": "vitest run",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@animal-island/build-icons": "workspace:*",
+    "typescript": "^7.0.2",
+    "vitest": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

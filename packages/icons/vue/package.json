@@ -54,6 +54,9 @@
     "@animal-island/build-icons": "workspace:*",
     "typescript": "^7.0.2"
   },
+  "dependencies": {
+    "@animal-island/icon-core": "workspace:*"
+  },
   "peerDependencies": {
     "vue": ">=3.3"
   }

@@ -54,6 +54,9 @@
     "@types/react": "^19.3.0",
     "typescript": "^7.0.2"
   },
+  "dependencies": {
+    "@animal-island/icon-core": "workspace:*"
+  },
   "peerDependencies": {
     "react": ">=18"
   }

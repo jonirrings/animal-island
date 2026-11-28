@@ -7,11 +7,12 @@ import { parseSvg } from './parseSvg.mjs';
 import { loadMeta } from './meta.mjs';
 import {
   emitBarrel,
+  emitIconNames,
   emitScriptIcon,
   emitSvelteIcon,
   iconDataToTree,
   outputPaths,
-  toPascalCase,
+  toComponentName,
 } from './emit.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -114,7 +115,7 @@ const loadIcons = async (inputDir) => {
 
     const icon = {
       name,
-      componentName: toPascalCase(name),
+      componentName: toComponentName(name),
       viewBox,
       root: stripTransparentAttributes(tree.attributes),
       node: tree.children.map(toIconNode),
@@ -173,7 +174,11 @@ const writeIcons = async (icons, options) => {
     const emit = isSvelte ? emitSvelteIcon : emitScriptIcon;
 
     for (const icon of icons) {
-      await fs.writeFile(path.join(paths.iconDir, `${icon.name}${extension}`), emit(icon), 'utf-8');
+      await fs.writeFile(
+        path.join(paths.iconDir, `${icon.componentName}${extension}`),
+        emit(icon),
+        'utf-8',
+      );
     }
 
     await fs.mkdir(paths.sourceDir, { recursive: true });
@@ -182,6 +187,7 @@ const writeIcons = async (icons, options) => {
       emitBarrel(icons, { svelte: isSvelte, prefix: './' }),
       'utf-8',
     );
+    await fs.writeFile(paths.iconNames, emitIconNames(icons), 'utf-8');
 
     written.push(`${framework}: ${icons.length} 个图标 -> ${path.relative(REPO_ROOT, paths.iconDir)}`);
   }

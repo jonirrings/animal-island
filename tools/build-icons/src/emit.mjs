@@ -14,6 +14,9 @@ export const toPascalCase = (name) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');
 
+/** Exported component name: `alert-circle` -> `AlertCircleIcon`. */
+export const toComponentName = (name) => `${toPascalCase(name)}Icon`;
+
 const serializeIconData = ({ name, viewBox, root, node }) =>
   JSON.stringify({ name, viewBox, root, node }, null, 2);
 
@@ -59,11 +62,25 @@ export const emitBarrel = (icons, { svelte = false, prefix = './icons/' } = {}) 
 ${icons
   .map(
     (icon) =>
-      `export { default as ${icon.componentName} } from '${prefix}${icon.name}${
+      `export { default as ${icon.componentName} } from '${prefix}${icon.componentName}${
         svelte ? '.svelte' : ''
       }';`,
   )
   .join('\n')}
+
+export { iconNames, type IconId } from './iconNames';
+`;
+
+/** The sorted list of icon ids, so an app can resolve one by name without importing all. */
+export const emitIconNames = (icons) => `${HEADER}
+export const iconNames = [
+${[...icons]
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map((icon) => `  '${icon.name}',`)
+  .join('\n')}
+] as const;
+
+export type IconId = (typeof iconNames)[number];
 `;
 
 export const extensionFor = (framework) => (framework === 'svelte' ? '.svelte' : '.ts');
@@ -94,5 +111,6 @@ export const outputPaths = (outRoot, framework) => {
     sourceDir,
     iconDir,
     barrel: path.join(iconDir, 'index.ts'),
+    iconNames: path.join(iconDir, 'iconNames.ts'),
   };
 };

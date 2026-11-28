@@ -13,8 +13,17 @@ export interface IconData {
   node: IconNode[];
 }
 
-export interface IconProps extends SVGAttributes {
-  /** 渲染尺寸（宽高一致），默认 24。 */
-  size?: number | string;
+export interface IconProps
+  extends Omit<SVGAttributes, 'color' | 'fill' | 'stroke-width'> {
+  /** 渲染尺寸（宽高一致），默认 24。`null` 等同不传。 */
+  size?: number | string | null;
+  /** 描边颜色，默认墨色 #2A2A2A。传 `currentColor` 可跟随父级文字颜色。 */
+  color?: string;
+  /** 填充色，默认 none。只对没有自带 fill 的图元生效。 */
+  fill?: string;
+  /** 描边宽度，相对基准 3.5 缩放；传 7 会让根与内层一起加倍。 */
+  strokeWidth?: number | string | null;
+  /** 无障碍标题，渲染为 SVG title 节点。 */
+  title?: string;
   class?: string;
 }

@@ -46,10 +46,10 @@ for (const fw of FRAMEWORKS) {
         }
         continue;
       }
-      // 通配路径用 bear 做样本
-      const sample = globToSample(value, 'bear');
+      // 通配路径用 BearIcon 做样本（生成物是 PascalCase + Icon 后缀）
+      const sample = globToSample(value, 'BearIcon');
       if (!(await exists(path.join(dir, sample)))) {
-        problems.push(`exports['${subpath}'].${condition} -> ${value}（样本 bear 未命中）`);
+        problems.push(`exports['${subpath}'].${condition} -> ${value}（样本 BearIcon 未命中）`);
       }
     }
   }
@@ -66,10 +66,10 @@ for (const fw of FRAMEWORKS) {
   const distIcons = path.join(dir, 'dist/icons');
   const entries = await fs.readdir(distIcons).catch(() => []);
   const extMix = new Set(entries.map((e) => path.extname(e)));
-  const samples = entries.filter((e) => /^bear\./.test(e));
+  const samples = entries.filter((e) => /^BearIcon\./.test(e));
 
   if (problems.length === 0) {
-    console.log(`✓ ${fw.padEnd(7)} exports 全命中（dist 扩展名: ${[...extMix].join(' ') || '无'}，bear 相关: ${samples.join(' ')}）`);
+    console.log(`✓ ${fw.padEnd(7)} exports 全命中（dist 扩展名: ${[...extMix].join(' ') || '无'}，BearIcon 相关: ${samples.join(' ')}）`);
   } else {
     console.log(`✗ ${fw}`);
     for (const p of problems) console.log(`    ${p}`);

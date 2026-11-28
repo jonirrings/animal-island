@@ -58,6 +58,9 @@
     "@solidjs/web": "^2.0.0",
     "typescript": "^7.0.2"
   },
+  "dependencies": {
+    "@animal-island/icon-core": "workspace:*"
+  },
   "peerDependencies": {
     "@solidjs/web": ">=2.0.0-rc.0",
     "solid-js": ">=2.0.0-rc.0"
