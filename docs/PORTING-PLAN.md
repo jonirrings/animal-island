@@ -1,0 +1,569 @@
+# 多框架移植方案：React 19 / Vue 3 / Solid 2 / Svelte 5
+
+> 状态：方案定稿，待实施
+> 
+> 定稿日期：2026-11-28
+> 
+> 上游：`animal-island-ui`（React 4.0.1）、`animal-island-vue`（Vue 2.0.0）
+> 
+> 参考：`ark` + `zag` + `park-ui`、`ui-sdk`
+> 
+> 图标：已完成（`packages/icons/*`），本方案沿用其构建与发布模式
+
+本文记录的是**决策与依据**，不是 API 手册。文中的规模数据取自本仓源码的
+`wc -l` / `grep -c` 统计，口径在各节注明；凡是推断而非实测的，会写明"待验证"。
+
+---
+
+## 0. 决策摘要
+
+| # | 决策 | 结论 |
+| --- | --- | --- |
+| 1 | 行为层组织 | **混合分层**：L0/L1 四框架手写，L2（11 个重交互组件）抽 `@animal-island/core` |
+| 2 | 样式交付 | **全量 CSS + 按组件分片 + Less 源**，一份源三种产物 |
+| 3 | 命名契约 | 沿用 `animal-` 前缀 + BEM，状态统一收敛到 `data-*` |
+| 4 | 首期范围 | **3 个试点打通全链路**：Button（L0）、Collapse（L1）、Modal（L2） |
+
+由此派生的三条不可协商的约束：
+
+1. 组件包对样式包**零依赖**：不 `import` CSS、不写默认样式、不带字体与插画；
+   只输出契约里的类名与 `data-*`。样式装不装、装哪几片、覆盖成什么样，由使用方决定。
+2. 四框架的 DOM 契约**逐字一致**，由同一套 Playwright spec 在四份 fixture 上跑通来保证。
+3. 类名与 `data-*` 一旦在 P0 冻结就是公共 API，改它们等于发布 breaking change。
+
+---
+
+## 1. 目标与非目标
+
+### 目标
+
+- 一套样式服务四个框架包，样式可独立安装、按需分片、可被普通 CSS 覆盖。
+- 四个框架包 API 语义一致：同名 prop、同义事件、同样的受控/非受控行为。
+- 保留现有两版的视觉与交互，不做设计改版。
+- 每个组件都有可执行的契约（DOM 结构要点 + 类名 + `data-*` + 键盘行为）。
+
+### 非目标
+
+- 不引入 CSS-in-JS、不引入 Panda/Tailwind 等编译期样式方案。
+- 不把四个框架塞进一个包（peer 冲突、tree-shaking 失效）。
+- 不引入 zag 作为行为层（理由见 §2.3）。
+- 不做"运行时换肤引擎"，主题就是 CSS 变量。
+
+---
+
+## 2. 参考实现分析
+
+### 2.1 ark-ui + zag + park-ui：共享状态机，组件各写四遍
+
+分层事实（版本取自仓内 `package.json`：`@ark-ui/*` 5.40.1，`@zag-js/*` 1.49.0）：
+
+- **行为**在 `@zag-js/*`：每组件一个 `machine`，`connect(service, normalizeProps)`
+  产出纯 DOM 语义的 props（`role` / `aria-*` / `data-*`）；
+  `@zag-js/{react,vue,solid,svelte}` 负责把事件名规范化成各框架写法。
+- **组件**在 `@ark-ui/{react,vue,solid,svelte}`，四个包**互不共享组件代码**。
+  以 Avatar 为例，React 侧是 `avatar-root.tsx` + `avatar-fallback.tsx` + `use-avatar.ts`，
+  Vue 侧是 `avatar-root.vue` + `avatar-fallback.vue` + `use-avatar.ts`，各写各的；
+  只有 `useAvatar` 那 20 来行结构相同。
+- **两个值得抄的设计**：
+  - `RootProvider`：外部可以持有并传入 `api`，把行为提到组件树之外
+    （我们做 `Select` 的命令式开合、`Modal` 的外部触发时需要同样的能力）。
+  - `EnvironmentProvider` / `LocaleProvider`：`getRootNode`、`dir`、`locale` 由上层注入，
+    组件不直接摸 `document`。这对 SSR 与浮层容器至关重要。
+- **样式的接入点是 anatomy**：每个 part 带 `data-scope="avatar" data-part="fallback"`
+  （`zag/packages/anatomy/src/create-anatomy.ts`）。样式只认这两个属性，与框架无关。
+- **park-ui 不是独立样式包**：它用 Panda 的 slot recipe 按 `anatomy.keys()` 生成类名，
+  `createStyleContext` 逐 part 注入；recipe 在构建期编译进**用户项目的** `styled-system`。
+  属于"复制源码 + 编译期样式"，与我们要的"独立可覆盖 CSS"是相反模型。
+
+### 2.2 ui-sdk：共享行为核，组件是薄适配
+
+- `@ui-sdk/core` 是自研框架无关层：`definePrimitive({ name, options, state, sync, api, slots })`，
+  slot 只描述 `attrs(state)` / `present(state)` / 事件处理，输出字符串化的 `Attrs`，不碰 vdom。
+- 每个框架一个**通用适配器**：React `use-primitive.tsx` 1291 行、Vue `create-parts.ts` 574 行，
+  负责属性名映射（`class→className`、`for→htmlFor`）、事件映射（`input→onChange`）、
+  订阅与重渲染、ref、SSR。业务文件因此极薄（`react/src/tabs.tsx` 约 80 行）。
+- 样式同样为零：只给 `data-slot`，一个类名都不产。
+- 一致性靠测试矩阵：`tests/specs/*.spec.ts` 一套 spec，Playwright 按
+  `react / vue / solid / svelte / web` 多个 project 各跑一遍，另有
+  `a11y / sr / rtl / ssr / render` 分档（见 `ui-sdk/tests/README.md`）。
+
+### 2.3 两条路线的取舍，以及为什么不用 zag
+
+两者真正的共同点只有一条：**行为与样式之间的界面是一份稳定的 DOM 契约**
+（类名 + `data-*` + CSS 变量）。差别在行为共享的粒度：
+
+| 维度 | ark 路线 | ui-sdk 路线 |
+| --- | --- | --- |
+| 行为写几遍 | 1（zag） | 1（core） |
+| 组件写几遍 | 4 | 4（但每份很薄） |
+| 一次性成本 | 低（用现成机器） | 高（自研 core + 通用适配器） |
+| API 自由度 | 被 zag 的 props/DOM 约束 | 完全自定 |
+| 依赖 | 重（数十个 `@zag-js/*`） | 零 |
+| 适用前提 | 组件以"标准交互"为主 | 组件以"自有语义 + 视觉重"为主 |
+
+animal-island 属于后者：43 个组件里一半是纯展示，重组件（Upload 2181 行、
+Form 1753 行、Chart 1765 行 canvas、Calendar 1391 行）都有强自有语义，
+zag 的机器接上去只能改 API 迁就它，收益为负。**因此引入 zag 是否决项。**
+
+但 ark 的两个机制要抄：`RootProvider`（行为外置）与 `EnvironmentProvider`（环境注入）；
+ui-sdk 的测试矩阵要抄，这是唯一可靠的一致性手段。
+
+### 2.4 结论
+
+1. 契约（DOM + `data-*` + CSS 变量）是跨框架唯一接口，必须先定。
+2. 行为共享程度由组件复杂度决定，不做全量 core（抽象税会吃掉收益）。
+3. 一致性用"一套 spec × 四份 fixture"锁死，不靠人工纪律。
+
+---
+
+## 3. 现状盘点
+
+### 3.1 规模（实测）
+
+- 组件：React 43 个目录，Vue 42 个（Vue 缺 `Scrollbar`，其余一一对应）。
+- 代码：React `src/components/**/*.tsx` 21897 行 + Less 8944 行；
+  Vue `src/components/**/*.vue` 18150 行，其中 `<style>` 块约 9148 行。
+- 测试：React 43 个测试文件、10727 行；Vue 42 个测试文件。
+- 设计 token：48 个 `--animal-*` CSS 变量，由 `styles/themes/default.less`
+  把 Less 变量映射而来。
+
+### 3.2 样式两套，且互不兼容
+
+- React：CSS Modules，`generateScopedName: 'animal-[local]-[hash:base64:5]'`。
+  类名不可预测，**使用方无法覆盖**，测试也绑在哈希上。
+- Vue：`<style lang="less" scoped>` + BEM，类名可读（`animal-btn--primary`），
+  但前缀混用（`animal-*` 与 `island-form*` 并存），状态表达有的用 `is-*`、
+  有的用 `data-*`，没有统一。
+- 唯一的"全局类名 + CSS 变量"先例是 `components/Cursor/cursor.css`
+  （`.animal-cursor` + `--animal-cursor-img`），这正是我们要推广的形态。
+
+### 3.3 资源体积是硬约束
+
+`animal-island-ui/src/assets` 共 7.2 MB：
+
+- `fonts/` 3.5 MB，其中 3 个中文 Noto Sans SC 各 1.1–1.2 MB；
+- `image/` 3.8 MB，34 个手绘场景 SVG，最大的 `20-rabbit-moon.svg` 288 KB。
+
+**结论：样式包不能打包字体和插画**，否则它就是一个 7 MB 的依赖。
+资源必须走"可选包 / CSS 变量注入"，见 §5.6。
+
+### 3.4 两版行为已经漂移
+
+同名组件的 props 与默认值出现实质差异（详见附录 B）。典型：
+
+- `Modal.variant` 默认值 React 是 `default`，Vue 是 `game` —— 同名组件两种外观。
+- `Select`：React 有 `variant`（game 侧边弹出）、`onSearch`、`onClear`；
+  Vue 只有 `modelValue` + 事件，没有 `variant`。
+- `Upload`：React 有 `progress`、`onPreview`、`children`；Vue 用插槽与事件替代。
+- `Tabs`：Vue 有 `modelValue`（v-model），React 只有 `activeKey`。
+
+这决定了移植前必须先做一次**语义裁决**，否则"以谁为准"会在 43 个组件上重复 43 次。
+
+---
+
+## 4. 目标架构
+
+### 4.1 包与依赖方向
+
+```
+packages/
+  styles/            @animal-island/styles      纯 CSS/Less，零 JS 运行时依赖
+  core/              @animal-island/core        可选，仅 L2 组件使用，零 DOM 依赖
+  react/             @animal-island/react       peer: react
+  vue/               @animal-island/vue         peer: vue
+  solid/             @animal-island/solid       peer: solid-js（已有空壳）
+  svelte/            @animal-island/svelte      peer: svelte
+  icons/{react,vue,solid,svelte}                已完成
+apps/
+  docs/              四框架文档与示例
+  playground/        交互调试
+tests/
+  fixtures/{react,vue,solid,svelte}
+  specs/             跨框架契约测试
+  visual/            截图基线
+tools/
+  contracts/         契约声明 → 文档表 / 测试白名单 / 类型
+```
+
+依赖方向是单向的：
+
+```
+react|vue|solid|svelte  ──可选──▶  core
+          │
+          └──(无依赖)──▶  styles  ◀──(仅使用方 import)── 应用
+```
+
+组件包 **不** 在 `dependencies` 里写 `@animal-island/styles`，也不写 `sideEffects: ["*.css"]`。
+样式由使用方按需引入；文档站与 playground 自己引入。
+
+### 4.2 各包职责
+
+- `styles`：token、reset、43 个组件的样式、字体与插画的可选入口。无 JS。
+- `core`：受控/非受控解析、键盘与焦点管理、aria 计算、浮层定位、滚动锁、
+  日历数学、上传队列状态机。**不含** DOM 结构、类名、样式、框架绑定。
+- `react|vue|solid|svelte`：组件实现。输出契约规定的 DOM、类名、`data-*`；
+  按框架惯用法暴露 props/事件；不写样式。
+- `tests`：契约测试与跨框架矩阵。
+
+### 4.3 契约文件
+
+`tools/contracts/contracts/<component>.ts`，每个组件一份，形如：
+
+```ts
+export const collapse = defineContract({
+  name: 'collapse',
+  level: 'L1',
+  parts: { root: 'animal-collapse', header: 'animal-collapse__header', content: 'animal-collapse__content' },
+  state: { open: ['data-state=open', 'data-state=closed'] },
+  props: { open: 'boolean?', defaultOpen: 'boolean?', accordion: 'boolean?', onChange: 'callback?' },
+  keyboard: ['Enter/Space on header toggles', 'Tab moves between headers'],
+  structure: { root: ['header', 'content'], order: 'header before content' },
+})
+```
+
+它同时喂给三处：文档表、Playwright 断言白名单、各框架 `Props` 类型（可生成，也可手写后由测试校验）。
+L0 组件可像 `build-icons` 那样由契约生成骨架（生成器 + 手写少数组件，这个模式仓库里已验证过）。
+
+---
+
+## 5. 样式层规范
+
+### 5.1 产物与 exports
+
+```
+dist/
+  animal.css              全量：reset + tokens + 全部组件（不含字体/插画）
+  animal.min.css
+  reset.css
+  tokens.css
+  components/button.css   分片，按组件
+  components/modal.css
+  ...
+fonts.css                 可选：@font-face 声明（指向 dist/fonts 或外部 URL）
+less/                     源：tokens.less + components/*.less
+```
+
+```json
+{
+  "name": "@animal-island/styles",
+  "exports": {
+    "./animal.css": "./dist/animal.css",
+    "./reset.css": "./dist/reset.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./components/*.css": "./dist/components/*.css",
+    "./less/*": "./less/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": ["*.css"]
+}
+```
+
+分片与全量来自同一份 Less 源，构建时按 import 图拆分，避免两份源漂移。
+体积基线在 P1 实测后写进 `size-budget`（现有仓未构建，暂无可引用的数字）。
+
+### 5.2 类名规范
+
+- 块：`.animal-<component>`，如 `.animal-btn`、`.animal-collapse`。
+- 元素：`.animal-<component>__<part>`，如 `.animal-btn__icon`、`.animal-collapse__header`。
+- 修饰：`.animal-<component>--<variant>`，如 `.animal-btn--primary`、`.animal-btn--sm`、
+  `.animal-btn--danger`、`.animal-btn--block`。
+- 修饰符顺序固定（type → size → state 修饰），便于测试断言与文档生成。
+- **禁止** `is-*` 类表达状态（现有混用要迁移），状态一律 `data-*`。
+- 前缀统一 `animal-`：Vue 版的 `island-form*` 改名为 `animal-form*`。
+
+### 5.3 状态一律用 data 属性
+
+| 属性 | 取值 | 用途 |
+| --- | --- | --- |
+| `data-state` | `open` / `closed` / `checked` / `indeterminate` / `active` / `loading` | 组件主状态 |
+| `data-disabled` | 存在即真 | 禁用 |
+| `data-loading` | 存在即真 | 加载中 |
+| `data-orientation` | `horizontal` / `vertical` | 方向 |
+| `data-side` / `data-align` | `top` / `bottom` / `start` / `end` … | 浮层方位 |
+| `data-highlighted` | 存在即真 | 键盘/鼠标高亮项 |
+| `data-selected` | 存在即真 | 列表选中项 |
+| `data-part` | part 名 | part 的稳定锚点，样式可用 `[data-part=icon]` 兜底 |
+
+布尔属性用"存在即真"（`data-disabled` 而非 `data-disabled="true"`），
+与 HTML 原生布尔属性语义一致，也便于各框架用 `attr={cond || undefined}` 表达。
+
+### 5.4 token 与主题
+
+- 保留现有 48 个 `--animal-*` 变量，作为唯一主题入口。
+- 组件级可调参数也提到 token 层（`--animal-btn-radius`、`--animal-collapse-duration`），
+  组件样式里不出现魔法数。
+- 主题切换只覆盖变量：`[data-theme="dark"] { --animal-bg-color: ...; }`，不重写规则。
+- 变量命名不加组件前缀以外的层级（不搞 `--animal-color-primary-500-rgb` 这类深链）。
+
+### 5.5 层叠与覆盖
+
+```css
+@layer animal.reset, animal.tokens, animal.base, animal.components, animal.overrides;
+```
+
+- 使用方写普通选择器即可覆盖（同在 components 层，后加载者胜；或直接落在无层样式里，天然优先）。
+- 需要成组覆盖时写 `@layer animal.overrides { ... }`。
+- **禁止** `!important`，除非对抗第三方库（并在注释里说明对手是谁）。
+- 组件样式选择器保持单类或"类 + data"，不写长后代链（`.animal-card .animal-btn` 这类要禁止），
+  否则使用方无法局部覆盖。
+
+### 5.6 字体与插画：零资源依赖
+
+- `animal.css` **不含** `@font-face`，只声明字体栈变量 `--animal-font-family`。
+  需要内置字体时使用方额外引 `@animal-island/styles/fonts.css`，
+  或自行安装 `@fontsource/nunito` / `@fontsource/noto-sans-sc`。
+- 插画（34 个场景 SVG）不进样式包。组件只输出 `data-scene="sweet-corner"`，
+  样式包里写 `[data-scene="sweet-corner"] { background-image: var(--animal-scene-sweet-corner); }`；
+  变量由使用方或可选资源包赋值。
+- 这样 `@animal-island/styles` 保持纯文本体积，图片与字体按需取用，
+  也满足"客户自行覆盖"（换一张图只改变量）。
+- 现有 `Background` 的自定义 `bgImage` prop 保留，走内联 `background-image`。
+
+### 5.7 样式层的禁止项
+
+- 不用 CSS Modules（哈希类名不可覆盖）。
+- 不用 scoped 样式（Vue 版现状，编译后带 `[data-v-*]`，无法跨框架复用）。
+- 不在组件包里 `import './x.css'`。
+- 不用内联样式承载"可变状态"（颜色/尺寸/显隐）；内联只允许用于动态几何：
+  浮层坐标、进度宽度、canvas 尺寸、用户传入的 `style`。
+- 不为状态写 class 切换（`className={open && 'is-open'}`），只写 `data-state`。
+
+---
+
+## 6. 行为层规范
+
+### 6.1 分级
+
+| 级别 | 定义 | 数量 | 行为组织 |
+| --- | --- | --- | --- |
+| L0 | 无内部状态，纯 props 渲染 | 13 | 四框架手写，30–80 行/份 |
+| L1 | 局部状态/动画/受控值，无浮层与复杂焦点 | 19 | 四框架手写 + 共享纯函数（受控解析、键盘索引、格式化、计时器） |
+| L2 | 浮层、焦点陷阱、日历、上传、表单、画布 | 11 | 抽 `@animal-island/core`，四框架做薄适配 |
+
+完整清单见附录 A。
+
+### 6.2 core 的边界
+
+**做**：状态容器（含受控/非受控、变更原因、可取消）、roving focus / 焦点陷阱 /
+滚动锁、aria 计算、浮层定位与碰撞翻转、日历数学（月网格、范围选择）、
+上传队列（并发、进度、取消、重试）、表单校验编排。
+
+**不做**：DOM 结构、类名、样式、框架事件绑定、任何 `document`/`window` 直接访问
+（由环境注入，见 §6.4）。
+
+形态建议：
+
+```ts
+const machine = createSelectBehavior({ value, defaultValue, onValueChange, getRootNode })
+machine.state            // 可订阅的状态快照
+machine.api.open()       // 命令式 API，供 RootProvider 场景外置
+machine.destroy()
+```
+
+各框架用本家响应式原语订阅：React `useSyncExternalStore`、Vue `shallowRef` + `effectScope`、
+Solid `createSignal` + `onCleanup`、Svelte 5 `$state` + `$effect`。
+
+### 6.3 受控语义与框架惯用法
+
+语义在契约里定义一次，各框架只做命名映射：
+
+| 语义 | React | Vue | Solid | Svelte |
+| --- | --- | --- | --- | --- |
+| 受控值 | `value` + `onChange` | `v-model`（`defineModel`） | `value` + `onChange` | `bind:value` / `value` + `onchange` |
+| 非受控初值 | `defaultValue` | `defaultValue` | `defaultValue` | `defaultValue` |
+| 变更原因 | `onChange(value, details)` | `@change="(value, details) => …"` | 同 React | 同 React |
+| 命令式句柄 | `ref` 暴露 `api` | `defineExpose({ api })` | `ref` + `api` | `bind:this` + `api` |
+
+现有 React API（`value` / `onChange` / `defaultValue`）保持不变，Vue 额外提供 v-model 糖，
+两者在 core 层是同一套状态。
+
+### 6.4 环境注入
+
+借鉴 ark 的 `EnvironmentProvider`，提供一个跨框架同名的 `EnvironmentProvider`：
+
+```ts
+interface Environment {
+  getRootNode?: () => Document | ShadowRoot
+  container?: HTMLElement | null      // 浮层挂载点
+  dir?: 'ltr' | 'rtl'
+  locale?: string
+  reducedMotion?: boolean
+}
+```
+
+组件不得直接读 `document`（现状 Modal/Drawer/Tooltip/Select/DatePicker 都有直接访问，
+移植时收口到这里）。SSR 时 `container` 为空则浮层不渲染，水合后再挂载。
+
+### 6.5 core 的准入规则
+
+满足任一条件才进 core：
+
+1. 组件在 L2 名单里；
+2. 同一段逻辑在 4 个框架里已经写第 3 遍；
+3. 涉及焦点/滚动锁/定位这类容易出错、必须只有一份实现的东西。
+
+其余一律留在框架包内，避免"为了对称而抽象"。
+
+---
+
+## 7. 各框架实现约定
+
+- **React 19**：函数组件，`ref` 作为普通 prop（不再需要 `forwardRef`）；
+  `useSyncExternalStore` 订阅 core；需要 portal/事件的部分标 `'use client'`；
+  事件命名沿用现有 `onXxx`。
+- **Vue 3.5**：`defineModel()` 提供 v-model；`defineEmits` 映射 `onXxx`；
+  `useTemplateRef` / `useId`；浮层用 `<Teleport :to="container">`；
+  组件不写 `<style>`。
+- **Solid 2**（`solid-js@^2.0.0` + `@solidjs/web`，与 `packages/solid` 现有 peer 一致）：
+  signal/`createEffect`/`onCleanup`；不解构 props（保持响应性）；用 `class` 而非 `className`；
+  浮层用 `solid-js/web` 的 `Portal`，不可用时退回 core 的挂载工具。
+- **Svelte 5**：runes（`$props` / `$state` / `$derived` / `$effect`）；
+  `{#snippet}` 替代 slots；事件用属性写法（`onclick`）；
+  `bind:value` 映射受控；浮层用 `<svelte:body>` 或 core 挂载工具。
+
+四个包共同的硬性要求：
+
+- 根元素必须同时带块类名与 `data-part="root"`；
+- 不允许输出框架专属属性（`data-v-*`、`data-svelte-*`、Solid 的注释节点不影响）；
+- 受控与非受控都必须走 core 的同一套解析，不允许各写一遍。
+
+---
+
+## 8. 契约与测试
+
+### 8.1 矩阵
+
+```
+tests/
+  fixtures/react/  vue/  solid/  svelte/     每组件一个用例文件，props 由 URL 参数驱动
+  specs/<component>.spec.ts                  行为：单一 spec，跑四个 project
+  specs/<component>.a11y.spec.ts             axe
+  specs/<component>.ssr.spec.ts              SSR 首屏快照
+  visual/<component>.spec.ts                 截图基线（试点与样式抽包阶段）
+```
+
+Playwright projects：`react`、`vue`、`solid`、`svelte`（+ `*-ssr`）。
+
+### 8.2 断言口径
+
+- 只断言契约白名单内的东西：角色、可访问名、`aria-*`、类名集合、`data-*`、
+  元素顺序、键盘行为。
+- **禁止整段 HTML 快照**：内联样式、框架注释节点、id 生成规则都会让快照天天红。
+- 类名断言写全量字符串（`animal-btn animal-btn--primary animal-btn--sm`），
+  顺序固定，防止某一框架悄悄少一个修饰符。
+- 视觉回归只用于 §9 的 P0/P1 阶段，基线由现有 React 版截图产生。
+
+### 8.3 完成定义（DoD）
+
+一个组件算"移植完成"，必须同时满足：
+
+1. 契约文件存在且字段完整（parts/props/state/keyboard）；
+2. 四个框架包都有实现，且都能在 playground 里跑起来；
+3. 四份 fixture + 四个 project 的 `spec.ts` 全绿；
+4. `a11y.spec.ts` 无 axe violation；
+5. 样式分片文件存在，且组件在没有样式时 DOM 结构仍然正确（裸 DOM 可读）；
+6. 文档页有 props 表与四个框架的引入示例。
+
+---
+
+## 9. 路线
+
+### P0 试点（打通链路）
+
+范围：规范定稿 + `styles` 骨架 + `tests` 矩阵 + 三个组件。
+
+- **Button（L0）**：验证类名契约、修饰符顺序、无样式可用性。
+- **Collapse（L1）**：验证受控/非受控、`data-state`、高度动画变量、键盘。
+- **Modal（L2）**：验证 portal、焦点陷阱、Esc/遮罩关闭、滚动锁、SSR 不崩、环境注入。
+
+验收：四框架 spec 全绿；Modal 在 SSR 首屏无水合错误；Button 裸 DOM（不引样式）结构可读；
+截图与现有 React 版基线差异在阈值内。
+
+### P1 样式抽包（视觉零回归）
+
+- 以 Vue 版 BEM 为基线，合并两版 Less 为一份组件样式，统一到 `animal-` 前缀。
+- 产出全量 + 分片 + Less 源；建立体积基线。
+- React 版改为消费样式包（删除 CSS Modules 与 `generateScopedName`），
+  用截图对比证明视觉不变；Vue 版同步去 scoped。
+- 迁移 43 个测试文件里对哈希类名的断言。
+
+### P2 L0 + L1 铺开（32 个）
+
+按附录 A 顺序推进，每个组件走 §8.3 的 DoD。此阶段主要成本在"四份实现 + 四份 fixture"，
+不在行为本身。
+
+### P3 L2 攻坚（11 个）
+
+顺序建议：Tooltip → Select → Drawer → Notification → DatePicker → Calendar →
+TimePicker → Upload → Form → Chart。
+
+每个组件的流程：契约 → core 行为（或纯函数）→ 四框架实现 → 全矩阵 →
+双版差异裁决记录。Chart 只把绘制逻辑抽成框架无关的 `chart-engine`，
+四框架负责 canvas 挂载与生命周期。
+
+### P4 文档与发布
+
+- `apps/docs` 接四框架示例。Solid 2 暂无 Astro 官方集成（已在
+  `website/WEBSITE_PLAN.md` 记录），文档站用 iframe 或独立构建的 Solid 子应用承载。
+- `templates/{next-js,nuxt,solid-start,svelte-kit}` 补全依赖与示例。
+- 发布沿用 icons 的模式：`pnpm pack` / changesets，四包同版本号，样式包独立版本。
+
+---
+
+## 10. 风险与待定项
+
+| 风险 | 影响 | 应对 |
+| --- | --- | --- |
+| 两版语义漂移（附录 B） | 移植时"以谁为准"反复讨论 | P0 前做一次裁决，写入契约；默认值冲突按设计稿定并记 breaking |
+| 类名是公共 API | 发布后改动成本极高 | P0 冻结；新增用新修饰符，不复用旧名表达新语义 |
+| core 膨胀 | 抽象税拖慢 P2/P3 | §6.5 准入规则；L2 名单封闭 |
+| Solid 2 生态 | 文档站与测试工具受限 | 测试用 Vite + Playwright，不依赖 Astro；文档站 iframe |
+| 资源体积 | 样式包变成 7 MB | 字体/插画零依赖，走可选入口与 CSS 变量（§5.6） |
+| 内联样式 53 处 | 覆盖困难、四框架实现不一致 | 只保留动态几何；其余转 CSS 变量 |
+| 视觉回归无基线 | 抽包后看不出差异 | P1 以现有 React 版构建截图基线（当前仓未构建，需先跑一次 build） |
+
+待定（需要单独裁决，不阻塞 P0）：
+
+1. `Modal.variant` 默认值取 `default` 还是 `game`。
+2. `Select` 是否保留 React 独有的 `variant="game"`，Vue 侧补齐还是双方都删。
+3. `Upload` 的 `progress` / `onPreview` 是否补齐到 Vue 与另两个框架。
+4. 包名：沿用 `@animal-island/react`，还是加 `-ui` 区分图标包（现为 `@animal-island/react-icons`，无冲突）。
+
+---
+
+## 附录 A：组件分级清单
+
+### L0 纯展示（13）
+
+`Background`（需插画变量）、`Badge`、`Button`、`Card`、`Cursor`（已全局 CSS 先例）、
+`Divider`、`Footer`、`NoData`、`Progress`、`Scrollbar`（需 DOM 测量）、`Skeleton`、`Tag`、`Title`
+
+### L1 轻状态（19）
+
+`Avatar`（图片加载态）、`BackTop`（滚动监听）、`Carousel`（定时/手势）、`Checkbox`、
+`CodeBlock`（复制态）、`Collapse`、`Countdown`、`CountUp`、`Image`（预览/加载）、
+`Input`、`Loading`、`Pagination`、`Radio`、`Rate`、`Switch`、`Table`（排序/选择）、
+`Tabs`、`Time`、`Typewriter`
+
+### L2 重交互（11）
+
+`Calendar`、`Chart`（canvas，另抽 chart-engine）、`DatePicker`、`Drawer`、`Form`、
+`Modal`、`Notification`（队列 + portal）、`Select`、`TimePicker`、`Tooltip`（定位 + 焦点）、
+`Upload`
+
+---
+
+## 附录 B：两版已确认的差异（P0 前需裁决）
+
+| 组件 | React | Vue | 处理建议 |
+| --- | --- | --- | --- |
+| Modal | `variant` 默认 `default`；有 `onClose` / `onOk` / `footer` / `children` | 默认 `game`；无 `onClose` / `onOk`（事件）；多 `showFooter` | 默认值按设计稿定一版；回调统一为 `onClose`/`onOk` 语义 |
+| Select | 有 `variant`、`onSearch`、`onClear`；`notFoundContent` 为节点 | 无 `variant`；`search` / `clear` 为事件；`notFoundContent` 为字符串 + 插槽 | 保留 `variant` 并补齐四框架；富内容统一走插槽/snippet |
+| Upload | 有 `progress`、`onPreview`、`children` | 无 `progress` / `onPreview`；多 `ariaLabel` | 以 React 为功能超集补齐 |
+| Tabs | `activeKey` + `onChange` | 多 `modelValue`（v-model），`activeKey` 优先 | 两者都支持，Vue 的 v-model 是糖 |
+| Tooltip | `title: ReactNode` + `children` | `title: string` + 插槽 | 内容统一为 slot/snippet，`title` 保留为简写 |
+| Scrollbar | 有 | 无 | Vue 及其他框架补齐 |
+
+以上差异来自两侧 `*Props` 接口的逐项比对，**不是完整清单**；
+P0 阶段应对 43 个组件做同样的比对，产出一份差异台账后再开工。
