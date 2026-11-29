@@ -1,6 +1,6 @@
 # 图标层补齐计划（build-icons）
 
-> 状态：方案定稿，已实施 P1–P4（测试部分完成）
+> 状态：方案定稿，已实施 P1–P4（含四包渲染测试、数据体检与体积预算）
 > 日期：2026-11-28
 > 上游：`naive-icons`（React）+ `naive-icons/vue`（Vue 3）
 > 现状：`animal-island/packages/icons/{react,vue,solid,svelte}` 已生成，但功能与上游有差距
@@ -249,22 +249,32 @@ React（统一 React 19.2.3 + SSR）与 Vue（SSR）均验证通过：
 - `displayName` 为 `AbacusIcon`；`iconNames` 936；`NAIVE_PALETTE.ink = #2A2A2A`
 
 Solid 与 Svelte 已通过 `tsc` / `svelte-package` 构建与类型检查，产物结构正确；
-运行时渲染测试尚未补。
+运行时渲染测试已在下方补齐。
 
-### 未完成
+### 已完成（2026-11-30 补测）
 
-- 四包各自的 `createIcon` 渲染测试与跨框架一致性测试（需要给四包配 vitest 与
-  对应渲染依赖，会带来新的安装项）。
-- `bundle-size` 预算。
-- `stroke-eaten` / `margin` 两类数据检查（`--check` 的 `diffTrees` 已覆盖
-  SVG 源与数据的一致性）。
+- **四包渲染测试**：共享契约 `packages/icons/core/test/svg-contract.ts`，10 组用例
+  （默认 props、size/color/strokeWidth、title、aria-label、`null` / 负数 / `0` / 字符串 size、
+  width/height、fill），四个框架各自用 SSR 渲染并对同一张表断言；
+  React/Vue 额外断言 `displayName`。Solid 没有实现 `displayName`，Svelte 组件也没有该字段，
+  这两处记为已知差异，不假装一致。
+- **跨框架一致性**：实现方式是「四包对同一份契约负责」，而不是在运行时把四份输出互相比较。
+  断言前把 SVG 解析成属性 map，避开属性顺序、反引号/双引号、class/className 这类序列化差异。
+- **数据体检**：把上游 `stroke-eaten` / `margin` 检测器移植到 `tools/build-icons/test/`，
+  当前 936 枚图标 0 违规；测试同时包含检测器自检，防止空转。
+- **体积预算**：根 `tests/icons/bundle-size.test.ts` 用 rolldown 真实打包（不是查文件大小或配置文本）。
+  单图标预算 4 KB（实测 React 2.1 / Vue 2.0 / Solid 2.2 KB），12 个图标预算 12 KB
+  且必须小于单图标的 8 倍，防止 barrel 退化成全量打包。
+  Svelte 是源码分发（`.svelte`），改查结构：936 个独立文件、barrel 只 re-export、单文件 < 8 KB。
+- **命令**：`pnpm test:icons` 跑全部；也可分开跑 `test:icons:units`、`test:icons:data`、
+  `test:icons:bundle`。生成物不入库，先 `pnpm build:icons`。
 
 ### 复现命令
 
 ```sh
 cd animal-island
 pnpm build:icons                 # 生成四包 src/icons（936 × 4）
+pnpm test:icons                  # core + 四包渲染 + 数据体检 + 体积预算
 node tools/build-icons/src/cli.mjs --check
 node tools/build-icons/scripts/verify-exports.mjs
-cd packages/icons/core && ../../../node_modules/.bin/vitest run
 ```
