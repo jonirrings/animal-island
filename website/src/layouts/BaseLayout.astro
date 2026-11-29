@@ -32,7 +32,7 @@ const { title = messages.zh['site.title'], description = messages.zh['site.tagli
     </script>
   </head>
   <body>
-    <a class="skip" href="#icons">跳到图标</a>
+    <a class="skip" href="#main-content">跳到主要内容</a>
 
     <header class="topbar">
       <div class="shell topbar__inner">
@@ -56,10 +56,11 @@ const { title = messages.zh['site.title'], description = messages.zh['site.tagli
         </a>
 
         <nav class="topnav">
-          <a href="#icons" data-i18n="nav.icons">图标</a>
-          <a href="#runtime" data-i18n="nav.runtime">运行时</a>
-          <a href="#install" data-i18n="nav.install">安装</a>
-          <a href="#usage" data-i18n="nav.usage">使用</a>
+          <a href="/icons" data-i18n="nav.icons">图标</a>
+          <a href="/components" data-i18n="nav.components">组件</a>
+          <a href="/icons#runtime" data-i18n="nav.runtime">运行时</a>
+          <a href="/icons#install" data-i18n="nav.install">安装</a>
+          <a href="/icons#usage" data-i18n="nav.usage">使用</a>
           <a
             href="https://guokaigdg.github.io/naive-icons/#system"
             target="_blank"
@@ -72,7 +73,7 @@ const { title = messages.zh['site.title'], description = messages.zh['site.tagli
             rel="noopener"
             data-i18n="nav.faq">常见问题</a
           >
-          <a href="#about" data-i18n="nav.about">关于</a>
+          <a href="/icons#about" data-i18n="nav.about">关于</a>
         </nav>
 
         <div class="topbar__actions">
@@ -102,7 +103,7 @@ const { title = messages.zh['site.title'], description = messages.zh['site.tagli
       </div>
     </header>
 
-    <main>
+    <main id="main-content">
       <slot />
     </main>
 

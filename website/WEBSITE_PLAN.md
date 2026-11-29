@@ -5,9 +5,9 @@
 > [`README.md`](./README.md)。
 >
 > 实际采用的决定：站内 workspace、Astro 挂 3 个运行时 + Solid 占位、
-> 单页 Explorer、双语切换、复刻 naive-icons 手绘风。
+> 多页文档站（landing + `/icons` + `/components`）、双语切换、复刻 naive-icons 手绘风。
 >
-> 第 2～4 节是选型时的分析，仍然有效；第 5、6 节已改成实际结果。
+> 第 2～4 节是选型时的分析，仍然有效；第 5、6 节已改成实际结果，第 8 节记录渲染模式与部署。
 
 ## 1. 现状盘点（调研时）
 
@@ -214,23 +214,28 @@ Astro 7 要求 Node `>= 22.23.4`，需在 Cloudflare 侧配 `NODE_VERSION` 或 `
 | 项 | 实现 |
 | --- | --- |
 | 框架 | Astro 7 静态输出 |
-| 运行时集成 | `@astrojs/react`、`@astrojs/vue`、`@astrojs/svelte` |
+| 运行时集成 | `@astrojs/react`、`@astrojs/vue`、`@astrojs/svelte`、`@astrojs/mdx` |
 | Solid | **占位**，不挂载（3.1 未解除） |
-| 形态 | 单页 Explorer，无独立图标页 |
-| 语言 | 中英双语切换 |
+| 形态 | 多页：`/` landing、`/icons` Explorer、`/components/{framework}/{component}` 文档 |
+| 组件文档 | 一份 MDX → 四个框架路由；每个路由只挂载当前框架 |
+| 语言 | 图标页中英双语切换；组件文档暂中文优先 |
 | 视觉 | 复刻 naive-icons（LXGW Yozai 字体 + 原样式 token） |
 
 实际结构：
 
 ```
 website/
-  astro.config.mjs        react / vue / svelte 三个集成
+  astro.config.mjs        react / vue / svelte / mdx 四个集成
   scripts/build-data.mjs  936 SVG + 元数据 → src/data/icons.json
-  public/fonts/           LXGW Yozai ×4 + Dynamix
-  src/components/         ReactIcons.jsx / VueIcons.js / SvelteIcons.svelte
-                          SolidPlaceholder.astro
-  src/layouts/BaseLayout  顶栏、页脚（naive-icons 署名与导流）
-  src/pages/index.astro   Hero + 安装 + Explorer + 运行时 + 弹窗
+  src/content.config.ts   组件文档集合（glob MDX + frontmatter schema）
+  src/content/components/ 一份 MDX 服务四个框架路由
+  src/components/docs/    Example.astro / registry.ts / previews/
+  src/examples/           机制验证期的示例（后续移到组件包内）
+  src/pages/
+    index.astro                             landing
+    icons/index.astro                       Hero + 安装 + Explorer + 运行时 + 弹窗
+    components/index.astro                  组件索引
+    components/[framework]/[slug].astro     四框架路由变体
   src/scripts/site.js     语言/主题/搜索/筛选/弹窗/运行时切换
   src/styles/             naive.css（复刻）+ site.css
 ```
@@ -244,16 +249,17 @@ Solid 标签页展示一段说明，内容包括：已发布版 `@astrojs/solid-
 `@animal-island/solid-icons` 本身可用（已通过 `@solidjs/vite-plugin` 编译与
 SSR 渲染校验）。
 
-待集成发布后的改动点：`astro.config.mjs` 加 `solid()`、`index.astro` 里把
-`SolidPlaceholder` 换成真实组件。
+待集成发布后的改动点：`astro.config.mjs` 加 `solid()`；把 `SolidPlaceholder` 与
+`components/docs/previews/` 里的 solid 条目换成真实组件。文档路由不需要改，
+`getStaticPaths` 已经包含 solid 变体。
 
 ## 6. 已确定的决策
 
 调研时留下的五个待定项，实际答案：
 
-1. **站点形态** → 单页 explorer
+1. **站点形态** → 多页：landing + `/icons` Explorer + `/components` 四框架文档
 2. **每图标独立页** → 不做
-3. **语言** → 中英双语切换
+3. **语言** → 图标页中英双语切换；组件文档暂中文优先
 4. **视觉风格** → 复刻 naive-icons 手绘风（沿用其字体与样式 token）
 5. **下载与导流** → 页脚署名并链接回 naive-icons 仓库；导出链接指向 npm 与
    仓库，具体域名待部署时确定
@@ -290,3 +296,49 @@ SSR 渲染校验）。
 | naive-icons 的 `icons.js`（含元数据） | 569 KB | 79 KB |
 
 81 KB gzip 单文件直接内联即可，不需要分片或按需加载。
+
+## 8. 渲染模式与部署
+
+### 当前：静态输出 + 客户端 hydrate
+
+`astro build` 输出纯静态 `dist/`，直接上传 Cloudflare Pages。这已经包含 Astro 的同构能力：
+每个 `client:*` island 在构建时渲染成 HTML，浏览器再 hydrate。`/icons` 的
+React/Vue/Svelte 运行时和 `/components` 的示例都是这么工作的。
+
+组件文档用路径变体之后，不需要在请求时决定框架：`getStaticPaths` 为
+React/Vue/Svelte/Solid 各生成一份 HTML，每份只加载当前框架的 island。所以
+「同一份 MDX 服务四框架」不会把四套运行时塞进一个页面。
+
+### 什么时候才需要 on-demand rendering
+
+只有输出依赖请求时才需要：
+
+- 同一个 URL 按 cookie / `Accept-Language` 返回不同内容；
+- 鉴权、个性化、实时数据；
+- 不想在构建期为每个框架生成页面。
+
+如果只是想让组件在文档里挂载，静态模式已经够用，不要为此上 SSR。
+
+### Cloudflare Pages 还是 Workers
+
+- Pages 的静态托管 + Functions 可以跑 Astro SSR，但 Cloudflare 近年的方向是把
+  Pages 的能力并入 Workers，新项目推荐 **Workers + Static Assets**。
+- 不是「用 SSR 就必须换 Workers」：Pages Functions 仍可用；但直接选 Workers
+  可以少一次迁移。
+- 无论哪种，都可以混合：图标页、组件文档继续预渲染，只有少数路由按需渲染。
+
+以当前 `@astrojs/cloudflare` 文档为准，适配器的 Pages/Workers 配置项可能随版本变化。
+
+### 如果以后要上 SSR
+
+1. 加 `@astrojs/cloudflare` 适配器；需要请求态的路由设
+   `export const prerender = false`。
+2. Workers 侧配置静态资产目录（`assets`）与 `nodejs_compat`（若用到 Node API）。
+3. 部署命令从「上传 dist」换成 `wrangler deploy`。
+4. `scripts/build-data.mjs`、字体子集化仍在构建期运行，不受渲染模式影响。
+
+### 当前部署注意
+
+- Cloudflare Pages 的 Node 版本需 `>= 22.23.4`（`NODE_VERSION` 或 `.nvmrc`）。
+- 静态资产里的字体、图标数据都走 CDN，不需要 Worker。
+- 组件文档目前只有 landing、icons、components 索引与四个框架示例页，构建很快。

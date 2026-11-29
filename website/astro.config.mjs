@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import svelte from '@astrojs/svelte';
 import vue from '@astrojs/vue';
+import mdx from '@astrojs/mdx';
 
 /**
  * Animal Island 图标站。
@@ -13,7 +14,7 @@ import vue from '@astrojs/vue';
  * 纯静态输出，直接部署到 Cloudflare Pages。
  */
 export default defineConfig({
-  integrations: [react(), vue(), svelte()],
+  integrations: [react(), vue(), svelte(), mdx()],
   output: 'static',
   build: {
     // 936 个图标全部内联在 explorer 页，单页体积较大但 gzip 后约 80 KB

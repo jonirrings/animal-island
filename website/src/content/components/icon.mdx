@@ -1,0 +1,26 @@
+---
+title: 图标示例
+description: 用四个图标包验证「一份 MDX、四个框架路由、只挂载当前框架」的文档链路。
+status: 机制验证
+order: 0
+---
+
+import Example from '../../components/docs/Example.astro';
+
+这个页面不是为了介绍某个具体组件，而是验证组件文档的链路：
+
+- 同一份 MDX 生成 `/components/{react,vue,svelte,solid}/icon` 四个路由；
+- 每个路由只挂载当前框架的示例，不把四套运行时塞进同一页；
+- Solid 在 `@astrojs/solid-js` 发布 Solid 2 支持前只显示源码和占位说明。
+
+用浏览器地址栏切换框架，或使用左侧的框架导航。下面的示例源码与真实挂载的是同一份文件。
+
+## 基础用法
+
+<Example id="basic" />
+
+## 关于示例位置
+
+现在示例暂存在站内 `src/examples/`，用来先打通链路。组件包落地后，示例会按约定移到
+`packages/<framework>/src/components/<component>/examples/`，与组件源码同级，
+并由脚本生成注册表。

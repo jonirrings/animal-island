@@ -1,10 +1,44 @@
-# Animal Island 图标站
+# Animal Island 文档站
 
-936 枚手绘图标的浏览器，同时挂载 React / Vue / Svelte 运行时验证各框架包的运行状态。
+同一个 Astro 静态站承载两块内容：
 
-技术栈：Astro 7 静态构建 + naive-icons 的视觉资产（LXGW Yozai 字体、手绘风样式）。
+- `/` landing；
+- `/icons` —— 936 枚手绘图标的浏览器，同时挂载 React / Vue / Svelte 运行时验证各框架包；
+- `/components` —— 组件索引；`/components/{framework}/{component}` 是四框架文档路由。
 
-选型过程、方案对比与技术约束见 [`WEBSITE_PLAN.md`](./WEBSITE_PLAN.md)。
+技术栈：Astro 7 静态构建（React / Vue / Svelte / MDX 集成）+ naive-icons 的视觉资产。
+选型过程、技术约束与部署方式见 [`WEBSITE_PLAN.md`](./WEBSITE_PLAN.md)。
+
+## 结构
+
+```
+src/pages/
+  index.astro                          landing
+  icons/index.astro                    图标 explorer
+  components/index.astro               组件索引
+  components/[framework]/[slug].astro  四框架文档路由
+src/content.config.ts                  组件文档集合（MDX + frontmatter schema）
+src/content/components/*.mdx           一份 MDX 服务四个框架路由
+src/components/docs/Example.astro      按当前框架选预览与源码
+src/components/docs/registry.ts        示例源码登记
+src/components/docs/previews/          静态 import + client:load 的预览包装
+src/examples/                          过渡期示例（后续移到组件包内）
+```
+
+## 组件文档
+
+当前是机制验证阶段，示例暂放在 `src/examples/`。新增一个示例：
+
+1. 在 `src/examples/<component>/<framework>/<id>.*` 写示例组件；
+2. 在 `src/components/docs/registry.ts` 登记 `?raw` 源码与是否可挂载；
+3. 在 `src/components/docs/previews/<component>/` 加静态 import 的 Astro 包装；
+4. 在 `src/content/components/<component>.mdx` 用 `<Example id="..." />` 引用。
+
+Astro 的 `client:*` 指令需要静态组件，所以预览不能靠运行时选组件：包装文件负责静态 import，
+`Example.astro` 只负责按框架挑包装。Solid 在 `@astrojs/solid-js` 发布 Solid 2 支持前只登记源码。
+
+组件包落地后，示例按约定移到
+`packages/<framework>/src/components/<component>/examples/`，`registry.ts` 改由脚本生成。
 
 ## 本地开发
 

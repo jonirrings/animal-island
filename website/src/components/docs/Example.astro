@@ -1,0 +1,72 @@
+---
+import { examples, FRAMEWORK_LABELS, type Framework } from './registry';
+
+import IconBasicReact from './previews/icon/basic.react.astro';
+import IconBasicSvelte from './previews/icon/basic.svelte.astro';
+import IconBasicVue from './previews/icon/basic.vue.astro';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'basic' } = Astro.props;
+
+// /components/<framework>/<component> —— 从 URL 取当前框架与组件。
+const [, framework, component] = Astro.url.pathname.split('/').filter(Boolean) as [
+  string,
+  Framework,
+  string,
+];
+
+const entry = examples[component]?.[id]?.[framework];
+const label = FRAMEWORK_LABELS[framework] ?? framework;
+
+/**
+ * 预览必须是静态导入的 Astro 组件，里面再用静态的 `client:load`。
+ * Astro 无法在运行时为动态组件生成 hydration 脚本。
+ */
+const previews: Record<string, Partial<Record<Framework, unknown>>> = {
+  'icon/basic': {
+    react: IconBasicReact,
+    vue: IconBasicVue,
+    svelte: IconBasicSvelte,
+  },
+};
+
+const Preview = previews[`${component}/${id}`]?.[framework] as
+  | ((props: Record<string, unknown>) => unknown)
+  | undefined;
+---
+
+<div class="doc-example">
+  <div class="doc-example__head">
+    <span class="doc-example__label">Preview</span>
+    <span class="doc-example__framework">{label}</span>
+  </div>
+
+  {
+    entry?.mountable && Preview ? (
+      <div class="doc-example__preview">
+        <Preview />
+      </div>
+    ) : (
+      <div class="doc-example__notice">
+        {framework === 'solid'
+          ? 'Solid 2 的 Astro 集成尚未发布（@astrojs/solid-js 的 peer 仍是 Solid 1）。这里先显示源码，等上游发版后接上真实挂载。'
+          : `没有找到 ${component}/${id} 的 ${framework} 示例。`}
+      </div>
+    )
+  }
+
+  {
+    entry ? (
+      <details class="doc-example__code" open>
+        <summary>
+          <span>源码</span>
+          <span class="doc-example__lang">{entry.lang}</span>
+        </summary>
+        <pre><code>{entry.code}</code></pre>
+      </details>
+    ) : null
+  }
+</div>

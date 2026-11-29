@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  FRAMEWORKS,
+  FRAMEWORK_LABELS,
+  type Framework,
+} from '../../../components/docs/registry';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('components');
+  return entries.flatMap((entry) =>
+    FRAMEWORKS.map((framework) => ({
+      params: { framework, slug: entry.id },
+      props: { entry, framework },
+    })),
+  );
+}
+
+const { entry, framework } = Astro.props as {
+  entry: Awaited<ReturnType<typeof getCollection>>[number];
+  framework: Framework;
+};
+const { Content } = await render(entry);
+const label = FRAMEWORK_LABELS[framework];
+---
+
+<BaseLayout title={`${entry.data.title} · ${label}`}>
+  <section class="sec">
+    <div class="shell doc-layout">
+      <aside class="doc-frameworks">
+        <p class="doc-frameworks__label">Framework</p>
+        {
+          FRAMEWORKS.map((item) => (
+            <a
+              class:list={['doc-frameworks__link', { 'is-active': item === framework }]}
+              href={`/components/${item}/${entry.id}`}
+              aria-current={item === framework ? 'page' : undefined}
+            >
+              <span>{FRAMEWORK_LABELS[item]}</span>
+              {item === 'solid' && <span class="doc-frameworks__pending">待集成</span>}
+            </a>
+          ))
+        }
+        <a class="doc-frameworks__back" href="/components">← 全部组件</a>
+      </aside>
+
+      <article class="doc">
+        <p class="eyebrow">{label}</p>
+        <h1 class="page-title">{entry.data.title}</h1>
+        <p class="page-lead">{entry.data.description}</p>
+        {entry.data.status && <p class="doc__status">{entry.data.status}</p>}
+        <Content />
+      </article>
+    </div>
+  </section>
+</BaseLayout>
