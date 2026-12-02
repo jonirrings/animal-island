@@ -1,0 +1,16 @@
+{
+  // React 侧：.tsx 走 react-jsx。Solid 的文件在 tsconfig.solid.json 里。
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    // Solid 专属文件，交给 tsconfig.solid.json
+    "src/components/SolidIcons.tsx",
+    "src/examples/icon/solid/**"
+  ]
+}

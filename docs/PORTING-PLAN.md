@@ -707,8 +707,8 @@ TimePicker → Upload → Form → Chart。
 
 ### P4 文档与发布
 
-- `apps/docs` 接四框架示例。Solid 2 暂无 Astro 官方集成（已在
-  `website/WEBSITE_PLAN.md` 记录），文档站用 iframe 或独立构建的 Solid 子应用承载。
+- `apps/website` 的 `/components` 接四框架示例，Solid 走 `@astrojs/solid-js@8`（已于
+  2026-12-02 接入并验证，见 `apps/website/WEBSITE_PLAN.md`）。
 - `templates/{next-js,nuxt,solid-start,svelte-kit}` 补全依赖与示例。
 - 发布沿用 icons 的模式：`pnpm pack` / changesets。四组件包与 `messages` 同版本号
   （契约与默认文案必须同步），`styles` 独立版本。
@@ -725,7 +725,7 @@ TimePicker → Upload → Form → Chart。
 | 两版语义漂移（附录 B） | 移植时"以谁为准"反复讨论 | P0 前做一次裁决，写入契约；默认值冲突按设计稿定并记 breaking |
 | 类名是公共 API | 发布后改动成本极高 | P0 冻结；新增用新修饰符，不复用旧名表达新语义 |
 | core 膨胀 | 抽象税拖慢 P2/P3 | §6.5 准入规则；L2 名单封闭 |
-| Solid 2 生态 | 文档站与测试工具受限 | 测试用 Vite + Playwright，不依赖 Astro；文档站 iframe |
+| Solid 2 生态 | 文档站与测试工具受限 | 测试用 Vite + Playwright；文档站已由 `@astrojs/solid-js@8` 直接支持 |
 | 资源体积 | 样式包变成 7 MB | 字体/插画零依赖，走可选入口与 CSS 变量（§5.6） |
 | 内联样式 53 处 | 覆盖困难、四框架实现不一致 | 只保留动态几何；其余转 CSS 变量 |
 | 视觉回归无基线 | 抽包后看不出差异 | P1 以现有 React 版构建截图基线（当前仓未构建，需先跑一次 build） |

@@ -1,0 +1,8 @@
+{
+  // solution-style：本文件不含实际编译选项，只把文件分派给两个子 project。
+  // VS Code 的 TS 服务会据此为每个文件挑选所属配置，所以同一仓库里
+  // React 与 Solid 的 .tsx 可以各自使用不同的 jsxImportSource。
+  // 类型检查用 `pnpm typecheck`（分别跑两个子配置）。
+  "files": [],
+  "references": [{ "path": "./tsconfig.react.json" }, { "path": "./tsconfig.solid.json" }]
+}

@@ -1,0 +1,15 @@
+{
+  // Solid 侧：与 packages/icons/solid 的 tsconfig 保持一致 ——
+  // jsx: preserve + jsxImportSource: @solidjs/web。
+  //
+  // 刻意不 include `.astro/types.d.ts`：它传递引用了 src/content.config.ts，
+  // 会让这个 project 与 tsconfig.react.json 抢同一个文件。Solid 的文件不依赖
+  // Astro 的全局类型，所以不需要。
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": ["src/components/SolidIcons.tsx", "src/examples/icon/solid/**/*"],
+  "exclude": ["dist", "node_modules"]
+}
