@@ -1,49 +1,47 @@
 {
   "name": "@animal-island/solid",
   "version": "1.0.0",
-  "private": true,
+  "description": "Animal Island 组件库的 Solid 2 实现：输出契约规定的 DOM、类名与 data-*，不写样式。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "solid": "./dist/index.jsx",
       "default": "./dist/index.js"
     },
     "./*": {
       "types": "./dist/*/index.d.ts",
-      "solid": "./dist/*/index.jsx",
       "default": "./dist/*/index.js"
     },
-    "./src/*": "./src/*"
+    "./package.json": "./package.json"
   },
-  "main": "dist/index.js",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "typesVersions": {
-    "*": {
-      "*": [
-        "./dist/*/index.d.ts",
-        "./dist/index.d.ts"
-      ]
-    }
-  },
-  "source": "src/index.tsx",
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "build": "vp build && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "test": "vp test run"
   },
   "dependencies": {
-  },
-  "devDependencies": {
-    "@solidjs/vite-plugin": "^3.0.0",
-    "@solidjs/web": "^2.0.0",
-    "typescript": "^7.0.2",
-    "vite": "catalog:"
+    "@animal-island/core": "workspace:*",
+    "@animal-island/messages": "workspace:*"
   },
   "peerDependencies": {
-    "clsx": "^2.1.1",
+    "@animal-island/solid-icons": ">=2.0.0",
     "solid-js": "^2.0.0"
+  },
+  "devDependencies": {
+    "@animal-island/solid-icons": "workspace:*",
+    "@solidjs/vite-plugin": "^3.0.0",
+    "@solidjs/web": "^2.0.0",
+    "jsdom": "^31.0.1",
+    "solid-js": "^2.0.0",
+    "typescript": "^6.0.3",
+    "vite": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

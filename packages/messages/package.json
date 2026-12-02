@@ -1,0 +1,34 @@
+{
+  "name": "@animal-island/messages",
+  "version": "1.0.0",
+  "description": "Animal Island 组件的内置中文文案表与合并工具，零依赖、无副作用。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./zh-CN": {
+      "types": "./dist/zh-CN.d.ts",
+      "default": "./dist/zh-CN.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../tools/build-icons/src/fix-esm-cli.mjs dist .js",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "test": "vp test run",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

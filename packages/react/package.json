@@ -1,5 +1,53 @@
 {
   "name": "@animal-island/react",
   "version": "1.0.0",
-  "private": true
+  "description": "Animal Island 组件库的 React 实现：输出契约规定的 DOM、类名与 data-*，不写样式。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*/index.d.ts",
+      "default": "./dist/*/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vp build && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@animal-island/core": "workspace:*",
+    "@animal-island/messages": "workspace:*"
+  },
+  "peerDependencies": {
+    "@animal-island/react-icons": ">=1.0.0",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@animal-island/react-icons": "workspace:*",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vite": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

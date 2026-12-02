@@ -1,0 +1,35 @@
+{
+  "name": "@animal-island/styles",
+  "version": "1.0.0",
+  "description": "Animal Island 组件样式：54 个 --animal-* token + 组件切片，纯 CSS/Less，零 JS 依赖。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./animal.css": "./dist/animal.css",
+    "./animal.min.css": "./dist/animal.min.css",
+    "./animal-full.css": "./dist/animal-full.css",
+    "./reset.css": "./dist/reset.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./components/*.css": "./dist/components/*.css",
+    "./less/*": "./less/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "less"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "less": "^4.9.1",
+    "lightningcss": "^1.33.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

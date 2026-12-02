@@ -1,0 +1,17 @@
+@layer animal.reset {
+    // 组件库的 reset 只做两件事：统一盒模型、给 animal-* 元素装上字体与基础色。
+    // 它不重置 h1/p/ul 的边距 —— 那种全局副作用不能因为 import 一个组件库就悄悄发生
+    // （PORTING-PLAN §5.1）。需要一体化入口的使用方引 animal-full.css。
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    [class^='animal-'] {
+        font-family: var(--animal-font-family);
+        color: var(--animal-text-color);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}

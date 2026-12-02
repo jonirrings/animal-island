@@ -7,6 +7,17 @@ gitignore
 packages/icons/*/src/icons/*.ts
 packages/icons/*/src/icons/*.svelte
 
+# 契约生成物刻意入库（与图标相反）：
+#   packages/messages/src/{types,zh-CN}.ts  包源码，构建依赖
+#   tools/contracts/generated/contracts.json  导出对齐检查的输入
+#   docs/CONTRACTS.md                       对外文档
+# 只有 4 个小文件，入库后 clone 即可读文档、跑检查，不必先 generate。
+# 漂移由 `pnpm check:contracts` 拦。
+
+# styles 包的 less/ 是构建时从 src/ copy 出来的发布副本（见 scripts/build.mjs），
+# 手写源只有 src/。用精确路径而不是裸 less，避免误伤其它包的 less 目录。
+packages/styles/less/
+
 # python 脚本生成的字节码（tools/build-icons/scripts/*.py）
 __pycache__/
 
@@ -15,6 +26,10 @@ __pycache__/
 
 # 本地试打包产物（pnpm pack:icons）
 .packs/
+
+# Playwright 的失败快照与 trace（从根或 tests/ 跑都会生成）
+test-results/
+playwright-report/
 
 # 本地临时/探查目录（诊断脚本、一次性验证产物）
 .tmp/

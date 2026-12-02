@@ -1,0 +1,55 @@
+import vue from '@vitejs/plugin-vue';
+import { existsSync, readFileSync } from 'node:fs';
+import { defineConfig } from 'vite-plus';
+
+/**
+ * Vue 组件库构建。
+ *
+ * 与 React 包同构：preserveModules 保持 src 目录结构，`exports` 的 `./*` 指向
+ * dist/<component>/index.js。样式不打包（组件包对样式零依赖，§4.1）。
+ */
+// @vue/compiler-sfc 依赖 TypeScript 的 JS API 读取导入类型的声明；
+// 本仓的 typescript@7 是原生编译器，没有 `lib/typescript.js`，compiler-sfc 拿不到 fs，
+// 会报 "No fs option provided to compileScript"。这里显式注入读写实现，
+// 让 defineProps<ImportedType>() 可以解析，工具链不变。
+const scriptFs = {
+  fileExists(file: string) {
+    return existsSync(file);
+  },
+  readFile(file: string) {
+    try {
+      return readFileSync(file, 'utf8');
+    } catch {
+      return undefined;
+    }
+  },
+};
+
+export default defineConfig({
+  plugins: [vue({ script: { fs: scriptFs } })],
+  build: {
+    lib: {
+      entry: {
+        index: 'src/index.ts',
+        'button/index': 'src/button/index.ts',
+        'collapse/index': 'src/collapse/index.ts',
+        'cursor/index': 'src/cursor/index.ts',
+        'modal/index': 'src/modal/index.ts',
+        'typewriter/index': 'src/typewriter/index.ts',
+      },
+      formats: ['es'],
+    },
+    rollupOptions: {
+      external: ['vue', '@animal-island/vue-icons', '@animal-island/core'],
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: '[name].js',
+        chunkFileNames: '[name].js',
+      },
+    },
+    sourcemap: true,
+    minify: false,
+    target: 'es2020',
+  },
+});

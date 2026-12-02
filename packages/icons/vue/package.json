@@ -48,13 +48,12 @@
   "scripts": {
     "build": "build-icons --targets=vue && tsc -p tsconfig.build.json && fix-esm-extensions dist .js",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "test": "vitest run",
+    "test": "vp test run",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
     "@animal-island/build-icons": "workspace:*",
-    "typescript": "^7.0.2",
-    "vitest": "catalog:"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@animal-island/icon-core": "workspace:*"

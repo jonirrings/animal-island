@@ -2,8 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web"
+    "jsxImportSource": "@solidjs/web",
+    "types": ["vite-plus/test/globals"]
   },
-  "include": ["./src"],
-  "exclude": ["node_modules", "./dist"]
+  "include": ["src", "test"],
+  "exclude": ["dist", "node_modules"]
 }

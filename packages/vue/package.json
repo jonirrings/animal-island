@@ -1,5 +1,48 @@
 {
   "name": "@animal-island/vue",
   "version": "1.0.0",
-  "private": true
+  "description": "Animal Island 组件库的 Vue 3 实现：输出契约规定的 DOM、类名与 data-*，不写样式。",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*/index.d.ts",
+      "default": "./dist/*/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vp build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "vue-tsc -p tsconfig.build.json --noEmit",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@animal-island/core": "workspace:*",
+    "@animal-island/messages": "workspace:*"
+  },
+  "peerDependencies": {
+    "@animal-island/vue-icons": ">=1.0.0",
+    "vue": ">=3.5"
+  },
+  "devDependencies": {
+    "@animal-island/vue-icons": "workspace:*",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
+    "vite": "catalog:",
+    "vue": "^3.5.0",
+    "vue-tsc": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

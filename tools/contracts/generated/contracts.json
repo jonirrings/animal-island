@@ -1,0 +1,141 @@
+{
+  "generatedFrom": "tools/contracts/contracts",
+  "components": {
+    "button": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-btn",
+        "icon": "animal-btn__icon",
+        "loadingIcon": "animal-btn__loading-icon",
+        "label": "animal-btn__label"
+      },
+      "classNames": [
+        "animal-btn",
+        "animal-btn__icon",
+        "animal-btn__loading-icon",
+        "animal-btn__label"
+      ],
+      "state": {
+        "disabled": [
+          "data-disabled"
+        ],
+        "loading": [
+          "data-loading"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Enter / Space activates the button (native button element)",
+        "Tab moves focus to the button and away in DOM order",
+        "disabled button is not focusable and does not fire click"
+      ],
+      "structure": {
+        "root": [
+          "icon",
+          "loadingIcon",
+          "label"
+        ],
+        "order": "icon and loadingIcon are mutually exclusive; label follows them"
+      }
+    },
+    "collapse": {
+      "level": "L1",
+      "parts": {
+        "root": "animal-collapse",
+        "header": "animal-collapse__header",
+        "icon": "animal-collapse__icon",
+        "title": "animal-collapse__title",
+        "decoration": "animal-collapse__decoration",
+        "panel": "animal-collapse__panel",
+        "content": "animal-collapse__content"
+      },
+      "classNames": [
+        "animal-collapse",
+        "animal-collapse__header",
+        "animal-collapse__icon",
+        "animal-collapse__title",
+        "animal-collapse__decoration",
+        "animal-collapse__panel",
+        "animal-collapse__content"
+      ],
+      "state": {
+        "expanded": [
+          "data-state=open",
+          "data-state=closed"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Enter / Space on header toggles expanded state",
+        "Tab moves focus from header to the next focusable element",
+        "disabled header is not focusable and does not toggle"
+      ],
+      "structure": {
+        "root": [
+          "header",
+          "panel"
+        ],
+        "panel": [
+          "content"
+        ],
+        "order": "header before panel; panel carries role=\"region\" and aria-labelledby=header id"
+      }
+    },
+    "modal": {
+      "level": "L2",
+      "parts": {
+        "mask": "animal-modal__mask",
+        "root": "animal-modal",
+        "body": "animal-modal__body",
+        "header": "animal-modal__header",
+        "title": "animal-modal__title",
+        "content": "animal-modal__content",
+        "footer": "animal-modal__footer"
+      },
+      "classNames": [
+        "animal-modal__mask",
+        "animal-modal",
+        "animal-modal__body",
+        "animal-modal__header",
+        "animal-modal__title",
+        "animal-modal__content",
+        "animal-modal__footer"
+      ],
+      "state": {
+        "open": [
+          "data-state=open"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": [
+        "cancel",
+        "closeAria",
+        "confirm"
+      ],
+      "keyboard": [
+        "Escape closes the modal",
+        "Tab cycles focus within the dialog and wraps at both ends",
+        "Shift+Tab cycles backwards within the dialog",
+        "focus returns to the previously focused element on close"
+      ],
+      "structure": {
+        "root": [
+          "body"
+        ],
+        "body": [
+          "header",
+          "title",
+          "content",
+          "footer"
+        ],
+        "order": "mask wraps root; root > body > header > title, then content, then footer",
+        "wrapper": "animal-modal__mask is the portal-level backdrop, rendered outside root"
+      }
+    }
+  }
+}

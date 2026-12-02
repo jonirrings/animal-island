@@ -51,15 +51,14 @@
   "scripts": {
     "build": "build-icons --targets=svelte && svelte-package --input ./src && fix-esm-extensions dist .js .svelte",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "test": "vitest run",
+    "test": "vp test run",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
     "@animal-island/build-icons": "workspace:*",
     "@sveltejs/package": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
-    "typescript": "^6.0.3",
-    "vitest": "catalog:"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@animal-island/icon-core": "workspace:*"

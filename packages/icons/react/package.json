@@ -47,7 +47,7 @@
   "scripts": {
     "build": "build-icons --targets=react && tsc -p tsconfig.build.json && fix-esm-extensions dist .js",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "test": "vitest run",
+    "test": "vp test run",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
@@ -55,8 +55,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "react-dom": "^19.3.1",
-    "typescript": "^7.0.2",
-    "vitest": "catalog:"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@animal-island/icon-core": "workspace:*"

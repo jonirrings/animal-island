@@ -1,0 +1,15 @@
+{
+  "extends": "../packages/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite-plus/test/globals"],
+    "noEmit": true
+  },
+  "include": [
+    "specs/**/*.ts",
+    "icons/**/*.ts",
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "fixtures/vite.config.ts"
+  ],
+  "exclude": ["node_modules", "test-results"]
+}

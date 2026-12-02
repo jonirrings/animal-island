@@ -1,0 +1,275 @@
+@import '../variables.less';
+
+@layer animal.components {
+    // ============================================
+    // Button
+    //
+    // 视觉基线取自 React 版（animal-island-ui/src/components/Button/button.module.less），
+    // 类名与状态取自契约 tools/contracts/contracts/button.ts。
+    // 修饰符顺序固定：type → size → state（§5.2）。
+    // ============================================
+
+    .animal-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--animal-spacing-sm);
+        font-family: var(--animal-font-family);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        border: var(--animal-border-width) solid transparent;
+        border-radius: 50px;
+        transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+        user-select: none;
+        outline: none;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        box-shadow: var(--animal-shadow-sm);
+
+        &:focus-visible {
+            outline: 2px solid var(--animal-primary-color);
+            outline-offset: 2px;
+        }
+
+        &:disabled,
+        &[data-disabled] {
+            cursor: not-allowed;
+            opacity: 0.5;
+            box-shadow: none;
+        }
+
+        // ---------- Size ----------
+        &--small {
+            height: var(--animal-height-sm);
+            padding: 0 var(--animal-spacing-lg);
+            font-size: var(--animal-font-size-sm);
+            border-radius: var(--animal-border-radius-sm);
+        }
+
+        &--middle {
+            height: 45px;
+            padding: 0 20px;
+            font-size: var(--animal-font-size-base);
+        }
+
+        &--large {
+            height: var(--animal-height-lg);
+            padding: 0 32px;
+            font-size: var(--animal-font-size-lg);
+            border-radius: var(--animal-border-radius-lg);
+        }
+
+        // ---------- Type: default ----------
+        &--default {
+            color: var(--animal-text-color);
+            background: var(--animal-bg-color);
+            border-color: var(--animal-border-color);
+
+            &:hover:not(:disabled) {
+                color: var(--animal-primary-color);
+                border-color: var(--animal-primary-color);
+                box-shadow: var(--animal-shadow-base);
+                transform: translateY(-1px);
+            }
+
+            &:active:not(:disabled) {
+                color: var(--animal-primary-color-active);
+                border-color: var(--animal-primary-color-active);
+                transform: translateY(0);
+                box-shadow: var(--animal-shadow-sm);
+            }
+        }
+
+        // ---------- Type: primary ----------
+        &--primary {
+            color: var(--animal-text-color);
+            background: var(--animal-bg-color);
+            border-color: var(--animal-bg-color);
+            box-shadow: 0 5px 0 0 var(--animal-shadow-warm);
+
+            &:hover:not(:disabled) {
+                background: var(--animal-bg-color);
+                border-color: var(--animal-bg-color);
+                transform: translateY(-1px);
+                box-shadow: 0 6px 0 0 var(--animal-shadow-warm);
+            }
+
+            &:active:not(:disabled) {
+                background: var(--animal-bg-color);
+                border-color: var(--animal-bg-color);
+                transform: translateY(2px);
+                box-shadow: 0 1px 0 0 var(--animal-shadow-warm);
+            }
+        }
+
+        // ---------- Type: dashed ----------
+        &--dashed {
+            color: var(--animal-text-color);
+            background: var(--animal-bg-color);
+            border-color: var(--animal-border-color);
+            border-style: dashed;
+
+            &:hover:not(:disabled) {
+                color: var(--animal-primary-color);
+                border-color: var(--animal-primary-color);
+                transform: translateY(-1px);
+            }
+
+            &:active:not(:disabled) {
+                color: var(--animal-primary-color-active);
+                border-color: var(--animal-primary-color-active);
+                transform: translateY(0);
+            }
+        }
+
+        // ---------- Type: text ----------
+        &--text {
+            color: var(--animal-text-color);
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+
+            &:hover:not(:disabled) {
+                background: var(--animal-bg-color-secondary);
+            }
+
+            &:active:not(:disabled) {
+                // = darken(@bg-color-secondary, 5%)，Less 在编译期算好。
+                background: darken(@bg-color-secondary, 5%);
+            }
+        }
+
+        // ---------- Type: link ----------
+        &--link {
+            color: var(--animal-primary-color);
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+
+            &:hover:not(:disabled) {
+                color: var(--animal-primary-color-hover);
+                opacity: 0.85;
+            }
+
+            &:active:not(:disabled) {
+                color: var(--animal-primary-color-active);
+            }
+        }
+
+        // ---------- Danger ----------
+        &--danger {
+            &.animal-btn--primary {
+                color: #fff;
+                background: var(--animal-error-color);
+                border-color: var(--animal-error-color);
+                box-shadow: 0 5px 0 0 var(--animal-error-color-active);
+
+                &:hover:not(:disabled) {
+                    background: var(--animal-error-color-hover);
+                    border-color: var(--animal-error-color-hover);
+                    box-shadow: 0 6px 0 0 var(--animal-error-color-active);
+                }
+
+                &:active:not(:disabled) {
+                    background: var(--animal-error-color-active);
+                    border-color: var(--animal-error-color-active);
+                    box-shadow: 0 1px 0 0 var(--animal-error-color-active);
+                }
+            }
+
+            &.animal-btn--default,
+            &.animal-btn--dashed {
+                color: var(--animal-error-color);
+                border-color: var(--animal-error-color);
+
+                &:hover:not(:disabled) {
+                    color: var(--animal-error-color);
+                    border-color: var(--animal-error-color-hover);
+                }
+
+                &:active:not(:disabled) {
+                    color: var(--animal-error-color);
+                    border-color: var(--animal-error-color-active);
+                }
+            }
+
+            &.animal-btn--text,
+            &.animal-btn--link {
+                color: #fff;
+
+                &:hover:not(:disabled),
+                &:active:not(:disabled) {
+                    color: #fff;
+                }
+            }
+        }
+
+        // ---------- Ghost ----------
+        &--ghost {
+            background: transparent;
+            box-shadow: none;
+
+            &.animal-btn--primary {
+                color: var(--animal-primary-color);
+                background: transparent;
+                box-shadow: none;
+
+                &:hover:not(:disabled) {
+                    color: var(--animal-primary-color-hover);
+                    border-color: var(--animal-primary-color-hover);
+                    background: rgba(25, 200, 185, 0.08);
+                }
+            }
+        }
+
+        // ---------- Block ----------
+        &--block {
+            display: flex;
+            width: 100%;
+        }
+
+        // ---------- Loading ----------
+        // 状态用 data-loading（§5.3），不是 --loading 类名（§5.7）。
+        &[data-loading] {
+            cursor: default;
+            pointer-events: none;
+            box-shadow: none;
+            background: #0ec4b6;
+            border: 4px solid #4de2da;
+            color: #fff;
+        }
+
+        // ---------- Parts ----------
+        &__icon {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        &__loading-icon {
+            animation: animal-btn-spin 2.5s linear infinite;
+        }
+
+        &__label {
+            display: inline-flex;
+            align-items: center;
+        }
+    }
+
+    @keyframes animal-btn-spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-btn__loading-icon {
+            animation: none;
+        }
+    }
+}

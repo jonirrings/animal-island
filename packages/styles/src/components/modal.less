@@ -1,0 +1,141 @@
+@layer animal.components {
+    // ============================================
+    // Modal
+    //
+    // 视觉基线取自 React 版（modal.module.less）。契约里的 part 名：
+    // mask / root / body / header / title / content / footer。
+    // ============================================
+
+    .animal-modal__mask {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--animal-mask-bg);
+        animation: animal-modal-fade-in 0.25s ease;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .animal-modal {
+        position: relative;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 64px);
+        display: flex;
+        flex-direction: column;
+        animation: animal-modal-zoom-in 0.3s ease;
+
+        // game 变体去掉容器圆角，外形交给 __body--game 的 clip-path。
+        &--game {
+            border-radius: 0;
+        }
+
+        &__svg-defs {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        &__body {
+            width: 100%;
+            height: 100%;
+            padding: 40px 35px 25px;
+            background: rgb(247, 243, 223);
+            color: rgb(128, 115, 89);
+            font-family: var(--animal-font-family);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 22px;
+            box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.25);
+
+            &--game {
+                border-radius: 0;
+                box-shadow: none;
+                clip-path: url(#animal-modal-clip);
+                padding: 48px 48px 32px 48px;
+            }
+        }
+
+        &__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 15px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        &__title {
+            font-size: 28px;
+            font-weight: 700;
+            color: rgba(114, 93, 66, 1);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        &__content {
+            padding-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.6;
+            color: #8a7b66;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        &__footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+
+            input,
+            textarea {
+                user-select: text;
+                -webkit-user-select: text;
+            }
+        }
+    }
+
+    @keyframes animal-modal-fade-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes animal-modal-zoom-in {
+        from {
+            opacity: 0;
+            transform: scale(0.92);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-modal {
+            animation: none;
+        }
+
+        .animal-modal__mask {
+            animation: none;
+        }
+    }
+}

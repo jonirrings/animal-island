@@ -51,15 +51,14 @@
   "scripts": {
     "build": "build-icons --targets=solid && tsc -p tsconfig.build.json && fix-esm-extensions dist .js .jsx",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "test": "vitest run",
+    "test": "vp test run",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
     "@animal-island/build-icons": "workspace:*",
     "@solidjs/vite-plugin": "^3.0.0",
     "@solidjs/web": "^2.0.0",
-    "typescript": "^7.0.2",
-    "vitest": "catalog:"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@animal-island/icon-core": "workspace:*"

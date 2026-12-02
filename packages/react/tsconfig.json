@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vite-plus/test/globals"]
+  },
+  "include": ["src", "test"],
+  "exclude": ["dist", "node_modules"]
+}

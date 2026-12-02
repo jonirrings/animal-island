@@ -1,0 +1,107 @@
+// ============================================
+// Animal Island Design Tokens (Less 源)
+//
+// 54 个 CSS 变量：React 版 48 个 + Vue 版独有的 6 个。
+// PORTING-PLAN §5.4 写的是「保留现有 48 个」，但实测两版并不相同：
+//   React 独有：--animal-mask-bg、--animal-text-color-muted
+//   Vue 独有：  --animal-bg-color-input、--animal-shadow-color-light、
+//               --animal-shadow-warm、--animal-shadow-soft、
+//               --animal-shadow-soft-hover、--animal-shadow-soft-strong
+// 取并集，否则 P1 合并两版样式时会丢东西。
+//
+// 唯一的取值冲突是 @border-color：React #dcd8d1、Vue #aaa69d。
+// 按「React 是母版」取 #dcd8d1；这条差异需要设计确认，已记入 P0 遗留项。
+// ============================================
+
+// ---------- Color Palette ----------
+@primary-color: #19c8b9;
+@primary-color-hover: #3dd4c6;
+@primary-color-active: #50b9ab;
+@primary-color-bg: #e6f9f6;
+
+@success-color: #6fba2c;
+@success-color-hover: #85cc45;
+@success-color-active: #5a9e1e;
+
+@warning-color: #f5c31c;
+@warning-color-hover: #f7d04a;
+@warning-color-active: #dba90e;
+
+@error-color: #e05a5a;
+@error-color-hover: #e87878;
+@error-color-active: #c94444;
+
+// ---------- Neutral ----------
+@text-color: #794f27;
+@text-color-secondary: #9f927d;
+// React 版把 muted 直接映射到 @text-color（不是独立色值），保持原样以免改视觉。
+@text-color-muted: #794f27;
+@text-color-disabled: #c4b89e;
+
+@border-color: #dcd8d1;
+@border-color-hover: #827157;
+@border-color-light: #e8e2d6;
+
+@bg-color: #f8f8f0;
+@bg-color-secondary: #f0e8d8;
+@bg-color-disabled: #f0ece2;
+@bg-color-input: #fffbe7;
+
+// ---------- Overlay ----------
+@mask-bg: rgba(0, 0, 0, 0.35);
+
+// ---------- Shadow ----------
+@shadow-color-light: rgba(61, 52, 40, 0.08);
+@shadow-warm: #bdaea0;
+@shadow-soft: #d4c9b4;
+@shadow-soft-hover: #c4b89e;
+@shadow-soft-strong: #a89878;
+
+@shadow-sm: 0 2px 4px 0 rgba(61, 52, 40, 0.06);
+@shadow-base: 0 3px 10px 0 rgba(61, 52, 40, 0.1);
+@shadow-lg: 0 8px 24px 0 rgba(61, 52, 40, 0.14);
+
+// ---------- Typography ----------
+// 字体栈取两版并集：React 的 Nunito / Noto Sans SC，加上 Vue 的 Zen Maru Gothic /
+// HarmonyOS Sans SC / MiSans 兜底。React 版原本带 !important，这里去掉 ——
+// CSS 自定义属性里带 !important 会污染所有 var() 的取值，§5.7 也不允许。
+@font-family:
+    Nunito,
+    'Noto Sans SC',
+    'Zen Maru Gothic',
+    'HarmonyOS Sans SC',
+    'MiSans',
+    -apple-system,
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    sans-serif;
+
+@font-size-sm: 12px;
+@font-size-base: 14px;
+@font-size-lg: 16px;
+@line-height-base: 1.5715;
+
+// ---------- Spacing ----------
+@spacing-xs: 4px;
+@spacing-sm: 8px;
+@spacing-md: 12px;
+@spacing-lg: 16px;
+@spacing-xl: 24px;
+
+// ---------- Border ----------
+@border-radius-sm: 16px;
+@border-radius-base: 18px;
+@border-radius-lg: 24px;
+@border-width: 2px;
+
+// ---------- Motion ----------
+@motion-duration-fast: 0.15s;
+@motion-duration-base: 0.25s;
+@motion-duration-slow: 0.35s;
+@motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// ---------- Size ----------
+@height-sm: 32px;
+@height-base: 40px;
+@height-lg: 48px;
