@@ -5,6 +5,17 @@
    源：https://github.com/lxgw/yozai-font
    ========================================================================== */
 
+/* 正文 / 界面 —— 手写感轻字重 */
+@font-face {
+  font-family: "Naive Sans";
+  src: url("/fonts/yozai-light.woff2") format("woff2"),
+       url("/fonts/yozai-light.woff") format("woff");
+  /* 300 及更轻都落到这一份（regular 是 400，比 light 远） */
+  font-weight: 100 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 正文 / 界面 —— 手写感常规字重 */
 @font-face {
   font-family: "Naive Sans";

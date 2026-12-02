@@ -127,6 +127,23 @@ naive-icons 自己页面的 715 个字符。两站文案不同，结果 `--font-
 
 正文与图标中文名走 `--font-sans`，中文由系统字体先命中，所以不受影响。
 
+### 三个字重
+
+`src/styles/fonts.css` 把三份 Yozai 子集注册到同一个 `Naive Sans` 家族：
+
+| 文件 | `font-weight` 声明 | 对应字重 |
+| --- | --- | --- |
+| `yozai-light` | `100 300` | Light（usWeightClass 300） |
+| `yozai-regular` | `400` | Regular（400） |
+| `yozai-medium` | `500 700` | Medium（500）撑起 500–700 |
+
+写 `100 300` 是为了让 `font-weight: 100 / 200 / 300` 都落到 Light：regular 是 400，
+距离比 Light 远，浏览器按「就近且更轻」会选 Light。
+
+> **注意：目前没有元素用到 300 及更轻的字重。** 样式表里最低的元素级字重是 500，
+> 所以真实页面只会下载 regular 与 medium，Light 不会被请求（不耗流量，但也没被使用）。
+> 要让某类文本用手写体轻字重，给它加 `font-weight: 300` 即可，无需改字体文件。
+
 ### 重新生成
 
 ```sh
@@ -134,9 +151,13 @@ pip install fonttools brotli          # 一次性依赖
 pnpm --filter @animal-island/website fonts
 ```
 
-脚本会扫描 `src/**/*.{astro,js,jsx,svelte}` 与 `src/data/icons.json`（936 个
-图标中文名），汇总成当前文案用到的字符（本次为 1234 个），然后裁出 4 个字体文件写回 `public/fonts/`，
-并把字符清单存到 `scripts/font-subset-chars.txt`（供 review 与 diff）。
+脚本会扫描 `src/**/*.{astro,js,jsx,ts,tsx,svelte}` 与 `src/data/icons.json`（936 个
+图标中文名），汇总成当前文案用到的字符（本次为 1254 个），然后为每个字重裁出
+`.woff2` 与 `.woff` 两份，共 6 个文件写回 `public/fonts/`，并把字符清单存到
+`scripts/font-subset-chars.txt`（供 review 与 diff）。
+
+扫描包含 `.ts` / `.tsx`：注释里的中文也会进子集（体积成本很低），换来
+「UI 文案写在组件里」时不会缺字。
 
 源字体默认从 [lxgw/yozai-font](https://github.com/lxgw/yozai-font) 的 v0.868
 release 下载到 `scripts/fonts-src/`（已 gitignore）；离线环境可用

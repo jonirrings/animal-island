@@ -39,14 +39,19 @@ CHARS_FILE = os.path.join(HERE, 'font-subset-chars.txt')
 FONT_SOURCES = {
     'Yozai-Regular.ttf': 'https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Regular.ttf',
     'Yozai-Medium.ttf': 'https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Medium.ttf',
+    'Yozai-Light.ttf': 'https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Light.ttf',
 }
 
-# 站点里会渲染文本的位置。Astro 文件含模板文本，.js 含 i18n 文案与运行时
-# 状态字符串；icons.json 提供 936 个图标中文名与分类名。
+# 站点里会渲染文本的位置。Astro 文件含模板文本，.js / .ts / .tsx 含 i18n 文案
+# 与运行时状态字符串；icons.json 提供 936 个图标中文名与分类名。
+# 注意 .ts/.tsx 一并扫描：注释里的中文也会进子集（很便宜），但换来
+# 「UI 文案写在组件里」时不会缺字。
 SCAN_PATTERNS = [
     'src/**/*.astro',
     'src/**/*.js',
     'src/**/*.jsx',
+    'src/**/*.ts',
+    'src/**/*.tsx',
     'src/**/*.svelte',
 ]
 
@@ -240,6 +245,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
 
     mapping = [
+        ('Yozai-Light.ttf', 'yozai-light'),
         ('Yozai-Regular.ttf', 'yozai-regular'),
         ('Yozai-Medium.ttf', 'yozai-medium'),
     ]
