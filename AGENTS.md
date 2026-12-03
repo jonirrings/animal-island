@@ -8,7 +8,7 @@ Animal Island 是一套手绘风格组件库，正在从「两套独立实现」
 
 - 上游母版：`../animal-island-ui`（React 4.0.1）与 `../animal-island-vue`（Vue 2.0.0）
 - 本仓：`animal-island/`，产出 `@animal-island/{react,vue,solid,svelte}` 四个包
-- 图标已完成（`packages/icons/*`）；组件库 L0 全部完成，L1 已完成 5/19，L2 未开始
+- 图标已完成（`packages/icons/*`）；组件库 L0 13/13 完成，L1 11/19，L2 1/11（Modal）
 
 完整方案见 `docs/PORTING-PLAN.md`，实施进度见 `docs/IMPLEMENTATION-LOG.md`。
 
@@ -27,7 +27,8 @@ pnpm ledger               # 生成两版 43 组件的 API 差异台账
 pnpm check:ledger         # 台账是否与两版源码一致
 
 # 组件库
-pnpm test:components      # 单测：contracts + messages + core + 四框架
+pnpm test:component <slug>  # 只跑该组件：四框架单测 + 契约 spec（新增组件时的默认做法）
+pnpm test:components      # 单测：contracts + messages + core + 四框架（全量）
 pnpm typecheck:components
 pnpm build:components     # messages/core/styles 先行，再构建四框架包
 
@@ -46,6 +47,34 @@ pnpm build:icons
 pnpm lint:vite-imports    # 配置文件必须从 vite-plus 导入
 pnpm typecheck:tests
 ```
+
+## 验证范围：只跑被影响的组件
+
+改动一个组件时，**不要**跑全量。全量的成本主要在 Playwright 矩阵
+（`pnpm test:contracts` 约 6 分钟）。单组件全链路约 20 秒。
+
+```bash
+pnpm test:component back-top          # 四框架单测 + 该组件 spec（推荐）
+pnpm test:component back-top --unit   # 只跑四框架单测
+pnpm test:component back-top --e2e    # 只跑 Playwright spec（仍跑四 project）
+```
+
+脚本按文件名找 `packages/<fw>/test/<slug>.test.*` 与 `tests/specs/<slug>.spec.ts`，
+不存在的那一侧自动跳过。若没有同名 spec（如 `form-controls.spec.ts` 同时覆盖
+checkbox / radio / switch / rate），脚本按 spec 内容里的 `c: '<slug>'` 反查归属，
+并如实提示「合并 spec，会连同其它组件一起跑」。
+
+适用场景：新增组件、修改单个组件的实现 / 样式 / 契约 props。
+
+**以下情况必须跑全量**，因为这些改动会横切所有组件：
+
+| 改了什么 | 必须跑 |
+| --- | --- |
+| `tools/contracts/**`（生成器、校验规则） | `pnpm contracts` + `pnpm test:components` + `pnpm test:contracts` |
+| `packages/core/**`（受控解析、焦点、滚动、高亮） | `pnpm test:components` + `pnpm test:contracts` |
+| `packages/messages/**`（文案表） | `pnpm test:components` |
+| `packages/styles/**`（样式包） | 无单测，需人工看受影响的组件页 |
+| 提交前 | 至少 `pnpm check:contracts` + `pnpm check:exports` |
 
 ## 仓库地图
 
