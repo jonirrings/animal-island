@@ -13,6 +13,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: 'src/index.ts',
+        'badge/index': 'src/badge/index.ts',
         'button/index': 'src/button/index.ts',
         'collapse/index': 'src/collapse/index.ts',
         'cursor/index': 'src/cursor/index.ts',

@@ -1,6 +1,36 @@
 {
   "generatedFrom": "tools/contracts/contracts",
   "components": {
+    "badge": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-badge",
+        "indicator": "animal-badge__indicator"
+      },
+      "classNames": [
+        "animal-badge",
+        "animal-badge__indicator"
+      ],
+      "state": {
+        "standalone": [
+          "data-standalone"
+        ],
+        "dot": [
+          "data-dot"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Badge 不可聚焦，自身不响应键盘",
+        "children 内部的焦点顺序不受角标影响"
+      ],
+      "structure": {
+        "root": [
+          "indicator"
+        ],
+        "order": "children 先渲染，indicator 作为最后一个子节点追加"
+      }
+    },
     "button": {
       "level": "L0",
       "parts": {
@@ -84,6 +114,24 @@
         "order": "header before panel; panel carries role=\"region\" and aria-labelledby=header id"
       }
     },
+    "cursor": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-cursor"
+      },
+      "classNames": [
+        "animal-cursor"
+      ],
+      "state": {},
+      "messages": [],
+      "keyboard": [
+        "Cursor 不改变后代的 Tab 顺序，也不自己接收焦点"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children，不插入任何额外元素"
+      }
+    },
     "modal": {
       "level": "L2",
       "parts": {
@@ -114,7 +162,6 @@
       },
       "messages": [
         "cancel",
-        "closeAria",
         "confirm"
       ],
       "keyboard": [
@@ -135,6 +182,18 @@
         ],
         "order": "mask wraps root; root > body > header > title, then content, then footer",
         "wrapper": "animal-modal__mask is the portal-level backdrop, rendered outside root"
+      }
+    },
+    "typewriter": {
+      "level": "L1",
+      "parts": {},
+      "classNames": [],
+      "state": {},
+      "messages": [],
+      "keyboard": [],
+      "structure": {
+        "root": [],
+        "order": "不产生布局盒；React/Vue/Solid 把裁剪后的 children 直接交回父级，Svelte 允许一个 display:contents 的宿主 span（无类名、无盒）"
       }
     }
   }

@@ -1,4 +1,4 @@
-import { Button, Collapse, Modal } from '@animal-island/vue';
+import { Badge, Button, Collapse, Cursor, Modal, Typewriter } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
 /**
@@ -33,6 +33,35 @@ const ButtonFixture = defineComponent({
   },
 });
 
+const badgeCount = () => {
+  const raw = params.has('count') ? (params.get('count') as string) : '5';
+  return /^-?\d+$/.test(raw) ? Number(raw) : raw;
+};
+
+const badgeOverflow = () => {
+  if (!params.has('overflowCount')) return undefined;
+  const value = Number(params.get('overflowCount'));
+  return Number.isNaN(value) ? undefined : value;
+};
+
+const BadgeFixture = defineComponent({
+  setup() {
+    return () =>
+      h(
+        Badge,
+        {
+          count: badgeCount(),
+          overflowCount: badgeOverflow(),
+          showZero: flag('showZero'),
+          dot: flag('dot'),
+          size: text('size', 'medium'),
+          color: text('color', 'app-red'),
+        },
+        flag('standalone') ? {} : { default: () => text('label', '消息') },
+      );
+  },
+});
+
 const CollapseFixture = defineComponent({
   setup() {
     return () =>
@@ -45,6 +74,40 @@ const CollapseFixture = defineComponent({
           (window as unknown as { __expanded?: boolean }).__expanded = expanded;
         },
       });
+  },
+});
+
+const CursorFixture = defineComponent({
+  setup() {
+    return () =>
+      h(
+        Cursor,
+        { type: text('type', 'default'), forceAll: !flag('scoped') },
+        { default: () => text('label', '光标区域') },
+      );
+  },
+});
+
+const TypewriterFixture = defineComponent({
+  setup() {
+    return () =>
+      h(
+        'div',
+        { class: 'animal-fixture' },
+        h(
+          Typewriter,
+          {
+            speed: Number(text('speed', '5')),
+            autoPlay: !flag('noAutoPlay'),
+            trigger: text('trigger', 'x'),
+            onDone: () => {
+              const w = window as unknown as { __done?: number };
+              w.__done = (w.__done ?? 0) + 1;
+            },
+          },
+          { default: () => text('text', '打字机') },
+        ),
+      );
   },
 });
 
@@ -81,7 +144,17 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'collapse' ? CollapseFixture : component === 'modal' ? ModalFixture : ButtonFixture;
+  component === 'cursor'
+    ? CursorFixture
+    : component === 'typewriter'
+      ? TypewriterFixture
+      : component === 'badge'
+        ? BadgeFixture
+    : component === 'collapse'
+      ? CollapseFixture
+      : component === 'modal'
+        ? ModalFixture
+        : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

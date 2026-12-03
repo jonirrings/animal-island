@@ -18,3 +18,5 @@ export {
 export { type ScrollLock, createScrollLock } from './scrollLock.js';
 
 export { nextDeterministicId, resetDeterministicIds } from './id.js';
+
+export { fitsSquare, toNumeric } from './text.js';

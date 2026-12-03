@@ -28,28 +28,47 @@ export function validateContract(spec) {
     fail(name, `level 必须是 L0 / L1 / L2，收到 ${JSON.stringify(spec.level)}`);
   }
 
-  if (!isPlainObject(spec.parts) || Object.keys(spec.parts).length === 0) {
-    fail(name, 'parts 必须是非空对象');
+  // headless：不渲染任何 DOM 的组件（Typewriter 只裁剪 children，无包裹元素）。
+  // 它没有类名契约，但仍有 props / keyboard / structure 契约，因此单独放行空的 parts。
+  if (spec.headless !== undefined && typeof spec.headless !== 'boolean') {
+    fail(name, 'headless 必须是布尔值');
   }
-  if (!('root' in spec.parts)) fail(name, 'parts 缺少 root');
+  const headless = spec.headless === true;
 
-  // 块名缺省等于组件名；Button 这类缩写块名必须显式声明，避免被组件名反向改写。
-  const block = spec.block ?? name;
-  if (typeof block !== 'string' || !NAME_PATTERN.test(block)) {
-    fail(name, `block 必须是 kebab-case 的字符串，收到 ${JSON.stringify(block)}`);
-  }
+  if (!isPlainObject(spec.parts)) fail(name, 'parts 必须是对象');
 
-  // 类名是公共 API（§5.2），形状不对会一路带进四份实现和样式包。
-  const expectedRoot = `animal-${block}`;
-  if (spec.parts.root !== expectedRoot) {
-    fail(name, `parts.root 必须是 ${expectedRoot}，收到 ${JSON.stringify(spec.parts.root)}`);
-  }
-  for (const [part, className] of Object.entries(spec.parts)) {
-    if (!PART_VALUE_PATTERN.test(className)) {
-      fail(name, `parts.${part} 的类名 ${JSON.stringify(className)} 不符合 animal-* BEM 规范`);
+  if (headless) {
+    if (Object.keys(spec.parts).length > 0) {
+      fail(name, 'headless 组件的 parts 必须为空对象');
     }
-    if (part !== 'root' && !className.startsWith(`${expectedRoot}__`)) {
-      fail(name, `parts.${part} 必须以 ${expectedRoot}__ 开头，收到 ${className}`);
+    if (
+      spec.block !== undefined &&
+      (typeof spec.block !== 'string' || !NAME_PATTERN.test(spec.block))
+    ) {
+      fail(name, `block 必须是 kebab-case 的字符串，收到 ${JSON.stringify(spec.block)}`);
+    }
+  } else {
+    if (Object.keys(spec.parts).length === 0) fail(name, 'parts 必须是非空对象');
+    if (!('root' in spec.parts)) fail(name, 'parts 缺少 root');
+
+    // 块名缺省等于组件名；Button 这类缩写块名必须显式声明，避免被组件名反向改写。
+    const block = spec.block ?? name;
+    if (typeof block !== 'string' || !NAME_PATTERN.test(block)) {
+      fail(name, `block 必须是 kebab-case 的字符串，收到 ${JSON.stringify(block)}`);
+    }
+
+    // 类名是公共 API（§5.2），形状不对会一路带进四份实现和样式包。
+    const expectedRoot = `animal-${block}`;
+    if (spec.parts.root !== expectedRoot) {
+      fail(name, `parts.root 必须是 ${expectedRoot}，收到 ${JSON.stringify(spec.parts.root)}`);
+    }
+    for (const [part, className] of Object.entries(spec.parts)) {
+      if (!PART_VALUE_PATTERN.test(className)) {
+        fail(name, `parts.${part} 的类名 ${JSON.stringify(className)} 不符合 animal-* BEM 规范`);
+      }
+      if (part !== 'root' && !className.startsWith(`${expectedRoot}__`)) {
+        fail(name, `parts.${part} 必须以 ${expectedRoot}__ 开头，收到 ${className}`);
+      }
     }
   }
 

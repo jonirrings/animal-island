@@ -10,6 +10,18 @@ describe('Typewriter', () => {
     expect(container.textContent).toBe('你好世界');
   });
 
+  it('autoPlay=false 时不触发 onDone', () => {
+    const onDone = vi.fn();
+    mount(() => (
+      <Typewriter autoPlay={false} onDone={onDone}>
+        你好
+      </Typewriter>
+    ));
+    flush();
+    // 契约 typewriter.ts：autoPlay=false 是「直接全显」，不存在播放完成。
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
   it('autoPlay=false 时保留元素结构', () => {
     const { container } = mount(() => (
       <Typewriter autoPlay={false}>

@@ -38,7 +38,8 @@ describe('Typewriter', () => {
 
     await nextTick();
     expect(wrapper.text()).toBe('文字');
-    expect(onDone).toHaveBeenCalledTimes(1);
+    // 契约 typewriter.ts：autoPlay=false 是「直接全显」，不存在播放完成。
+    expect(onDone).not.toHaveBeenCalled();
   });
 
   it('保留原有元素结构，只裁剪文本', async () => {

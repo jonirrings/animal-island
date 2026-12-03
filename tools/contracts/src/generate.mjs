@@ -115,6 +115,7 @@ export function renderWhitelist(contracts) {
 }
 
 function renderPartsTable(contract) {
+  if (Object.keys(contract.parts).length === 0) return '_无 DOM part（headless 组件）_';
   const lines = ['| part | 类名 |', '| --- | --- |'];
   for (const [part, className] of sortedEntries(contract.parts)) {
     lines.push(`| \`${part}\` | \`${className}\` |`);
@@ -169,7 +170,11 @@ export function renderDocs(contracts) {
     lines.push(`### props`, '', renderPropsTable(contract), '');
     lines.push(`### state`, '', renderStateTable(contract), '');
     lines.push(`### keyboard`, '');
-    for (const behaviour of contract.keyboard) lines.push(`- ${behaviour}`);
+    if (contract.keyboard.length === 0) {
+      lines.push('_无键盘行为（组件不接收焦点）_');
+    } else {
+      for (const behaviour of contract.keyboard) lines.push(`- ${behaviour}`);
+    }
     lines.push('');
     const messages = sortedEntries(contract.messages ?? {});
     if (messages.length > 0) {

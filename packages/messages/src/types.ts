@@ -7,13 +7,15 @@
  * 只能追加，不能重命名或改变含义。
  */
 export interface Messages {
+  badge: Record<string, never>;
   button: Record<string, never>;
   collapse: Record<string, never>;
+  cursor: Record<string, never>;
   modal: {
     cancel: string;
-    closeAria: string;
     confirm: string;
   };
+  typewriter: Record<string, never>;
 }
 
 /** 逐层可选的覆盖类型，供 LocaleProvider 与组件 messages prop 使用。 */

@@ -52,7 +52,6 @@ export const modal = defineContract({
   messages: {
     cancel: '取消',
     confirm: '确定',
-    closeAria: '关闭',
   },
 
   keyboard: [

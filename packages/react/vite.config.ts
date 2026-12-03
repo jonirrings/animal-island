@@ -16,6 +16,7 @@ export default defineConfig({
       // 而纯 re-export 的 index.ts 会被 tree-shaking 折叠掉，必须作为 entry 声明。
       entry: {
         index: 'src/index.ts',
+        'badge/index': 'src/badge/index.ts',
         'button/index': 'src/button/index.ts',
         'collapse/index': 'src/collapse/index.ts',
         'cursor/index': 'src/cursor/index.ts',

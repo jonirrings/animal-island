@@ -104,8 +104,9 @@ export function Typewriter({
   }, [total, speed, trigger, autoPlay]);
 
   useEffect(() => {
-    if (total > 0 && count >= total) onDone?.();
-  }, [count, total, onDone]);
+    // autoPlay=false 是「直接全显」，没有播放完成这回事（契约 typewriter.ts）。
+    if (autoPlay && total > 0 && count >= total) onDone?.();
+  }, [autoPlay, count, total, onDone]);
 
   const state: RenderState = { remaining: count, stopped: false };
   return <>{renderTruncated(children, state)}</>;

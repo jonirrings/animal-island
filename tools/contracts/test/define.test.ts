@@ -37,6 +37,35 @@ describe('validateContract', () => {
     );
   });
 
+  it('headless 组件允许空的 parts', () => {
+    const spec = validSpec({
+      name: 'typewriter',
+      level: 'L1',
+      headless: true,
+      parts: {},
+      structure: { root: [] },
+    });
+    expect(validateContract(spec).headless).toBe(true);
+  });
+
+  it('headless 组件的 parts 必须为空', () => {
+    expect(() =>
+      validateContract(
+        validSpec({ headless: true, parts: { root: 'animal-badge' } }),
+      ),
+    ).toThrow(/headless 组件的 parts 必须为空对象/);
+  });
+
+  it('headless 必须是布尔值', () => {
+    expect(() => validateContract(validSpec({ headless: 'yes' }))).toThrow(
+      /headless 必须是布尔值/,
+    );
+  });
+
+  it('非 headless 组件仍拒绝空的 parts', () => {
+    expect(() => validateContract(validSpec({ parts: {} }))).toThrow(/parts 必须是非空对象/);
+  });
+
   it('parts.root 必须等于 animal-<block>', () => {
     expect(() =>
       validateContract(validSpec({ parts: { root: 'animal-badge-x' } })),

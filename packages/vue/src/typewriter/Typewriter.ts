@@ -183,7 +183,8 @@ export default defineComponent({
     watch(
       count,
       (value) => {
-        if (total > 0 && value >= total) emit('done');
+        // autoPlay=false 是「直接全显」，没有播放完成这回事（契约 typewriter.ts）。
+        if (props.autoPlay && total > 0 && value >= total) emit('done');
       },
       { flush: 'post' },
     );

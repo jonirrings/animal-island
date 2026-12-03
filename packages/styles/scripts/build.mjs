@@ -30,7 +30,7 @@ const lessOutDir = join(packageRoot, 'less');
 const LAYER_ORDER =
   '@layer animal.reset, animal.tokens, animal.base, animal.components, animal.overrides;\n\n';
 
-const COMPONENTS = ['button', 'collapse', 'modal', 'cursor'];
+const COMPONENTS = ['badge', 'button', 'collapse', 'modal', 'cursor'];
 
 const entries = [
   ['tokens.css', 'tokens.less'],

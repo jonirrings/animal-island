@@ -1,4 +1,5 @@
 export { Button, type ButtonHTMLType, type ButtonProps, type ButtonSize, type ButtonType } from './button/index.js';
+export { Badge, type BadgeColor, type BadgeProps, type BadgeSize, type BadgeSlots } from './badge/index.js';
 export { Collapse, type CollapseEmits, type CollapseProps } from './collapse/index.js';
 export { Cursor, type CursorProps, type CursorType } from './cursor/index.js';
 export {

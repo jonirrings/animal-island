@@ -1,4 +1,4 @@
-import { Button, Collapse, Modal } from '@animal-island/react';
+import { Badge, Button, Collapse, Cursor, Modal, Typewriter } from '@animal-island/react';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -34,6 +34,24 @@ function ButtonFixture() {
   );
 }
 
+function BadgeFixture() {
+  const raw = params.has('count') ? (params.get('count') as string) : '5';
+  const count = /^-?\d+$/.test(raw) ? Number(raw) : raw;
+  const overflow = params.has('overflowCount') ? Number(params.get('overflowCount')) : undefined;
+  return (
+    <Badge
+      count={count}
+      overflowCount={Number.isNaN(overflow as number) ? undefined : overflow}
+      showZero={flag('showZero')}
+      dot={flag('dot')}
+      size={text('size', 'medium') as 'medium'}
+      color={text('color', 'app-red') as 'app-red'}
+    >
+      {flag('standalone') ? undefined : text('label', '消息')}
+    </Badge>
+  );
+}
+
 function CollapseFixture() {
   return (
     <Collapse
@@ -45,6 +63,32 @@ function CollapseFixture() {
         (window as unknown as { __expanded?: boolean }).__expanded = expanded;
       }}
     />
+  );
+}
+
+function CursorFixture() {
+  return (
+    <Cursor type={text('type', 'default') as 'default'} forceAll={!flag('scoped')}>
+      {text('label', '光标区域')}
+    </Cursor>
+  );
+}
+
+function TypewriterFixture() {
+  return (
+    <div className="animal-fixture">
+      <Typewriter
+        speed={Number(text('speed', '5'))}
+        autoPlay={!flag('noAutoPlay')}
+        trigger={text('trigger', 'x')}
+        onDone={() => {
+          const w = window as unknown as { __done?: number };
+          w.__done = (w.__done ?? 0) + 1;
+        }}
+      >
+        {text('text', '打字机')}
+      </Typewriter>
+    </div>
   );
 }
 
@@ -70,6 +114,9 @@ function ModalFixture() {
 }
 
 function App() {
+  if (component === 'badge') return <BadgeFixture />;
+  if (component === 'cursor') return <CursorFixture />;
+  if (component === 'typewriter') return <TypewriterFixture />;
   if (component === 'collapse') return <CollapseFixture />;
   if (component === 'modal') return <ModalFixture />;
   return <ButtonFixture />;

@@ -6,11 +6,13 @@ import type { Messages } from './types.js';
 
 /** 默认中文文案。组件包在构建期内联它，使用方无需单独安装（§6.6）。 */
 export const zhCN = {
+  badge: {},
   button: {},
   collapse: {},
+  cursor: {},
   modal: {
     cancel: '取消',
-    closeAria: '关闭',
     confirm: '确定',
   },
+  typewriter: {},
 } as const satisfies Messages;

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import { fitsSquare, toNumeric } from '../src/text.js';
+
+describe('toNumeric', () => {
+  it('数字原样返回', () => {
+    expect(toNumeric(0)).toBe(0);
+    expect(toNumeric(100)).toBe(100);
+  });
+
+  it('纯数字字符串转成数字', () => {
+    expect(toNumeric('12')).toBe(12);
+    expect(toNumeric(' 7 ')).toBe(7);
+  });
+
+  it('空内容与非数字字符串返回 null', () => {
+    expect(toNumeric('')).toBeNull();
+    expect(toNumeric('   ')).toBeNull();
+    expect(toNumeric('99+')).toBeNull();
+    expect(toNumeric('热更')).toBeNull();
+  });
+
+  it('非字符串 / 数字的节点返回 null', () => {
+    expect(toNumeric(null)).toBeNull();
+    expect(toNumeric(undefined)).toBeNull();
+    expect(toNumeric({})).toBeNull();
+  });
+});
+
+describe('fitsSquare', () => {
+  it('1–2 位半角内容放得下', () => {
+    expect(fitsSquare('1')).toBe(true);
+    expect(fitsSquare('99')).toBe(true);
+    expect(fitsSquare(7)).toBe(true);
+  });
+
+  it('3 位以上回退为胶囊', () => {
+    expect(fitsSquare('100')).toBe(false);
+    expect(fitsSquare('99+')).toBe(false);
+    expect(fitsSquare(1000)).toBe(false);
+  });
+
+  it('两格全角字放不下', () => {
+    expect(fitsSquare('热更')).toBe(false);
+    expect(fitsSquare('壹贰')).toBe(false);
+  });
+
+  it('单个全角字仍然放得下', () => {
+    expect(fitsSquare('热')).toBe(true);
+  });
+
+  it('空内容与节点内容放不下', () => {
+    expect(fitsSquare('')).toBe(false);
+    expect(fitsSquare('   ')).toBe(false);
+    expect(fitsSquare(null)).toBe(false);
+    expect(fitsSquare({})).toBe(false);
+  });
+
+  it('maxLength 可调', () => {
+    expect(fitsSquare('100', 3)).toBe(true);
+  });
+});

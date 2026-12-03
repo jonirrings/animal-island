@@ -47,9 +47,9 @@
       for (const entry of entries) entry.node.nodeValue = entry.original;
     };
 
+    // autoPlay=false 是「直接全显」，没有播放完成这回事（契约 typewriter.ts）。
     if (!playing) {
       restore();
-      if (total > 0) onDone?.();
       return;
     }
 

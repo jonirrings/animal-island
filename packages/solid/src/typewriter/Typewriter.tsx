@@ -124,7 +124,8 @@ export function Typewriter(props: TypewriterProps): JSX.Element {
   );
 
   createEffect(
-    () => total() > 0 && count() >= total(),
+    // autoPlay=false 是「直接全显」，没有播放完成这回事（契约 typewriter.ts）。
+    () => props.autoPlay !== false && total() > 0 && count() >= total(),
     (done) => {
       if (done) props.onDone?.();
     },
