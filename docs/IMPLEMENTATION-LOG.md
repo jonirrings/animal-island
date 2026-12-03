@@ -1330,3 +1330,68 @@ build-docs-data --check → 同步
 - 禁用 JS 时服务端全文仍在（`六种类型、三种尺寸…`）；
 - 26 个组件页的四块页签、Props 表、预览区样式未回归；guide 页与 Title 页布局未回归；
 - 390 / 768 / 1400 无横向溢出。
+
+## Cursor 示例的雨滴光标不生效（2026-12-03）
+
+### 现象
+
+「type=raindrop」那条示例移上去还是浏览器默认箭头。
+
+### 原因：示例写错，组件本身没问题
+
+先核对了实现：样式包与 npm 上游 `src/components/Cursor/cursor.css` 逐字一致，
+raindrop 的 `--animal-cursor-img`、`--animal-cursor-hotspot: 16 6` 也都正确注入。
+问题出在示例的写法：
+
+```tsx
+<Cursor type="raindrop" forceAll={false}>   {/* ← scoped 模式 */}
+  <div style={{ padding: '16px 20px', background: '#fffdf7', borderRadius: 12 }}>
+    蓝色雨滴光标
+  </div>
+</Cursor>
+```
+
+`forceAll={false}` 走 scoped 模式，而 scoped 的语义是「**只有容器自身**用自定义
+光标，所有后代一律 `cursor: auto`」（`.animal-cursor--scoped *`）。示例又在里面垫了
+一个**铺满容器**的 div，于是鼠标永远落在这个 div 上，读到的是 `auto`。
+容器自身那 1042 × 57 的区域与内层 div 完全重合，等于永远碰不到。
+
+实测证据（改前）：
+
+```
+容器 selfCursor = url("data:image/svg+xml,…74ccff…")   ← 雨滴在容器上
+内层 div cursor  = auto
+容器 box = 1042×57   内层 div box = 1042×57             ← 完全重合
+```
+
+上游 demo 用的是 `<Cursor type="raindrop">`（`forceAll` 默认 `true`），后代才会
+继承雨滴。我们的示例多写了 `forceAll={false}`，这是差异来源。
+
+### 处理
+
+四份示例统一：把内边距、底色、虚线框挂在 `Cursor` 自身，文字直接作为子节点，
+不再套铺满的 div。这样悬停面就是容器本身：
+
+- 默认与 raindrop 用 `forceAll` 默认值（true），整块区域按对应图样；
+- scoped 那条保留 `forceAll={false}`，容器自身是箭头、里面的 `<a>` 仍是 `pointer`
+  —— 这才是 scoped 该演示的行为（改前它同样因为内层 div 而只显示默认箭头，
+  标签却写着「会变成手绘箭头」，是同一处错误的两种表现）。
+
+标题也跟着改准：第二条从「forceAll=false（交互元素保留 pointer）」改为
+「容器自身用箭头，交互元素保留语义」。
+
+悬停面的底色从 `#fffdf7` 换成 `#faf8f3` 并加 `1px dashed #d8ccb4`：前者与卡片底色
+相同，去掉内层 div 后整块区域会看不见边界。
+
+### 验证
+
+四框架逐项，用 `elementFromPoint` 取真实命中元素再读 `cursor`：
+
+- 默认示例与 scoped 示例：命中元素是容器本身，`cursor` 含箭头图 `fff7e6`；
+- raindrop 示例：命中元素是容器本身，`cursor` 含雨滴图 `74ccff`，热点 `16 6`；
+- scoped 内的 `<a>` 计算值为 `pointer`；
+- 三块区域内均无内层 div 遮挡；
+- 四框架无运行时报错。
+
+26 个组件页的四块页签与 Props 表未回归；cursor 页在 390 / 768 / 1400 无横向溢出；
+`astro check` 0 errors、Solid tsc 通过、`astro build` 112 页。
