@@ -17,6 +17,7 @@
     Divider,
     Footer,
     Input,
+    Modal,
     NoData,
     Progress,
     Scrollbar,
@@ -32,6 +33,18 @@
   import { SearchIcon, StarIcon } from '@animal-island/svelte-icons';
 
   let { slug }: { slug: string } = $props();
+
+  let modalOpen = $state<'base' | 'game' | 'footer' | 'notype' | 'mask' | null>(null);
+  let progressPercent = $state(40);
+  let skeletonLoading = $state(true);
+  let tabKey = $state('overview');
+  let noDataQuery = $state('星星');
+  const noDataIslands = (query: string) =>
+    ['薄荷岛', '蜜桃岛', '珊瑚岛'].filter((name) => name.includes(query));
+
+  const closeModal = () => {
+    modalOpen = null;
+  };
 
   const chipStyle = 'display:inline-block;padding:8px 14px;background:#f5f0e6;border-radius:10px';
   const stack = 'display:grid;gap:10px;width:100%';
@@ -55,6 +68,13 @@
 
 {#snippet retryBtn()}<Button size="small">重试</Button>{/snippet}
 
+{#snippet clearSearchBtn()}<Button size="small" onclick={() => (noDataQuery = '')}>清除搜索</Button>{/snippet}
+
+{#snippet modalFooter()}
+  <Button onclick={closeModal}>再想想</Button>
+  <Button type="primary" danger onclick={closeModal}>确认搬家</Button>
+{/snippet}
+
 {#if slug === 'title'}
   <p class="docs-demo__label">variant 三种形态</p>
   <div class="docs-preview__row">
@@ -74,6 +94,11 @@
     <Title color="app-teal" size="small">Teal</Title>
     <Title color="app-yellow" size="small">Yellow</Title>
     <Title color="purple" size="small">Purple</Title>
+  </div>
+  <p class="docs-demo__label">英文 / 长文案</p>
+  <div style="display:grid;gap:10px">
+    <Title size="middle">Island Adventures</Title>
+    <Title variant="layer" size="small">A Long English Title Wraps</Title>
   </div>
 {:else if slug === 'button'}
   <p class="docs-demo__label">type 类型</p>
@@ -105,6 +130,14 @@
   <p class="docs-demo__label">block 块级</p>
   <div style="max-width:320px">
     <Button type="primary" block>Block</Button>
+  </div>
+  <p class="docs-demo__label">danger 组合</p>
+  <div class="docs-preview__row">
+    <Button type="primary" danger>Primary Danger</Button>
+    <Button danger>Default Danger</Button>
+    <Button type="dashed" danger>Dashed Danger</Button>
+    <Button type="text" danger>Text Danger</Button>
+    <Button type="link" danger>Link Danger</Button>
   </div>
 {:else if slug === 'divider'}
   <p class="docs-demo__label">六种装饰</p>
@@ -141,6 +174,13 @@
     <Tag color="app-yellow" variant="solid">Yellow</Tag>
     <Tag color="purple" variant="outlined">Purple</Tag>
   </div>
+  <p class="docs-demo__label">color × variant（soft / dashed）</p>
+  <div class="docs-preview__row">
+    <Tag color="app-pink">Soft Pink</Tag>
+    <Tag color="app-teal">Soft Teal</Tag>
+    <Tag color="purple" variant="dashed">Dashed Purple</Tag>
+    <Tag color="app-yellow" variant="dashed">Dashed Yellow</Tag>
+  </div>
   <p class="docs-demo__label">closable / 可点击 / disabled</p>
   <div class="docs-preview__row">
     <Tag closable>可关闭</Tag>
@@ -160,6 +200,31 @@
   <Scrollbar direction="horizontal" width="240px" height="70px" showTrack>
     <div style="width:720px;padding:12px;font-size:13px;white-space:nowrap">
       横向滚动的内容，总宽度远超容器，所以会出现横向滑块。
+    </div>
+  </Scrollbar>
+  <p class="docs-demo__label">与原生滚动条对比</p>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:520px">
+    <div
+      style="height:90px;overflow:auto;scrollbar-width:thin;padding:8px;font-size:13px;background:#fffdf7;border-radius:10px"
+    >
+      {#each Array.from({ length: 6 }, (_, i) => i) as i (i)}
+        <div>原生第 {i + 1} 行</div>
+      {/each}
+    </div>
+    <Scrollbar height="90px" showTrack>
+      <div style="padding:8px;font-size:13px">
+        {#each Array.from({ length: 6 }, (_, i) => i) as i (i)}
+          <div>组件第 {i + 1} 行</div>
+        {/each}
+      </div>
+    </Scrollbar>
+  </div>
+  <p class="docs-demo__label">showTrack + thumbColor（跟随主题变量）</p>
+  <Scrollbar height="80px" width="240px" showTrack thumbColor="var(--animal-primary-color, #19c8b9)">
+    <div style="padding:12px;font-size:13px">
+      {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
+        <div>第 {i + 1} 行</div>
+      {/each}
     </div>
   </Scrollbar>
   <p class="docs-demo__label">thumbSize=0（隐藏滚动条，仍可滚动）</p>
@@ -218,7 +283,17 @@
   <div style="max-width:320px">
     <Input placeholder="带底部投影" shadow />
   </div>
+  <p class="docs-demo__label">disabled 禁用</p>
+  <div style="max-width:320px">
+    <Input defaultValue="不可编辑" disabled />
+  </div>
 {:else if slug === 'progress'}
+  <p class="docs-demo__label">受控 percent</p>
+  <div class="docs-preview__row">
+    <Button size="small" onclick={() => (progressPercent = Math.max(0, progressPercent - 10))}>-10</Button>
+    <Button size="small" onclick={() => (progressPercent = Math.min(100, progressPercent + 10))}>+10</Button>
+  </div>
+  <Progress percent={progressPercent} />
   <p class="docs-demo__label">size 尺寸</p>
   <div style={stack}>
     <Progress percent={40} size="small" />
@@ -240,6 +315,16 @@
     <Progress percent={100} />
     <Progress percent={45} color="#889df0" />
   </div>
+  <p class="docs-demo__label">duration=0 关闭动画 / showInfo=false 只渲染条</p>
+  <div style={stack}>
+    <Progress percent={65} duration={0} />
+    <Progress percent={65} showInfo={false} />
+  </div>
+  <p class="docs-demo__label">infoFormat 自定义文案</p>
+  <div style={stack}>
+    <Progress percent={60} infoFormat={(percent) => `${percent / 10} / 10 任务`} />
+    <Progress percent={72} infoFormat={(percent) => `经验 ${percent}/100`} />
+  </div>
 {:else if slug === 'skeleton'}
   <p class="docs-demo__label">text / circle / rect</p>
   <div class="docs-preview__row">
@@ -259,6 +344,15 @@
   </div>
   <p class="docs-demo__label">active=false 关闭流光</p>
   <Skeleton width="200px" active={false} />
+  <p class="docs-demo__label">loading 切换（false 时渲染 children）</p>
+  <Button size="small" onclick={() => (skeletonLoading = !skeletonLoading)}>
+    {skeletonLoading ? '模拟加载完成' : '重新加载'}
+  </Button>
+  <div style="margin-top:12px;width:100%;max-width:320px">
+    <Skeleton loading={skeletonLoading}>
+      <p style="margin:0">内容已经加载完成，骨架屏切换为真实内容。</p>
+    </Skeleton>
+  </div>
 {:else if slug === 'no-data'}
   <p class="docs-demo__label">default / search / simple</p>
   <div style={stack}>
@@ -270,6 +364,32 @@
   <NoData title="暂无数据" description="试试换个关键词，或稍后再来。" extra={retryBtn} />
   <p class="docs-demo__label">bordered 边框</p>
   <NoData bordered title="带虚线边框" />
+  <p class="docs-demo__label">size 三档</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
+    <NoData size="small" bordered title="小尺寸" />
+    <NoData size="medium" bordered title="标准尺寸" />
+    <NoData size="large" bordered title="大尺寸" />
+  </div>
+  <p class="docs-demo__label">icon=null（仅文字）</p>
+  <NoData icon={null} title="仅文字提示" description="图标、标题、说明与操作区都可以单独配置。" />
+  <p class="docs-demo__label">搜索无结果 + extra 中的恢复动作</p>
+  <div style="width:100%;max-width:360px">
+    <Input placeholder="搜索岛屿名称" bind:value={noDataQuery} />
+  </div>
+  {#if noDataIslands(noDataQuery).length > 0}
+    <ul aria-label="岛屿搜索结果" style="font-size:14px;line-height:1.9">
+      {#each noDataIslands(noDataQuery) as name (name)}
+        <li>{name}</li>
+      {/each}
+    </ul>
+  {:else}
+    <NoData
+      variant="search"
+      title={`没有找到“${noDataQuery}”`}
+      description="试试其他名称，或清除条件查看全部岛屿。"
+      extra={clearSearchBtn}
+    />
+  {/if}
 {:else if slug === 'card'}
   <p class="docs-demo__label">type 形态</p>
   <div style={stack}>
@@ -313,6 +433,28 @@
       { key: 'api', label: 'API', children: tabApi },
     ]}
   />
+  <p class="docs-demo__label">受控 activeKey + onChange</p>
+  <Tabs
+    ariaLabel="受控标签页"
+    activeKey={tabKey}
+    onChange={(key) => (tabKey = key)}
+    items={[
+      { key: 'overview', label: '概览', children: tabOverview },
+      { key: 'usage', label: '用法', children: tabUsage },
+      { key: 'api', label: 'API', children: tabApi },
+    ]}
+  />
+  <p class="docs-preview__note">当前激活：{tabKey}</p>
+  <p class="docs-demo__label">defaultActiveKey 非受控初值</p>
+  <Tabs
+    ariaLabel="默认激活用法"
+    defaultActiveKey="usage"
+    items={[
+      { key: 'overview', label: '概览', children: tabOverview },
+      { key: 'usage', label: '用法', children: tabUsage },
+      { key: 'api', label: 'API', children: tabApi },
+    ]}
+  />
 {:else if slug === 'avatar'}
   <p class="docs-demo__label">文字头像（size / shape）</p>
   <div class="docs-preview__row">
@@ -333,11 +475,18 @@
   </div>
   <p class="docs-demo__label">icon 头像</p>
   <Avatar icon={avatarIcon} />
+  <p class="docs-demo__label">加载失败回退（依次尝试 icon → 文字）</p>
+  <div class="docs-preview__row">
+    <Avatar src="/broken-avatar.png" icon={avatarIcon} />
+    <Avatar src="/broken-avatar.png">岛</Avatar>
+  </div>
 {:else if slug === 'avatar-group'}
   <p class="docs-demo__label">maxCount=3 折叠为 +N</p>
   <AvatarGroup maxCount={3} items={[memberA, memberB, memberC, memberD, memberE]} />
   <p class="docs-demo__label">组级 size 下发给未指定尺寸的子项</p>
   <AvatarGroup size="small" items={[memberA, memberB, memberC]} />
+  <p class="docs-demo__label">组级 shape / gap 透传</p>
+  <AvatarGroup size="small" shape="square" gap={12} items={[memberA, memberB, memberC]} />
 {:else if slug === 'badge'}
   <p class="docs-demo__label">count 数字</p>
   <div class="docs-preview__row">
@@ -355,12 +504,23 @@
     <Badge count={3} color="app-teal"><span style={chipStyle}>teal</span></Badge>
     <Badge count={3} color="purple"><span style={chipStyle}>purple</span></Badge>
   </div>
+  <p class="docs-demo__label">count=0 默认隐藏 / showZero 强制显示</p>
+  <div class="docs-preview__row">
+    <Badge count={0}><span style={chipStyle}>默认隐藏</span></Badge>
+    <Badge count={0} showZero><span style={chipStyle}>showZero</span></Badge>
+  </div>
   <p class="docs-demo__label">独立使用</p>
   <div class="docs-preview__row">
     <Badge count={8} />
     <Badge count={0} showZero />
   </div>
 {:else if slug === 'cursor'}
+  <p class="docs-demo__label">默认 forceAll（容器内所有元素都用手绘箭头）</p>
+  <Cursor>
+    <div style="padding:16px 20px;background:#fffdf7;border-radius:12px">
+      鼠标移入后整块区域都是手绘箭头。
+    </div>
+  </Cursor>
   <p class="docs-demo__label">forceAll=false（交互元素保留 pointer）</p>
   <Cursor forceAll={false}>
     <div style="padding:16px 20px;background:#fffdf7;border-radius:12px">
@@ -371,6 +531,59 @@
   <Cursor type="raindrop" forceAll={false}>
     <div style="padding:16px 20px;background:#fffdf7;border-radius:12px">蓝色雨滴光标</div>
   </Cursor>
+{:else if slug === 'modal'}
+  <p class="docs-demo__label">基础弹窗（variant=default，默认 footer）</p>
+  <div class="docs-preview__row">
+    <Button type="primary" onclick={() => (modalOpen = 'base')}>基础弹窗</Button>
+    <Button onclick={() => (modalOpen = 'game')}>异形弹窗</Button>
+  </div>
+  <p class="docs-demo__label">自定义 footer / 关闭打字机 / 自定义遮罩</p>
+  <div class="docs-preview__row">
+    <Button onclick={() => (modalOpen = 'footer')}>自定义 footer</Button>
+    <Button onclick={() => (modalOpen = 'notype')}>关闭打字机</Button>
+    <Button onclick={() => (modalOpen = 'mask')}>浅色遮罩</Button>
+  </div>
+  <Modal
+    open={modalOpen === 'base'}
+    variant="default"
+    title="博物馆捐赠"
+    onClose={closeModal}
+    onOk={closeModal}
+  >
+    是否愿意将这条鱼捐赠给博物馆呢？海獭馆长会好好照顾它的。
+  </Modal>
+  <Modal open={modalOpen === 'game'} variant="game" onClose={closeModal} onOk={closeModal}>
+    钓到石头了！竟然连这种都能钓起来……
+  </Modal>
+  <Modal
+    open={modalOpen === 'footer'}
+    variant="default"
+    title="确认操作"
+    footer={modalFooter}
+    onClose={closeModal}
+  >
+    确定要让这位居民搬走吗？这个操作不可撤销。
+  </Modal>
+  <Modal
+    open={modalOpen === 'notype'}
+    variant="default"
+    title="天气预报"
+    typewriter={false}
+    onClose={closeModal}
+    onOk={closeModal}
+  >
+    明天天气晴朗，气温 20-28°C，适合外出活动！
+  </Modal>
+  <Modal
+    open={modalOpen === 'mask'}
+    variant="default"
+    title="浅色遮罩"
+    maskStyle="background: rgba(0, 0, 0, 0.08)"
+    onClose={closeModal}
+    onOk={closeModal}
+  >
+    这是一个浅色遮罩的弹窗，遮罩几乎透明。
+  </Modal>
 {:else if slug === 'typewriter'}
   <p class="docs-demo__label">基础用法（逐字显示，无包裹元素）</p>
   <div style="font-size:16px;line-height:1.8">

@@ -17,6 +17,7 @@ import {
   Divider,
   Footer,
   Input,
+  Modal,
   NoData,
   Progress,
   Scrollbar,
@@ -30,7 +31,7 @@ import {
   Typewriter,
 } from '@animal-island/react';
 import { SearchIcon, StarIcon } from '@animal-island/react-icons';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 export interface DocsExampleProps {
   slug: string;
@@ -78,6 +79,14 @@ export default function DocsExample({ slug }: DocsExampleProps) {
               <Title color="purple" size="small">Purple</Title>
             </>,
           )}
+          {label('英文 / 长文案')}
+          {box(
+            { display: 'grid', gap: 10 },
+            <>
+              <Title size="middle">Island Adventures</Title>
+              <Title variant="layer" size="small">A Long English Title Wraps</Title>
+            </>,
+          )}
         </>
       );
 
@@ -120,6 +129,16 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           )}
           {label('block 块级')}
           {box({ maxWidth: 320 }, <Button type="primary" block>Block</Button>)}
+          {label('danger 组合')}
+          {row(
+            <>
+              <Button type="primary" danger>Primary Danger</Button>
+              <Button danger>Default Danger</Button>
+              <Button type="dashed" danger>Dashed Danger</Button>
+              <Button type="text" danger>Text Danger</Button>
+              <Button type="link" danger>Link Danger</Button>
+            </>,
+          )}
         </>
       );
 
@@ -175,6 +194,15 @@ export default function DocsExample({ slug }: DocsExampleProps) {
               <Tag color="purple" variant="outlined">Purple</Tag>
             </>,
           )}
+          {label('color × variant（soft / dashed）')}
+          {row(
+            <>
+              <Tag color="app-pink">Soft Pink</Tag>
+              <Tag color="app-teal">Soft Teal</Tag>
+              <Tag color="purple" variant="dashed">Dashed Purple</Tag>
+              <Tag color="app-yellow" variant="dashed">Dashed Yellow</Tag>
+            </>,
+          )}
           {label('closable / 可点击 / disabled')}
           {row(
             <>
@@ -201,6 +229,37 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           <Scrollbar direction="horizontal" width="240px" height="70px" showTrack>
             <div style={{ width: 720, padding: 12, fontSize: 13, whiteSpace: 'nowrap' }}>
               横向滚动的内容，总宽度远超容器，所以会出现横向滑块。
+            </div>
+          </Scrollbar>
+          {label('与原生滚动条对比')}
+          {box(
+            { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, width: '100%', maxWidth: 520 },
+            <>
+              <div style={{ height: 90, overflow: 'auto', scrollbarWidth: 'thin', padding: 8, fontSize: 13, background: '#fffdf7', borderRadius: 10 }}>
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index}>原生第 {index + 1} 行</div>
+                ))}
+              </div>
+              <Scrollbar height="90px" showTrack>
+                <div style={{ padding: 8, fontSize: 13 }}>
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <div key={index}>组件第 {index + 1} 行</div>
+                  ))}
+                </div>
+              </Scrollbar>
+            </>,
+          )}
+          {label('showTrack + thumbColor（跟随主题变量）')}
+          <Scrollbar
+            height="80px"
+            width="240px"
+            showTrack
+            thumbColor="var(--animal-primary-color, #19c8b9)"
+          >
+            <div style={{ padding: 12, fontSize: 13 }}>
+              {Array.from({ length: 8 }, (_, index) => (
+                <div key={index}>第 {index + 1} 行</div>
+              ))}
             </div>
           </Scrollbar>
           {label('thumbSize=0（隐藏滚动条，仍可滚动）')}
@@ -290,12 +349,15 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           )}
           {label('shadow 投影')}
           <Input placeholder="带底部投影" shadow style={{ maxWidth: 320 }} />
+          {label('disabled 禁用')}
+          <Input defaultValue="不可编辑" disabled style={{ maxWidth: 320 }} />
         </>
       );
 
     case 'progress':
       return (
         <>
+          <ControlledProgress />
           {label('size 尺寸')}
           {box(
             { display: 'grid', gap: 10, width: '100%' },
@@ -326,6 +388,22 @@ export default function DocsExample({ slug }: DocsExampleProps) {
               <Progress percent={45} color="#889df0" />
             </>,
           )}
+          {label('duration=0 关闭动画 / showInfo=false 只渲染条')}
+          {box(
+            { display: 'grid', gap: 10, width: '100%' },
+            <>
+              <Progress percent={65} duration={0} />
+              <Progress percent={65} showInfo={false} />
+            </>,
+          )}
+          {label('infoFormat 自定义文案')}
+          {box(
+            { display: 'grid', gap: 10, width: '100%' },
+            <>
+              <Progress percent={60} infoFormat={(percent) => `${percent / 10} / 10 任务`} />
+              <Progress percent={72} infoFormat={(percent) => `经验 ${percent}/100`} />
+            </>,
+          )}
         </>
       );
 
@@ -352,6 +430,7 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           )}
           {label('active=false 关闭流光')}
           <Skeleton width="200px" active={false} />
+          <SkeletonLoadingDemo />
         </>
       );
 
@@ -375,6 +454,22 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           />
           {label('bordered 边框')}
           <NoData bordered title="带虚线边框" />
+          {label('size 三档')}
+          {box(
+            { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, width: '100%' },
+            <>
+              <NoData size="small" bordered title="小尺寸" />
+              <NoData size="medium" bordered title="标准尺寸" />
+              <NoData size="large" bordered title="大尺寸" />
+            </>,
+          )}
+          {label('icon=null（仅文字）')}
+          <NoData
+            icon={null}
+            title="仅文字提示"
+            description="图标、标题、说明与操作区都可以单独配置。"
+          />
+          <NoDataSearchDemo />
         </>
       );
 
@@ -424,6 +519,7 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           <Tabs items={tabs} ariaLabel="示例标签页" />
           {label('shadow=false')}
           <Tabs items={tabs} ariaLabel="无阴影" shadow={false} />
+          <ControlledTabs />
         </>
       );
 
@@ -455,6 +551,13 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           )}
           {label('icon 头像')}
           <Avatar icon={<StarIcon size={22} />} />
+          {label('加载失败回退（依次尝试 icon → 文字）')}
+          {row(
+            <>
+              <Avatar src="/broken-avatar.png" icon={<StarIcon size={22} />} />
+              <Avatar src="/broken-avatar.png">岛</Avatar>
+            </>,
+          )}
         </>
       );
 
@@ -474,6 +577,12 @@ export default function DocsExample({ slug }: DocsExampleProps) {
             <Avatar>A</Avatar>
             <Avatar>B</Avatar>
             <Avatar>C</Avatar>
+          </AvatarGroup>
+          {label('组级 shape / gap 透传')}
+          <AvatarGroup size="small" shape="square" gap={12}>
+            <Avatar>甲</Avatar>
+            <Avatar>乙</Avatar>
+            <Avatar>丙</Avatar>
           </AvatarGroup>
         </>
       );
@@ -503,6 +612,13 @@ export default function DocsExample({ slug }: DocsExampleProps) {
               <Badge count={3} color="purple"><span style={chip}>purple</span></Badge>
             </>,
           )}
+          {label('count=0 默认隐藏 / showZero 强制显示')}
+          {row(
+            <>
+              <Badge count={0}><span style={chip}>默认隐藏</span></Badge>
+              <Badge count={0} showZero><span style={chip}>showZero</span></Badge>
+            </>,
+          )}
           {label('独立使用')}
           {row(
             <>
@@ -516,6 +632,12 @@ export default function DocsExample({ slug }: DocsExampleProps) {
     case 'cursor':
       return (
         <>
+          {label('默认 forceAll（容器内所有元素都用手绘箭头）')}
+          <Cursor>
+            <div style={{ padding: '16px 20px', background: '#fffdf7', borderRadius: 12 }}>
+              鼠标移入后整块区域都是手绘箭头，包括 <a href="#docs-main">链接</a>。
+            </div>
+          </Cursor>
           {label('forceAll=false（交互元素保留 pointer）')}
           <Cursor forceAll={false}>
             <div style={{ padding: '16px 20px', background: '#fffdf7', borderRadius: 12 }}>
@@ -530,6 +652,9 @@ export default function DocsExample({ slug }: DocsExampleProps) {
           </Cursor>
         </>
       );
+
+    case 'modal':
+      return <ModalExamples />;
 
     case 'typewriter':
       return (
@@ -552,6 +677,147 @@ export default function DocsExample({ slug }: DocsExampleProps) {
     default:
       return <p className="docs-empty">该组件暂无实时预览。</p>;
   }
+}
+
+function ModalExamples() {
+  const [open, setOpen] = useState<null | 'base' | 'game' | 'footer' | 'notype' | 'mask'>(null);
+  const close = () => setOpen(null);
+  return (
+    <>
+      {label('基础弹窗（variant=default，默认 footer）')}
+      {row(
+        <>
+          <Button type="primary" onClick={() => setOpen('base')}>基础弹窗</Button>
+          <Button onClick={() => setOpen('game')}>异形弹窗</Button>
+        </>,
+      )}
+      {label('自定义 footer / 关闭打字机 / 自定义遮罩')}
+      {row(
+        <>
+          <Button onClick={() => setOpen('footer')}>自定义 footer</Button>
+          <Button onClick={() => setOpen('notype')}>关闭打字机</Button>
+          <Button onClick={() => setOpen('mask')}>浅色遮罩</Button>
+        </>,
+      )}
+      <Modal open={open === 'base'} variant="default" title="博物馆捐赠" onClose={close} onOk={close}>
+        是否愿意将这条鱼捐赠给博物馆呢？海獭馆长会好好照顾它的。
+      </Modal>
+      <Modal open={open === 'game'} variant="game" onClose={close} onOk={close}>
+        钓到石头了！竟然连这种都能钓起来……
+      </Modal>
+      <Modal
+        open={open === 'footer'}
+        variant="default"
+        title="确认操作"
+        onClose={close}
+        footer={
+          <>
+            <Button onClick={close}>再想想</Button>
+            <Button type="primary" danger onClick={close}>确认搬家</Button>
+          </>
+        }
+      >
+        确定要让这位居民搬走吗？这个操作不可撤销。
+      </Modal>
+      <Modal
+        open={open === 'notype'}
+        variant="default"
+        title="天气预报"
+        typewriter={false}
+        onClose={close}
+        onOk={close}
+      >
+        明天天气晴朗，气温 20-28°C，适合外出活动！
+      </Modal>
+      <Modal
+        open={open === 'mask'}
+        variant="default"
+        title="浅色遮罩"
+        maskStyle={{ background: 'rgba(0, 0, 0, 0.08)' }}
+        onClose={close}
+        onOk={close}
+      >
+        这是一个浅色遮罩的弹窗，遮罩几乎透明。
+      </Modal>
+    </>
+  );
+}
+
+function ControlledProgress() {
+  const [percent, setPercent] = useState(40);
+  return (
+    <>
+      {label('受控 percent')}
+      {row(
+        <>
+          <Button size="small" onClick={() => setPercent((value) => Math.max(0, value - 10))}>-10</Button>
+          <Button size="small" onClick={() => setPercent((value) => Math.min(100, value + 10))}>+10</Button>
+        </>,
+      )}
+      <Progress percent={percent} />
+    </>
+  );
+}
+
+function SkeletonLoadingDemo() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <>
+      {label('loading 切换（false 时渲染 children）')}
+      <Button size="small" onClick={() => setLoading((value) => !value)}>
+        {loading ? '模拟加载完成' : '重新加载'}
+      </Button>
+      <div style={{ marginTop: 12, width: '100%', maxWidth: 320 }}>
+        <Skeleton loading={loading}>
+          <p style={{ margin: 0 }}>内容已经加载完成，骨架屏切换为真实内容。</p>
+        </Skeleton>
+      </div>
+    </>
+  );
+}
+
+function ControlledTabs() {
+  const [activeKey, setActiveKey] = useState('overview');
+  return (
+    <>
+      {label('受控 activeKey + onChange')}
+      <Tabs items={tabs} activeKey={activeKey} onChange={setActiveKey} ariaLabel="受控标签页" />
+      <p className="docs-preview__note">当前激活：{activeKey}</p>
+      {label('defaultActiveKey 非受控初值')}
+      <Tabs items={tabs} defaultActiveKey="usage" ariaLabel="默认激活用法" />
+    </>
+  );
+}
+
+function NoDataSearchDemo() {
+  const [query, setQuery] = useState('星星');
+  const islands = ['薄荷岛', '蜜桃岛', '珊瑚岛'].filter((name) => name.includes(query));
+  return (
+    <>
+      {label('搜索无结果 + extra 中的恢复动作')}
+      <div style={{ width: '100%', maxWidth: 360 }}>
+        <Input
+          placeholder="搜索岛屿名称"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+      {islands.length > 0 ? (
+        <ul aria-label="岛屿搜索结果" style={{ fontSize: 14, lineHeight: 1.9 }}>
+          {islands.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      ) : (
+        <NoData
+          variant="search"
+          title={`没有找到“${query}”`}
+          description="试试其他名称，或清除条件查看全部岛屿。"
+          extra={<Button size="small" onClick={() => setQuery('')}>清除搜索</Button>}
+        />
+      )}
+    </>
+  );
 }
 
 const chip: React.CSSProperties = {

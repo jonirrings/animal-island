@@ -84,6 +84,7 @@ const WITH_EXAMPLE = new Set([
   'background',
   'footer',
   'input',
+  'modal',
   'progress',
   'skeleton',
   'no-data',

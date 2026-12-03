@@ -891,7 +891,7 @@
           "breaking": false
         }
       ],
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "no-data",
