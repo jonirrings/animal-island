@@ -67,6 +67,99 @@ const META = {
   typewriter: { category: 'data', title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
 };
 
+/**
+ * 每个组件的「使用示例」代码。
+ *
+ * 契约只记录 props 与 DOM，不携带用法代码；这段文案与 META 里的 title / desc
+ * 同属站点展示信息。克制在「最短可运行」的范围：只演示核心 props，
+ * 完整形态由上方实时预览负责。
+ *
+ * 刻意不写 import 语句：页面四框架共用同一份代码，写死某一个包名会误导另外三个。
+ */
+const USAGE = {
+  avatar: `<Avatar>岛</Avatar>
+<Avatar src="/photo.png" alt="岛屿风景" />
+<Avatar size={64} shape="square">64</Avatar>`,
+  'avatar-group': `<AvatarGroup maxCount={3} size="small">
+  <Avatar>A</Avatar>
+  <Avatar>B</Avatar>
+  <Avatar>C</Avatar>
+  <Avatar>D</Avatar>
+</AvatarGroup>`,
+  background: `<Background type="sprinkles" style={{ padding: 24 }}>
+  内容渲染在图案之上
+</Background>`,
+  badge: `<Badge count={5}>
+  <span>消息</span>
+</Badge>
+<Badge dot color="app-teal">
+  <span>通知</span>
+</Badge>
+<Badge count={100} overflowCount={99} />`,
+  button: `<Button type="primary">Primary</Button>
+<Button type="dashed">Dashed</Button>
+<Button type="primary" danger loading>
+  删除
+</Button>`,
+  card: `<Card color="app-teal">纯色卡片</Card>
+<Card pattern="app-pink" hoverable>
+  带花纹、可悬停
+</Card>`,
+  collapse: `<Collapse question="什么是 Animal Island？" answer="一套手绘风格的四框架组件库。" />
+<Collapse question="默认展开" answer="这条默认是展开的。" defaultExpanded />`,
+  cursor: `<Cursor type="raindrop">
+  <div>这片区域的指针会变成雨滴</div>
+</Cursor>`,
+  divider: `<Divider />
+<Divider type="wave-yellow" />
+<Divider icon={<StarIcon />} iconGap={16} />`,
+  footer: `<Footer />
+<Footer text="保留所有权利。" year={2024} />`,
+  input: `<Input placeholder="搜索" allowClear />
+<Input prefix={<SearchIcon />} status="error" />
+<Input size="large" shadow />`,
+  modal: `<Modal open={open} title="确认操作" onClose={close} onOk={close}>
+  确定要让这位居民搬走吗？
+</Modal>`,
+  'no-data': `<NoData />
+<NoData
+  variant="search"
+  description="试试其他关键词。"
+  extra={<Button>清除搜索</Button>}
+/>`,
+  progress: `<Progress percent={40} />
+<Progress percent={70} variant="starry-camp" />
+<Progress percent={60} infoFormat={(p) => \`\${p / 10} / 10\`} />`,
+  scrollbar: `<Scrollbar height={220} showTrack>
+  {items.map((item) => (
+    <div key={item}>{item}</div>
+  ))}
+</Scrollbar>`,
+  skeleton: `<Skeleton width="200px" />
+<Skeleton variant="paragraph" rows={4} />
+<SkeletonAvatar />`,
+  tabs: `<Tabs
+  ariaLabel="示例标签页"
+  items={[
+    { key: 'overview', label: '概览', children: '概览内容' },
+    { key: 'usage', label: '用法', children: '用法内容' },
+  ]}
+/>`,
+  tag: `<Tag>Soft</Tag>
+<Tag variant="solid" color="app-pink">Pink</Tag>
+<Tag closable onClose={remove}>可关闭</Tag>`,
+  title: `<Title>飘带标题</Title>
+<Title variant="layer" color="app-yellow">双层纸</Title>
+<Title variant="tab" size="large">折角便签</Title>`,
+  typewriter: `<Typewriter speed={60}>这段文字会逐字显示。</Typewriter>`,
+};
+
+const missingUsage = Object.keys(META).filter((slug) => !USAGE[slug]);
+if (missingUsage.length > 0) {
+  console.error(`[docs-data] 以下组件缺少使用示例代码：${missingUsage.join(', ')}`);
+  process.exit(1);
+}
+
 /** `no-data` → `NoData`，与四框架的导出名一致。 */
 const toComponentName = (slug) =>
   slug
@@ -135,6 +228,7 @@ const components = Object.keys(contracts)
       keyboard: contract.keyboard,
       structure: contract.structure,
       decisions: contract.decisions,
+      usage: USAGE[slug],
       hasExample: WITH_EXAMPLE.has(slug),
     };
   });

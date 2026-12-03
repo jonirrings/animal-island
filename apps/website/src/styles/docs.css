@@ -45,6 +45,18 @@
     #88c9a1;
 }
 
+/* 与 demo 一致：侧边栏与正文各自滚动，但不显示滚动条。
+   只作用于本站命名空间内，不影响 landing / icons 页。 */
+.docs-shell,
+.docs-shell * {
+  scrollbar-width: none;
+}
+
+.docs-shell::-webkit-scrollbar,
+.docs-shell *::-webkit-scrollbar {
+  display: none;
+}
+
 /* 盒模型统一：站点没有引入 naive.css 的全局 reset，
    组件示例常带 inline padding（如 Background 的 padding:24），
    content-box 下 width:100% 会溢出预览框。 */
@@ -195,7 +207,8 @@
 }
 
 .docs-page {
-  max-width: 880px;
+  /* 不再收窄到 880px：示例里 13 色卡片、4 列 props 表在窄容器下会被挤成多行。 */
+  max-width: 1180px;
   margin: 0 auto;
 }
 
@@ -289,6 +302,15 @@
   text-transform: uppercase;
   color: var(--docs-ink-faint);
   white-space: nowrap;
+}
+
+/* 默认值 / 类型列不折行，避免 `'small' | 'middle' | 'large'` 被拆散。 */
+.docs-table td code {
+  white-space: nowrap;
+}
+
+.docs-table__default {
+  color: var(--docs-ink-soft);
 }
 
 .docs-table tr:last-child td {
@@ -388,6 +410,28 @@
    给一个最小高度，避免 hydrate 时把下方内容顶动。 */
 .docs-preview__loading {
   min-height: 60px;
+}
+
+/* ---------------------------------------------------- 使用示例 */
+/* 深色代码块。标题在 section 里独立一行，所以四角都圆；
+   demo 的左上角直角是给贴着标签的写法用的，这里不适用。 */
+.docs-code {
+  position: relative;
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--docs-font-mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #e8d5bc;
+  background: #2b2118;
+  border-radius: 14px;
+  tab-size: 2;
+}
+
+.docs-code code {
+  font: inherit;
+  white-space: pre;
 }
 
 /* 页面主标题：用 Title 组件的契约 DOM 渲染（ribbon / large）。
