@@ -43,10 +43,19 @@ pnpm test:visual:update   # 视觉改动确认后更新基线
 pnpm test:icons
 pnpm build:icons
 
+# 文档站（Astro）
+pnpm typecheck:website    # Solid 走 tsc，其余（含 .astro）走 astro check
+
 # 规则检查
 pnpm lint:vite-imports    # 配置文件必须从 vite-plus 导入
 pnpm typecheck:tests
 ```
+
+> 站点的 `astro check` 必须带 `--tsconfig tsconfig.react.json`（脚本里已写好）。
+> 根 `tsconfig.json` 是 solution-style（`files: []`），直接跑 `astro check` 不会
+> 把 Solid 文件分派给 `tsconfig.solid.json`，会把它们按默认 JSX 检查，
+> 产生三百多条假错误（`class` 不存在、`RenderedElement` 不是 `ReactNode` 等）。
+> 拆成两个子 project 正是为了让 React 与 Solid 各用各的 jsxImportSource。
 
 ## 验证范围：只跑被影响的组件
 

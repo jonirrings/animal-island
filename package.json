@@ -28,6 +28,7 @@
     "typecheck:components": "pnpm --filter @animal-island/core --filter @animal-island/react --filter @animal-island/vue --filter @animal-island/solid --filter @animal-island/svelte run typecheck",
     "typecheck:icons": "pnpm -r --filter \"./packages/icons/*\" run typecheck",
     "typecheck:tests": "pnpm --filter @animal-island/tests run typecheck",
+    "typecheck:website": "pnpm --filter @animal-island/website run typecheck",
     "ledger": "node tools/scripts/api-diff-ledger.mjs",
     "check:ledger": "node tools/scripts/api-diff-ledger.mjs --check",
     "test:visual": "pnpm --filter @animal-island/tests run test:visual",

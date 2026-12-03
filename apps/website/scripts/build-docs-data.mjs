@@ -158,6 +158,25 @@ if (orphan.length > 0) {
   process.exit(1);
 }
 
+/**
+ * 把契约里的 `'small' | 'middle' | 'large' = 'middle'` 拆成三列。
+ *
+ * 用 lastIndexOf 而不是 split：类型本身不会含 ` = `，但表达式默认值可能带空格。
+ */
+function toPropRows(props, propDocs) {
+  return Object.entries(props)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, declaration]) => {
+      const at = declaration.lastIndexOf(' = ');
+      return {
+        name,
+        desc: propDocs[name] ?? null,
+        type: at === -1 ? declaration : declaration.slice(0, at),
+        defaultValue: at === -1 ? null : declaration.slice(at + 3),
+      };
+    });
+}
+
 const components = Object.keys(contracts)
   .sort()
   .map((slug) => {
@@ -173,6 +192,11 @@ const components = Object.keys(contracts)
       props: contract.props,
       // props 表的「说明」列。键与 props 对齐由契约校验保证。
       propDocs: contract.propDocs ?? {},
+      // props 表按行组装好，页面直接渲染。
+      //
+      // 契约把类型与默认值写在同一个字符串里（`'small' | 'middle' = 'middle'`），
+      // 拆列属于数据加工，放在生成阶段做，页面就不必对着 JSON 的联合类型做断言。
+      propRows: toPropRows(contract.props, contract.propDocs ?? {}),
       parts: contract.parts,
       state: contract.state,
       messages: contract.messages,

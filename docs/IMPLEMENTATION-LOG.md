@@ -992,3 +992,65 @@ build-docs-data --check → 同步
 
 发现 `apps/website/package.json` 与 `pnpm-lock.yaml` 有 `@astrojs/check` 的改动，
 来源是前几轮我试跑 `astro check` 时它自动安装的，与本次任务无关，已还原。
+
+## 让 `astro check` 可用（2026-12-03）
+
+之前站点的 `.astro` 文件没有任何类型检查手段，只能靠构建兜底。装上
+`@astrojs/check` 后第一次运行是 **366 个错误**，其中绝大多数是假的。
+
+### 假错误的来源
+
+根 `tsconfig.json` 是 solution-style（`files: []`，只把文件分派给两个子 project）。
+`astro check` 默认读它，拿不到实际文件集合，就把 `src` 下的 `.tsx` 一并扫进来，
+用**默认 JSX 设置**检查 —— Solid 的示例于是全线报错：
+
+- `class` 不存在（Solid 用 class，React 用 className）；
+- `style={{ 'font-size': ... }}` 不成立（Solid 接受 kebab-case 键）；
+- `Element` 不是 `ReactNode`。
+
+这是拆双 project 的必然结果：React 与 Solid 必须各用各的 jsxImportSource，
+单一配置无法同时正确检查两者。
+
+### 处理
+
+`astro check --tsconfig tsconfig.react.json`：这份配置已经 exclude 了
+`src/examples/**/solid/**` 与 `src/examples/**/svelte/**`，Solid 交给
+`tsc -p tsconfig.solid.json`、Svelte 交给 `svelte-check`，三者互不重叠。
+
+结果：**366 → 15 → 0**。中间那 15 条与最终的修复：
+
+| 位置 | 问题 | 处理 |
+| --- | --- | --- |
+| `[slug].astro` ×2 | `component.props as Record<string, string>` 断言不成立 —— JSON 导入推断出的是各组件字面量对象的联合 | 把 props 行的组装（拆类型/默认值、并说明）移到 `build-docs-data.mjs`，页面对 JSON 不再做断言 |
+| `icons/index.astro` ×2 | `filter(Boolean)` 不收窄，`(string \| undefined)[]` 传给 `names: string[]` | 改用类型谓词 `(comp): comp is string =>` |
+| `icons/index.astro` ×2 | `filter(Boolean)` 同样让 `heroIcons` 的元素可能为 null | 改成 `filter((icon) => icon !== null)` |
+| `icons/index.astro` ×1 | `categoryLabel` 参数隐式 any | 标注 `(typeof icons)[number]` |
+| `icons/index.astro` ×1 | `VueIcons` 不是有效组件（ts 2604） | `.js` 改 `.ts`，用 `defineComponent` 给出明确类型；`export default {}` 的裸对象无法被识别为组件 |
+| `icons/index.astro` ×5 | 脚本里 `hostSelector` / `statusId` 隐式 any，`Element` 上没有 `dataset` | 加参数类型，`querySelector<HTMLElement>` |
+
+### 接入
+
+- `apps/website/package.json` 声明 `@astrojs/check`（此前只装在 node_modules，
+  没写进 package.json，别人装不到），`typecheck` 改为
+  `tsc -p tsconfig.solid.json --noEmit && astro check --tsconfig tsconfig.react.json`。
+- 根 `package.json` 加 `typecheck:website`。
+- AGENTS.md 记下「必须带 --tsconfig」以及为什么。
+
+验证过 `astro check` 确实覆盖 React 侧 `.tsx`：临时把
+`type="primary"` 改成 `type="nope"`，check 报出 `ts(2322)`，随后已还原。
+所以去掉原来的 `tsc -p tsconfig.react.json` 不会留下漏洞 —— 它现在由
+`astro check` 用同一份配置完成，且额外覆盖了 `.astro`。
+
+### 剩余
+
+还有 40 条 hint，全是 `ts(6133)`（示例文件里未使用的导入/变量），
+分布在 25 个既有示例文件中，不影响退出码。属于代码整洁，本次未动。
+
+### 一个顺带发现的既有缺陷（未修）
+
+图标页的「运行时状态」行永远显示「等待挂载…」。四个框架的网格都正常渲染
+（各 12 枚），但 `.rt-grid` 上没有 `dataset.mountMs`，说明写 dataset 的那段
+（React 的 `useEffect`、Vue 的 `onMounted`）没有生效，`fill()` 的
+MutationObserver 自然等不到变化。
+
+用改动前的 commit 重建验证过：**基线表现相同**，不是这次改动引入的。

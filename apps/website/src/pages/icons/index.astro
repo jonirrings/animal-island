@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReactIcons from '../../components/ReactIcons.tsx';
-import VueIcons from '../../components/VueIcons.js';
+import VueIcons from '../../components/VueIcons.ts';
 import SvelteIcons from '../../components/SvelteIcons.svelte';
 import SolidIcons from '../../components/SolidIcons.tsx';
 import data from '../../data/icons.json';
@@ -24,9 +24,12 @@ const SAMPLE_IDS = [
   'coffee',
   'star',
 ];
-const sampleNames = SAMPLE_IDS.map((id) => icons.find((icon) => icon.id === id)?.comp).filter(Boolean);
+// filter(Boolean) 不会让 TS 收窄成 string[]，而组件的 names 需要明确的 string[]。
+const sampleNames = SAMPLE_IDS.map((id) => icons.find((icon) => icon.id === id)?.comp).filter(
+  (comp): comp is string => Boolean(comp),
+);
 
-const categoryLabel = (icon) => {
+const categoryLabel = (icon: (typeof icons)[number]) => {
   const cat = categories.find((c) => c.id === icon.cat);
   return cat ? cat.titleZh : icon.cat;
 };
@@ -57,7 +60,7 @@ const heroIcons = HERO_IDS.map((id, index) => {
         svg: icon.svg.replace(/stroke="#2A2A2A"/g, 'stroke="currentColor"'),
       }
     : null;
-}).filter(Boolean);
+}).filter((icon) => icon !== null);
 ---
 
 <BaseLayout>
@@ -478,8 +481,9 @@ const hex: string = NAIVE_PALETTE[ink];`}</pre>
 
   <script>
     // 把 React/Vue/Svelte/Solid 组件的挂载耗时回填到状态行
-    const fill = (hostSelector, statusId) => {
-      const host = document.querySelector(`${hostSelector} .rt-grid`);
+    const fill = (hostSelector: string, statusId: string) => {
+      // .rt-grid 的挂载耗时写在 dataset 上，需要 HTMLElement 而不是 Element。
+      const host = document.querySelector<HTMLElement>(`${hostSelector} .rt-grid`);
       const status = document.getElementById(statusId);
       if (!host || !status) return;
       const check = () => {

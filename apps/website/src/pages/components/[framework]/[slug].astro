@@ -40,21 +40,9 @@ const { component, framework } = Astro.props as {
   framework: Framework;
 };
 
-/**
- * 把契约里的 `'small' | 'middle' | 'large' = 'middle'` 拆成类型与默认值两列。
- *
- * 契约把两者写在同一个字符串里（与源码里的 JSDoc 写法一致），表格要分列展示。
- * 用 lastIndexOf 而不是 split：类型本身不会含 ` = `，但表达式默认值可能带空格。
- */
-const propDocs = (component.propDocs ?? {}) as Record<string, string>;
-const propRows = Object.entries(component.props as Record<string, string>)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([name, declaration]) => {
-    const at = declaration.lastIndexOf(' = ');
-    const type = at === -1 ? declaration : declaration.slice(0, at);
-    const defaultValue = at === -1 ? null : declaration.slice(at + 3);
-    return { name, desc: propDocs[name] ?? null, type, defaultValue };
-  });
+// props 表按行组装在生成阶段完成（scripts/build-docs-data.mjs），
+// 页面只负责渲染 —— 否则要在这里对着 JSON 的联合类型做断言。
+const propRows = component.propRows;
 const parts = Object.entries(component.parts as Record<string, string>).sort(([a], [b]) =>
   a.localeCompare(b),
 );

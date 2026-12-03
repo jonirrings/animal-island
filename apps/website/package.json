@@ -8,7 +8,7 @@
     "build": "node ./scripts/build-docs-data.mjs && node ./scripts/build-data.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "typecheck": "tsc -p tsconfig.react.json --noEmit && tsc -p tsconfig.solid.json --noEmit",
+    "typecheck": "tsc -p tsconfig.solid.json --noEmit && astro check --tsconfig tsconfig.react.json",
     "fonts": "python3 scripts/subset-fonts.py",
     "fonts:check": "python3 scripts/subset-fonts.py --check",
     "docs:data": "node ./scripts/build-docs-data.mjs",
@@ -40,6 +40,7 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"

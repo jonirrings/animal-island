@@ -87,6 +87,68 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "alt",
+          "desc": "图片替代文本",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "children",
+          "desc": "文字头像内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "gap",
+          "desc": "文字与边界的间距，超宽时按此缩放",
+          "type": "number",
+          "defaultValue": "4"
+        },
+        {
+          "name": "icon",
+          "desc": "图标占位；未传时用默认用户图标",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "onError",
+          "desc": "图片加载失败回调；返回 false 可阻止回退",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "shape",
+          "desc": "形状",
+          "type": "'circle' | 'square'",
+          "defaultValue": "'circle'"
+        },
+        {
+          "name": "size",
+          "desc": "预设尺寸或任意像素值",
+          "type": "'small' | 'middle' | 'large' | number",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "src",
+          "desc": "图片地址；为空或加载失败时回退到图标 / 文字",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-avatar",
         "img": "animal-avatar__img",
@@ -175,6 +237,56 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "子 Avatar 列表，超出 maxCount 折叠为 +N",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "gap",
+          "desc": "叠放间距",
+          "type": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "maxCount",
+          "desc": "最多显示的个数，超出折叠为 +N",
+          "type": "number",
+          "defaultValue": null
+        },
+        {
+          "name": "maxStyle",
+          "desc": "折叠项的自定义样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "shape",
+          "desc": "组级形状，子级未指定时生效",
+          "type": "'circle' | 'square'",
+          "defaultValue": null
+        },
+        {
+          "name": "size",
+          "desc": "组级尺寸，子级未指定时生效",
+          "type": "'small' | 'middle' | 'large' | number",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-avatar-group",
         "more": "animal-avatar-group__more"
@@ -255,6 +367,50 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "duration",
+          "desc": "滚动回顶部的动画时长（ms），<= 0 表示直接跳转",
+          "type": "number",
+          "defaultValue": "300"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.backTop>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClick",
+          "desc": "点击后的回调",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "target",
+          "desc": "滚动容器，缺省为 window",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "visibilityHeight",
+          "desc": "滚动超过多少像素后显示，默认 400",
+          "type": "number",
+          "defaultValue": "400"
+        }
+      ],
       "parts": {
         "root": "animal-back-top",
         "icon": "animal-back-top__icon"
@@ -343,6 +499,32 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "背景之上渲染的内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "type",
+          "desc": "背景图案类型，默认奶油色波点",
+          "type": "BackgroundType",
+          "defaultValue": "default"
+        }
+      ],
       "parts": {
         "root": "animal-background"
       },
@@ -414,6 +596,56 @@
         "title": "角标的原生 tooltip；缺省时用未封顶的真实数值",
         "children": "徽标包裹的元素；不传即为独立使用"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "徽标包裹的元素；不传即为独立使用",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "color",
+          "desc": "颜色，与 Card / Tag 调色板一致",
+          "type": "'app-red' | 'app-pink' | 'app-orange' | 'app-yellow' | 'app-teal' | 'app-green' | 'app-blue' | 'purple' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink'",
+          "defaultValue": "'app-red'"
+        },
+        {
+          "name": "count",
+          "desc": "展示的内容：数字 / 字符串，或任意节点",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "dot",
+          "desc": "不展示数字，只展示一个小圆点",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "overflowCount",
+          "desc": "展示封顶的数字值，超过时显示为 `${overflowCount}+`",
+          "type": "number",
+          "defaultValue": "99"
+        },
+        {
+          "name": "showZero",
+          "desc": "数值为 0 时是否展示",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "desc": "尺寸，仅对数字角标生效（dot 尺寸固定）",
+          "type": "'small' | 'medium'",
+          "defaultValue": "'medium'"
+        },
+        {
+          "name": "title",
+          "desc": "角标的原生 tooltip；缺省时用未封顶的真实数值",
+          "type": "string?",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-badge",
         "indicator": "animal-badge__indicator"
@@ -514,6 +746,68 @@
         "htmlType": "原生 button type",
         "children": "按钮文字或图标"
       },
+      "propRows": [
+        {
+          "name": "block",
+          "desc": "块级按钮",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "children",
+          "desc": "按钮文字或图标",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "danger",
+          "desc": "危险按钮",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用按钮；不响应点击，但保留可读性",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ghost",
+          "desc": "幽灵按钮（透明背景）",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "htmlType",
+          "desc": "原生 button type",
+          "type": "'submit' | 'reset' | 'button'",
+          "defaultValue": "'button'"
+        },
+        {
+          "name": "icon",
+          "desc": "图标",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "loading",
+          "desc": "加载状态；状态走 data-loading，不产生 --loading 类名",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "desc": "按钮尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "type",
+          "desc": "按钮类型",
+          "type": "'primary' | 'default' | 'dashed' | 'text' | 'link'",
+          "defaultValue": "'default'"
+        }
+      ],
       "parts": {
         "root": "animal-btn",
         "icon": "animal-btn__icon",
@@ -607,6 +901,50 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "卡片内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "color",
+          "desc": "背景颜色",
+          "type": "CardColor",
+          "defaultValue": "default"
+        },
+        {
+          "name": "hoverable",
+          "desc": "hover 效果（cursor pointer + translateY），默认 false",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "pattern",
+          "desc": "背景点阵花纹",
+          "type": "CardPattern",
+          "defaultValue": "none"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "type",
+          "desc": "卡片类型",
+          "type": "'default' | 'dashed'",
+          "defaultValue": "'default'"
+        }
+      ],
       "parts": {
         "root": "animal-card"
       },
@@ -680,6 +1018,62 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultValue",
+          "desc": "默认选中的值列表",
+          "type": "(string | number)[]",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "direction",
+          "desc": "布局方向",
+          "type": "'horizontal' | 'vertical'",
+          "defaultValue": "'horizontal'"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用整组",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "onChange",
+          "desc": "变化回调，参数是变更后的完整值列表",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "options",
+          "desc": "选项列表",
+          "type": "CheckboxOption[]",
+          "defaultValue": null
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "value",
+          "desc": "选中的值列表（受控）",
+          "type": "(string | number)[]",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-checkbox",
         "item": "animal-checkbox__item",
@@ -759,6 +1153,44 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "code",
+          "desc": "要高亮的 JSX / TypeScript 或 shell 源码",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "copyable",
+          "desc": "是否显示复制按钮，默认 true",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.codeBlock>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onCopy",
+          "desc": "复制成功回调",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-code-block",
         "pre": "animal-code-block__pre",
@@ -859,6 +1291,44 @@
         "disabled": "禁用后不可展开",
         "onExpandedChange": "展开态变化。语义是「值变了」，不是 DOM change 事件"
       },
+      "propRows": [
+        {
+          "name": "answer",
+          "desc": "答案内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultExpanded",
+          "desc": "非受控初值",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用后不可展开",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "expanded",
+          "desc": "受控展开态；提供时忽略内部状态",
+          "type": "boolean?",
+          "defaultValue": null
+        },
+        {
+          "name": "onExpandedChange",
+          "desc": "展开态变化。语义是「值变了」，不是 DOM change 事件",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "question",
+          "desc": "问题标题",
+          "type": "node",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-collapse",
         "header": "animal-collapse__header",
@@ -954,6 +1424,38 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "光标生效的区域内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "forceAll",
+          "desc": "是否对所有后代强制覆盖；false 时交互元素保留 pointer / text / not-allowed",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "type",
+          "desc": "光标风格：default 粗描边圆角箭头，raindrop 蓝色雨滴",
+          "type": "'default' | 'raindrop'",
+          "defaultValue": "'default'"
+        }
+      ],
       "parts": {
         "root": "animal-cursor"
       },
@@ -1019,6 +1521,50 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "animated",
+          "desc": "是否播放海浪动画，仅 type=\"ocean-wave\" 生效，默认 true",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "icon",
+          "desc": "图标节点；传入时渲染「图标 + 连接线」铺满整行",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "iconGap",
+          "desc": "相邻图标之间的连接线长度（px）",
+          "type": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "iconSize",
+          "desc": "图标占位宽度（px），用于计算循环节奏",
+          "type": "number",
+          "defaultValue": "24"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "type",
+          "desc": "分隔线类型（type 与 icon 二选一，icon 优先）",
+          "type": "'dashed-brown' | 'thin' | 'hairline' | 'wave-yellow' | 'squiggle' | 'ocean-wave'",
+          "defaultValue": "'dashed-brown'"
+        }
+      ],
       "parts": {
         "root": "animal-divider",
         "iconCycle": "animal-divider__icon-cycle",
@@ -1095,6 +1641,32 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "text",
+          "desc": "版权文案，默认 `All Rights Reserved.`",
+          "type": "string",
+          "defaultValue": "'All Rights Reserved.'"
+        },
+        {
+          "name": "year",
+          "desc": "年份，默认取当前年份",
+          "type": "number?",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-footer"
       },
@@ -1176,6 +1748,116 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "allowClear",
+          "desc": "允许清除",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultValue",
+          "desc": "非受控初值",
+          "type": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用输入框",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "maxLength",
+          "desc": "最大输入长度",
+          "type": "number",
+          "defaultValue": null
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.input>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "值变化；语义是「值变了」，不是 DOM change 事件",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClear",
+          "desc": "清除回调",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "placeholder",
+          "desc": "占位提示",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "prefix",
+          "desc": "前缀内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "readonly",
+          "desc": "只读；可聚焦但不可编辑",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "shadow",
+          "desc": "显示底部投影",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "status",
+          "desc": "校验状态",
+          "type": "'error' | 'warning'",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "suffix",
+          "desc": "后缀内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "type",
+          "desc": "原生 input type",
+          "type": "string",
+          "defaultValue": "\"text\""
+        },
+        {
+          "name": "value",
+          "desc": "受控值；不传即为非受控",
+          "type": "string",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-input",
         "prefix": "animal-input__prefix",
@@ -1297,6 +1979,104 @@
         "onClick": "根节点点击回调，与内部处理合并（§6.7）",
         "children": "弹窗内容"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "弹窗内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "footer",
+          "desc": "底部区域三态：不传渲染默认按钮，null 不渲染，节点为自定义",
+          "type": "node | null",
+          "defaultValue": null
+        },
+        {
+          "name": "maskClosable",
+          "desc": "点击遮罩关闭",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "maskStyle",
+          "desc": "遮罩层的内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "messages",
+          "desc": "覆盖内置文案（优先级高于 LocaleProvider）",
+          "type": "DeepPartial<Messages.modal>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClick",
+          "desc": "根节点点击回调，与内部处理合并（§6.7）",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClose",
+          "desc": "请求关闭时触发（遮罩 / Esc / 关闭按钮）",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onOk",
+          "desc": "点击确定时触发",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "open",
+          "desc": "是否可见",
+          "type": "boolean",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "title",
+          "desc": "标题；提供时作为 aria-labelledby 的目标",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "typeSpeed",
+          "desc": "打字机每字间隔 (ms)",
+          "type": "number",
+          "defaultValue": "80"
+        },
+        {
+          "name": "typewriter",
+          "desc": "内容是否用打字机效果逐字显示",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "variant",
+          "desc": "默认 game；游戏化外形用 clip-path 绘制",
+          "type": "'default' | 'game'",
+          "defaultValue": "'game'"
+        },
+        {
+          "name": "width",
+          "desc": "弹窗宽度，数字按 px 处理",
+          "type": "number | string",
+          "defaultValue": "520"
+        }
+      ],
       "parts": {
         "mask": "animal-modal__mask",
         "root": "animal-modal",
@@ -1406,6 +2186,62 @@
         "bordered": "显示奶油色背景与沙色虚线边框，默认 false",
         "className": "使用方类名，追加在内置类名之后"
       },
+      "propRows": [
+        {
+          "name": "bordered",
+          "desc": "显示奶油色背景与沙色虚线边框，默认 false",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "children",
+          "desc": "操作区的简写",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "description",
+          "desc": "说明内容，默认不显示",
+          "type": "node | null | false",
+          "defaultValue": null
+        },
+        {
+          "name": "extra",
+          "desc": "操作区，推荐放置 Button；优先于 children",
+          "type": "node | null | false",
+          "defaultValue": null
+        },
+        {
+          "name": "icon",
+          "desc": "自定义装饰图标；null / false 隐藏图标",
+          "type": "node | null | false",
+          "defaultValue": null
+        },
+        {
+          "name": "size",
+          "desc": "尺寸，默认 medium",
+          "type": "'small' | 'medium' | 'large'",
+          "defaultValue": "'medium'"
+        },
+        {
+          "name": "title",
+          "desc": "标题，默认「暂无数据」，search 默认「没有找到相关结果」；null / false 隐藏",
+          "type": "node | null | false",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "展示风格，默认 default",
+          "type": "'default' | 'search' | 'simple'",
+          "defaultValue": "'default'"
+        }
+      ],
       "parts": {
         "root": "animal-no-data",
         "artwork": "animal-no-data__artwork",
@@ -1511,6 +2347,98 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "animated",
+          "desc": "波浪是否播放（仅 wave 时有效）",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "ariaLabel",
+          "desc": "progressbar 的无障碍标签",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "ariaLabelledby",
+          "desc": "关联外部可见标题的 id",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "color",
+          "desc": "自定义 fill 颜色",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "duration",
+          "desc": "fill 宽度动画时长（秒），0 = 不动画",
+          "type": "number",
+          "defaultValue": "0.6"
+        },
+        {
+          "name": "infoFormat",
+          "desc": "自定义文字格式化",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "infoPosition",
+          "desc": "百分比文字位置",
+          "type": "'inside' | 'right' | 'top'",
+          "defaultValue": "'right'"
+        },
+        {
+          "name": "percent",
+          "desc": "当前百分比，0–100",
+          "type": "number",
+          "defaultValue": null
+        },
+        {
+          "name": "showInfo",
+          "desc": "是否显示百分比文字",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "tone",
+          "desc": "预设配色；mint 为默认渐变。variant / color 优先于它",
+          "type": "'mint' | 'yellow' | 'green' | 'brown' | 'pink'",
+          "defaultValue": "'mint'"
+        },
+        {
+          "name": "variant",
+          "desc": "fill 背景场景图；只输出 data-scene，图片走 --animal-scene-* 变量",
+          "type": "'sweet-corner' | 'forest-grove' | 'starry-camp' | 'coffee-break'",
+          "defaultValue": null
+        },
+        {
+          "name": "wave",
+          "desc": "是否在 fill 上叠加波浪装饰",
+          "type": "boolean",
+          "defaultValue": "false"
+        }
+      ],
       "parts": {
         "root": "animal-progress",
         "row": "animal-progress__row",
@@ -1622,6 +2550,62 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultValue",
+          "desc": "默认选中的值",
+          "type": "string | number",
+          "defaultValue": null
+        },
+        {
+          "name": "direction",
+          "desc": "布局方向",
+          "type": "'horizontal' | 'vertical'",
+          "defaultValue": "'horizontal'"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用整组",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "onChange",
+          "desc": "变化回调",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "options",
+          "desc": "选项列表",
+          "type": "RadioOption[]",
+          "defaultValue": null
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "value",
+          "desc": "选中的值（受控）",
+          "type": "string | number",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-radio",
         "item": "animal-radio__item",
@@ -1708,6 +2692,62 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "allowClear",
+          "desc": "再次点击同一颗星时清空评分，默认开启",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "count",
+          "desc": "星星总数",
+          "type": "number",
+          "defaultValue": "5"
+        },
+        {
+          "name": "defaultValue",
+          "desc": "默认评分（非受控）",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "onChange",
+          "desc": "评分变化回调，清空时为 0",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "readonly",
+          "desc": "只读，仅展示不可交互",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "value",
+          "desc": "当前评分（受控）",
+          "type": "number",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-rate",
         "item": "animal-rate__item",
@@ -1803,6 +2843,74 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "滚动内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "direction",
+          "desc": "滚动方向，默认 vertical",
+          "type": "'vertical' | 'horizontal' | 'both'",
+          "defaultValue": "'vertical'"
+        },
+        {
+          "name": "height",
+          "desc": "容器高度，数字按 px 处理",
+          "type": "number | string",
+          "defaultValue": null
+        },
+        {
+          "name": "maxHeight",
+          "desc": "容器最大高度",
+          "type": "number | string",
+          "defaultValue": null
+        },
+        {
+          "name": "maxWidth",
+          "desc": "容器最大宽度",
+          "type": "number | string",
+          "defaultValue": null
+        },
+        {
+          "name": "showTrack",
+          "desc": "是否显示轨道底色",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "thumbColor",
+          "desc": "滑块颜色，默认取次级文字色",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "thumbSize",
+          "desc": "滑块粗细（px），默认 8；0 隐藏滚动条（内容仍可滚动）",
+          "type": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "width",
+          "desc": "容器宽度",
+          "type": "number | string",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-scrollbar"
       },
@@ -1890,6 +2998,74 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "active",
+          "desc": "是否启用流光动画",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "children",
+          "desc": "loading 结束时替换显示的内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "heightValue",
+          "desc": "rect / circle 变体的高度",
+          "type": "number | string",
+          "defaultValue": null
+        },
+        {
+          "name": "loading",
+          "desc": "是否显示骨架屏（false 时直接渲染 children）",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "rows",
+          "desc": "行数（paragraph 模式有效）",
+          "type": "number",
+          "defaultValue": "3"
+        },
+        {
+          "name": "rowWidths",
+          "desc": "每行宽度（paragraph 模式有效）",
+          "type": "(number | string)[]",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "骨架屏变体",
+          "type": "'text' | 'circle' | 'rect' | 'paragraph'",
+          "defaultValue": "'text'"
+        },
+        {
+          "name": "width",
+          "desc": "宽度（text 模式有效）",
+          "type": "number | string",
+          "defaultValue": null
+        },
+        {
+          "name": "widthValue",
+          "desc": "宽高（circle / rect 模式有效）",
+          "type": "number | string",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-skeleton",
         "line": "animal-skeleton__line"
@@ -1978,6 +3154,80 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "aria-label",
+          "desc": "开关的无障碍名称",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "aria-labelledby",
+          "desc": "指向外部可见标题的 id",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "checked",
+          "desc": "是否选中（受控）",
+          "type": "boolean",
+          "defaultValue": null
+        },
+        {
+          "name": "checkedChildren",
+          "desc": "选中时文案",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultChecked",
+          "desc": "默认是否选中",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "loading",
+          "desc": "加载状态",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "onChange",
+          "desc": "变化回调",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'default'",
+          "defaultValue": "'default'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "unCheckedChildren",
+          "desc": "未选中时文案",
+          "type": "node",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-switch",
         "handle": "animal-switch__handle",
@@ -2063,6 +3313,56 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "activeKey",
+          "desc": "受控激活项",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "ariaLabel",
+          "desc": "tablist 的无障碍标签",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultActiveKey",
+          "desc": "非受控初值",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "items",
+          "desc": "标签页配置",
+          "type": "TabItem[]",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "激活项变化；语义是「值变了」",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "shadow",
+          "desc": "激活 tab 的立体阴影，默认 true",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        }
+      ],
       "parts": {
         "root": "animal-tabs",
         "list": "animal-tabs__list",
@@ -2175,6 +3475,74 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "标签文字",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "closable",
+          "desc": "是否可关闭",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "color",
+          "desc": "颜色，与 Card / Badge 同色板",
+          "type": "TagColor",
+          "defaultValue": "default"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用状态",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.tag>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClick",
+          "desc": "点击回调，传入后标签可点击",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClose",
+          "desc": "关闭回调",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'medium' | 'large'",
+          "defaultValue": "'medium'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "风格变体：solid 填充、outlined 描边、dashed 虚线、soft 柔和",
+          "type": "'solid' | 'outlined' | 'dashed' | 'soft'",
+          "defaultValue": "'soft'"
+        }
+      ],
       "parts": {
         "root": "animal-tag",
         "text": "animal-tag__text",
@@ -2260,6 +3628,44 @@
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
+      "propRows": [
+        {
+          "name": "children",
+          "desc": "标题文字",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "color",
+          "desc": "配色，与 Card 同名色板",
+          "type": "'default' | 'app-pink' | 'purple' | 'app-blue' | 'app-yellow' | 'app-orange' | 'app-teal' | 'app-green' | 'app-red' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink'",
+          "defaultValue": "'default'"
+        },
+        {
+          "name": "size",
+          "desc": "尺寸",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "视觉变体：ribbon 飘带（默认）/ layer 双层纸 / tab 折角便签",
+          "type": "'ribbon' | 'layer' | 'tab'",
+          "defaultValue": "'ribbon'"
+        }
+      ],
       "parts": {
         "root": "animal-title",
         "ribbon": "animal-title__ribbon",
@@ -2340,6 +3746,38 @@
         "autoPlay": "是否自动播放，默认 true；false 时直接显示全部",
         "onDone": "播放完成后触发一次"
       },
+      "propRows": [
+        {
+          "name": "autoPlay",
+          "desc": "是否自动播放，默认 true；false 时直接显示全部",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "children",
+          "desc": "逐字显示的内容，保留原有元素结构 / 换行 / 样式",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "onDone",
+          "desc": "播放完成后触发一次",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "speed",
+          "desc": "每字间隔 (ms)，默认 90",
+          "type": "number",
+          "defaultValue": "90"
+        },
+        {
+          "name": "trigger",
+          "desc": "外部触发重新播放，值变化即重启",
+          "type": "unknown",
+          "defaultValue": null
+        }
+      ],
       "parts": {},
       "state": {},
       "messages": {},
