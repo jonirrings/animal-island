@@ -26,8 +26,8 @@
 | `gap` | `number = 4` |
 | `icon` | `node` |
 | `onError` | `callback?` |
-| `shape` | `'circle' | 'square' = 'circle'` |
-| `size` | `'small' | 'middle' | 'large' | number = 'middle'` |
+| `shape` | `'circle' \| 'square' = 'circle'` |
+| `size` | `'small' \| 'middle' \| 'large' \| number = 'middle'` |
 | `src` | `string` |
 | `style` | `style?` |
 
@@ -49,8 +49,7 @@
 | shape 的表达 | 保留修饰符 `--shape-square` | shape 是 prop 派生的形态而非运行中翻转的状态，与 Button 的 `--primary` 同类；Vue 存量已经是这个写法，保留即可。圆形是默认值，不输出修饰符。 | 否 |
 | 尺寸与字号的表达 | width / height / lineHeight / fontSize 写内联 style | size 可以是任意像素数，预设只是三个取值；字号随尺寸换算（自定义尺寸按 0.4 倍）。这属于 §5.7 允许的动态几何，写成类名会退化成 3 个固定档位。 | 否 |
 | 文字缩放的算式 | `avatarTextScale(textWidth, size, gap)` 放 core，四框架共用 | 两版都是 `textWidth > size - gap*2 ? available / textWidth : 1`。这类边界条件（available <= 0、宽度未测到）必须四份实现一致，放 core 只写一遍。 | 否 |
-| 纯图标头像的无障碍名 | 无图且无文字时 root 加 `role="img"` 与 `aria-label="avatar"` | 两版都这么做：纯装饰图标如果被读屏读成一串 path 是无意义的。有文字时文字本身就是可访问名，不再加 role。
-注意：`avatar` 这个英文名目前硬编码，与 messages 的分工是「可翻译 UI 文案进 messages，结构性默认名暂留」；后续若需要本地化，追加 `avatar.label` 键即可（追加不 breaking）。 | 否 |
+| 纯图标头像的无障碍名 | 无图且无文字时 root 加 `role="img"` 与 `aria-label="avatar"` | 两版都这么做：纯装饰图标如果被读屏读成一串 path 是无意义的。有文字时文字本身就是可访问名，不再加 role。 注意：`avatar` 这个英文名目前硬编码，与 messages 的分工是「可翻译 UI 文案进 messages，结构性默认名暂留」；后续若需要本地化，追加 `avatar.label` 键即可（追加不 breaking）。 | 否 |
 
 ## avatar-group（L1）
 
@@ -70,8 +69,8 @@
 | `gap` | `number = 8` |
 | `maxCount` | `number` |
 | `maxStyle` | `style?` |
-| `shape` | `'circle' | 'square'` |
-| `size` | `'small' | 'middle' | 'large' | number` |
+| `shape` | `'circle' \| 'square'` |
+| `size` | `'small' \| 'middle' \| 'large' \| number` |
 | `style` | `style?` |
 
 ### state
@@ -124,7 +123,7 @@ _无状态属性_
 | 主题 | 结论 | 依据 | breaking |
 | --- | --- | --- | --- |
 | dots-gray 的归属 | 保留 dots-gray，四框架都支持（Vue 补齐） | React 有该类型（白底浅灰波点），Vue 的 types 缺。按 §4.4 规则 1 取并集，样式从 React 版移植。 | 否 |
-| 两张场景背景图的交付方式 | `data-scene="sweet-corner|coffee-break"` + `--animal-scene-*` 变量（**breaking**） | 与 Progress 的 variant 同一处理：§5.6 要求插画零资源依赖。两版都在组件里 import 两张 SVG，会让组件包多出几百 KB；改变量后使用方换图只改一行 CSS。 | **是** |
+| 两张场景背景图的交付方式 | `data-scene="sweet-corner\|coffee-break"` + `--animal-scene-*` 变量（**breaking**） | 与 Progress 的 variant 同一处理：§5.6 要求插画零资源依赖。两版都在组件里 import 两张 SVG，会让组件包多出几百 KB；改变量后使用方换图只改一行 CSS。 | **是** |
 | type=default 的类名 | 仍输出 `animal-background--default` | default 不是「无壁纸」，而是一种具体的奶油色波点壁纸。与 Card 的 color=default 不同，这里没有「不输出修饰符」的语义可退，因此两版都输出，保留。 | 否 |
 
 ## badge（L0）
@@ -141,12 +140,12 @@ _无状态属性_
 | prop | 类型 |
 | --- | --- |
 | `children` | `node` |
-| `color` | `'app-red' | 'app-pink' | 'app-orange' | 'app-yellow' | 'app-teal' | 'app-green' | 'app-blue' | 'purple' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink' = 'app-red'` |
+| `color` | `'app-red' \| 'app-pink' \| 'app-orange' \| 'app-yellow' \| 'app-teal' \| 'app-green' \| 'app-blue' \| 'purple' \| 'lime-green' \| 'yellow-green' \| 'brown' \| 'warm-peach-pink' = 'app-red'` |
 | `count` | `node` |
 | `dot` | `boolean = false` |
 | `overflowCount` | `number = 99` |
 | `showZero` | `boolean = false` |
-| `size` | `'small' | 'medium' = 'medium'` |
+| `size` | `'small' \| 'medium' = 'medium'` |
 | `title` | `string?` |
 
 ### state
@@ -165,7 +164,7 @@ _无状态属性_
 
 | 主题 | 结论 | 依据 | breaking |
 | --- | --- | --- | --- |
-| count 的取值类型 | 契约声明 node；React 直接渲染任意节点，Vue/Solid/Svelte 另有 count 插槽/snippet 承载富内容 | 两版能力是交叉的：React 的 count 接受 ReactNode（图标等），Vue 的 count 只接受 string | number，富内容走 #count 插槽。按 §4.4 行为取并集：简写值统一走 count prop（字符串/数字），富内容各框架用本家插槽机制，产物 DOM 一致。 | 否 |
+| count 的取值类型 | 契约声明 node；React 直接渲染任意节点，Vue/Solid/Svelte 另有 count 插槽/snippet 承载富内容 | 两版能力是交叉的：React 的 count 接受 ReactNode（图标等），Vue 的 count 只接受 string \| number，富内容走 #count 插槽。按 §4.4 行为取并集：简写值统一走 count prop（字符串/数字），富内容各框架用本家插槽机制，产物 DOM 一致。 | 否 |
 | dot 与 standalone 的表达 | 用 data-dot / data-standalone（存在即真），不再输出 --dot / --standalone 类名 | PORTING-PLAN §5.3 规定布尔状态一律 data-*、§5.7 禁止用类名切换状态。Vue 存量的 --dot / --standalone 属于状态类名，迁移后样式改由 data-* 驱动（breaking）。与 Button 的 data-loading / data-disabled 保持同一套写法。 | **是** |
 | circle 仍为修饰符 | 保持 animal-badge--circle 修饰符 | circle 不是可开关的状态，而是由 count 位数与全角判定派生出的几何修饰符，与 --small / --color-* 同类。样式里用它锁死 width == height。 | 否 |
 | title 的归属 | title 是 Badge 的 prop，落在 indicator 上，不透传到根元素 | 两版都把原生 tooltip 放在角标元素上；若同时透传到根元素会出现两个 tooltip。未显式传 title 时用未封顶的真实数值作提示（100 显示为 99+，提示仍是 100）。 | 否 |
@@ -192,11 +191,11 @@ _无状态属性_
 | `danger` | `boolean = false` |
 | `disabled` | `boolean = false` |
 | `ghost` | `boolean = false` |
-| `htmlType` | `'submit' | 'reset' | 'button' = 'button'` |
+| `htmlType` | `'submit' \| 'reset' \| 'button' = 'button'` |
 | `icon` | `node` |
 | `loading` | `boolean = false` |
-| `size` | `'small' | 'middle' | 'large' = 'middle'` |
-| `type` | `'primary' | 'default' | 'dashed' | 'text' | 'link' = 'default'` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
+| `type` | `'primary' \| 'default' \| 'dashed' \| 'text' \| 'link' = 'default'` |
 
 ### state
 
@@ -239,7 +238,7 @@ _无状态属性_
 | `hoverable` | `boolean = false` |
 | `pattern` | `CardPattern = none` |
 | `style` | `style?` |
-| `type` | `'default' | 'dashed' = 'default'` |
+| `type` | `'default' \| 'dashed' = 'default'` |
 
 ### state
 
@@ -323,7 +322,7 @@ _无状态属性_
 | `className` | `string?` |
 | `forceAll` | `boolean = true` |
 | `style` | `style?` |
-| `type` | `'default' | 'raindrop' = 'default'` |
+| `type` | `'default' \| 'raindrop' = 'default'` |
 
 ### state
 
@@ -363,7 +362,7 @@ _无状态属性_
 | `iconGap` | `number = 8` |
 | `iconSize` | `number = 24` |
 | `style` | `style?` |
-| `type` | `'dashed-brown' | 'thin' | 'hairline' | 'wave-yellow' | 'squiggle' | 'ocean-wave' = 'dashed-brown'` |
+| `type` | `'dashed-brown' \| 'thin' \| 'hairline' \| 'wave-yellow' \| 'squiggle' \| 'ocean-wave' = 'dashed-brown'` |
 
 ### state
 
@@ -444,8 +443,8 @@ _无状态属性_
 | `prefix` | `node` |
 | `readonly` | `boolean = false` |
 | `shadow` | `boolean = false` |
-| `size` | `'small' | 'middle' | 'large' = 'middle'` |
-| `status` | `'error' | 'warning'` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
+| `status` | `'error' \| 'warning'` |
 | `style` | `style?` |
 | `suffix` | `node` |
 | `type` | `string = "text"` |
@@ -477,7 +476,7 @@ _无状态属性_
 | 受控与非受控的命名 | 契约用 value + defaultValue + onChange；Vue 额外提供 v-model | §6.3 的映射表：React/Solid 用 value，Vue 用 defineModel，Svelte 用 bind:value。Vue 的 modelValue 是 v-model 的产物，不算命名冲突；四者在 core 层是同一套解析。 | 否 |
 | 清除按钮的无障碍名 | 取 messages 的 `input.clearAria`，默认「清除」 | 两版都硬编码这个字符串。抽到 messages 后使用方可以覆盖，符合 §6.6；React 的 prop 名 `clearAriaLabel` 保留为 Vue/Svelte 的兼容别名不再是必要项——统一走 messages 一层，避免「prop 与 messages 两套覆盖」并存。 | **是** |
 | shadow 的表达 | `data-shadow`（存在即真），不再输出 `--no-shadow` 类名（**breaking**） | React 存量用「默认加 --no-shadow 类」的反向表达，Vue 用 `--shadow` 正向表达。统一为正向 data-* 后语义与 prop 一致（shadow=true 才有阴影）。 | **是** |
-| status 的 DOM 表达 | `data-status="error|warning"` + error 时 `aria-invalid="true"` | 状态不是可切换的布尔量，而是三态枚举，因此用带值的 data-*（与 §5.3 的 data-state 同类）。aria-invalid 只在 error 时给，warning 不是「无效」。 | 否 |
+| status 的 DOM 表达 | `data-status="error\|warning"` + error 时 `aria-invalid="true"` | 状态不是可切换的布尔量，而是三态枚举，因此用带值的 data-*（与 §5.3 的 data-state 同类）。aria-invalid 只在 error 时给，warning 不是「无效」。 | 否 |
 | 清除后的事件派发 | 清除后派发真实 input 事件，走与用户输入同一条变更通道 | 两版都这么做（Vue 用原生 setter + dispatchEvent，React 同理），因为手搓假事件会丢掉 target 与 preventDefault。四框架统一：清除 = 设值为空 + 走一次正常的变更。 | 否 |
 
 ## modal（L2）
@@ -500,7 +499,7 @@ _无状态属性_
 | --- | --- |
 | `children` | `node` |
 | `className` | `string?` |
-| `footer` | `node | null` |
+| `footer` | `node \| null` |
 | `maskClosable` | `boolean = true` |
 | `maskStyle` | `style?` |
 | `messages` | `DeepPartial<Messages.modal>?` |
@@ -512,8 +511,8 @@ _无状态属性_
 | `title` | `node` |
 | `typeSpeed` | `number = 80` |
 | `typewriter` | `boolean = true` |
-| `variant` | `'default' | 'game' = 'game'` |
-| `width` | `number | string = 520` |
+| `variant` | `'default' \| 'game' = 'game'` |
+| `width` | `number \| string = 520` |
 
 ### state
 
@@ -565,12 +564,12 @@ _无状态属性_
 | `bordered` | `boolean = false` |
 | `children` | `node` |
 | `className` | `string?` |
-| `description` | `node | null | false` |
-| `extra` | `node | null | false` |
-| `icon` | `node | null | false` |
-| `size` | `'small' | 'medium' | 'large' = 'medium'` |
-| `title` | `node | null | false` |
-| `variant` | `'default' | 'search' | 'simple' = 'default'` |
+| `description` | `node \| null \| false` |
+| `extra` | `node \| null \| false` |
+| `icon` | `node \| null \| false` |
+| `size` | `'small' \| 'medium' \| 'large' = 'medium'` |
+| `title` | `node \| null \| false` |
+| `variant` | `'default' \| 'search' \| 'simple' = 'default'` |
 
 ### state
 
@@ -617,12 +616,12 @@ _无状态属性_
 | `color` | `string` |
 | `duration` | `number = 0.6` |
 | `infoFormat` | `callback?` |
-| `infoPosition` | `'inside' | 'right' | 'top' = 'right'` |
+| `infoPosition` | `'inside' \| 'right' \| 'top' = 'right'` |
 | `percent` | `number` |
 | `showInfo` | `boolean = true` |
-| `size` | `'small' | 'middle' | 'large' = 'middle'` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
 | `style` | `style?` |
-| `variant` | `'sweet-corner' | 'forest-grove' | 'starry-camp' | 'coffee-break'` |
+| `variant` | `'sweet-corner' \| 'forest-grove' \| 'starry-camp' \| 'coffee-break'` |
 | `wave` | `boolean = false` |
 
 ### state
@@ -660,15 +659,15 @@ _无状态属性_
 | --- | --- |
 | `children` | `node` |
 | `className` | `string?` |
-| `direction` | `'vertical' | 'horizontal' | 'both' = 'vertical'` |
-| `height` | `number | string` |
-| `maxHeight` | `number | string` |
-| `maxWidth` | `number | string` |
+| `direction` | `'vertical' \| 'horizontal' \| 'both' = 'vertical'` |
+| `height` | `number \| string` |
+| `maxHeight` | `number \| string` |
+| `maxWidth` | `number \| string` |
 | `showTrack` | `boolean = false` |
 | `style` | `style?` |
 | `thumbColor` | `string` |
 | `thumbSize` | `number = 8` |
-| `width` | `number | string` |
+| `width` | `number \| string` |
 
 ### state
 
@@ -707,14 +706,14 @@ _无状态属性_
 | `active` | `boolean = true` |
 | `children` | `node` |
 | `className` | `string?` |
-| `heightValue` | `number | string` |
+| `heightValue` | `number \| string` |
 | `loading` | `boolean = true` |
 | `rows` | `number = 3` |
-| `rowWidths` | `(number | string)[]` |
+| `rowWidths` | `(number \| string)[]` |
 | `style` | `style?` |
-| `variant` | `'text' | 'circle' | 'rect' | 'paragraph' = 'text'` |
-| `width` | `number | string` |
-| `widthValue` | `number | string` |
+| `variant` | `'text' \| 'circle' \| 'rect' \| 'paragraph' = 'text'` |
+| `width` | `number \| string` |
+| `widthValue` | `number \| string` |
 
 ### state
 
@@ -808,9 +807,9 @@ _无状态属性_
 | `messages` | `DeepPartial<Messages.tag>?` |
 | `onClick` | `callback?` |
 | `onClose` | `callback?` |
-| `size` | `'small' | 'medium' | 'large' = 'medium'` |
+| `size` | `'small' \| 'medium' \| 'large' = 'medium'` |
 | `style` | `style?` |
-| `variant` | `'solid' | 'outlined' | 'dashed' | 'soft' = 'soft'` |
+| `variant` | `'solid' \| 'outlined' \| 'dashed' \| 'soft' = 'soft'` |
 
 ### state
 
@@ -861,10 +860,10 @@ _无状态属性_
 | --- | --- |
 | `children` | `node` |
 | `className` | `string?` |
-| `color` | `'default' | 'app-pink' | 'purple' | 'app-blue' | 'app-yellow' | 'app-orange' | 'app-teal' | 'app-green' | 'app-red' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink' = 'default'` |
-| `size` | `'small' | 'middle' | 'large' = 'middle'` |
+| `color` | `'default' \| 'app-pink' \| 'purple' \| 'app-blue' \| 'app-yellow' \| 'app-orange' \| 'app-teal' \| 'app-green' \| 'app-red' \| 'lime-green' \| 'yellow-green' \| 'brown' \| 'warm-peach-pink' = 'default'` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
 | `style` | `style?` |
-| `variant` | `'ribbon' | 'layer' | 'tab' = 'ribbon'` |
+| `variant` | `'ribbon' \| 'layer' \| 'tab' = 'ribbon'` |
 
 ### state
 

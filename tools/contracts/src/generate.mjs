@@ -28,6 +28,20 @@ function propertyKey(name) {
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) ? name : quote(name);
 }
 
+/**
+ * 转义 Markdown 表格单元格。
+ *
+ * 两个必须处理的字符：
+ *   `|`  会被当成列分隔符 —— union 类型（`'small' | 'middle'`）会让整张表错列。
+ *        GFM 规定表格里的 `\|` 即便在内联代码中也解析为字面 `|`，
+ *        所以反引号保护不了它，必须显式转义。
+ *   `\n` 会被当成行结束 —— 多段说明（decision.reason）会把表格切断。
+ *        压成空格，语义不变。
+ */
+function escapeCell(value) {
+  return String(value).replace(/\r?\n+/g, ' ').replace(/\|/g, '\\|');
+}
+
 function sortedEntries(object) {
   return Object.entries(object).sort(([a], [b]) => a.localeCompare(b));
 }
@@ -130,7 +144,7 @@ function renderPartsTable(contract) {
   if (Object.keys(contract.parts).length === 0) return '_无 DOM part（headless 组件）_';
   const lines = ['| part | 类名 |', '| --- | --- |'];
   for (const [part, className] of sortedEntries(contract.parts)) {
-    lines.push(`| \`${part}\` | \`${className}\` |`);
+    lines.push(`| \`${escapeCell(part)}\` | \`${escapeCell(className)}\` |`);
   }
   return lines.join('\n');
 }
@@ -138,7 +152,7 @@ function renderPartsTable(contract) {
 function renderPropsTable(contract) {
   const lines = ['| prop | 类型 |', '| --- | --- |'];
   for (const [prop, description] of sortedEntries(contract.props)) {
-    lines.push(`| \`${prop}\` | \`${description}\` |`);
+    lines.push(`| \`${escapeCell(prop)}\` | \`${escapeCell(description)}\` |`);
   }
   return lines.join('\n');
 }
@@ -148,7 +162,9 @@ function renderStateTable(contract) {
   if (Object.keys(state).length === 0) return '_无状态属性_';
   const lines = ['| 状态 | DOM 表达 |', '| --- | --- |'];
   for (const [name, expressions] of sortedEntries(state)) {
-    lines.push(`| \`${name}\` | ${expressions.map((e) => `\`${e}\``).join(' / ')} |`);
+    lines.push(
+      `| \`${escapeCell(name)}\` | ${expressions.map((e) => `\`${escapeCell(e)}\``).join(' / ')} |`,
+    );
   }
   return lines.join('\n');
 }
@@ -159,7 +175,9 @@ function renderDecision(contract) {
   const lines = ['| 主题 | 结论 | 依据 | breaking |', '| --- | --- | --- | --- |'];
   for (const entry of decisions) {
     const breaking = entry.breaking ? '**是**' : '否';
-    lines.push(`| ${entry.topic} | ${entry.verdict} | ${entry.reason} | ${breaking} |`);
+    lines.push(
+      `| ${escapeCell(entry.topic)} | ${escapeCell(entry.verdict)} | ${escapeCell(entry.reason)} | ${breaking} |`,
+    );
   }
   return lines.join('\n');
 }

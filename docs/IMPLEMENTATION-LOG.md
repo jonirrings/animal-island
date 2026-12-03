@@ -157,7 +157,7 @@ pnpm lint:vite-imports  → 19 个配置文件通过
 | --- | --- | --- |
 | `vue-tsc`/`svelte-check` 起不来 | 仓里是 TS 7（原生编译器，无 `lib/tsc`），二者不支持 | vue/svelte 两包先降到 `^6.0.3`，后全仓统一 |
 | `@vue/compiler-sfc` 拒绝编译 `defineProps<ImportedType>()` | 非 Node 环境拿不到 fs；TS 7 没有 `lib/typescript.js` | 在 vue 插件注入 `script.fs`（`packages/vue` 与 `tests/fixtures` 两处） |
-| svelte 产物把整份运行时打进 `dist` | `external: ['svelte/internal']` 挡不住 `svelte/internal/client/...` | 改用正则 `/^svelte(\/|$)/` |
+| svelte 产物把整份运行时打进 `dist` | `external: ['svelte/internal']` 挡不住 `svelte/internal/client/...` | 改用正则 `/^svelte(\/\|$)/` |
 | React fixture 被编译成 Solid | solid 与 react 插件都接管 `.tsx` | fixture 配置里插件 `include` 同时限定目录与扩展名 |
 | `main.ts` 被当 SFC 编译 | svelte 插件 `include` 只匹配了目录 | 加 `.svelte` 扩展名限定 |
 | `vp lint` 整体不可用 | type-aware 检查依赖 `tsgolint`，要求 glibc ≥ 2.34，本机 2.28 | 新增 `tools/scripts/lint-vite-imports.mjs`，直接跑单条 oxlint 规则 |
@@ -606,3 +606,36 @@ check:exports / lint:vite-imports               → 通过
 验证：`astro build` 88 页（原 87 + 指南页），typecheck 与 `docs:data --check` 通过；
 浏览器实拍确认「使用」为菜单首组、指南页自身高亮、移动端抽屉 23 个链接且含指南入口，
 无 console 错误。
+
+---
+
+## 修正生成文档的表格转义（2026-12-03）
+
+`docs/CONTRACTS.md` 的 props 表里，union 类型（`'small' | 'middle' | 'large'`）的 `|`
+被 Markdown 当成列分隔符，整行错列；`decision.reason` 里的换行把表格切断成两段。
+
+修在生成器而不是生成物上（`tools/contracts/src/generate.mjs` 新增 `escapeCell`）：
+
+- `|` → `\|`。GFM 规定表格里的 `\|` 即使在内联代码中也解析为字面 `|`，
+  所以反引号保护不了它，必须显式转义；
+- 换行压成空格，多段说明仍是同一行。
+
+四处表格（parts / props / state / decision）都套用。手写的
+`IMPLEMENTATION-LOG.md` 里也有一处同样的写法（正则 `/^svelte(\/|$)/`），一并转义。
+
+### 把保证放进机制
+
+新增 `tools/contracts/test/generate.test.ts`：解析 `renderDocs` 的产物，
+逐张表检查「未转义的 `|` 切分后列数一致」，并断言 union 类型与多行说明的具体产物。
+以后任何契约里写 `|` 或换行都不会再静默破坏文档。
+
+顺带复核了仓库里全部 8 个手写 md 的表格，当前无异常。
+
+### 验证
+
+```
+pnpm --filter @animal-island/contracts run test  → 20 passed（新增 4 条）
+pnpm check:contracts                            → 生成物已同步
+pnpm test:components                            → 407 passed
+pnpm --filter @animal-island/website build      → 88 页
+```
