@@ -368,3 +368,82 @@ pnpm check:ledger       → 台账与两版源码同步
    本轮只处理了 L0 范围内涉及的那些；L1/L2 的差异留到各自铺开时裁决。
 3. **跨库视觉人工复核**：旧 React 版与新基线的并排确认，放在 P1 收尾时做。
 4. P4 的可选资源包（字体 / 34 张场景插画）与 `styles/fonts.css`。
+
+---
+
+## L1 起步：Input / Tabs / Avatar（2026-12-03）
+
+L1 的前三个组件。按用户要求，验证只跑变动范围：单测按包 + 文件名过滤，
+契约只跑三份 spec，视觉只跑新增场景。
+
+### 交付物
+
+| 包 | 内容 |
+| --- | --- |
+| `tools/contracts` | 新增 `input.ts` / `tabs.ts` / `avatar.ts` / `avatar-group.ts`（24 条裁决，4 条 breaking） |
+| `packages/core` | 新增 `avatarTextScale`（文字缩放的边界条件只写一遍） |
+| `packages/styles` | 新增 `input.less` / `tabs.less` / `avatar.less`（含 group） |
+| `packages/{react,vue,solid,svelte}` | 三个组件各四份实现 + 单测；AvatarGroup 一并 |
+| `tests` | 三份 spec、四份 fixture 分支、5 个新视觉场景 |
+
+### 契约裁决摘要（4 条 breaking）
+
+| 组件 | breaking 项 |
+| --- | --- |
+| Input | `clearAriaLabel` prop → messages 的 `input.clearAria`；`--no-shadow` 反向类 → `data-shadow` 正向 |
+| Tabs | `shadow` 从激活 tab 的类名移到 root 的 `data-shadow`；`'aria-label'` prop 改名为 `ariaLabel`；`leafAnimation` 不再接受 |
+| Avatar | `--placeholder` → `data-placeholder` |
+| AvatarGroup | 无（Svelte 用 `items: Snippet[]`，其余用 children，记在裁决里） |
+
+### 三个跨框架问题（都已修）
+
+1. **Solid 的 `Show` 默认不 keyed**：`when` 从对象 A 变为对象 B（都 truthy）时 children 不会重渲染，
+   导致 Tabs 切换后 panel 内容不变。改成 `<Show keyed>`。
+2. **Solid 的写入默认批处理**：手工 dispatch 原生事件后必须 `flush()` 才能断言；
+   把 `flush` 从 `test/helpers.ts` 导出，避免每个测试各写一遍。
+3. **Svelte 的 snippet 不透明**：`AvatarGroup` 数不出子项个数也切不了片，
+   改用 `items: Snippet[]` 数组；`Typewriter` 的 `display:contents` 宿主是同一类限制。
+
+另外修了 React Avatar 的一个存量 bug：图标判定原本用 `typeof type === 'function'`，
+而 `createIcon` 产出的是 `forwardRef` 组件（`typeof` 为 `'object'`），图标会被当成文字。
+现在四框架统一为「children 是元素即图标，是字符串/数字即文字」，且 `icon` 优先于 children。
+
+### 验证（只跑变动范围）
+
+```
+packages/react  test/input.test.tsx  → 12 passed
+packages/vue    test/input.test.ts   → 10 passed
+packages/solid  test/input.test.tsx  →  8 passed
+packages/svelte test/input.test.ts   →  9 passed
+
+packages/react  test/tabs.test.tsx   → 11 passed
+packages/vue    test/tabs.test.ts    →  9 passed
+packages/solid  test/tabs.test.tsx   →  5 passed
+packages/svelte test/tabs.test.ts    →  5 passed
+
+packages/react  test/avatar.test.tsx → 14 passed
+packages/vue    test/avatar.test.ts  → 11 passed
+packages/solid  test/avatar.test.tsx → 10 passed
+packages/svelte test/avatar.test.ts  → 10 passed
+
+specs/input.spec.ts  → 36 passed（9 × 4）
+specs/tabs.spec.ts   → 40 passed（10 × 4）
+specs/avatar.spec.ts → 44 passed（11 × 4）
+visual（5 个新场景） → 20 passed，连续两次一致
+typecheck:components / typecheck:tests / build:components → exit 0
+check:exports（28 个导出，20 个契约组件）/ check:contracts / check:ledger / lint → 通过
+```
+
+### 关于验证时长的做法
+
+新增的三份 spec 都加了 `page.setDefaultNavigationTimeout(90_000)`：
+Svelte / Solid 的 fixture 首次访问要现场编译，冷启动会超过 Playwright 默认的 30s 导航超时。
+这是 dev server 的编译成本，不是组件行为，因此放宽超时而不是放宽断言。
+
+### 剩余
+
+L1 共 19 个，已完成 5 个（Collapse、Typewriter 在 P0，Avatar / Input / Tabs 在本轮），
+剩 14 个：BackTop、Carousel、Checkbox、CodeBlock、Countdown、CountUp、Image、
+Loading、Pagination、Radio、Rate、Switch、Table、Time。
+
+L2 的 11 个尚未开始。
