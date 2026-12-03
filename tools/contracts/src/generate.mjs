@@ -102,12 +102,17 @@ export function renderWhitelist(contracts) {
   for (const contract of contracts) {
     components[contract.name] = {
       level: contract.level,
+      // props 与 decision 只供文档站渲染（props 表 / 裁决记录），
+      // 导出对齐检查只读 components 的键与 level，多两个字段不影响它。
+      props: contract.props,
       parts: contract.parts,
       classNames: [...new Set(Object.values(contract.parts))],
       state: contract.state ?? {},
-      messages: Object.keys(contract.messages ?? {}).sort(),
+      // 文案键与默认中文都带上：文档站要展示「这条文案可被覆盖」。
+      messages: contract.messages ?? {},
       keyboard: contract.keyboard,
       structure: contract.structure,
+      decisions: contract.decision ?? [],
     };
   }
 
