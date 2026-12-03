@@ -51,6 +51,7 @@ const META = {
   background: { category: 'basic', title: 'Background 背景', desc: '19 种手绘壁纸，场景图走变量而非打包图片。' },
   footer: { category: 'basic', title: 'Footer 页脚', desc: '版权行，年份缺省取当前年。' },
 
+  'back-top': { category: 'basic', title: 'BackTop 回到顶部', desc: '滚动超过阈值后浮出的火箭，点击平滑回顶。' },
   'code-block': { category: 'basic', title: 'CodeBlock 代码块', desc: '自带语法着色与复制按钮，shell 与 JSX 两套规则。' },
   input: { category: 'form', title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
   checkbox: { category: 'form', title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
@@ -120,6 +121,10 @@ const USAGE = {
 <Divider icon={<StarIcon />} iconGap={16} />`,
   footer: `<Footer />
 <Footer text="保留所有权利。" year={2024} />`,
+  'back-top': `<BackTop
+  visibilityHeight={400}
+  duration={300}
+/>`,
   'code-block': `<CodeBlock code="<Button type=\"primary\">Hi</Button>" />`,
   checkbox: `<Checkbox
   defaultValue={['a']}
@@ -198,6 +203,7 @@ const WITH_EXAMPLE = new Set([
   'scrollbar',
   'background',
   'footer',
+  'back-top',
   'code-block',
   'input',
   'checkbox',

@@ -39,3 +39,13 @@ export {
   detectLanguage,
   tokenizeCode,
 } from './highlight.js';
+
+export {
+  type ScrollTarget,
+  type ScrollToTopOptions,
+  getScrollTop,
+  isWindowTarget,
+  prefersReducedMotion,
+  scrollToTop,
+  setScrollTop,
+} from './scroll.js';

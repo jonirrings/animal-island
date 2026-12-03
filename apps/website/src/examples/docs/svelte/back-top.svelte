@@ -1,0 +1,52 @@
+<script lang="ts">
+  /**
+   * BackTop 组件的文档示例。
+   *
+   * 由 Examples.svelte 拆分而来，只负责 back-top 一个组件的形态展示。
+   *
+   * 文档站的正文滚动发生在 `.docs-main` 里，`window` 不会滚，所以这里用
+   * 自制滚动容器演示 `target`。外层定位框负责「留住」按钮：
+   * 组件默认是 `position: fixed`，要把它固定在演示框内。
+   *
+   * 注意按钮必须放在滚动容器外面 —— 放里面会跟着内容一起滚走。
+   */
+  import { BackTop } from '@animal-island/svelte';
+
+  let animated: HTMLDivElement | undefined = $state();
+  let instant: HTMLDivElement | undefined = $state();
+
+  const frame =
+    'position:relative;overflow:hidden;background:#fffdf7;border:1.5px solid #e8e2d6;border-radius:12px';
+  const scrollerStyle = 'height:100%;padding:12px;overflow:auto';
+  const rows = Array.from({ length: 20 }, (_, index) => index + 1);
+</script>
+
+<p class="docs-demo__label">滚动超过 visibilityHeight(80) 后浮出，点击平滑回顶</p>
+<div style="{frame};height:180px">
+  <div bind:this={animated} style={scrollerStyle}>
+    {#each rows as row (row)}
+      <div style="height:36px;line-height:36px;font-size:13px">第 {row} 行 · 继续往下滚</div>
+    {/each}
+  </div>
+  <BackTop
+    target={() => animated ?? window}
+    visibilityHeight={80}
+    duration={300}
+    style="position:absolute;right:8px;bottom:8px"
+  />
+</div>
+
+<p class="docs-demo__label">duration=0 直接跳转，不做动画</p>
+<div style="{frame};height:140px">
+  <div bind:this={instant} style={scrollerStyle}>
+    {#each rows.slice(0, 14) as row (row)}
+      <div style="height:36px;line-height:36px;font-size:13px">第 {row} 行</div>
+    {/each}
+  </div>
+  <BackTop
+    target={() => instant ?? window}
+    visibilityHeight={80}
+    duration={0}
+    style="position:absolute;right:8px;bottom:8px"
+  />
+</div>

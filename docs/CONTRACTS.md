@@ -91,6 +91,53 @@ _无状态属性_
 | Svelte 的子项传法 | Svelte 用 `items: Snippet[]` 数组，其余三框架用 children | Svelte 的 snippet 不透明：组件内既数不出子节点个数，也切不了片，而「只渲染前 maxCount 个」必须在渲染前决定。显式数组是唯一能在渲染前切片的形式；DOM 与折叠行为与其余三框架一致，只是传参方式按框架惯例（§6.3 对 messages 也是这个态度）。 | 否 |
 | 折叠项的类名 | `animal-avatar-group__more` | Vue 存量已是该名；React 用的是哈希类名，迁移到公开类名。 | 否 |
 
+## back-top（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `icon` | `animal-back-top__icon` |
+| `root` | `animal-back-top` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `className` | `string?` |
+| `duration` | `number = 300` |
+| `messages` | `DeepPartial<Messages.backTop>?` |
+| `onClick` | `callback?` |
+| `style` | `style?` |
+| `target` | `callback?` |
+| `visibilityHeight` | `number = 400` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `visible` | `data-visible` |
+
+### keyboard
+
+- The root is a native button: Enter and Space activate it
+- The button is only reachable while data-visible is present
+
+### messages
+
+- `back-top.ariaLabel` → 返回顶部
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| root 用原生 button 而非 div + role=button | root 改为 `<button type="button">`（**breaking**） | 两版存量都是 div + role="button" + tabIndex + 手写 Enter/Space 分支。原生 button 免费给出同样的键盘行为与 disabled 语义，还少一处要四份实现各写一遍的键位判断。代价是 DOM 标签变化，使用方若有 `div.animal-back-top` 选择器需调整为元素选择器。 | **是** |
+| 可见性的表达 | `data-visible`，不再输出 `--visible` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。存量用 `styles.visible` 拼接第二个类名，四份实现若各自命名会立刻漂移。 | **是** |
+| 滚动与缓动的归属 | 目标解析、取值、缓动与「减少动效」判断全部放 `@animal-island/core` | window 与元素读滚动位置的方式不同、rAF 需要取消、缓动曲线必须一致 —— 这些写四遍必然走样。放进 core 后四框架只负责「何时开始滚」与「何时取消」。 | 否 |
+| 减少动效偏好 | `prefers-reduced-motion: reduce` 时直接跳转，不做动画 | 两版存量都没有处理。动画是纯装饰，用户在系统里表达过减少动效的偏好后，一段 300ms 的滚动没有信息价值。本项属于补齐，不改变默认行为。 | 否 |
+| 图标来源 | 固定使用 icons 包的 RocketIcon，不开放 icon prop | 两版存量都硬编码同一张火箭图，没有定制入口；图标走 peer 依赖，与 NoData / Avatar / Button 的做法一致，不为单一场景加 prop。 | 否 |
+| duration 的非正数取值 | `duration <= 0` 视为「立即跳转」 | 测试与无动画场景需要确定性。存量把非正数传给 `Math.min(elapsed / duration, 1)`，会得到 Infinity 或 NaN，进度判断失效。 | 否 |
+
 ## background（L0）
 
 ### parts

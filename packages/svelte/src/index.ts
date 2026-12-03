@@ -66,3 +66,5 @@ export { Switch } from './switch/index.js';
 export type { SwitchProps, SwitchSize } from './switch/index.js';
 export { Rate } from './rate/index.js';
 export type { RateProps, RateSize } from './rate/index.js';
+export { BackTop } from './back-top/index.js';
+export type { BackTopProps } from './back-top/index.js';

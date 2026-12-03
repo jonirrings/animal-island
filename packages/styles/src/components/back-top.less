@@ -1,0 +1,79 @@
+@layer animal.components {
+    // ============================================
+    // BackTop
+    //
+    // 类名取自契约 tools/contracts/contracts/back-top.ts：
+    //   - root / __icon
+    //   - 可见性走 data-visible（不再是第二个类名）
+    // 视觉基线取自 React 存量的 back-top.module.less：右下角悬浮的火箭，无底色无边框。
+    // ============================================
+
+    .animal-back-top {
+        position: fixed;
+        right: 24px;
+        bottom: 32px;
+        z-index: 1000;
+        display: block;
+        padding: 0;
+        margin: 0;
+        line-height: 1;
+        cursor: pointer;
+        background: none;
+        border: none;
+        outline: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        user-select: none;
+        // visibility 是离散属性：放进同一条 transition 会让它在时长中点才翻转，
+        // 于是 data-visible 已经加上、元素却还有一段时间不可聚焦。
+        // 这里让它即时生效，只在淡出时延迟到透明度动画结束。
+        transition:
+            opacity var(--animal-motion-duration-base) var(--animal-motion-ease),
+            transform var(--animal-motion-duration-base) var(--animal-motion-ease),
+            visibility 0s linear var(--animal-motion-duration-base);
+    }
+
+    .animal-back-top[data-visible] {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        transition:
+            opacity var(--animal-motion-duration-base) var(--animal-motion-ease),
+            transform var(--animal-motion-duration-base) var(--animal-motion-ease),
+            visibility 0s linear;
+    }
+
+    .animal-back-top:hover {
+        transform: translateY(0) scale(1.08);
+    }
+
+    .animal-back-top:active {
+        transform: translateY(2px) scale(0.96);
+    }
+
+    .animal-back-top:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+        outline-offset: 2px;
+        border-radius: 16px;
+    }
+
+    .animal-back-top__icon {
+        display: block;
+        width: 64px;
+        height: 64px;
+        // 盒子定尺寸、内部 svg 填满：part 的几何不随图标包的默认尺寸变化。
+        > svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        filter: drop-shadow(0 4px 10px rgb(91 78 30 / 22%));
+        transition: filter var(--animal-motion-duration-base) var(--animal-motion-ease);
+    }
+
+    .animal-back-top:hover .animal-back-top__icon {
+        filter: drop-shadow(0 4px 14px rgb(91 78 30 / 32%));
+    }
+}

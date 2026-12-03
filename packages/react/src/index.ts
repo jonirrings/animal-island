@@ -54,4 +54,4 @@ export { CodeBlock, type CodeBlockProps } from './code-block/index.js';
 export { Checkbox, type CheckboxOption, type CheckboxProps, type CheckboxSize } from './checkbox/index.js';
 export { Radio, type RadioOption, type RadioProps, type RadioSize } from './radio/index.js';
 export { Switch, type SwitchProps, type SwitchSize } from './switch/index.js';
-export { Rate, type RateProps, type RateSize } from './rate/index.js';
+export { Rate, type RateProps, type RateSize } from './rate/index.js';export { BackTop, type BackTopProps } from './back-top/index.js';

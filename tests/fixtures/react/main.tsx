@@ -1,6 +1,7 @@
 import {
   Avatar,
   AvatarGroup,
+  BackTop,
   Background,
   Badge,
   Button,
@@ -28,7 +29,7 @@ import {
   Title,
   Typewriter,
 } from '@animal-island/react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 /**
@@ -231,6 +232,39 @@ function TagFixture() {
     >
       {text('label', '标签')}
     </Tag>
+  );
+}
+
+/**
+ * BackTop 夹具：一个自制滚动容器 + 指向它的 BackTop。
+ * 用容器而不用 window，因为 fixture 页面本身不滚动。
+ */
+function BackTopFixture() {
+  const scroller = React.useRef<HTMLDivElement | null>(null);
+  return (
+    <>
+      <div
+        ref={scroller}
+        data-testid="scroller"
+        style={{ height: '160px', overflow: 'auto' }}
+      >
+        {Array.from({ length: 30 }, (_, index) => (
+          <div key={index} style={{ height: '40px' }}>
+            第 {index + 1} 行
+          </div>
+        ))}
+      </div>
+      <BackTop
+        target={() => scroller.current ?? window}
+        visibilityHeight={Number(text('visibilityHeight', '100'))}
+        duration={Number(text('duration', '0'))}
+        style={{ position: 'absolute', right: '8px', bottom: '8px' }}
+        onClick={() => {
+          (window as unknown as { __backTopClicked?: number }).__backTopClicked =
+            ((window as unknown as { __backTopClicked?: number }).__backTopClicked ?? 0) + 1;
+        }}
+      />
+    </>
   );
 }
 
@@ -456,6 +490,7 @@ function App() {
   if (component === 'no-data') return <NoDataFixture />;
   if (component === 'skeleton') return <SkeletonFixture />;
   if (component === 'progress') return <ProgressFixture />;
+  if (component === 'back-top') return <BackTopFixture />;
   if (component === 'checkbox') return <CheckboxFixture />;
   if (component === 'radio') return <RadioFixture />;
   if (component === 'switch') return <SwitchFixture />;

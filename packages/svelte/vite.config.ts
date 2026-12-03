@@ -31,6 +31,7 @@ export default defineConfig({
         'cursor/index': 'src/cursor/index.ts',
         'modal/index': 'src/modal/index.ts',
         'typewriter/index': 'src/typewriter/index.ts',
+        'back-top/index': 'src/back-top/index.ts',
         'code-block/index': 'src/code-block/index.ts',
         'checkbox/index': 'src/checkbox/index.ts',
         'radio/index': 'src/radio/index.ts',

@@ -1,6 +1,7 @@
 import {
   Avatar,
   AvatarGroup,
+  BackTop,
   Background,
   Badge,
   Button,
@@ -28,7 +29,7 @@ import {
   Title,
   Typewriter,
 } from '@animal-island/solid';
-import { createSignal } from 'solid-js';
+import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
 
 /**
@@ -206,6 +207,37 @@ function ProgressFixture() {
       duration={Number(text('duration', '0.6'))}
       ariaLabel={text('ariaLabel', '进度')}
     />
+  );
+}
+
+/**
+ * BackTop 夹具：一个自制滚动容器 + 指向它的 BackTop。
+ * 用容器而不用 window，因为 fixture 页面本身不滚动。
+ */
+function BackTopFixture() {
+  let scroller: HTMLDivElement | undefined;
+  return (
+    <>
+      <div
+        ref={scroller}
+        data-testid="scroller"
+        style={{ height: '160px', overflow: 'auto' }}
+      >
+        <For each={Array.from({ length: 30 }, (_, index) => index)}>
+          {(index) => <div style={{ height: '40px' }}>第 {index + 1} 行</div>}
+        </For>
+      </div>
+      <BackTop
+        target={() => scroller ?? window}
+        visibilityHeight={Number(text('visibilityHeight', '100'))}
+        duration={Number(text('duration', '0'))}
+        style={{ position: 'absolute', right: '8px', bottom: '8px' }}
+        onClick={() => {
+          const w = window as unknown as { __backTopClicked?: number };
+          w.__backTopClicked = (w.__backTopClicked ?? 0) + 1;
+        }}
+      />
+    </>
   );
 }
 
@@ -453,6 +485,8 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'back-top'
+    ? BackTopFixture
     : component === 'checkbox'
     ? CheckboxFixture
     : component === 'radio'

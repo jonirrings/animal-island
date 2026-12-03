@@ -8,6 +8,9 @@ import type { Messages } from './types.js';
 export const zhCN = {
   avatar: {},
   'avatar-group': {},
+  'back-top': {
+    ariaLabel: '返回顶部',
+  },
   background: {},
   badge: {},
   button: {},

@@ -9,6 +9,9 @@
 export interface Messages {
   avatar: Record<string, never>;
   'avatar-group': Record<string, never>;
+  'back-top': {
+    ariaLabel: string;
+  };
   background: Record<string, never>;
   badge: Record<string, never>;
   button: Record<string, never>;

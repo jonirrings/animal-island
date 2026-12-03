@@ -7,6 +7,7 @@
 export const EXAMPLES = {
   'avatar': () => import('./avatar'),
   'avatar-group': () => import('./avatar-group'),
+  'back-top': () => import('./back-top'),
   'background': () => import('./background'),
   'badge': () => import('./badge'),
   'button': () => import('./button'),

@@ -1,6 +1,7 @@
 import {
   Avatar,
   AvatarGroup,
+  BackTop,
   Background,
   Badge,
   Button,
@@ -111,6 +112,33 @@ async function bootstrap() {
         pattern: text('pattern', 'none') as 'none',
         hoverable: flag('hoverable'),
         children: rawTextSnippet(text('label', '卡片内容')),
+      },
+    });
+  } else if (component === 'back-top') {
+    // 自制滚动容器：fixture 页面本身不滚动，必须给 BackTop 一个能滚的目标。
+    const scroller = document.createElement('div');
+    scroller.dataset.testid = 'scroller';
+    scroller.style.height = '160px';
+    scroller.style.overflow = 'auto';
+    for (let index = 1; index <= 30; index += 1) {
+      const row = document.createElement('div');
+      row.style.height = '40px';
+      row.textContent = `第 ${index} 行`;
+      scroller.appendChild(row);
+    }
+    target.appendChild(scroller);
+
+    mount(BackTop, {
+      target,
+      props: {
+        target: () => scroller,
+        visibilityHeight: Number(text('visibilityHeight', '100')),
+        duration: Number(text('duration', '0')),
+        style: 'position:absolute;right:8px;bottom:8px',
+        onClick: () => {
+          const w = window as unknown as { __backTopClicked?: number };
+          w.__backTopClicked = (w.__backTopClicked ?? 0) + 1;
+        },
       },
     });
   } else if (component === 'checkbox') {

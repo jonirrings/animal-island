@@ -1,6 +1,7 @@
 import {
   Avatar,
   AvatarGroup,
+  BackTop,
   Background,
   Badge,
   Button,
@@ -272,6 +273,35 @@ const TagFixture = defineComponent({
   },
 });
 
+/**
+ * BackTop 夹具：一个自制滚动容器 + 指向它的 BackTop。
+ * 用容器而不用 window，因为 fixture 页面本身不滚动。
+ */
+const BackTopFixture = defineComponent({
+  setup() {
+    const scroller = ref<HTMLDivElement | null>(null);
+    return () => [
+      h(
+        'div',
+        { ref: scroller, 'data-testid': 'scroller', style: { height: '160px', overflow: 'auto' } },
+        Array.from({ length: 30 }, (_, index) =>
+          h('div', { key: index, style: { height: '40px' } }, `第 ${index + 1} 行`),
+        ),
+      ),
+      h(BackTop, {
+        target: () => scroller.value ?? window,
+        visibilityHeight: Number(text('visibilityHeight', '100')),
+        duration: Number(text('duration', '0')),
+        style: { position: 'absolute', right: '8px', bottom: '8px' },
+        onClick: () => {
+          const w = window as unknown as { __backTopClicked?: number };
+          w.__backTopClicked = (w.__backTopClicked ?? 0) + 1;
+        },
+      }),
+    ];
+  },
+});
+
 function formOptions() {
   // 三个选项覆盖「正常 / 可禁用 / 正常」，四个表单组件共用。
   return [
@@ -533,6 +563,8 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'back-top'
+    ? BackTopFixture
     : component === 'checkbox'
     ? CheckboxFixture
     : component === 'radio'
