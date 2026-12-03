@@ -317,15 +317,18 @@
  * 参考站点 demo 的区块：左上角页签 + 深色卡片。
  * 底色与 CodeBlock 相同（#2b2118），代码块铺进来时看不到接缝。
  *
- * 页签内是 label 与 hint 的 flex 行：hint 贴右，描述这一块内容本身
- * （如「18 项 · 来自契约」）。
+ * 页签只装 label；hint 在页签外面、紧贴其右侧。用 flex-start + 底对齐，
+ * 让 hint 的基线落在页签文字的基线上，而不是跟着页签顶边飘起来。
  */
 
+.docs-labeled__head {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
 .docs-labeled__tab {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 12px;
-  max-width: 100%;
   padding: 6px 14px;
   background: #3d3028;
   border-radius: 10px 10px 0 0;
@@ -342,9 +345,18 @@
 }
 
 .docs-labeled__hint {
+  /* 页签内文字 14px/1.4 + 上下各 6px 内边距：hint 的 padding-bottom 让两者
+     的底部视觉齐平，不至于贴在卡片接缝上。 */
+  padding-bottom: 7px;
   font-size: 11px;
   font-weight: 500;
-  color: #a09383;
+  line-height: 1.4;
+  /*
+   * hint 现在落在浅色卡片上，不再压在深色页签里。原先的 #a09383 在 #fffdf7 上
+   * 只有 2.95:1，11px 小字读起来吃力；换成 ink 色后是 6.14:1。
+   * 视觉层级靠字号（11 vs 14）和字重（500 vs 600）区分，不靠降低对比度。
+   */
+  color: var(--docs-ink);
 }
 
 .docs-labeled__card {
@@ -433,41 +445,10 @@
   color: #6b5c4c;
 }
 
-/* 深色卡片里的空态与裁决记录：正文色换成浅色，分隔线换成深色。 */
+/* 深色卡片里的空态：正文色换成浅色。 */
 .docs-empty--on-dark {
   padding: 12px 16px;
   color: #a09383;
-}
-
-.docs-decision--on-dark {
-  padding: 12px 0;
-  border-top-color: #3d3028;
-}
-
-.docs-decision--on-dark:first-of-type {
-  padding-top: 0;
-  border-top: none;
-}
-
-.docs-decision--on-dark .docs-decision__head {
-  color: #e8d5bc;
-}
-
-.docs-decision--on-dark .docs-decision__reason {
-  color: #c8bba8;
-}
-
-/* 卡片里的列表（键盘行为）：白字在深底上，行距按正文读起来舒服。 */
-.docs-labeled__list {
-  margin: 0;
-  padding: 12px 16px 12px 32px;
-  font-size: 13px;
-  line-height: 1.9;
-  color: #c8bba8;
-}
-
-.docs-labeled__list li::marker {
-  color: #8a7b66;
 }
 
 /* 默认值 / 类型列不折行，避免 `'small' | 'middle' | 'large'` 被拆散。 */

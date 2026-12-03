@@ -96,17 +96,17 @@ const structure = component.structure as { order?: string; root?: string[] };
   <p class="docs-lead">{component.desc}</p>
 
   <section class="docs-section">
-    <LabeledCard label="实时预览" hint={`${FRAMEWORK_NAMES[framework]} · 客户端 hydrate`} padded>
-      {
-        component.hasExample ? (
-          <ComponentPreview slug={component.slug} framework={framework} />
-        ) : (
-          <p class="docs-empty docs-empty--on-dark">
-            该组件暂无实时预览，下方的 DOM 契约与 Props 表仍然有效。
-          </p>
-        )
-      }
-    </LabeledCard>
+    <h2 class="docs-section__title">
+      实时预览
+      <span class="docs-section__hint">{FRAMEWORK_NAMES[framework]} · 客户端 hydrate</span>
+    </h2>
+    {
+      component.hasExample ? (
+        <ComponentPreview slug={component.slug} framework={framework} />
+      ) : (
+        <p class="docs-empty">该组件暂无实时预览，下方的 DOM 契约与 props 表仍然有效。</p>
+      )
+    }
   </section>
 
   <section class="docs-section">
@@ -130,7 +130,7 @@ const structure = component.structure as { order?: string; root?: string[] };
           rows={propRows}
         />
       ) : (
-        <LabeledCard label="Props">
+        <LabeledCard label="Props" hint="无 props">
           <p class="docs-empty docs-empty--on-dark">无 props。</p>
         </LabeledCard>
       )
@@ -182,71 +182,74 @@ const structure = component.structure as { order?: string; root?: string[] };
   </section>
 
   <section class="docs-section">
+    <h2 class="docs-section__title">
+      文案
+      <span class="docs-section__hint">可被组件 prop 或 LocaleProvider 覆盖</span>
+    </h2>
     {
       messages.length > 0 ? (
-        <LabeledTable
-          label="文案"
-          hint={`${messages.length} 条 · 可被组件 prop 或 LocaleProvider 覆盖`}
-          columns={[
-            { key: 'key', label: '键', tone: 'prop', mono: true },
-            { key: 'value', label: '默认中文' },
-          ]}
-          rows={messages.map(([key, value]) => ({
-            key: `${component.slug}.${key}`,
-            value,
-          }))}
-        />
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>键</th>
+              <th>默认中文</th>
+            </tr>
+          </thead>
+          <tbody>
+            {messages.map(([key, value]) => (
+              <tr>
+                <td>
+                  <code>
+                    {component.slug}.{key}
+                  </code>
+                </td>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ) : (
-        <LabeledCard label="文案" hint="无内置文案">
-          <p class="docs-empty docs-empty--on-dark">无内置文案，全部内容由使用方传入。</p>
-        </LabeledCard>
+        <p class="docs-empty">无内置文案，全部内容由使用方传入。</p>
       )
     }
   </section>
 
   <section class="docs-section">
-    <LabeledCard label="键盘" hint={`${component.keyboard.length} 条行为`}>
-      {
-        component.keyboard.length > 0 ? (
-          <ul class="docs-labeled__list">
-            {component.keyboard.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          <p class="docs-empty docs-empty--on-dark">无键盘交互。</p>
-        )
-      }
-    </LabeledCard>
+    <h2 class="docs-section__title">键盘</h2>
+    {
+      component.keyboard.length > 0 ? (
+        <ul class="docs-list">
+          {component.keyboard.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p class="docs-empty">无键盘交互。</p>
+      )
+    }
   </section>
 
   <section class="docs-section">
-    <LabeledCard
-      label="裁决记录"
-      hint={
-        decisions.length > 0
-          ? `${decisions.length} 条 · 与两版存量实现的差异结论`
-          : '无裁决记录'
-      }
-      padded
-    >
-      {
-        decisions.length > 0 ? (
-          decisions.map((decision) => (
-            <div class="docs-decision docs-decision--on-dark">
-              <div class="docs-decision__head">
-                <span>{decision.topic}</span>
-                {decision.breaking && <span class="docs-decision__breaking">BREAKING</span>}
-              </div>
-              <p class="docs-decision__reason">
-                {decision.verdict}。{decision.reason}
-              </p>
+    <h2 class="docs-section__title">
+      裁决记录
+      <span class="docs-section__hint">与两版存量实现的差异结论</span>
+    </h2>
+    {
+      decisions.length > 0 ? (
+        decisions.map((decision) => (
+          <div class="docs-decision">
+            <div class="docs-decision__head">
+              <span>{decision.topic}</span>
+              {decision.breaking && <span class="docs-decision__breaking">BREAKING</span>}
             </div>
-          ))
-        ) : (
-          <p class="docs-empty docs-empty--on-dark">无裁决记录。</p>
-        )
-      }
-    </LabeledCard>
+            <p class="docs-decision__reason">
+              {decision.verdict}。{decision.reason}
+            </p>
+          </div>
+        ))
+      ) : (
+        <p class="docs-empty">无裁决记录。</p>
+      )
+    }
   </section>
 </DocsLayout>

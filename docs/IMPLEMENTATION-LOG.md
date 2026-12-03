@@ -937,3 +937,58 @@ build-docs-data --check / check:contracts / check:exports → 全部同步
 - hint 在 label 右侧且基线对齐；
 - 页签全部是 h2，共 8 个，页签高度 32px 未被标题样式撑大；
 - 390 / 640 / 768 / 1600 四档宽度下无横向溢出，最宽页签 294px 不换行。
+
+## 页签卡片收窄到四块，hint 移到页签外（2026-12-03）
+
+上一轮把八个区块全换成深色页签卡片，整页失去主次。现在只保留四块：
+**使用示例、Props、DOM 契约、状态**。实时预览、文案、键盘、裁决记录恢复为
+`h2 + docs-section__hint` 的浅色样式。
+
+深色卡片留给「代码 + 结构化契约数据」，其余区块用浅色，页面的层次是：
+预览（浅）→ 使用示例（深）→ Props / DOM / 状态（深）→ 文案 / 键盘 / 裁决（浅）。
+
+### hint 移到页签外
+
+原来 label 与 hint 同在一个深色页签内。现在页签只装 label，hint 紧贴其右侧、
+与页签底边对齐（`align-items: flex-end` + `padding-bottom` 补偿）。
+
+理由：页签是实心色块，塞进说明会被拉宽，色块里两种字号也削弱了「这是一个标签」
+的形状。放外面后页签窄而挺，hint 在白底上是一行安静的注脚。
+
+### hint 的对比度
+
+hint 从深色页签搬到浅色卡片后，原来的 `#a09383` 在 `#fffdf7` 上只有 **2.95:1**，
+11px 小字远低于 AA 的 4.5:1。改成 `var(--docs-ink)`（`#725d42`）后是 **6.14:1**。
+层级改由字号（11 vs 14）和字重（500 vs 600）表达，不靠压低对比度。
+
+**同一问题全站都在**：`.docs-section__hint` 用的 `--docs-ink-faint`（`#a0936e`）
+在卡片底上只有 2.99:1。这是既有问题，本次未动，因为改它会波及 guide 与
+components 索引页的观感。
+
+### 清理
+
+- 删除 `LabeledCard` 的 `hint` 内联布局相关的 `docs-labeled__list` 与
+  `docs-decision--on-dark`（键盘与裁决记录已恢复浅色样式，不再有使用者）。
+- `docs-empty--on-dark` 保留：Props / DOM 契约 / 状态三块的「无内容」提示仍在深色卡片里。
+- 三个空态的 hint 与内容对齐：`Props` 显示「无 props」、`DOM 契约` 显示
+  「headless 组件无 part」、`状态` 显示「无 data-* 状态属性」。
+
+### 验证
+
+```
+astro build → 112 页
+tsc -p tsconfig.react.json → 通过
+build-docs-data --check → 同步
+```
+
+浏览器实测 26 个组件：
+
+- 只有「使用示例 / Props / DOM 契约 / 状态」四块用 `.docs-labeled__label`，
+  其余四块是 `.docs-section__title` 的 h2，逐页核对顺序一致；
+- hint 不在页签 DOM 内、位于其右侧 10px、与页签底边齐平（差 0px）；
+- 390 / 640 / 900 / 1500 四档宽度下页面与页签行均无横向溢出。
+
+### 顺带
+
+发现 `apps/website/package.json` 与 `pnpm-lock.yaml` 有 `@astrojs/check` 的改动，
+来源是前几轮我试跑 `astro check` 时它自动安装的，与本次任务无关，已还原。
