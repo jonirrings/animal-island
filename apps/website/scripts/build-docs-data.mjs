@@ -42,35 +42,35 @@ const CATEGORIES = [
  * 改分组不应该要求改 20 个契约文件。
  */
 const META = {
-  title: { category: 'basic', title: 'Title 标题', desc: '带飘带、双层纸与折角便签三种形态的装饰标题。' },
-  button: { category: 'basic', title: 'Button 按钮', desc: '六种类型、三种尺寸，支持 danger / ghost / block / loading。' },
-  divider: { category: 'basic', title: 'Divider 分割线', desc: '六种装饰分隔线，含图标循环与海浪动画。' },
-  tag: { category: 'basic', title: 'Tag 标签', desc: '四种变体与 13 种配色，可关闭、可点击。' },
-  cursor: { category: 'basic', title: 'Cursor 光标', desc: '自定义光标外壳，图像走 CSS 变量，不依赖外部图片。' },
-  scrollbar: { category: 'basic', title: 'Scrollbar 滚动条', desc: '保留原生滚动行为，只替换轨道与滑块外观。' },
-  background: { category: 'basic', title: 'Background 背景', desc: '19 种手绘壁纸，场景图走变量而非打包图片。' },
-  footer: { category: 'basic', title: 'Footer 页脚', desc: '版权行，年份缺省取当前年。' },
+  title: { category: 'basic', order: 0, title: 'Title 标题', desc: '带飘带、双层纸与折角便签三种形态的装饰标题。' },
+  button: { category: 'basic', order: 1, title: 'Button 按钮', desc: '六种类型、三种尺寸，支持 danger / ghost / block / loading。' },
+  divider: { category: 'basic', order: 2, title: 'Divider 分割线', desc: '六种装饰分隔线，含图标循环与海浪动画。' },
+  tag: { category: 'basic', order: 3, title: 'Tag 标签', desc: '四种变体与 13 种配色，可关闭、可点击。' },
+  cursor: { category: 'basic', order: 4, title: 'Cursor 光标', desc: '自定义光标外壳，图像走 CSS 变量，不依赖外部图片。' },
+  scrollbar: { category: 'basic', order: 5, title: 'Scrollbar 滚动条', desc: '保留原生滚动行为，只替换轨道与滑块外观。' },
+  background: { category: 'basic', order: 7, title: 'Background 背景', desc: '19 种手绘壁纸，场景图走变量而非打包图片。' },
+  footer: { category: 'basic', order: 8, title: 'Footer 页脚', desc: '版权行，年份缺省取当前年。' },
 
-  'back-top': { category: 'basic', title: 'BackTop 回到顶部', desc: '滚动超过阈值后浮出的火箭，点击平滑回顶。' },
-  'code-block': { category: 'basic', title: 'CodeBlock 代码块', desc: '自带语法着色与复制按钮，shell 与 JSX 两套规则。' },
-  input: { category: 'form', title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
-  checkbox: { category: 'form', title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
-  radio: { category: 'form', title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
-  switch: { category: 'form', title: 'Switch 开关', desc: 'role=switch 的即时开关，支持 loading 与两侧文案。' },
-  rate: { category: 'form', title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
+  'back-top': { category: 'feedback', order: 4, title: 'BackTop 回到顶部', desc: '滚动超过阈值后浮出的火箭，点击平滑回顶。' },
+  'code-block': { category: 'basic', order: 6, title: 'CodeBlock 代码块', desc: '自带语法着色与复制按钮，shell 与 JSX 两套规则。' },
+  input: { category: 'form', order: 0, title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
+  checkbox: { category: 'form', order: 2, title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
+  radio: { category: 'form', order: 3, title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
+  switch: { category: 'form', order: 1, title: 'Switch 开关', desc: 'role=switch 的即时开关，支持 loading 与两侧文案。' },
+  rate: { category: 'form', order: 4, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
 
-  modal: { category: 'feedback', title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
-  progress: { category: 'feedback', title: 'Progress 进度条', desc: '场景图进度、波浪装饰与三种文字位置。' },
-  skeleton: { category: 'feedback', title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
-  'no-data': { category: 'feedback', title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
+  modal: { category: 'feedback', order: 0, title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
+  progress: { category: 'feedback', order: 1, title: 'Progress 进度条', desc: '场景图进度、波浪装饰与三种文字位置。' },
+  skeleton: { category: 'feedback', order: 2, title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
+  'no-data': { category: 'feedback', order: 3, title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
 
-  card: { category: 'data', title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
-  collapse: { category: 'data', title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },
-  tabs: { category: 'data', title: 'Tabs 标签页', desc: 'roving tabindex、方向键与 Home / End 导航。' },
-  avatar: { category: 'data', title: 'Avatar 头像', desc: '图片 → 图标 → 文字三级回退，文字超宽自动缩放。' },
-  'avatar-group': { category: 'data', title: 'AvatarGroup 头像组', desc: '叠加展示，超出 maxCount 折叠为 +N。' },
-  badge: { category: 'data', title: 'Badge 徽标数', desc: '数字封顶、小圆点与独立使用。' },
-  typewriter: { category: 'data', title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
+  card: { category: 'data', order: 0, title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
+  collapse: { category: 'data', order: 4, title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },
+  tabs: { category: 'data', order: 5, title: 'Tabs 标签页', desc: 'roving tabindex、方向键与 Home / End 导航。' },
+  avatar: { category: 'data', order: 1, title: 'Avatar 头像', desc: '图片 → 图标 → 文字三级回退，文字超宽自动缩放。' },
+  'avatar-group': { category: 'data', order: 2, title: 'AvatarGroup 头像组', desc: '叠加展示，超出 maxCount 折叠为 +N。' },
+  badge: { category: 'data', order: 3, title: 'Badge 徽标数', desc: '数字封顶、小圆点与独立使用。' },
+  typewriter: { category: 'data', order: 6, title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
 };
 
 /**
@@ -266,10 +266,31 @@ const components = Object.keys(contracts)
     };
   });
 
+/**
+ * 组内按 demo 的语义次序排列（`order`），而不是 slug 字母序。
+ *
+ * 字母序会让「基础」以 BackTop、Background 开头、「表单」以 Checkbox 开头，
+ * 读起来没有主次；参考站点是按「先常用、后补充」手工排的，这里沿用同一套序号。
+ */
 const categories = CATEGORIES.map((category) => ({
   ...category,
-  components: components.filter((item) => item.category === category.key).map((item) => item.slug),
+  components: components
+    .filter((item) => item.category === category.key)
+    .sort((a, b) => META[a.slug].order - META[b.slug].order)
+    .map((item) => item.slug),
 }));
+
+// 次序漏填或重号会让排序结果依赖 sort 的稳定性，直接报错而不是静默排出个怪顺序。
+for (const category of categories) {
+  const orders = category.components.map((slug) => META[slug].order);
+  const expected = orders.map((_, index) => index);
+  if (orders.join(',') !== expected.join(',')) {
+    console.error(
+      `[docs-data] 分组「${category.label}」的 order 不是 0..${orders.length - 1} 的连续整数：${orders.join(', ')}`,
+    );
+    process.exit(1);
+  }
+}
 
 const emptyCategories = categories.filter((category) => category.components.length === 0);
 if (emptyCategories.length > 0) {

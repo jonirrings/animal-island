@@ -47,15 +47,9 @@ const FRAMEWORK_LABELS: Record<Framework, string> = {
 };
 
 const bySlug = new Map(docs.components.map((component) => [component.slug, component]));
-const menuGroups = docs.categories.map((category) => ({
-  ...category,
-  items: category.components.map((slug) => bySlug.get(slug)!),
-}));
 
 const current = active ? bySlug.get(active) : undefined;
 const pageTitle = current?.title ?? title;
-
-const href = (slug: string) => `/components/${framework}/${slug}`;
 ---
 
 <!doctype html>

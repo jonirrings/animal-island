@@ -5,16 +5,15 @@
       "label": "基础",
       "note": "无内部状态，纯 props 渲染",
       "components": [
-        "back-top",
-        "background",
+        "title",
         "button",
-        "code-block",
-        "cursor",
         "divider",
-        "footer",
-        "scrollbar",
         "tag",
-        "title"
+        "cursor",
+        "scrollbar",
+        "code-block",
+        "background",
+        "footer"
       ]
     },
     {
@@ -22,11 +21,11 @@
       "label": "表单",
       "note": "数据录入与校验",
       "components": [
-        "checkbox",
         "input",
+        "switch",
+        "checkbox",
         "radio",
-        "rate",
-        "switch"
+        "rate"
       ]
     },
     {
@@ -35,9 +34,10 @@
       "note": "浮层、状态与异步反馈",
       "components": [
         "modal",
-        "no-data",
         "progress",
-        "skeleton"
+        "skeleton",
+        "no-data",
+        "back-top"
       ]
     },
     {
@@ -45,10 +45,10 @@
       "label": "数据展示",
       "note": "容器、列表与排版",
       "components": [
+        "card",
         "avatar",
         "avatar-group",
         "badge",
-        "card",
         "collapse",
         "tabs",
         "typewriter"
@@ -203,7 +203,7 @@
       "name": "BackTop",
       "title": "BackTop 回到顶部",
       "desc": "滚动超过阈值后浮出的火箭，点击平滑回顶。",
-      "category": "basic",
+      "category": "feedback",
       "level": "L1",
       "props": {
         "target": "callback?",
