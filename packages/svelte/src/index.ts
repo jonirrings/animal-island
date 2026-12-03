@@ -29,6 +29,7 @@ export type {
   ProgressInfoPosition,
   ProgressProps,
   ProgressSize,
+  ProgressTone,
   ProgressVariant,
 } from './progress/index.js';
 export type {

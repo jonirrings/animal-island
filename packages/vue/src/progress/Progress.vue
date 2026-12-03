@@ -8,6 +8,7 @@ defineOptions({ name: 'Progress' });
 const props = withDefaults(defineProps<ProgressProps>(), {
   size: 'middle',
   variant: undefined,
+  tone: 'mint',
   color: undefined,
   wave: false,
   animated: true,
@@ -119,6 +120,7 @@ const waveStyle = computed(() => ({
           class="animal-progress__fill"
           data-part="fill"
           :data-scene="variant"
+          :data-tone="tone"
           :data-no-transition="duration === 0 ? '' : undefined"
           :style="fillStyle"
         >

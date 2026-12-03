@@ -44,6 +44,21 @@ export default function ProgressExample() {
         <Progress percent={70} variant="starry-camp" />
         <Progress percent={70} variant="coffee-break" />
       </div>
+      {label('tone 预设配色（mint / yellow / green / brown / pink）')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={70} tone="mint" />
+        <Progress percent={70} tone="yellow" />
+        <Progress percent={70} tone="green" />
+        <Progress percent={70} tone="brown" />
+        <Progress percent={70} tone="pink" />
+      </div>
+      {label('tone 的完成态（100% 各自提亮）')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={100} tone="yellow" />
+        <Progress percent={100} tone="green" />
+        <Progress percent={100} tone="brown" />
+        <Progress percent={100} tone="pink" />
+      </div>
       {label('完成态 / 自定义颜色')}
       <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
         <Progress percent={100} />

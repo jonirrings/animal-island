@@ -768,6 +768,7 @@ _无状态属性_
 | `showInfo` | `boolean = true` |
 | `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
 | `style` | `style?` |
+| `tone` | `'mint' \| 'yellow' \| 'green' \| 'brown' \| 'pink' = 'mint'` |
 | `variant` | `'sweet-corner' \| 'forest-grove' \| 'starry-camp' \| 'coffee-break'` |
 | `wave` | `boolean = false` |
 
@@ -777,6 +778,7 @@ _无状态属性_
 | --- | --- |
 | `noTransition` | `data-no-transition` |
 | `scene` | `data-scene` |
+| `tone` | `data-tone` |
 
 ### keyboard
 
@@ -787,6 +789,8 @@ _无状态属性_
 | 主题 | 结论 | 依据 | breaking |
 | --- | --- | --- | --- |
 | 场景图的交付方式 | fill 输出 `data-scene="<variant>"`，样式读 `--animal-scene-<variant>` 变量（**breaking**） | PORTING-PLAN §5.6 规定插画零资源依赖：组件包与样式包都不带图片。两版存量在组件里 new URL / import 4 张 SVG，会让组件包体积多出几百 KB。改为变量后，使用方换图只改一个 CSS 变量；未赋值时回退到默认渐变。 | **是** |
+| 预设配色走 tone 还是 color | `tone` 提供 mint / yellow / green / brown / pink 五个预设，`color` 仍是任意 CSS 颜色 | 上游 React 4.1 新增 tone：四个非 mint 取值是调用方指定的精确色，完成态各自有专门的提亮渐变。把预设塞进 color 会让「精确色 + 完成态」这一对语义无处安放，也会让文档只能写死色值。优先级沿用上游：variant > color > tone；tone 只影响 fill 背景，不改 track 与文字。 | 否 |
+| tone 在 DOM 上的表达 | fill 始终输出 `data-tone="<tone>"`（含默认 mint），样式按非 mint 取值着色 | §5.3 / §5.7：枚举状态走 data-*，不新增 tone-* 类名。与 data-scene 不同，tone 有确定的默认值 mint，始终输出可以让「当前生效的配色」在 DOM 上可读；mint 不需要额外规则，回落到 fill 自带的薄荷渐变。 | 否 |
 | infoPosition 的取值 | 保留 Vue 的 inside / right / top，默认 right | 按 §4.4 行为取并集：React 固定右侧，Vue 有 inside 与 top。三种位置只是布局差异，成本低。 | 否 |
 | inside 文字的两处落点 | 进度 ≥ 18% 时文字在 fill 内随进度移动，否则退到 track 右侧 | fill 太窄时白色文字会落在沙色轨道上看不清（Vue 存量的 INSIDE_MIN_FILL 常量）。四框架沿用同一个阈值，契约只声明 part，不声明「文字在哪一层」。 | 否 |
 | 波浪动画的播放控制 | 只按 `animated && 0 < percent < 100` 设置 play-state，不做视口观察 | Wave 与 Divider 共用同一份样式 mixin。Divider 是常驻装饰，值得做 IntersectionObserver；进度条通常短暂出现、且在 0% / 100% 时本就停止，额外观察的收益小于四框架各写一套的成本。 | 否 |

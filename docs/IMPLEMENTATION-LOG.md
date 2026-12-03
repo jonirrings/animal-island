@@ -692,3 +692,81 @@ pnpm --filter @animal-island/website build      → 88 页
 - 全部渲染出可见组件，无 console 错误；
 - Typewriter 是 headless，页面无 `animal-*` 元素属预期，文本正常逐字显示；
 - Typewriter 两个示例在四个框架都能完整显示（含元素结构保留）。
+
+---
+
+## 跟进上游 4.1：Progress 预设配色 `tone`（2026-12-03）
+
+上游 `animal-island-ui` 从 `36096d9` 快进到 `cfb3029`（9 个提交）。用 `pnpm ledger`
+比对后，唯一影响**已实现组件**的变更就是 Progress 新增 `tone`。
+
+### 契约
+
+`tone: 'mint' | 'yellow' | 'green' | 'brown' | 'pink' = 'mint'`，优先级沿用上游
+`variant > color > tone`。DOM 上始终输出 `data-tone`（含默认 mint），而不是
+上游的 `tone-*` 类名 —— 枚举状态走 data-* 是 §5.3 的既定规则，与 `data-scene` 一致。
+
+始终输出来自一个判断：tone 有确定的默认值，让「当前生效的配色」在 DOM 上可读，
+比只为非默认值输出属性更可测。
+
+### 样式
+
+四个预设色写在 `progress.less`，用 `background` 简写而非 `background-color`：
+fill 的默认视觉是 `background-image` 渐变，只改颜色会被不透明渐变盖住。
+
+完成态需要单独的规则，且必须带上 `[data-tone]`：
+
+```
+.animal-progress[aria-valuenow='100'] .animal-progress__fill { background: <薄荷渐变> }
+.animal-progress[aria-valuenow='100'] .animal-progress__fill[data-tone='yellow'] { ... }
+```
+
+前者特异性 (0,3,0) 高于 `.fill[data-tone='yellow']` 的 (0,2,0)，不加后缀的完成态
+规则会把预设色整体盖成薄荷。
+
+### 验证
+
+```
+pnpm test:component progress --unit  → 四框架 22 passed（各 +2 条 tone 用例）
+pnpm test:component progress --e2e   → 44 passed（四 project × 11 条）
+pnpm test:components                 → 804 passed
+pnpm test:contracts                  → 800 passed
+pnpm typecheck:components            → 四个包全过（svelte-check 0 errors）
+pnpm check:exports / :contracts / :ledger → 全部同步
+astro build                          → 112 页
+```
+
+浏览器实测（`/components/react/progress/`）：
+
+- 四个预设的计算背景色分别为 `rgb(253,202,73)` / `rgb(135,191,67)` /
+  `rgb(154,131,90)` / `rgb(248,166,178)`，与上游色值逐位一致；
+- 100% 时各自换成提亮渐变（如 yellow → `#ffe6a3 → #ffd158`）；
+- mint 不产生 background-color，仍是默认薄荷渐变；
+- `color` 内联覆盖 tone，`variant` 的场景图覆盖两者。
+
+### 途中发现的两件事
+
+**文档站看到的是包的 dist，不是 src。** 改完四框架后 `astro build` 通过、页面却
+没有 `data-tone` —— 网站通过 workspace 解析到 `packages/*/dist`。必须先
+`pnpm build:components` 再构建网站。验证组件改动时这是必要步骤，之前几轮改的都是
+`apps/website` 里的文件，不受影响。
+
+**一个既有边界，与上游一致，未修。** `percent=100` 且传 `variant` 时，场景图会被
+完成态渐变覆盖：`.progress[aria-valuenow='100'] .fill` 的特异性高于
+`.fill[data-scene=...]`。上游的 CSS Modules 写法同样如此，且其 demo 不组合这两个
+props，所以不算回归。若将来要修，需要给完成态规则加 `:not([data-scene])`。
+
+### 同时修正
+
+`AGENTS.md` 的进度陈述写成 L1 11/19，实际契约里 L1 有 12 个组件，已改为 12/19。
+
+### 未做（留给后续）
+
+- 上游 Chart 显著扩容（源码 2307 → 3355 行）：K 线成交量 / 均线 / 趋势线、
+  arcbar 与 gauge 动画、`entryDuration`。其中三个 candle props 上游 Vue 版没有，
+  台账标为「仅 React（需裁决）」，与 `check:exports` 的四框架一致要求冲突，
+  动工前必须先裁决。
+- 上游 Table hover 色从 `#d6f0ea` 改为 `#ece4cc`（暖沙米）。Table 尚未实现，
+  实现时直接用新值。
+- 上游 NoData 对旧版 naive-icons 缺少 `NoDataIcon` 做了回退。本仓直接从自有图标包
+  导入，两个图标都在，不需要该防御代码。

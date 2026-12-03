@@ -13,7 +13,7 @@
 - `children` / `className` / `style` 在 React 侧显式声明、Vue 侧走插槽与 attrs，
   属框架惯用法，单列为「框架惯用」，不计入实质差异。
 
-## 汇总（43 个组件，25 个存在实质字段差异）
+## 汇总（43 个组件，26 个存在实质字段差异）
 
 | 组件 | React | Vue | 仅 React | 仅 Vue |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@
 | Calendar | 5 | 11 | `onChange` | `ariaLabel`、`ariaLabelledBy`、`draggableEvents`、`events`、`modelValue`、`showEventTime`、`width` |
 | Card | 5 | 4 | — | — |
 | Carousel | 4 | 10 | `onChange` | `ariaLabel`、`autoplay`、`interval`、`loop`、`modelValue`、`pauseOnHover`、`showArrows`、`showDots` |
-| Chart | 18 | 18 | — | — |
+| Chart | 18 | 18 | `candleFeatures`、`defaultCandleFeatures`、`onCandleFeaturesChange` | `max`、`min`、`valueFormatter` |
 | Checkbox | 7 | 6 | `onChange`、`value` | `modelValue` |
 | CodeBlock | 5 | 2 | `onCopy` | — |
 | Collapse | 6 | 5 | — | `expanded` |
@@ -44,7 +44,7 @@
 | NoData | 8 | 7 | — | — |
 | Notification | 2 | 2 | — | — |
 | Pagination | 6 | 11 | `onChange` | `disabled`、`pageSizeOptions`、`showQuickJumper`、`showSizeChanger`、`showTotal`、`variant` |
-| Progress | 8 | 6 | `animated`、`color`、`wave` | `infoPosition` |
+| Progress | 9 | 6 | `animated`、`color`、`tone`、`wave` | `infoPosition` |
 | Radio | 7 | 6 | `onChange`、`value` | `modelValue` |
 | Rate | 7 | 7 | `onChange` | `modelValue` |
 | Scrollbar | 9 | 0 | `direction`、`height`、`maxHeight`、`maxWidth`、`showTrack`、`thumbColor`、`thumbSize`、`width` | — |
@@ -82,6 +82,12 @@
 - 仅 React（需裁决）：`onChange`
 - 仅 Vue（需裁决）：`ariaLabel`、`autoplay`、`interval`、`loop`、`modelValue`、`pauseOnHover`、`showArrows`、`showDots`
 - 框架惯用（不计入差异）：仅 React `children`；仅 Vue —
+
+### Chart
+
+- 共有：`categories`、`colors`、`description`、`height`、`highlight`、`legend`、`selectable`、`series`、`showAxes`、`showLabels`、`smooth`、`stacked`、`title`、`tooltip`、`type`
+- 仅 React（需裁决）：`candleFeatures`、`defaultCandleFeatures`、`onCandleFeaturesChange`
+- 仅 Vue（需裁决）：`max`、`min`、`valueFormatter`
 
 ### Checkbox
 
@@ -155,7 +161,7 @@
 ### Progress
 
 - 共有：`infoFormat`、`percent`、`showInfo`、`size`、`variant`
-- 仅 React（需裁决）：`animated`、`color`、`wave`
+- 仅 React（需裁决）：`animated`、`color`、`tone`、`wave`
 - 仅 Vue（需裁决）：`infoPosition`
 
 ### Radio

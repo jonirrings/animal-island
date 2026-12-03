@@ -200,6 +200,8 @@ function ProgressFixture() {
       percent={Number(text('percent', '40'))}
       size={text('size', 'middle') as 'middle'}
       variant={params.has('variant') ? (params.get('variant') as 'sweet-corner') : undefined}
+      tone={text('tone', 'mint') as 'mint'}
+      color={params.has('color') ? text('color', '') : undefined}
       wave={flag('wave')}
       animated={!flag('noAnimated')}
       showInfo={!flag('noInfo')}

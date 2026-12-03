@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 export type ProgressSize = 'small' | 'middle' | 'large';
 export type ProgressInfoPosition = 'inside' | 'right' | 'top';
 export type ProgressVariant = 'sweet-corner' | 'forest-grove' | 'starry-camp' | 'coffee-break';
+export type ProgressTone = 'mint' | 'yellow' | 'green' | 'brown' | 'pink';
 
 export interface ProgressProps
   extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'color'> {
@@ -13,6 +14,8 @@ export interface ProgressProps
   size?: ProgressSize;
   /** fill 背景场景图；只输出 data-scene，图片走 --animal-scene-* 变量 */
   variant?: ProgressVariant;
+  /** 预设配色；mint 为默认渐变。variant / color 优先于它 */
+  tone?: ProgressTone;
   /** 自定义 fill 颜色 */
   color?: string;
   /** 是否在 fill 上叠加波浪装饰 */
@@ -48,6 +51,7 @@ export function Progress(props: ProgressProps): JSX.Element {
     'percent',
     'size',
     'variant',
+    'tone',
     'color',
     'wave',
     'animated',
@@ -152,6 +156,7 @@ export function Progress(props: ProgressProps): JSX.Element {
             class="animal-progress__fill"
             data-part="fill"
             data-scene={props.variant}
+            data-tone={props.tone ?? 'mint'}
             data-no-transition={duration() === 0 ? '' : undefined}
             style={fillStyle()}
           >

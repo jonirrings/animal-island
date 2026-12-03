@@ -6,6 +6,7 @@
     percent,
     size = 'middle',
     variant,
+    tone = 'mint',
     color,
     wave = false,
     animated = true,
@@ -99,6 +100,7 @@
         class="animal-progress__fill"
         data-part="fill"
         data-scene={variant}
+        data-tone={tone}
         data-no-transition={duration === 0 ? '' : undefined}
         style={fillStyle}
       >

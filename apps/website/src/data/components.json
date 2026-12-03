@@ -1308,13 +1308,14 @@
       "slug": "progress",
       "name": "Progress",
       "title": "Progress 进度条",
-      "desc": "场景图进度、波浪装饰与三种文字位置。",
+      "desc": "场景图进度、五种预设配色、波浪装饰与三种文字位置。",
       "category": "feedback",
       "level": "L0",
       "props": {
         "percent": "number",
         "size": "'small' | 'middle' | 'large' = 'middle'",
         "variant": "'sweet-corner' | 'forest-grove' | 'starry-camp' | 'coffee-break'",
+        "tone": "'mint' | 'yellow' | 'green' | 'brown' | 'pink' = 'mint'",
         "color": "string",
         "wave": "boolean = false",
         "animated": "boolean = true",
@@ -1340,6 +1341,9 @@
         "scene": [
           "data-scene"
         ],
+        "tone": [
+          "data-tone"
+        ],
         "noTransition": [
           "data-no-transition"
         ]
@@ -1360,6 +1364,18 @@
           "verdict": "fill 输出 `data-scene=\"<variant>\"`，样式读 `--animal-scene-<variant>` 变量（**breaking**）",
           "reason": "PORTING-PLAN §5.6 规定插画零资源依赖：组件包与样式包都不带图片。两版存量在组件里 new URL / import 4 张 SVG，会让组件包体积多出几百 KB。改为变量后，使用方换图只改一个 CSS 变量；未赋值时回退到默认渐变。",
           "breaking": true
+        },
+        {
+          "topic": "预设配色走 tone 还是 color",
+          "verdict": "`tone` 提供 mint / yellow / green / brown / pink 五个预设，`color` 仍是任意 CSS 颜色",
+          "reason": "上游 React 4.1 新增 tone：四个非 mint 取值是调用方指定的精确色，完成态各自有专门的提亮渐变。把预设塞进 color 会让「精确色 + 完成态」这一对语义无处安放，也会让文档只能写死色值。优先级沿用上游：variant > color > tone；tone 只影响 fill 背景，不改 track 与文字。",
+          "breaking": false
+        },
+        {
+          "topic": "tone 在 DOM 上的表达",
+          "verdict": "fill 始终输出 `data-tone=\"<tone>\"`（含默认 mint），样式按非 mint 取值着色",
+          "reason": "§5.3 / §5.7：枚举状态走 data-*，不新增 tone-* 类名。与 data-scene 不同，tone 有确定的默认值 mint，始终输出可以让「当前生效的配色」在 DOM 上可读；mint 不需要额外规则，回落到 fill 自带的薄荷渐变。",
+          "breaking": false
         },
         {
           "topic": "infoPosition 的取值",
@@ -1387,10 +1403,10 @@
         }
       ],
       "usage": {
-        "react": "import { Progress } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <Progress percent={45} />\n\n      {/* 尺寸 */}\n      <Progress percent={50} size=\"small\" />\n      <Progress percent={50} size=\"large\" />\n\n      {/* 场景图填充（传 variant 时生效；不传为纯色） */}\n      <Progress percent={50} variant=\"forest-grove\" />\n\n      {/* 自定义文案，例如 5/10 任务 */}\n      <Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n      {/* 关闭填充动画 / 隐藏文字 */}\n      <Progress percent={60} duration={0} />\n      <Progress percent={75} showInfo={false} />\n    </div>\n  );\n}",
-        "vue": "<script setup lang=\"ts\">\nimport { Progress } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 基础 -->\n  <Progress :percent=\"45\" />\n\n  <!-- 尺寸 -->\n  <Progress :percent=\"50\" size=\"small\" />\n  <Progress :percent=\"50\" size=\"large\" />\n\n  <!-- 场景图填充（传 variant 时生效；不传为纯色） -->\n  <Progress :percent=\"50\" variant=\"forest-grove\" />\n\n  <!-- 自定义文案，例如 5/10 任务 -->\n  <Progress :percent=\"50\" :info-format=\"(percent) => `${Math.round(percent / 10)}/10`\" />\n\n  <!-- 关闭填充动画 / 隐藏文字 -->\n  <Progress :percent=\"60\" :duration=\"0\" />\n  <Progress :percent=\"75\" :show-info=\"false\" />\n</template>",
-        "solid": "import { Progress } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <Progress percent={45} />\n\n      {/* 尺寸 */}\n      <Progress percent={50} size=\"small\" />\n      <Progress percent={50} size=\"large\" />\n\n      {/* 场景图填充（传 variant 时生效；不传为纯色） */}\n      <Progress percent={50} variant=\"forest-grove\" />\n\n      {/* 自定义文案，例如 5/10 任务 */}\n      <Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n      {/* 关闭填充动画 / 隐藏文字 */}\n      <Progress percent={60} duration={0} />\n      <Progress percent={75} showInfo={false} />\n    </div>\n  );\n}",
-        "svelte": "<script lang=\"ts\">\n  import { Progress } from '@animal-island/svelte';\n</script>\n\n<!-- 基础 -->\n<Progress percent={45} />\n\n<!-- 尺寸 -->\n<Progress percent={50} size=\"small\" />\n<Progress percent={50} size=\"large\" />\n\n<!-- 场景图填充（传 variant 时生效；不传为纯色） -->\n<Progress percent={50} variant=\"forest-grove\" />\n\n<!-- 自定义文案，例如 5/10 任务 -->\n<Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n<!-- 关闭填充动画 / 隐藏文字 -->\n<Progress percent={60} duration={0} />\n<Progress percent={75} showInfo={false} />"
+        "react": "import { Progress } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <Progress percent={45} />\n\n      {/* 尺寸 */}\n      <Progress percent={50} size=\"small\" />\n      <Progress percent={50} size=\"large\" />\n\n      {/* 场景图填充（传 variant 时生效；不传为纯色） */}\n      <Progress percent={50} variant=\"forest-grove\" />\n\n      {/* 自定义文案，例如 5/10 任务 */}\n      <Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n      {/* 预设配色：yellow / green / brown / pink，默认 mint */}\n      <Progress percent={70} tone=\"yellow\" />\n      <Progress percent={70} tone=\"green\" />\n      <Progress percent={70} tone=\"brown\" />\n      <Progress percent={70} tone=\"pink\" />\n\n      {/* 关闭填充动画 / 隐藏文字 */}\n      <Progress percent={60} duration={0} />\n      <Progress percent={75} showInfo={false} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Progress } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 基础 -->\n  <Progress :percent=\"45\" />\n\n  <!-- 尺寸 -->\n  <Progress :percent=\"50\" size=\"small\" />\n  <Progress :percent=\"50\" size=\"large\" />\n\n  <!-- 场景图填充（传 variant 时生效；不传为纯色） -->\n  <Progress :percent=\"50\" variant=\"forest-grove\" />\n\n  <!-- 自定义文案，例如 5/10 任务 -->\n  <Progress :percent=\"50\" :info-format=\"(percent) => `${Math.round(percent / 10)}/10`\" />\n\n  <!-- 预设配色：yellow / green / brown / pink，默认 mint -->\n  <Progress :percent=\"70\" tone=\"yellow\" />\n  <Progress :percent=\"70\" tone=\"green\" />\n  <Progress :percent=\"70\" tone=\"brown\" />\n  <Progress :percent=\"70\" tone=\"pink\" />\n\n  <!-- 关闭填充动画 / 隐藏文字 -->\n  <Progress :percent=\"60\" :duration=\"0\" />\n  <Progress :percent=\"75\" :show-info=\"false\" />\n</template>",
+        "solid": "import { Progress } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <Progress percent={45} />\n\n      {/* 尺寸 */}\n      <Progress percent={50} size=\"small\" />\n      <Progress percent={50} size=\"large\" />\n\n      {/* 场景图填充（传 variant 时生效；不传为纯色） */}\n      <Progress percent={50} variant=\"forest-grove\" />\n\n      {/* 自定义文案，例如 5/10 任务 */}\n      <Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n      {/* 预设配色：yellow / green / brown / pink，默认 mint */}\n      <Progress percent={70} tone=\"yellow\" />\n      <Progress percent={70} tone=\"green\" />\n      <Progress percent={70} tone=\"brown\" />\n      <Progress percent={70} tone=\"pink\" />\n\n      {/* 关闭填充动画 / 隐藏文字 */}\n      <Progress percent={60} duration={0} />\n      <Progress percent={75} showInfo={false} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Progress } from '@animal-island/svelte';\n</script>\n\n<!-- 基础 -->\n<Progress percent={45} />\n\n<!-- 尺寸 -->\n<Progress percent={50} size=\"small\" />\n<Progress percent={50} size=\"large\" />\n\n<!-- 场景图填充（传 variant 时生效；不传为纯色） -->\n<Progress percent={50} variant=\"forest-grove\" />\n\n<!-- 自定义文案，例如 5/10 任务 -->\n<Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n<!-- 预设配色：yellow / green / brown / pink，默认 mint -->\n<Progress percent={70} tone=\"yellow\" />\n<Progress percent={70} tone=\"green\" />\n<Progress percent={70} tone=\"brown\" />\n<Progress percent={70} tone=\"pink\" />\n\n<!-- 关闭填充动画 / 隐藏文字 -->\n<Progress percent={60} duration={0} />\n<Progress percent={75} showInfo={false} />"
       },
       "hasExample": true
     },

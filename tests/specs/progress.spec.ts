@@ -48,6 +48,54 @@ test.describe('Progress 契约', () => {
     expect(background.includes('data:')).toBe(false);
   });
 
+  test('tone 输出到 data-tone，默认 mint', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+
+    await openFixture(page, fw, { c: 'progress', percent: '40' });
+    await expect(page.locator('[data-part="fill"]')).toHaveAttribute('data-tone', 'mint');
+
+    for (const tone of ['yellow', 'green', 'brown', 'pink']) {
+      await openFixture(page, fw, { c: 'progress', percent: '40', tone });
+      await expect(page.locator('[data-part="fill"]')).toHaveAttribute('data-tone', tone);
+    }
+  });
+
+  test('tone 在 fill 上真实着色，mint 不着色', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+
+    await openFixture(page, fw, { c: 'progress', percent: '40', tone: 'yellow' });
+    const yellow = await page
+      .locator('[data-part="fill"]')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(yellow).toBe('rgb(253, 202, 73)');
+
+    // mint 回落到默认渐变：背景色透明，由 background-image 承担视觉
+    await openFixture(page, fw, { c: 'progress', percent: '40', tone: 'mint' });
+    const mint = await page
+      .locator('[data-part="fill"]')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(mint).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('variant 的场景图优先于 tone 的纯色', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'progress', percent: '40', tone: 'yellow', variant: 'starry-camp' });
+
+    // fixture 不装场景图资源，这里显式赋值变量，验证「场景图确实盖在 tone 之上」。
+    // 不赋值时 var() 解析失败会退成 none，测不出层级关系。
+    await page.evaluate(() => {
+      document
+        .querySelector('[data-part="root"]')!
+        .setAttribute('style', '--animal-scene-starry-camp: linear-gradient(rgb(1, 2, 3), rgb(4, 5, 6))');
+    });
+
+    const backgroundImage = await page
+      .locator('[data-part="fill"]')
+      .evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(backgroundImage).toContain('linear-gradient');
+    expect(backgroundImage).not.toBe('none');
+  });
+
   test('showInfo=false 不渲染文字', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'progress', percent: '40', noInfo: '1' });

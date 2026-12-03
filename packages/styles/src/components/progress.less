@@ -10,6 +10,9 @@
     // 场景图不打包：fill 的 data-scene 只负责选中变量，图片由使用方赋值：
     //   --animal-scene-sweet-corner: url(...);
     // 未赋值时回退到默认薄荷渐变。
+    //
+    // data-tone 提供预设配色（yellow / green / brown / pink）；mint 不需要规则，
+    // 直接用上面的默认渐变。优先级：场景图 > color 内联 > tone。
     // ============================================
 
     .animal-progress {
@@ -110,6 +113,26 @@
                 transition: none;
             }
 
+            // ---------- 预设配色 ----------
+            // 只作用于非 mint；mint 沿用上面的默认渐变。
+            // 用 background 简写而非 background-color：默认渐变是 background-image，
+            // 只改颜色会被不透明渐变盖住。
+            &[data-tone='yellow'] {
+                background: #fdca49;
+            }
+
+            &[data-tone='green'] {
+                background: #87bf43;
+            }
+
+            &[data-tone='brown'] {
+                background: #9a835a;
+            }
+
+            &[data-tone='pink'] {
+                background: #f8a6b2;
+            }
+
             // ---------- 场景图 ----------
             // 只选变量，不内联图片；变量由使用方赋值。
             &[data-scene='sweet-corner'] {
@@ -132,6 +155,24 @@
         // 100% 完成态：提亮
         &[aria-valuenow='100'] &__fill {
             background: linear-gradient(180deg, #7fe0d5 0%, #3dd4c6 100%);
+        }
+
+        // 完成态的预设配色：各自换成本色系的提亮渐变。
+        // 必须带上 [data-tone]，否则会被上面那条通用规则（特异性更高）盖掉。
+        &[aria-valuenow='100'] &__fill[data-tone='yellow'] {
+            background: linear-gradient(180deg, #ffe6a3 0%, #ffd158 100%);
+        }
+
+        &[aria-valuenow='100'] &__fill[data-tone='green'] {
+            background: linear-gradient(180deg, #b5e99f 0%, #7bd45c 100%);
+        }
+
+        &[aria-valuenow='100'] &__fill[data-tone='brown'] {
+            background: linear-gradient(180deg, #c7b79d 0%, #ab9671 100%);
+        }
+
+        &[aria-valuenow='100'] &__fill[data-tone='pink'] {
+            background: linear-gradient(180deg, #ffd0d8 0%, #f58b9e 100%);
         }
 
         // ---------- Wave ----------

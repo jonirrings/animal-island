@@ -55,6 +55,27 @@ export default function ProgressExample() {
           <Progress percent={70} variant="coffee-break" />
         </>,
       )}
+      {label('tone 预设配色（mint / yellow / green / brown / pink）')}
+      {box(
+        { display: 'grid', gap: 10, width: '100%' },
+        <>
+          <Progress percent={70} tone="mint" />
+          <Progress percent={70} tone="yellow" />
+          <Progress percent={70} tone="green" />
+          <Progress percent={70} tone="brown" />
+          <Progress percent={70} tone="pink" />
+        </>,
+      )}
+      {label('tone 的完成态（100% 各自提亮）')}
+      {box(
+        { display: 'grid', gap: 10, width: '100%' },
+        <>
+          <Progress percent={100} tone="yellow" />
+          <Progress percent={100} tone="green" />
+          <Progress percent={100} tone="brown" />
+          <Progress percent={100} tone="pink" />
+        </>,
+      )}
       {label('完成态 / 自定义颜色')}
       {box(
         { display: 'grid', gap: 10, width: '100%' },

@@ -3,5 +3,6 @@ export type {
   ProgressInfoPosition,
   ProgressProps,
   ProgressSize,
+  ProgressTone,
   ProgressVariant,
 } from './types.js';

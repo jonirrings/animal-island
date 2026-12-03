@@ -30,6 +30,7 @@ export {
   type ProgressInfoPosition,
   type ProgressProps,
   type ProgressSize,
+  type ProgressTone,
   type ProgressVariant,
 } from './progress/index.js';
 export { Scrollbar, type ScrollbarDirection, type ScrollbarProps } from './scrollbar/index.js';

@@ -236,6 +236,8 @@ const ProgressFixture = defineComponent({
         percent: Number(text('percent', '40')),
         size: text('size', 'middle'),
         variant: params.has('variant') ? text('variant', 'sweet-corner') : undefined,
+        tone: text('tone', 'mint'),
+        color: params.has('color') ? text('color', '') : undefined,
         wave: flag('wave'),
         animated: !flag('noAnimated'),
         showInfo: !flag('noInfo'),

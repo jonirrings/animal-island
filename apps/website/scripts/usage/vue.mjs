@@ -590,6 +590,12 @@ import { Progress } from '@animal-island/vue';
   <!-- 自定义文案，例如 5/10 任务 -->
   <Progress :percent="50" :info-format="(percent) => \`\${Math.round(percent / 10)}/10\`" />
 
+  <!-- 预设配色：yellow / green / brown / pink，默认 mint -->
+  <Progress :percent="70" tone="yellow" />
+  <Progress :percent="70" tone="green" />
+  <Progress :percent="70" tone="brown" />
+  <Progress :percent="70" tone="pink" />
+
   <!-- 关闭填充动画 / 隐藏文字 -->
   <Progress :percent="60" :duration="0" />
   <Progress :percent="75" :show-info="false" />

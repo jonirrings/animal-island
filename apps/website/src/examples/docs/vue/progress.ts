@@ -135,6 +135,23 @@ export default defineComponent({
           h(Progress, { percent: 70, variant: 'starry-camp' }),
           h(Progress, { percent: 70, variant: 'coffee-break' }),
         ),
+        lbl('tone 预设配色（mint / yellow / green / brown / pink）'),
+        grid(
+          { display: 'grid', gap: '10px', width: '100%' },
+          h(Progress, { percent: 70, tone: 'mint' }),
+          h(Progress, { percent: 70, tone: 'yellow' }),
+          h(Progress, { percent: 70, tone: 'green' }),
+          h(Progress, { percent: 70, tone: 'brown' }),
+          h(Progress, { percent: 70, tone: 'pink' }),
+        ),
+        lbl('tone 的完成态（100% 各自提亮）'),
+        grid(
+          { display: 'grid', gap: '10px', width: '100%' },
+          h(Progress, { percent: 100, tone: 'yellow' }),
+          h(Progress, { percent: 100, tone: 'green' }),
+          h(Progress, { percent: 100, tone: 'brown' }),
+          h(Progress, { percent: 100, tone: 'pink' }),
+        ),
         lbl('完成态 / 自定义颜色'),
         grid(
           { display: 'grid', gap: '10px', width: '100%' },
