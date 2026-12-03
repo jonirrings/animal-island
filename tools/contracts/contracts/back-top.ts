@@ -32,6 +32,16 @@ export const backTop = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    target: '滚动容器，缺省为 window',
+    visibilityHeight: '滚动超过多少像素后显示，默认 400',
+    duration: '滚动回顶部的动画时长（ms），<= 0 表示直接跳转',
+    onClick: '点击后的回调',
+    messages: '文案覆盖（§6.6 三层合并的第一层）',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   messages: {
     ariaLabel: '返回顶部',

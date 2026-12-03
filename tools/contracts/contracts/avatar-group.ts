@@ -25,6 +25,17 @@ export const avatarGroup = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    maxCount: '最多显示的个数，超出折叠为 +N',
+    maxStyle: '折叠项的自定义样式',
+    size: '组级尺寸，子级未指定时生效',
+    shape: '组级形状，子级未指定时生效',
+    gap: '叠放间距',
+    children: '子 Avatar 列表，超出 maxCount 折叠为 +N',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['AvatarGroup 不可聚焦；子头像的焦点顺序不变'],
 

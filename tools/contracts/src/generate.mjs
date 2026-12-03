@@ -119,6 +119,7 @@ export function renderWhitelist(contracts) {
       // props 与 decision 只供文档站渲染（props 表 / 裁决记录），
       // 导出对齐检查只读 components 的键与 level，多两个字段不影响它。
       props: contract.props,
+      propDocs: contract.propDocs ?? {},
       parts: contract.parts,
       classNames: [...new Set(Object.values(contract.parts))],
       state: contract.state ?? {},
@@ -150,9 +151,12 @@ function renderPartsTable(contract) {
 }
 
 function renderPropsTable(contract) {
-  const lines = ['| prop | 类型 |', '| --- | --- |'];
+  const docs = contract.propDocs ?? {};
+  const lines = ['| prop | 类型 | 说明 |', '| --- | --- | --- |'];
   for (const [prop, description] of sortedEntries(contract.props)) {
-    lines.push(`| \`${escapeCell(prop)}\` | \`${escapeCell(description)}\` |`);
+    lines.push(
+      `| \`${escapeCell(prop)}\` | \`${escapeCell(description)}\` | ${escapeCell(docs[prop] ?? '—')} |`,
+    );
   }
   return lines.join('\n');
 }

@@ -46,6 +46,24 @@ export const progress = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    percent: '当前百分比，0–100',
+    size: '尺寸',
+    variant: 'fill 背景场景图；只输出 data-scene，图片走 --animal-scene-* 变量',
+    tone: '预设配色；mint 为默认渐变。variant / color 优先于它',
+    color: '自定义 fill 颜色',
+    wave: '是否在 fill 上叠加波浪装饰',
+    animated: '波浪是否播放（仅 wave 时有效）',
+    showInfo: '是否显示百分比文字',
+    infoFormat: '自定义文字格式化',
+    infoPosition: '百分比文字位置',
+    duration: 'fill 宽度动画时长（秒），0 = 不动画',
+    ariaLabel: 'progressbar 的无障碍标签',
+    ariaLabelledby: '关联外部可见标题的 id',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Progress 不可聚焦；读屏依赖 role="progressbar" 与 aria-valuenow'],
 

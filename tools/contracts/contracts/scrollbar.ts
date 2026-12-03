@@ -33,6 +33,20 @@ export const scrollbar = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    height: '容器高度，数字按 px 处理',
+    maxHeight: '容器最大高度',
+    width: '容器宽度',
+    maxWidth: '容器最大宽度',
+    direction: '滚动方向，默认 vertical',
+    thumbColor: '滑块颜色，默认取次级文字色',
+    thumbSize: '滑块粗细（px），默认 8；0 隐藏滚动条（内容仍可滚动）',
+    showTrack: '是否显示轨道底色',
+    children: '滚动内容',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: [
     'root 带 tabindex=0，方向键可滚动（旧版 Chrome / Safari 需要焦点才响应）',

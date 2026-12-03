@@ -36,6 +36,19 @@ export const button = defineContract({
     htmlType: "'submit' | 'reset' | 'button' = 'button'",
     children: 'node',
   },
+  propDocs: {
+    type: '按钮类型',
+    size: '按钮尺寸',
+    danger: '危险按钮',
+    ghost: '幽灵按钮（透明背景）',
+    block: '块级按钮',
+    loading: '加载状态；状态走 data-loading，不产生 --loading 类名',
+    disabled: '禁用按钮；不响应点击，但保留可读性',
+    icon: '图标',
+    htmlType: '原生 button type',
+    children: '按钮文字或图标',
+  },
+
 
   keyboard: [
     'Enter / Space activates the button (native button element)',

@@ -39,6 +39,14 @@ export interface ContractSpec {
   state?: Record<string, string[]>;
   /** prop 名到类型描述的映射，描述仅供生成文档表。 */
   props: Record<string, string>;
+  /**
+   * prop 名到一句话说明的映射，用于文档站 props 表的「说明」列。
+   *
+   * 说明放在契约而不是从实现源码的 JSDoc 提取：契约是四框架的唯一接口，
+   * 从某个框架的注释取文案会让文档依赖那个框架的实现细节，
+   * 也会让四份注释不一致时无从判断。键必须在 `props` 里存在（生成时校验）。
+   */
+  propDocs?: Record<string, string>;
   /** 扁平文案键（生成时按组件名加命名空间前缀），默认中文值。 */
   messages?: Record<string, string>;
   /** 键盘行为断言，每条会被写进契约测试白名单。 */

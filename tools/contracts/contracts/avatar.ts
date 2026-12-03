@@ -35,6 +35,19 @@ export const avatar = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    shape: '形状',
+    size: '预设尺寸或任意像素值',
+    src: '图片地址；为空或加载失败时回退到图标 / 文字',
+    alt: '图片替代文本',
+    icon: '图标占位；未传时用默认用户图标',
+    gap: '文字与边界的间距，超宽时按此缩放',
+    onError: '图片加载失败回调；返回 false 可阻止回退',
+    children: '文字头像内容',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Avatar 不可聚焦；图片加载失败不改变焦点顺序'],
 

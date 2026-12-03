@@ -34,6 +34,15 @@ export const codeBlock = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    code: '要高亮的 JSX / TypeScript 或 shell 源码',
+    copyable: '是否显示复制按钮，默认 true',
+    onCopy: '复制成功回调',
+    messages: '文案覆盖（§6.6 三层合并的第一层）',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   messages: {
     copy: '复制',

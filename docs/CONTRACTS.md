@@ -18,18 +18,18 @@
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `alt` | `string` |
-| `children` | `node` |
-| `className` | `string?` |
-| `gap` | `number = 4` |
-| `icon` | `node` |
-| `onError` | `callback?` |
-| `shape` | `'circle' \| 'square' = 'circle'` |
-| `size` | `'small' \| 'middle' \| 'large' \| number = 'middle'` |
-| `src` | `string` |
-| `style` | `style?` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `alt` | `string` | 图片替代文本 |
+| `children` | `node` | 文字头像内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `gap` | `number = 4` | 文字与边界的间距，超宽时按此缩放 |
+| `icon` | `node` | 图标占位；未传时用默认用户图标 |
+| `onError` | `callback?` | 图片加载失败回调；返回 false 可阻止回退 |
+| `shape` | `'circle' \| 'square' = 'circle'` | 形状 |
+| `size` | `'small' \| 'middle' \| 'large' \| number = 'middle'` | 预设尺寸或任意像素值 |
+| `src` | `string` | 图片地址；为空或加载失败时回退到图标 / 文字 |
+| `style` | `style?` | 内联样式 |
 
 ### state
 
@@ -62,16 +62,16 @@
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `gap` | `number = 8` |
-| `maxCount` | `number` |
-| `maxStyle` | `style?` |
-| `shape` | `'circle' \| 'square'` |
-| `size` | `'small' \| 'middle' \| 'large' \| number` |
-| `style` | `style?` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 子 Avatar 列表，超出 maxCount 折叠为 +N |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `gap` | `number = 8` | 叠放间距 |
+| `maxCount` | `number` | 最多显示的个数，超出折叠为 +N |
+| `maxStyle` | `style?` | 折叠项的自定义样式 |
+| `shape` | `'circle' \| 'square'` | 组级形状，子级未指定时生效 |
+| `size` | `'small' \| 'middle' \| 'large' \| number` | 组级尺寸，子级未指定时生效 |
+| `style` | `style?` | 内联样式 |
 
 ### state
 
@@ -102,15 +102,15 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `className` | `string?` |
-| `duration` | `number = 300` |
-| `messages` | `DeepPartial<Messages.backTop>?` |
-| `onClick` | `callback?` |
-| `style` | `style?` |
-| `target` | `callback?` |
-| `visibilityHeight` | `number = 400` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `duration` | `number = 300` | 滚动回顶部的动画时长（ms），<= 0 表示直接跳转 |
+| `messages` | `DeepPartial<Messages.backTop>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onClick` | `callback?` | 点击后的回调 |
+| `style` | `style?` | 内联样式 |
+| `target` | `callback?` | 滚动容器，缺省为 window |
+| `visibilityHeight` | `number = 400` | 滚动超过多少像素后显示，默认 400 |
 
 ### state
 
@@ -148,12 +148,12 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `style` | `style?` |
-| `type` | `BackgroundType = default` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 背景之上渲染的内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `style` | `style?` | 内联样式 |
+| `type` | `BackgroundType = default` | 背景图案类型，默认奶油色波点 |
 
 ### state
 
@@ -184,16 +184,16 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `color` | `'app-red' \| 'app-pink' \| 'app-orange' \| 'app-yellow' \| 'app-teal' \| 'app-green' \| 'app-blue' \| 'purple' \| 'lime-green' \| 'yellow-green' \| 'brown' \| 'warm-peach-pink' = 'app-red'` |
-| `count` | `node` |
-| `dot` | `boolean = false` |
-| `overflowCount` | `number = 99` |
-| `showZero` | `boolean = false` |
-| `size` | `'small' \| 'medium' = 'medium'` |
-| `title` | `string?` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 徽标包裹的元素；不传即为独立使用 |
+| `color` | `'app-red' \| 'app-pink' \| 'app-orange' \| 'app-yellow' \| 'app-teal' \| 'app-green' \| 'app-blue' \| 'purple' \| 'lime-green' \| 'yellow-green' \| 'brown' \| 'warm-peach-pink' = 'app-red'` | 颜色，与 Card / Tag 调色板一致 |
+| `count` | `node` | 展示的内容：数字 / 字符串，或任意节点 |
+| `dot` | `boolean = false` | 不展示数字，只展示一个小圆点 |
+| `overflowCount` | `number = 99` | 展示封顶的数字值，超过时显示为 `${overflowCount}+` |
+| `showZero` | `boolean = false` | 数值为 0 时是否展示 |
+| `size` | `'small' \| 'medium' = 'medium'` | 尺寸，仅对数字角标生效（dot 尺寸固定） |
+| `title` | `string?` | 角标的原生 tooltip；缺省时用未封顶的真实数值 |
 
 ### state
 
@@ -231,18 +231,18 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `block` | `boolean = false` |
-| `children` | `node` |
-| `danger` | `boolean = false` |
-| `disabled` | `boolean = false` |
-| `ghost` | `boolean = false` |
-| `htmlType` | `'submit' \| 'reset' \| 'button' = 'button'` |
-| `icon` | `node` |
-| `loading` | `boolean = false` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `type` | `'primary' \| 'default' \| 'dashed' \| 'text' \| 'link' = 'default'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `block` | `boolean = false` | 块级按钮 |
+| `children` | `node` | 按钮文字或图标 |
+| `danger` | `boolean = false` | 危险按钮 |
+| `disabled` | `boolean = false` | 禁用按钮；不响应点击，但保留可读性 |
+| `ghost` | `boolean = false` | 幽灵按钮（透明背景） |
+| `htmlType` | `'submit' \| 'reset' \| 'button' = 'button'` | 原生 button type |
+| `icon` | `node` | 图标 |
+| `loading` | `boolean = false` | 加载状态；状态走 data-loading，不产生 --loading 类名 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 按钮尺寸 |
+| `type` | `'primary' \| 'default' \| 'dashed' \| 'text' \| 'link' = 'default'` | 按钮类型 |
 
 ### state
 
@@ -277,15 +277,15 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `color` | `CardColor = default` |
-| `hoverable` | `boolean = false` |
-| `pattern` | `CardPattern = none` |
-| `style` | `style?` |
-| `type` | `'default' \| 'dashed' = 'default'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 卡片内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `color` | `CardColor = default` | 背景颜色 |
+| `hoverable` | `boolean = false` | hover 效果（cursor pointer + translateY），默认 false |
+| `pattern` | `CardPattern = none` | 背景点阵花纹 |
+| `style` | `style?` | 内联样式 |
+| `type` | `'default' \| 'dashed' = 'default'` | 卡片类型 |
 
 ### state
 
@@ -320,17 +320,17 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `className` | `string?` |
-| `defaultValue` | `(string \| number)[] = []` |
-| `direction` | `'horizontal' \| 'vertical' = 'horizontal'` |
-| `disabled` | `boolean = false` |
-| `onChange` | `callback?` |
-| `options` | `CheckboxOption[]` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `style` | `style?` |
-| `value` | `(string \| number)[]` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `defaultValue` | `(string \| number)[] = []` | 默认选中的值列表 |
+| `direction` | `'horizontal' \| 'vertical' = 'horizontal'` | 布局方向 |
+| `disabled` | `boolean = false` | 禁用整组 |
+| `onChange` | `callback?` | 变化回调，参数是变更后的完整值列表 |
+| `options` | `CheckboxOption[]` | 选项列表 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `value` | `(string \| number)[]` | 选中的值列表（受控） |
 
 ### state
 
@@ -365,14 +365,14 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `className` | `string?` |
-| `code` | `string` |
-| `copyable` | `boolean = true` |
-| `messages` | `DeepPartial<Messages.codeBlock>?` |
-| `onCopy` | `callback?` |
-| `style` | `style?` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `code` | `string` | 要高亮的 JSX / TypeScript 或 shell 源码 |
+| `copyable` | `boolean = true` | 是否显示复制按钮，默认 true |
+| `messages` | `DeepPartial<Messages.codeBlock>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onCopy` | `callback?` | 复制成功回调 |
+| `style` | `style?` | 内联样式 |
 
 ### state
 
@@ -421,14 +421,14 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `answer` | `node` |
-| `defaultExpanded` | `boolean = false` |
-| `disabled` | `boolean = false` |
-| `expanded` | `boolean?` |
-| `onExpandedChange` | `callback?` |
-| `question` | `node` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `answer` | `node` | 答案内容 |
+| `defaultExpanded` | `boolean = false` | 非受控初值 |
+| `disabled` | `boolean = false` | 禁用后不可展开 |
+| `expanded` | `boolean?` | 受控展开态；提供时忽略内部状态 |
+| `onExpandedChange` | `callback?` | 展开态变化。语义是「值变了」，不是 DOM change 事件 |
+| `question` | `node` | 问题标题 |
 
 ### state
 
@@ -463,13 +463,13 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `forceAll` | `boolean = true` |
-| `style` | `style?` |
-| `type` | `'default' \| 'raindrop' = 'default'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 光标生效的区域内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `forceAll` | `boolean = true` | 是否对所有后代强制覆盖；false 时交互元素保留 pointer / text / not-allowed |
+| `style` | `style?` | 内联样式 |
+| `type` | `'default' \| 'raindrop' = 'default'` | 光标风格：default 粗描边圆角箭头，raindrop 蓝色雨滴 |
 
 ### state
 
@@ -501,15 +501,15 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `animated` | `boolean = true` |
-| `className` | `string?` |
-| `icon` | `node` |
-| `iconGap` | `number = 8` |
-| `iconSize` | `number = 24` |
-| `style` | `style?` |
-| `type` | `'dashed-brown' \| 'thin' \| 'hairline' \| 'wave-yellow' \| 'squiggle' \| 'ocean-wave' = 'dashed-brown'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `animated` | `boolean = true` | 是否播放海浪动画，仅 type="ocean-wave" 生效，默认 true |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `icon` | `node` | 图标节点；传入时渲染「图标 + 连接线」铺满整行 |
+| `iconGap` | `number = 8` | 相邻图标之间的连接线长度（px） |
+| `iconSize` | `number = 24` | 图标占位宽度（px），用于计算循环节奏 |
+| `style` | `style?` | 内联样式 |
+| `type` | `'dashed-brown' \| 'thin' \| 'hairline' \| 'wave-yellow' \| 'squiggle' \| 'ocean-wave' = 'dashed-brown'` | 分隔线类型（type 与 icon 二选一，icon 优先） |
 
 ### state
 
@@ -540,12 +540,12 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `className` | `string?` |
-| `style` | `style?` |
-| `text` | `string = 'All Rights Reserved.'` |
-| `year` | `number?` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `style` | `style?` | 内联样式 |
+| `text` | `string = 'All Rights Reserved.'` | 版权文案，默认 `All Rights Reserved.` |
+| `year` | `number?` | 年份，默认取当前年份 |
 
 ### state
 
@@ -576,26 +576,26 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `allowClear` | `boolean = false` |
-| `className` | `string?` |
-| `defaultValue` | `string = ""` |
-| `disabled` | `boolean = false` |
-| `maxLength` | `number` |
-| `messages` | `DeepPartial<Messages.input>?` |
-| `onChange` | `callback?` |
-| `onClear` | `callback?` |
-| `placeholder` | `string` |
-| `prefix` | `node` |
-| `readonly` | `boolean = false` |
-| `shadow` | `boolean = false` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `status` | `'error' \| 'warning'` |
-| `style` | `style?` |
-| `suffix` | `node` |
-| `type` | `string = "text"` |
-| `value` | `string` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `allowClear` | `boolean = false` | 允许清除 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `defaultValue` | `string = ""` | 非受控初值 |
+| `disabled` | `boolean = false` | 禁用输入框 |
+| `maxLength` | `number` | 最大输入长度 |
+| `messages` | `DeepPartial<Messages.input>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onChange` | `callback?` | 值变化；语义是「值变了」，不是 DOM change 事件 |
+| `onClear` | `callback?` | 清除回调 |
+| `placeholder` | `string` | 占位提示 |
+| `prefix` | `node` | 前缀内容 |
+| `readonly` | `boolean = false` | 只读；可聚焦但不可编辑 |
+| `shadow` | `boolean = false` | 显示底部投影 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `status` | `'error' \| 'warning'` | 校验状态 |
+| `style` | `style?` | 内联样式 |
+| `suffix` | `node` | 后缀内容 |
+| `type` | `string = "text"` | 原生 input type |
+| `value` | `string` | 受控值；不传即为非受控 |
 
 ### state
 
@@ -642,24 +642,24 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `footer` | `node \| null` |
-| `maskClosable` | `boolean = true` |
-| `maskStyle` | `style?` |
-| `messages` | `DeepPartial<Messages.modal>?` |
-| `onClick` | `callback?` |
-| `onClose` | `callback?` |
-| `onOk` | `callback?` |
-| `open` | `boolean` |
-| `style` | `style?` |
-| `title` | `node` |
-| `typeSpeed` | `number = 80` |
-| `typewriter` | `boolean = true` |
-| `variant` | `'default' \| 'game' = 'game'` |
-| `width` | `number \| string = 520` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 弹窗内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `footer` | `node \| null` | 底部区域三态：不传渲染默认按钮，null 不渲染，节点为自定义 |
+| `maskClosable` | `boolean = true` | 点击遮罩关闭 |
+| `maskStyle` | `style?` | 遮罩层的内联样式 |
+| `messages` | `DeepPartial<Messages.modal>?` | 覆盖内置文案（优先级高于 LocaleProvider） |
+| `onClick` | `callback?` | 根节点点击回调，与内部处理合并（§6.7） |
+| `onClose` | `callback?` | 请求关闭时触发（遮罩 / Esc / 关闭按钮） |
+| `onOk` | `callback?` | 点击确定时触发 |
+| `open` | `boolean` | 是否可见 |
+| `style` | `style?` | 内联样式 |
+| `title` | `node` | 标题；提供时作为 aria-labelledby 的目标 |
+| `typeSpeed` | `number = 80` | 打字机每字间隔 (ms) |
+| `typewriter` | `boolean = true` | 内容是否用打字机效果逐字显示 |
+| `variant` | `'default' \| 'game' = 'game'` | 默认 game；游戏化外形用 clip-path 绘制 |
+| `width` | `number \| string = 520` | 弹窗宽度，数字按 px 处理 |
 
 ### state
 
@@ -706,17 +706,17 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `bordered` | `boolean = false` |
-| `children` | `node` |
-| `className` | `string?` |
-| `description` | `node \| null \| false` |
-| `extra` | `node \| null \| false` |
-| `icon` | `node \| null \| false` |
-| `size` | `'small' \| 'medium' \| 'large' = 'medium'` |
-| `title` | `node \| null \| false` |
-| `variant` | `'default' \| 'search' \| 'simple' = 'default'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `bordered` | `boolean = false` | 显示奶油色背景与沙色虚线边框，默认 false |
+| `children` | `node` | 操作区的简写 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `description` | `node \| null \| false` | 说明内容，默认不显示 |
+| `extra` | `node \| null \| false` | 操作区，推荐放置 Button；优先于 children |
+| `icon` | `node \| null \| false` | 自定义装饰图标；null / false 隐藏图标 |
+| `size` | `'small' \| 'medium' \| 'large' = 'medium'` | 尺寸，默认 medium |
+| `title` | `node \| null \| false` | 标题，默认「暂无数据」，search 默认「没有找到相关结果」；null / false 隐藏 |
+| `variant` | `'default' \| 'search' \| 'simple' = 'default'` | 展示风格，默认 default |
 
 ### state
 
@@ -754,23 +754,23 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `animated` | `boolean = true` |
-| `ariaLabel` | `string?` |
-| `ariaLabelledby` | `string?` |
-| `className` | `string?` |
-| `color` | `string` |
-| `duration` | `number = 0.6` |
-| `infoFormat` | `callback?` |
-| `infoPosition` | `'inside' \| 'right' \| 'top' = 'right'` |
-| `percent` | `number` |
-| `showInfo` | `boolean = true` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `style` | `style?` |
-| `tone` | `'mint' \| 'yellow' \| 'green' \| 'brown' \| 'pink' = 'mint'` |
-| `variant` | `'sweet-corner' \| 'forest-grove' \| 'starry-camp' \| 'coffee-break'` |
-| `wave` | `boolean = false` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `animated` | `boolean = true` | 波浪是否播放（仅 wave 时有效） |
+| `ariaLabel` | `string?` | progressbar 的无障碍标签 |
+| `ariaLabelledby` | `string?` | 关联外部可见标题的 id |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `color` | `string` | 自定义 fill 颜色 |
+| `duration` | `number = 0.6` | fill 宽度动画时长（秒），0 = 不动画 |
+| `infoFormat` | `callback?` | 自定义文字格式化 |
+| `infoPosition` | `'inside' \| 'right' \| 'top' = 'right'` | 百分比文字位置 |
+| `percent` | `number` | 当前百分比，0–100 |
+| `showInfo` | `boolean = true` | 是否显示百分比文字 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `tone` | `'mint' \| 'yellow' \| 'green' \| 'brown' \| 'pink' = 'mint'` | 预设配色；mint 为默认渐变。variant / color 优先于它 |
+| `variant` | `'sweet-corner' \| 'forest-grove' \| 'starry-camp' \| 'coffee-break'` | fill 背景场景图；只输出 data-scene，图片走 --animal-scene-* 变量 |
+| `wave` | `boolean = false` | 是否在 fill 上叠加波浪装饰 |
 
 ### state
 
@@ -810,17 +810,17 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `className` | `string?` |
-| `defaultValue` | `string \| number` |
-| `direction` | `'horizontal' \| 'vertical' = 'horizontal'` |
-| `disabled` | `boolean = false` |
-| `onChange` | `callback?` |
-| `options` | `RadioOption[]` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `style` | `style?` |
-| `value` | `string \| number` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `defaultValue` | `string \| number` | 默认选中的值 |
+| `direction` | `'horizontal' \| 'vertical' = 'horizontal'` | 布局方向 |
+| `disabled` | `boolean = false` | 禁用整组 |
+| `onChange` | `callback?` | 变化回调 |
+| `options` | `RadioOption[]` | 选项列表 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `value` | `string \| number` | 选中的值（受控） |
 
 ### state
 
@@ -857,17 +857,17 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `allowClear` | `boolean = true` |
-| `className` | `string?` |
-| `count` | `number = 5` |
-| `defaultValue` | `number = 0` |
-| `onChange` | `callback?` |
-| `readonly` | `boolean = false` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `style` | `style?` |
-| `value` | `number` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `allowClear` | `boolean = true` | 再次点击同一颗星时清空评分，默认开启 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `count` | `number = 5` | 星星总数 |
+| `defaultValue` | `number = 0` | 默认评分（非受控） |
+| `onChange` | `callback?` | 评分变化回调，清空时为 0 |
+| `readonly` | `boolean = false` | 只读，仅展示不可交互 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `value` | `number` | 当前评分（受控） |
 
 ### state
 
@@ -902,19 +902,19 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `direction` | `'vertical' \| 'horizontal' \| 'both' = 'vertical'` |
-| `height` | `number \| string` |
-| `maxHeight` | `number \| string` |
-| `maxWidth` | `number \| string` |
-| `showTrack` | `boolean = false` |
-| `style` | `style?` |
-| `thumbColor` | `string` |
-| `thumbSize` | `number = 8` |
-| `width` | `number \| string` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 滚动内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `direction` | `'vertical' \| 'horizontal' \| 'both' = 'vertical'` | 滚动方向，默认 vertical |
+| `height` | `number \| string` | 容器高度，数字按 px 处理 |
+| `maxHeight` | `number \| string` | 容器最大高度 |
+| `maxWidth` | `number \| string` | 容器最大宽度 |
+| `showTrack` | `boolean = false` | 是否显示轨道底色 |
+| `style` | `style?` | 内联样式 |
+| `thumbColor` | `string` | 滑块颜色，默认取次级文字色 |
+| `thumbSize` | `number = 8` | 滑块粗细（px），默认 8；0 隐藏滚动条（内容仍可滚动） |
+| `width` | `number \| string` | 容器宽度 |
 
 ### state
 
@@ -948,19 +948,19 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `active` | `boolean = true` |
-| `children` | `node` |
-| `className` | `string?` |
-| `heightValue` | `number \| string` |
-| `loading` | `boolean = true` |
-| `rows` | `number = 3` |
-| `rowWidths` | `(number \| string)[]` |
-| `style` | `style?` |
-| `variant` | `'text' \| 'circle' \| 'rect' \| 'paragraph' = 'text'` |
-| `width` | `number \| string` |
-| `widthValue` | `number \| string` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `active` | `boolean = true` | 是否启用流光动画 |
+| `children` | `node` | loading 结束时替换显示的内容 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `heightValue` | `number \| string` | rect / circle 变体的高度 |
+| `loading` | `boolean = true` | 是否显示骨架屏（false 时直接渲染 children） |
+| `rows` | `number = 3` | 行数（paragraph 模式有效） |
+| `rowWidths` | `(number \| string)[]` | 每行宽度（paragraph 模式有效） |
+| `style` | `style?` | 内联样式 |
+| `variant` | `'text' \| 'circle' \| 'rect' \| 'paragraph' = 'text'` | 骨架屏变体 |
+| `width` | `number \| string` | 宽度（text 模式有效） |
+| `widthValue` | `number \| string` | 宽高（circle / rect 模式有效） |
 
 ### state
 
@@ -994,20 +994,20 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `aria-label` | `string?` |
-| `aria-labelledby` | `string?` |
-| `checked` | `boolean` |
-| `checkedChildren` | `node` |
-| `className` | `string?` |
-| `defaultChecked` | `boolean = false` |
-| `disabled` | `boolean = false` |
-| `loading` | `boolean = false` |
-| `onChange` | `callback?` |
-| `size` | `'small' \| 'default' = 'default'` |
-| `style` | `style?` |
-| `unCheckedChildren` | `node` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `aria-label` | `string?` | 开关的无障碍名称 |
+| `aria-labelledby` | `string?` | 指向外部可见标题的 id |
+| `checked` | `boolean` | 是否选中（受控） |
+| `checkedChildren` | `node` | 选中时文案 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `defaultChecked` | `boolean = false` | 默认是否选中 |
+| `disabled` | `boolean = false` | 禁用 |
+| `loading` | `boolean = false` | 加载状态 |
+| `onChange` | `callback?` | 变化回调 |
+| `size` | `'small' \| 'default' = 'default'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `unCheckedChildren` | `node` | 未选中时文案 |
 
 ### state
 
@@ -1046,16 +1046,16 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `activeKey` | `string` |
-| `ariaLabel` | `string` |
-| `className` | `string?` |
-| `defaultActiveKey` | `string` |
-| `items` | `TabItem[]` |
-| `onChange` | `callback?` |
-| `shadow` | `boolean = true` |
-| `style` | `style?` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `activeKey` | `string` | 受控激活项 |
+| `ariaLabel` | `string` | tablist 的无障碍标签 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `defaultActiveKey` | `string` | 非受控初值 |
+| `items` | `TabItem[]` | 标签页配置 |
+| `onChange` | `callback?` | 激活项变化；语义是「值变了」 |
+| `shadow` | `boolean = true` | 激活 tab 的立体阴影，默认 true |
+| `style` | `style?` | 内联样式 |
 
 ### state
 
@@ -1093,19 +1093,19 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `closable` | `boolean = false` |
-| `color` | `TagColor = default` |
-| `disabled` | `boolean = false` |
-| `messages` | `DeepPartial<Messages.tag>?` |
-| `onClick` | `callback?` |
-| `onClose` | `callback?` |
-| `size` | `'small' \| 'medium' \| 'large' = 'medium'` |
-| `style` | `style?` |
-| `variant` | `'solid' \| 'outlined' \| 'dashed' \| 'soft' = 'soft'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 标签文字 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `closable` | `boolean = false` | 是否可关闭 |
+| `color` | `TagColor = default` | 颜色，与 Card / Badge 同色板 |
+| `disabled` | `boolean = false` | 禁用状态 |
+| `messages` | `DeepPartial<Messages.tag>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onClick` | `callback?` | 点击回调，传入后标签可点击 |
+| `onClose` | `callback?` | 关闭回调 |
+| `size` | `'small' \| 'medium' \| 'large' = 'medium'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `variant` | `'solid' \| 'outlined' \| 'dashed' \| 'soft' = 'soft'` | 风格变体：solid 填充、outlined 描边、dashed 虚线、soft 柔和 |
 
 ### state
 
@@ -1152,14 +1152,14 @@ _无状态属性_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `children` | `node` |
-| `className` | `string?` |
-| `color` | `'default' \| 'app-pink' \| 'purple' \| 'app-blue' \| 'app-yellow' \| 'app-orange' \| 'app-teal' \| 'app-green' \| 'app-red' \| 'lime-green' \| 'yellow-green' \| 'brown' \| 'warm-peach-pink' = 'default'` |
-| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
-| `style` | `style?` |
-| `variant` | `'ribbon' \| 'layer' \| 'tab' = 'ribbon'` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `children` | `node` | 标题文字 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `color` | `'default' \| 'app-pink' \| 'purple' \| 'app-blue' \| 'app-yellow' \| 'app-orange' \| 'app-teal' \| 'app-green' \| 'app-red' \| 'lime-green' \| 'yellow-green' \| 'brown' \| 'warm-peach-pink' = 'default'` | 配色，与 Card 同名色板 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `variant` | `'ribbon' \| 'layer' \| 'tab' = 'ribbon'` | 视觉变体：ribbon 飘带（默认）/ layer 双层纸 / tab 折角便签 |
 
 ### state
 
@@ -1186,13 +1186,13 @@ _无 DOM part（headless 组件）_
 
 ### props
 
-| prop | 类型 |
-| --- | --- |
-| `autoPlay` | `boolean = true` |
-| `children` | `node` |
-| `onDone` | `callback?` |
-| `speed` | `number = 90` |
-| `trigger` | `unknown` |
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `autoPlay` | `boolean = true` | 是否自动播放，默认 true；false 时直接显示全部 |
+| `children` | `node` | 逐字显示的内容，保留原有元素结构 / 换行 / 样式 |
+| `onDone` | `callback?` | 播放完成后触发一次 |
+| `speed` | `number = 90` | 每字间隔 (ms)，默认 90 |
+| `trigger` | `unknown` | 外部触发重新播放，值变化即重启 |
 
 ### state
 

@@ -95,6 +95,20 @@ export function validateContract(spec) {
     }
   }
 
+  // propDocs 是 props 的附属说明：键写错时文档会少一行说明而没人发现，
+  // 所以在生成阶段就要求两边键对齐。
+  if (spec.propDocs !== undefined) {
+    if (!isPlainObject(spec.propDocs)) fail(name, 'propDocs 必须是对象');
+    for (const [prop, doc] of Object.entries(spec.propDocs)) {
+      if (!(prop in spec.props)) {
+        fail(name, `propDocs.${prop} 在 props 里不存在`);
+      }
+      if (typeof doc !== 'string' || doc.trim() === '') {
+        fail(name, `propDocs.${prop} 的说明不能为空`);
+      }
+    }
+  }
+
   if (spec.messages !== undefined) {
     if (!isPlainObject(spec.messages)) fail(name, 'messages 必须是对象');
     for (const [key, value] of Object.entries(spec.messages)) {

@@ -11,6 +11,7 @@
 import DocsLayout from '../../../layouts/DocsLayout.astro';
 import ComponentPreview from '../../../components/docs/ComponentPreview.astro';
 import UsagePreview from '../../../components/docs/UsagePreview.astro';
+import ApiTable from '../../../components/docs/ApiTable.astro';
 import docs from '../../../data/components.json';
 
 // 不把框架列表提成模块常量：Astro 会把 getStaticPaths 拆到独立 chunk，
@@ -44,17 +45,14 @@ const { component, framework } = Astro.props as {
  * 契约把两者写在同一个字符串里（与源码里的 JSDoc 写法一致），表格要分列展示。
  * 用 lastIndexOf 而不是 split：类型本身不会含 ` = `，但表达式默认值可能带空格。
  */
+const propDocs = (component.propDocs ?? {}) as Record<string, string>;
 const propRows = Object.entries(component.props as Record<string, string>)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([name, declaration]) => {
     const at = declaration.lastIndexOf(' = ');
-    return at === -1
-      ? { name, type: declaration, defaultValue: null }
-      : {
-          name,
-          type: declaration.slice(0, at),
-          defaultValue: declaration.slice(at + 3),
-        };
+    const type = at === -1 ? declaration : declaration.slice(0, at);
+    const defaultValue = at === -1 ? null : declaration.slice(at + 3);
+    return { name, desc: propDocs[name] ?? null, type, defaultValue };
   });
 const parts = Object.entries(component.parts as Record<string, string>).sort(([a], [b]) =>
   a.localeCompare(b),
@@ -120,31 +118,22 @@ const structure = component.structure as { order?: string; root?: string[] };
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">Props</h2>
+    <h2 class="docs-section__title">
+      Props
+      <span class="docs-section__hint">{propRows.length} 项 · 来自契约</span>
+    </h2>
     {
       propRows.length > 0 ? (
-        <table class="docs-table">
-          <thead>
-            <tr>
-              <th>属性</th>
-              <th>类型</th>
-              <th>默认值</th>
-            </tr>
-          </thead>
-          <tbody>
-            {propRows.map((prop) => (
-              <tr>
-                <td>
-                  <code>{prop.name}</code>
-                </td>
-                <td>{prop.type}</td>
-                <td class="docs-table__default">
-                  {prop.defaultValue ?? <span class="docs-empty">—</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ApiTable
+          label="API"
+          columns={[
+            { key: 'name', label: '属性', tone: 'prop', mono: true, wrap: false },
+            { key: 'desc', label: '说明' },
+            { key: 'type', label: '类型', tone: 'type', mono: true },
+            { key: 'defaultValue', label: '默认值', tone: 'default', mono: true, wrap: false },
+          ]}
+          rows={propRows}
+        />
       ) : (
         <p class="docs-empty">无 props。</p>
       )

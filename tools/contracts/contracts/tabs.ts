@@ -37,6 +37,17 @@ export const tabs = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    items: '标签页配置',
+    activeKey: '受控激活项',
+    defaultActiveKey: '非受控初值',
+    shadow: '激活 tab 的立体阴影，默认 true',
+    ariaLabel: 'tablist 的无障碍标签',
+    onChange: '激活项变化；语义是「值变了」',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: [
     'ArrowRight / ArrowLeft 在标签间循环移动，并立即激活',

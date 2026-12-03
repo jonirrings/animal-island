@@ -21,6 +21,13 @@ export const footer = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    text: '版权文案，默认 `All Rights Reserved.`',
+    year: '年份，默认取当前年份',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Footer 不可聚焦，不参与 Tab 顺序'],
 

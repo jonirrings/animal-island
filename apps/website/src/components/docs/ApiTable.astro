@@ -1,0 +1,81 @@
+---
+/**
+ * API 表。
+ *
+ * 参考站点 animal-island-ui/demo 的 ApiTable：深色卡片 + 左上角标签，
+ * 与「使用示例」的 CodeBlock 共用同一套配色（#2b2118 底、#3d3028 分栏），
+ * 两块放在同一页时视觉上是一组。
+ *
+ * 标签的圆角刻意做成 `10px 10px 0 0`，卡片是 `0 20px 20px 20px` —— 标签贴在
+ * 卡片左上角、右上角保持直角，与 CodeBlock 的标签形状一致。
+ */
+
+export interface ApiColumn {
+  /** 从 row 里取哪个字段。 */
+  key: string;
+  /** 表头文字。 */
+  label: string;
+  /** 该列的配色，对应组件调色板里的语义色。 */
+  tone?: 'prop' | 'type' | 'default' | 'plain';
+  /** 用等宽字体渲染（类型、默认值、键名这类代码片段）。 */
+  mono?: boolean;
+  /** 允许换行。类型列通常很长，默认允许；键名列默认不换行。 */
+  wrap?: boolean;
+}
+
+interface Props {
+  /** 左上角标签。 */
+  label?: string;
+  columns: ApiColumn[];
+  rows: Record<string, string | null>[];
+}
+
+const { label = 'API', columns, rows } = Astro.props;
+
+const cellClass = (column: ApiColumn) =>
+  [
+    'docs-api__cell',
+    column.tone ? `docs-api__cell--${column.tone}` : '',
+    column.mono ? 'docs-api__cell--mono' : '',
+    column.wrap === false ? 'docs-api__cell--nowrap' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<div class="docs-api">
+  <div class="docs-api__label">{label}</div>
+  <div class="docs-api__card">
+    <table class="docs-api__table">
+      <thead>
+        <tr>
+          {
+            columns.map((column) => (
+              <th>{column.label}</th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              {columns.map((column) => {
+                const value = row[column.key];
+                return (
+                  <td class={cellClass(column)}>
+                    {value === null || value === '' ? (
+                      <span class="docs-api__empty">—</span>
+                    ) : (
+                      value
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

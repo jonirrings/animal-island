@@ -34,6 +34,20 @@ export const skeleton = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    loading: '是否显示骨架屏（false 时直接渲染 children）',
+    variant: '骨架屏变体',
+    active: '是否启用流光动画',
+    rows: '行数（paragraph 模式有效）',
+    width: '宽度（text 模式有效）',
+    rowWidths: '每行宽度（paragraph 模式有效）',
+    widthValue: '宽高（circle / rect 模式有效）',
+    heightValue: 'rect / circle 变体的高度',
+    children: 'loading 结束时替换显示的内容',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Skeleton 不可聚焦，不参与 Tab 顺序'],
 

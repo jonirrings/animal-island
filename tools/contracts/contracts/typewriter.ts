@@ -24,6 +24,14 @@ export const typewriter = defineContract({
     autoPlay: 'boolean = true',
     onDone: 'callback?',
   },
+  propDocs: {
+    children: '逐字显示的内容，保留原有元素结构 / 换行 / 样式',
+    speed: '每字间隔 (ms)，默认 90',
+    trigger: '外部触发重新播放，值变化即重启',
+    autoPlay: '是否自动播放，默认 true；false 时直接显示全部',
+    onDone: '播放完成后触发一次',
+  },
+
 
   keyboard: [],
 

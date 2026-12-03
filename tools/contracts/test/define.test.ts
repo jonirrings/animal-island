@@ -111,6 +111,19 @@ describe('validateContract', () => {
     );
   });
 
+  it('propDocs 的键必须在 props 里存在', () => {
+    // 键写错时文档只会少一行说明，没人会发现，所以生成阶段就要挡。
+    expect(() => validateContract(validSpec({ propDocs: { ghost: 'x' } }))).toThrow(
+      /propDocs\.ghost 在 props 里不存在/,
+    );
+  });
+
+  it('propDocs 的值不能为空', () => {
+    expect(() => validateContract(validSpec({ propDocs: { children: '  ' } }))).toThrow(
+      /propDocs\.children 的说明不能为空/,
+    );
+  });
+
   it('structure.root 不能引用未声明的 part', () => {
     expect(() =>
       validateContract(validSpec({ structure: { root: ['ghost'] } })),

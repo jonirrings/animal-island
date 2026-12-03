@@ -40,6 +40,18 @@ export const noData = defineContract({
     bordered: 'boolean = false',
     className: 'string?',
   },
+  propDocs: {
+    variant: '展示风格，默认 default',
+    size: '尺寸，默认 medium',
+    title: '标题，默认「暂无数据」，search 默认「没有找到相关结果」；null / false 隐藏',
+    description: '说明内容，默认不显示',
+    icon: '自定义装饰图标；null / false 隐藏图标',
+    extra: '操作区，推荐放置 Button；优先于 children',
+    children: '操作区的简写',
+    bordered: '显示奶油色背景与沙色虚线边框，默认 false',
+    className: '使用方类名，追加在内置类名之后',
+  },
+
 
   keyboard: ['NoData 不可聚焦；操作区里的按钮按自身语义参与 Tab 顺序'],
 

@@ -36,6 +36,18 @@ export const rate = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    value: '当前评分（受控）',
+    defaultValue: '默认评分（非受控）',
+    count: '星星总数',
+    size: '尺寸',
+    readonly: '只读，仅展示不可交互',
+    allowClear: '再次点击同一颗星时清空评分，默认开启',
+    onChange: '评分变化回调，清空时为 0',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: [
     'ArrowRight / ArrowUp increases the rating by one, capped at count',

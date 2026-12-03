@@ -38,6 +38,15 @@ export const collapse = defineContract({
     disabled: 'boolean = false',
     onExpandedChange: 'callback?',
   },
+  propDocs: {
+    question: '问题标题',
+    answer: '答案内容',
+    expanded: '受控展开态；提供时忽略内部状态',
+    defaultExpanded: '非受控初值',
+    disabled: '禁用后不可展开',
+    onExpandedChange: '展开态变化。语义是「值变了」，不是 DOM change 事件',
+  },
+
 
   keyboard: [
     'Enter / Space on header toggles expanded state',

@@ -40,6 +40,21 @@ export const switchContract = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    checked: '是否选中（受控）',
+    defaultChecked: '默认是否选中',
+    size: '尺寸',
+    disabled: '禁用',
+    loading: '加载状态',
+    checkedChildren: '选中时文案',
+    unCheckedChildren: '未选中时文案',
+    onChange: '变化回调',
+    'aria-label': '开关的无障碍名称',
+    'aria-labelledby': '指向外部可见标题的 id',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: [
     'Space and Enter toggle the switch',

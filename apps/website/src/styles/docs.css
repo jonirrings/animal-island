@@ -305,6 +305,108 @@
   white-space: nowrap;
 }
 
+/* ---------------------------------------------------- API 表 */
+/*
+ * 参考站点 demo 的 ApiTable：与「使用示例」的 CodeBlock 共用深色配色，
+ * 让「代码 + API」在视觉上是一组。标签贴左上角，卡片右上角保持直角。
+ */
+
+.docs-api {
+  margin-top: 4px;
+}
+
+.docs-api__label {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e7e4e0;
+  background: #3d3028;
+  border-radius: 10px 10px 0 0;
+}
+
+.docs-api__card {
+  overflow: hidden;
+  background: #2b2118;
+  border-radius: 0 20px 20px 20px;
+}
+
+/*
+ * 窄屏：四列的最小内容宽度超出卡片，改为横向滚动。
+ *
+ * 试过用 overflow-wrap:anywhere 让它压进容器，但那样 `boolean` 会被劈成
+ * 「boole / an」、`TagColor` 变成「TagCo / lor」—— 代码片段被切断比滚动更难读，
+ * 所以放弃断词。滚动至少保证每个取值完整可见；overflow:hidden 则会把右侧整列
+ * 裁掉，既看不见也读不到。
+ */
+@media (width <= 720px) {
+  .docs-api__card {
+    overflow-x: auto;
+  }
+
+  .docs-api__table th,
+  .docs-api__table td {
+    padding: 8px 12px;
+  }
+}
+
+.docs-api__table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+
+.docs-api__table th {
+  padding: 10px 16px;
+  font-weight: 600;
+  color: #e8d5bc;
+  text-align: left;
+  white-space: nowrap;
+  /* 表头与标签同色，`thead` 不单独上背景，避免出现第三条色带。 */
+}
+
+.docs-api__table thead tr {
+  background: #3d3028;
+}
+
+.docs-api__table td {
+  padding: 10px 16px;
+  color: #c8bba8;
+  vertical-align: top;
+  border-top: 1px solid #3d3028;
+}
+
+.docs-api__table tr:first-child td {
+  border-top: none;
+}
+
+/* 四列的语义配色与 demo 一致：属性金、类型紫、默认值绿。
+   必须带上 td，否则被上面 `.docs-api__table td`（0,1,1）的默认正文色盖掉。 */
+.docs-api__table td.docs-api__cell--prop {
+  color: #e8c87a;
+}
+
+.docs-api__table td.docs-api__cell--type {
+  color: #d4a0e0;
+}
+
+.docs-api__table td.docs-api__cell--default {
+  color: #a8d4a0;
+}
+
+.docs-api__cell--mono {
+  font-family: var(--docs-font-mono);
+  font-size: 12px;
+}
+
+.docs-api__cell--nowrap {
+  white-space: nowrap;
+}
+
+.docs-api__empty {
+  color: #6b5c4c;
+}
+
 /* 默认值 / 类型列不折行，避免 `'small' | 'middle' | 'large'` 被拆散。 */
 .docs-table td code {
   white-space: nowrap;

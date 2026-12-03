@@ -25,6 +25,14 @@ export const cursor = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    type: '光标风格：default 粗描边圆角箭头，raindrop 蓝色雨滴',
+    forceAll: '是否对所有后代强制覆盖；false 时交互元素保留 pointer / text / not-allowed',
+    children: '光标生效的区域内容',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Cursor 不改变后代的 Tab 顺序，也不自己接收焦点'],
 

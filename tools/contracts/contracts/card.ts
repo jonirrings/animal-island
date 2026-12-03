@@ -27,6 +27,16 @@ export const card = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    type: '卡片类型',
+    color: '背景颜色',
+    pattern: '背景点阵花纹',
+    hoverable: 'hover 效果（cursor pointer + translateY），默认 false',
+    children: '卡片内容',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Card 默认不可聚焦；hoverable 只改变视觉，不改变 Tab 顺序'],
 

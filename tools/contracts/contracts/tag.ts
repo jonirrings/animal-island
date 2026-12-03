@@ -34,6 +34,20 @@ export const tag = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    size: '尺寸',
+    variant: '风格变体：solid 填充、outlined 描边、dashed 虚线、soft 柔和',
+    color: '颜色，与 Card / Badge 同色板',
+    closable: '是否可关闭',
+    disabled: '禁用状态',
+    onClick: '点击回调，传入后标签可点击',
+    onClose: '关闭回调',
+    messages: '文案覆盖（§6.6 三层合并的第一层）',
+    children: '标签文字',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   messages: {
     closeAria: '关闭',

@@ -24,6 +24,13 @@ export const background = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    type: '背景图案类型，默认奶油色波点',
+    children: '背景之上渲染的内容',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   state: {
     scene: ['data-scene'],

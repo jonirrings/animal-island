@@ -171,6 +171,8 @@ const components = Object.keys(contracts)
       category: meta.category,
       level: contract.level,
       props: contract.props,
+      // props 表的「说明」列。键与 props 对齐由契约校验保证。
+      propDocs: contract.propDocs ?? {},
       parts: contract.parts,
       state: contract.state,
       messages: contract.messages,

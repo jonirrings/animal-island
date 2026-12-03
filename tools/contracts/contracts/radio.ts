@@ -37,6 +37,18 @@ export const radio = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    value: '选中的值（受控）',
+    defaultValue: '默认选中的值',
+    options: '选项列表',
+    size: '尺寸',
+    disabled: '禁用整组',
+    direction: '布局方向',
+    onChange: '变化回调',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: [
     'ArrowRight / ArrowDown selects the next option and wraps at the end',

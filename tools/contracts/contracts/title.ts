@@ -37,6 +37,15 @@ export const title = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    size: '尺寸',
+    color: '配色，与 Card 同名色板',
+    variant: '视觉变体：ribbon 飘带（默认）/ layer 双层纸 / tab 折角便签',
+    children: '标题文字',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: ['Title 不可聚焦，不参与 Tab 顺序'],
 

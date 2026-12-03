@@ -770,3 +770,71 @@ props，所以不算回归。若将来要修，需要给完成态规则加 `:not
   实现时直接用新值。
 - 上游 NoData 对旧版 naive-icons 缺少 `NoDataIcon` 做了回退。本仓直接从自有图标包
   导入，两个图标都在，不需要该防御代码。
+
+---
+
+## Props 表对齐参考站的 API 区块（2026-12-03）
+
+参考站 demo 的 `ApiTable` 是深色卡片 + 左上角标签，四列（属性 / 说明 / 类型 /
+默认值），配色与「使用示例」的 CodeBlock 是同一套（`#2b2118` 底、`#3d3028` 分栏）。
+我们原来是个浅色三列表，且没有「说明」列。
+
+### 说明为什么要落进契约
+
+「说明」列需要每个 prop 的一句话描述。契约里的 props 是
+`name → 'type = default'` 的字符串，本身不带描述。
+
+考虑过从实现源码的 JSDoc 提取（React 侧覆盖率 155/223），放弃了这个方案：
+
+- 文档会依赖某一个框架的实现细节，而契约才是四框架的唯一接口；
+- 四份注释不一致时无从判断采信哪一份；
+- 缺口集中在 `className` / `style` / `children`，本来就不该由各组件分别描述。
+
+所以契约新增可选字段 `propDocs: Record<string, string>`，键必须在 `props` 里存在
+（`validateContract` 校验，附两条单测）。说明是数据，写进契约后四框架天然一致。
+
+223 个 prop 的说明来自：React 源码 JSDoc（按 `<ComponentName>Props` 精确匹配
+interface，避免同目录下 Avatar / AvatarGroup 互相覆盖）、通用文案
+（`className` / `style` / `children`）、以及 18 条手写补充。
+
+三处多行 JSDoc 只取首行会截断，已按原意补全：`modal.footer`、`cursor.type`、
+`cursor.forceAll`。
+
+### 只改 Props 区块
+
+页面上的 DOM 契约、状态、文案三个表保持原来的浅色样式。参考站只有「预览 + 使用示例
++ API」三块，ApiTable 与 CodeBlock 成对出现才构成那组深色视觉；把四个表全染深会变成
+一整面黑墙，反而失去主次。
+
+### 没做「必填」标记
+
+参考站的 `ApiRow` 有 `required`，会在属性名后标 `*`。我们的类型字符串不携带可选性：
+65 个 prop 既没有默认值也没有 `?` 后缀，其中既有真必填（`progress.percent`、
+`codeBlock.code`、`tabs.items`），也有纯可选项（`button.icon`、`avatar.src`）。
+按「无默认值即必填」推断会大面积标错，所以宁可不标。
+
+### 窄屏
+
+四列在 420px 下最小内容宽度 561px，卡在 `overflow: hidden` 里会被裁掉右侧整列——
+不可见也读不到。改成窄屏 `overflow-x: auto`。
+
+先试过 `overflow-wrap: anywhere` 让它压进容器，但 `boolean` 会被劈成「boole / an」、
+`TagColor` 变成「TagCo / lor」。代码片段被切断比需要横向滑动更难读，放弃了断词。
+
+### 验证
+
+```
+astro build                    → 112 页
+pnpm test:components           → 806 passed（contracts 22，其余四框架 + 其他包）
+pnpm test:contracts            → 800 passed
+pnpm typecheck:components      → 四包全过
+check:contracts / :exports / :ledger、build-docs-data --check → 全部同步
+```
+
+浏览器实测：
+
+- 26 个组件的 props 表全部是四列，说明列无空值；
+- 卡片 / 标签 / 表头底色 `rgb(43,33,24)` / `rgb(61,48,40)`，属性金 `rgb(232,200,122)`、
+  类型紫 `rgb(212,160,224)`、默认值绿 `rgb(168,212,160)` 与参考站逐值一致；
+- 四框架页面一致，其余三个表仍是浅色；
+- 420 / 640 / 1280 三个宽度下表格都在容器内（窄屏走横向滚动）。

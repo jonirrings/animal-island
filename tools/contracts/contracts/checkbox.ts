@@ -38,6 +38,18 @@ export const checkbox = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    value: '选中的值列表（受控）',
+    defaultValue: '默认选中的值列表',
+    options: '选项列表',
+    size: '尺寸',
+    disabled: '禁用整组',
+    direction: '布局方向',
+    onChange: '变化回调，参数是变更后的完整值列表',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   keyboard: [
     'Space toggles the focused checkbox',

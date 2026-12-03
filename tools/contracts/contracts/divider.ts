@@ -29,6 +29,16 @@ export const divider = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    type: '分隔线类型（type 与 icon 二选一，icon 优先）',
+    animated: '是否播放海浪动画，仅 type="ocean-wave" 生效，默认 true',
+    icon: '图标节点；传入时渲染「图标 + 连接线」铺满整行',
+    iconSize: '图标占位宽度（px），用于计算循环节奏',
+    iconGap: '相邻图标之间的连接线长度（px）',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   state: {
     icon: ['data-icon'],

@@ -48,6 +48,25 @@ export const modal = defineContract({
     onClick: 'callback?',
     children: 'node',
   },
+  propDocs: {
+    open: '是否可见',
+    variant: '默认 game；游戏化外形用 clip-path 绘制',
+    title: '标题；提供时作为 aria-labelledby 的目标',
+    width: '弹窗宽度，数字按 px 处理',
+    maskClosable: '点击遮罩关闭',
+    footer: '底部区域三态：不传渲染默认按钮，null 不渲染，节点为自定义',
+    onClose: '请求关闭时触发（遮罩 / Esc / 关闭按钮）',
+    onOk: '点击确定时触发',
+    typeSpeed: '打字机每字间隔 (ms)',
+    typewriter: '内容是否用打字机效果逐字显示',
+    maskStyle: '遮罩层的内联样式',
+    messages: '覆盖内置文案（优先级高于 LocaleProvider）',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+    onClick: '根节点点击回调，与内部处理合并（§6.7）',
+    children: '弹窗内容',
+  },
+
 
   messages: {
     cancel: '取消',

@@ -48,6 +48,27 @@ export const input = defineContract({
     className: 'string?',
     style: 'style?',
   },
+  propDocs: {
+    value: '受控值；不传即为非受控',
+    defaultValue: '非受控初值',
+    size: '尺寸',
+    prefix: '前缀内容',
+    suffix: '后缀内容',
+    allowClear: '允许清除',
+    status: '校验状态',
+    shadow: '显示底部投影',
+    disabled: '禁用输入框',
+    placeholder: '占位提示',
+    type: '原生 input type',
+    readonly: '只读；可聚焦但不可编辑',
+    maxLength: '最大输入长度',
+    messages: '文案覆盖（§6.6 三层合并的第一层）',
+    onChange: '值变化；语义是「值变了」，不是 DOM change 事件',
+    onClear: '清除回调',
+    className: '使用方类名，追加在内置类名之后',
+    style: '内联样式',
+  },
+
 
   messages: {
     clearAria: '清除',
