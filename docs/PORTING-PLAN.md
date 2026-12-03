@@ -1,6 +1,6 @@
 # 多框架移植方案：React 19 / Vue 3 / Solid 2 / Svelte 5
 
-> 状态：方案定稿（v2），实施中（P0 完成，P1/P2 合并推进；进度见 IMPLEMENTATION-LOG）
+> 状态：方案定稿（v2），实施中（P0 与 L0 组件完成，L1/L2 待铺开；进度见 IMPLEMENTATION-LOG）
 > 
 > 定稿日期：2026-11-28
 > 

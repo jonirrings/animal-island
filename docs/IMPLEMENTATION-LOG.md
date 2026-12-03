@@ -280,24 +280,91 @@ P4 若需要发布内置字体/插画，从旧仓同步到独立可选包，不�
 
 ---
 
-## P1 起点与推进方式
+## P1：L0 组件铺开完成（2026-12-03）
 
-方案的 P1（样式抽包）与 P2（L0/L1 铺开）在实际执行中合并推进：
-样式选择器必须与契约冻结的类名/`data-*` 一致，先写样式后写契约会返工。
-因此每个组件按「契约 → 生成 → 四框架实现 → 样式分片 → fixture/spec」一次走完，
-样式分片随组件落地，而不是先批量迁移 39 份存量 Less。
+方案附录 A 的 13 个 L0 组件全部落地。本轮完成 10 个：`Background`、`Card`、`Divider`、
+`Footer`、`NoData`、`Progress`、`Scrollbar`、`Skeleton`、`Tag`、`Title`。
+加上 P0 的 Button 与随 Modal 落地的 Cursor / Typewriter，L0 已无缺口。
 
-已完成：Button、Collapse、Modal（含 Cursor / Typewriter）、Badge。
+### 推进方式（与方案原文的偏差）
 
-下一批候选（附录 A 的 L0 顺序）：`Divider`、`Title`、`Tag`、`Card`、`Skeleton`、`NoData`、
-`Footer`、`Progress`。其中 `Tag` 与 `Badge` 共用调色板，建议紧接着做。
+方案把 P1（样式抽包）与 P2（L0/L1 铺开）写成两个阶段。实际执行中合并了：
+样式选择器必须与契约冻结的类名 / `data-*` 一致，先批量迁移 39 份存量 Less 再补契约会返工。
+因此每个组件都按「契约 → 生成 → 四框架实现 → 样式分片 → fixture/spec → 单测」一次走完，
+样式分片随组件落地。
 
-仍待处理：
+### 交付物
 
-1. 迁移 43 个测试文件里对哈希类名的断言 —— 发生在旧仓 `animal-island-ui`，不属本仓范围；
-   新仓的实现与测试从一开始就用公开类名。
-2. 按 `docs/API-DIFF-LEDGER.md` 的 25 个差异组件逐条裁决（结论写进各自契约的 `decision`）。
-   这是 P2 铺开的前置工作，不再有「先产出台账」的阻塞。
-3. P4 的可选资源包（字体 / 34 张场景插画）与 `styles/fonts.css`。
+| 包 | 内容 |
+| --- | --- |
+| `tools/contracts` | 新增 10 份契约；生成器支持 kebab-case 键（`no-data`） |
+| `packages/core` | 新增 `normalizeThumbSize`、`iconCycles`，与 `toNumeric` / `fitsSquare` 同在 `text.ts` |
+| `packages/styles` | 新增 10 个组件分片 + `mixins.less`（波浪装饰复用）；`animal.css` 65.8 kB |
+| `packages/{react,vue,solid,svelte}` | 每个组件四份实现 + 单测；Scrollbar 从 React 单版补齐到四框架 |
+| `tests` | 10 份 spec、四份 fixture 的对应分支、视觉基线扩到 21 个场景（84 张） |
+| `tools/scripts` | 导出对齐脚本支持 kebab-case 契约名（`no-data` → `NoData`） |
 
-跨库视觉复核（旧 React 版 vs 新基线）放在 P1 合并两版 Less 时做，不再阻塞当前阶段。
+### 契约裁决摘要（10 份共 31 条，9 条 breaking）
+
+统一模式是「视觉取两版中更完整的一侧，状态表达统一到 `data-*`」。逐条结论在
+`docs/CONTRACTS.md` 各组件小节，这里只列会影响使用方的 breaking 项：
+
+| 组件 | breaking 项 |
+| --- | --- |
+| Divider | 无 |
+| Footer | 无 |
+| Title | 颜色类名 `__color--x` → `--color-<name>` |
+| NoData | `--bordered` / `__artwork--custom` → `data-bordered` / `data-custom-icon` |
+| Skeleton | `--vt-*` → `--text/--circle/--rect/--paragraph`；`--active` → `data-active` |
+| Progress | 场景图改为 `data-scene` + 变量；`--no-transition` → `data-no-transition` |
+| Tag | 颜色 `--<color>` + `--colored` → `--color-<name>`；`--disabled` / `--clickable` → `data-*` |
+| Card | `--hoverable` → `data-hoverable` |
+| Background | 两张场景图改为 `data-scene` + 变量 |
+| Scrollbar | `--hidden` / `--show-track` → `data-*` |
+
+### 两条横向结论
+
+1. **插画零依赖落到了实处。** Progress 的 4 张场景图与 Background 的 2 张全部从组件包里移除，
+   改为 `data-scene` + `--animal-scene-*` 变量。这是 §5.6 第一次真正被执行：
+   组件包与 styles 包现在都不含任何图片资源（`packages/styles/dist` 里没有 svg / png）。
+2. **跨框架 headless 的代价被量清了。** Svelte 的 snippet 不透明，Typewriter 需要一个
+   `display: contents` 宿主；Solid 2 未传 children 时给的是冻结空数组，直接插入会抛
+   `Cannot add property Symbol(index)`。两条都写进了契约的 `decision`，
+   后续组件遇到同类问题直接照抄。
+
+### 途中修掉的问题
+
+| 问题 | 原因 | 处理 |
+| --- | --- | --- |
+| `no-data` 契约让生成物语法错误 | 生成器把组件名直接当对象键 | 新增 `propertyKey()`，非标识符加引号 |
+| 导出对齐脚本找不到 `NoData` | 只做大写首字母，得到 `No-data` | 改为按 `-` 分段转 PascalCase |
+| Solid 直接插入图标组件导致整页崩溃 | `createComponent` 返回值被 `insert` 当成不可识别对象 | 图标统一包一层 `span`（四框架 DOM 一致），顺带解决样式定尺寸 |
+| Solid 未传 children 时渲染崩塌 | Solid 2 的默认 children 是冻结空数组 | 归一成 `undefined` 再判断 |
+| Svelte 的 `tabindex` 无障碍警告 | 静态分析看不出「interactive 时才有 role」 | 行内 `svelte-ignore` + 一句理由，不放宽全局规则 |
+| Playwright 连续 `goto` 读到旧页面样式 | `openFixture` 的等待条件被旧 DOM 满足 | 断言先等新修饰符出现，样式读取改 `expect.poll` |
+
+### 验证证据
+
+```
+pnpm test:components    → 406 passed
+                          contracts 16 / messages 8 / core 40
+                          react 85 / vue 90 / solid 94 / svelte 73
+pnpm test:contracts     → 356 passed（四 project × 89 条）
+pnpm test:visual        → 84 passed（21 场景 × 四框架）
+pnpm typecheck:components → exit 0
+pnpm typecheck:tests    → exit 0
+pnpm build:components   → exit 0（svelte-check 0 errors）
+pnpm check:exports      → 四框架各 25 个运行时导出，一致
+pnpm check:contracts    → 生成物与契约同步
+pnpm check:ledger       → 台账与两版源码同步
+```
+
+样式体积：`animal.css` 65.8 kB，`animal.min.css` 51.9 kB（16 个组件分片，不含 reset / 字体 / 插画）。
+
+### 剩余工作
+
+1. **P2 的 L1 / L2 组件**：19 个 L1、11 个 L2 尚未开始。
+2. **差异台账的逐条裁决**：`docs/API-DIFF-LEDGER.md` 的 25 个差异组件里，
+   本轮只处理了 L0 范围内涉及的那些；L1/L2 的差异留到各自铺开时裁决。
+3. **跨库视觉人工复核**：旧 React 版与新基线的并排确认，放在 P1 收尾时做。
+4. P4 的可选资源包（字体 / 34 张场景插画）与 `styles/fonts.css`。

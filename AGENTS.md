@@ -8,7 +8,7 @@ Animal Island 是一套手绘风格组件库，正在从「两套独立实现」
 
 - 上游母版：`../animal-island-ui`（React 4.0.1）与 `../animal-island-vue`（Vue 2.0.0）
 - 本仓：`animal-island/`，产出 `@animal-island/{react,vue,solid,svelte}` 四个包
-- 图标已完成（`packages/icons/*`），组件库处于 P0 阶段
+- 图标已完成（`packages/icons/*`），组件库 L0 已完成（16 个契约），L1/L2 待铺开
 
 完整方案见 `docs/PORTING-PLAN.md`，实施进度见 `docs/IMPLEMENTATION-LOG.md`。
 
@@ -34,7 +34,7 @@ pnpm build:components     # messages/core/styles 先行，再构建四框架包
 # 跨框架契约矩阵（Playwright，四 project × 每组件 spec）
 pnpm test:contracts
 
-# 视觉基线（Playwright，8 个稳定场景 × 四框架）
+# 视觉基线（Playwright，21 个稳定场景 × 四框架）
 pnpm test:visual
 pnpm test:visual:update   # 视觉改动确认后更新基线
 
@@ -239,12 +239,12 @@ module augmentation 补类型。**不要**用宽松结构类型（如
 ```bash
 pnpm install
 pnpm peers check          # 应输出 No peer dependency issues found
-pnpm test:components      # 256 个（contracts/messages/core/react/vue/solid/svelte）
+pnpm test:components      # 406 个（contracts/messages/core/react/vue/solid/svelte）
 pnpm test:icons           # 图标四包 + build-icons + tests/icons
 pnpm typecheck:components
 pnpm typecheck:tests
 pnpm build:components
-pnpm test:contracts       # 196 条跨框架契约测试
+pnpm test:contracts       # 476 条跨框架契约测试
 ```
 
 ## 配置文件在哪里
