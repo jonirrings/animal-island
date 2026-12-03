@@ -1,0 +1,10 @@
+---
+// 静态 import 是 Astro `client:*` 的前提：预览不能靠运行时选组件。
+//
+// Solid 预览同样用 `client:only`：@animal-island/solid 的产物直接依赖
+// @solidjs/web 的客户端 API（template / insert），在 Node 里 SSR 会抛
+// 「Client-only API called on the server side」。
+import DocsExample from '../../../examples/docs/solid/Examples';
+---
+
+<DocsExample slug={Astro.props.slug} client:only="solid-js" />

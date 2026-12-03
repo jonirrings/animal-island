@@ -1,56 +1,253 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import {
-  FRAMEWORKS,
-  FRAMEWORK_LABELS,
-  type Framework,
-} from '../../../components/docs/registry';
+/**
+ * 组件文档页：`/components/<framework>/<slug>`。
+ *
+ * 页面内容全部来自 `src/data/components.json`（由 `scripts/build-docs-data.mjs`
+ * 从契约生成），只有「实时预览」需要按框架挂载对应的示例实现。
+ *
+ * 四个框架各自生成一份静态 HTML，每个变体只 hydrate 当前框架的 island，
+ * 因此不会把四套运行时塞进同一个页面。
+ */
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import ComponentPreview from '../../../components/docs/ComponentPreview.astro';
+import docs from '../../../data/components.json';
 
-export async function getStaticPaths() {
-  const entries = await getCollection('components');
-  return entries.flatMap((entry) =>
-    FRAMEWORKS.map((framework) => ({
-      params: { framework, slug: entry.id },
-      props: { entry, framework },
+// 不把框架列表提成模块常量：Astro 会把 getStaticPaths 拆到独立 chunk，
+// 只保留 import，常量的引用会变成未定义。所以直接在 getStaticPaths 里写字面量。
+type Framework = 'react' | 'vue' | 'svelte' | 'solid';
+const FRAMEWORK_NAMES: Record<Framework, string> = {
+  react: 'React',
+  vue: 'Vue',
+  svelte: 'Svelte',
+  solid: 'Solid',
+};
+
+export function getStaticPaths() {
+  const frameworks = ['react', 'vue', 'svelte', 'solid'] as const;
+  return frameworks.flatMap((framework) =>
+    docs.components.map((component) => ({
+      params: { framework, slug: component.slug },
+      props: { component, framework },
     })),
   );
 }
 
-const { entry, framework } = Astro.props as {
-  entry: Awaited<ReturnType<typeof getCollection>>[number];
+const { component, framework } = Astro.props as {
+  component: (typeof docs.components)[number];
   framework: Framework;
 };
-const { Content } = await render(entry);
-const label = FRAMEWORK_LABELS[framework];
+
+const props = Object.entries(component.props as Record<string, string>).sort(([a], [b]) =>
+  a.localeCompare(b),
+);
+const parts = Object.entries(component.parts as Record<string, string>).sort(([a], [b]) =>
+  a.localeCompare(b),
+);
+const state = Object.entries(component.state as Record<string, string[]>).sort(([a], [b]) =>
+  a.localeCompare(b),
+);
+const messages = Object.entries(component.messages as Record<string, string>).sort(([a], [b]) =>
+  a.localeCompare(b),
+);
+const decisions = component.decisions as {
+  topic: string;
+  verdict: string;
+  reason: string;
+  breaking?: boolean;
+}[];
+const structure = component.structure as { order?: string; root?: string[] };
 ---
 
-<BaseLayout title={`${entry.data.title} · ${label}`}>
-  <section class="sec">
-    <div class="shell doc-layout">
-      <aside class="doc-frameworks">
-        <p class="doc-frameworks__label">Framework</p>
-        {
-          FRAMEWORKS.map((item) => (
-            <a
-              class:list={['doc-frameworks__link', { 'is-active': item === framework }]}
-              href={`/components/${item}/${entry.id}`}
-              aria-current={item === framework ? 'page' : undefined}
-            >
-              <span>{FRAMEWORK_LABELS[item]}</span>
-            </a>
-          ))
-        }
-        <a class="doc-frameworks__back" href="/components">← 全部组件</a>
-      </aside>
+<DocsLayout
+  title={component.title}
+  description={component.desc}
+  framework={framework}
+  active={component.slug}
+>
+  <p class="docs-eyebrow">{component.level} · {FRAMEWORK_NAMES[framework]}</p>
+  <h1 class="docs-title">
+    {component.title}
+    <span class="docs-badge">{component.level}</span>
+  </h1>
+  <p class="docs-lead">{component.desc}</p>
 
-      <article class="doc">
-        <p class="eyebrow">{label}</p>
-        <h1 class="page-title">{entry.data.title}</h1>
-        <p class="page-lead">{entry.data.description}</p>
-        {entry.data.status && <p class="doc__status">{entry.data.status}</p>}
-        <Content />
-      </article>
-    </div>
+  <section class="docs-section">
+    <h2 class="docs-section__title">
+      实时预览
+      <span class="docs-section__hint">{FRAMEWORK_NAMES[framework]} · 客户端 hydrate</span>
+    </h2>
+    {
+      component.hasExample ? (
+        <ComponentPreview slug={component.slug} framework={framework} />
+      ) : (
+        <p class="docs-empty">该组件暂无实时预览，下方的 DOM 契约与 props 表仍然有效。</p>
+      )
+    }
   </section>
-</BaseLayout>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">Props</h2>
+    {
+      props.length > 0 ? (
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>属性</th>
+              <th>类型 / 默认值</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([name, type]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>{type}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="docs-empty">无 props。</p>
+      )
+    }
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">
+      DOM 契约
+      <span class="docs-section__hint">类名一旦冻结即为公共 API</span>
+    </h2>
+    {
+      parts.length > 0 ? (
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>part</th>
+              <th>类名</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parts.map(([part, className]) => (
+              <tr>
+                <td>
+                  <code>{part}</code>
+                </td>
+                <td>
+                  <code>{className}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="docs-empty">无 DOM part（headless 组件）。</p>
+      )
+    }
+    {structure.order && <p class="docs-preview__note">{structure.order}</p>}
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">状态</h2>
+    {
+      state.length > 0 ? (
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>状态</th>
+              <th>DOM 表达</th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.map(([name, expressions]) => (
+              <tr>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  {expressions.map((expression) => (
+                    <code>{expression}</code>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="docs-empty">无 data-* 状态属性。</p>
+      )
+    }
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">
+      文案
+      <span class="docs-section__hint">可被组件 prop 或 LocaleProvider 覆盖</span>
+    </h2>
+    {
+      messages.length > 0 ? (
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>键</th>
+              <th>默认中文</th>
+            </tr>
+          </thead>
+          <tbody>
+            {messages.map(([key, value]) => (
+              <tr>
+                <td>
+                  <code>
+                    {component.slug}.{key}
+                  </code>
+                </td>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="docs-empty">无内置文案，全部内容由使用方传入。</p>
+      )
+    }
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">键盘</h2>
+    {
+      component.keyboard.length > 0 ? (
+        <ul class="docs-list">
+          {component.keyboard.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p class="docs-empty">无键盘交互。</p>
+      )
+    }
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">
+      裁决记录
+      <span class="docs-section__hint">与两版存量实现的差异结论</span>
+    </h2>
+    {
+      decisions.length > 0 ? (
+        decisions.map((decision) => (
+          <div class="docs-decision">
+            <div class="docs-decision__head">
+              <span>{decision.topic}</span>
+              {decision.breaking && <span class="docs-decision__breaking">BREAKING</span>}
+            </div>
+            <p class="docs-decision__reason">
+              {decision.verdict}。{decision.reason}
+            </p>
+          </div>
+        ))
+      ) : (
+        <p class="docs-empty">无裁决记录。</p>
+      )
+    }
+  </section>
+</DocsLayout>

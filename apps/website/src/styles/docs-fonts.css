@@ -1,0 +1,104 @@
+/* ==========================================================================
+   组件文档站字体
+   全部本地托管，不引用 Google Fonts 等外部 CDN。
+
+   - Nunito：拉丁标题与界面文字（500 / 700 / 900）
+   - Noto Sans SC：正文中英混排（拉丁子集 + 按本站文案裁的中文子集）
+   - GROBOLD：品牌名与页面主标题
+
+   中文子集由 `scripts/subset-docs-fonts.py` 生成，源字体来自
+   animal-island-ui 的 src/assets/fonts（SIL OFL 1.1）。
+   改文案后跑 `pnpm --filter @animal-island/website fonts:docs`。
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/docs/fonts/nunito-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/docs/fonts/nunito-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/docs/fonts/nunito-latin-900-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'GROBOLD';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/docs/fonts/grobold.ttf') format('truetype');
+}
+
+/*
+ * Noto Sans SC 拆成两份，靠 unicode-range 分工：
+ *   拉丁子集只覆盖 ASCII 与常见标点，体积 13 KB；
+ *   中文子集覆盖 CJK 与全角标点，按本站文案裁剪。
+ * 浏览器只会下载命中的那一份。
+ */
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/docs/fonts/noto-sans-sc-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2200-22FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/docs/fonts/noto-sans-sc-cjk-400.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/docs/fonts/noto-sans-sc-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2200-22FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/docs/fonts/noto-sans-sc-cjk-500.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/docs/fonts/noto-sans-sc-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2200-22FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/docs/fonts/noto-sans-sc-cjk-700.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F;
+}

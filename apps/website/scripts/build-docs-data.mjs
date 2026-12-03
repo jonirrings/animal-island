@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+/**
+ * 由契约生成组件文档站的数据。
+ *
+ * 输入：tools/contracts/generated/contracts.json（`pnpm contracts` 的产物）
+ * 输出：apps/website/src/data/components.json
+ *
+ * 站点不手写 props 表、parts 表与裁决记录 —— 它们都来自契约，改契约后重跑
+ * `pnpm contracts` 再跑本脚本即可，文档不会与实现漂移。
+ *
+ * 本脚本只补契约里没有的两类信息：
+ *   1. 分组（side bar 的分类）与展示标题；
+ *   2. 一句话说明（契约只记录决策，不写营销文案）。
+ *
+ * 输出必须是确定性的：不写时间戳、按固定顺序排序，`--check` 才能比对。
+ */
+
+import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const siteRoot = join(here, '..');
+const repoRoot = join(siteRoot, '..', '..');
+
+const CONTRACTS = join(repoRoot, 'tools/contracts/generated/contracts.json');
+const OUTPUT = join(siteRoot, 'src/data/components.json');
+
+/** 侧边栏分组，顺序即展示顺序。 */
+const CATEGORIES = [
+  { key: 'basic', label: '基础', note: '无内部状态，纯 props 渲染' },
+  { key: 'form', label: '表单', note: '数据录入与校验' },
+  { key: 'feedback', label: '反馈', note: '浮层、状态与异步反馈' },
+  { key: 'data', label: '数据展示', note: '容器、列表与排版' },
+];
+
+/**
+ * 每个组件的分组与展示信息。
+ *
+ * `example: true` 表示文档站已有四框架的实时预览；没有的只渲染契约表。
+ * 分组不放进契约：它是站点导航的组织方式，与组件语义无关，
+ * 改分组不应该要求改 20 个契约文件。
+ */
+const META = {
+  title: { category: 'basic', title: 'Title 标题', desc: '带飘带、双层纸与折角便签三种形态的装饰标题。' },
+  button: { category: 'basic', title: 'Button 按钮', desc: '六种类型、三种尺寸，支持 danger / ghost / block / loading。' },
+  divider: { category: 'basic', title: 'Divider 分割线', desc: '六种装饰分隔线，含图标循环与海浪动画。' },
+  tag: { category: 'basic', title: 'Tag 标签', desc: '四种变体与 13 种配色，可关闭、可点击。' },
+  cursor: { category: 'basic', title: 'Cursor 光标', desc: '自定义光标外壳，图像走 CSS 变量，不依赖外部图片。' },
+  scrollbar: { category: 'basic', title: 'Scrollbar 滚动条', desc: '保留原生滚动行为，只替换轨道与滑块外观。' },
+  background: { category: 'basic', title: 'Background 背景', desc: '19 种手绘壁纸，场景图走变量而非打包图片。' },
+  footer: { category: 'basic', title: 'Footer 页脚', desc: '版权行，年份缺省取当前年。' },
+
+  input: { category: 'form', title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
+
+  modal: { category: 'feedback', title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
+  progress: { category: 'feedback', title: 'Progress 进度条', desc: '场景图进度、波浪装饰与三种文字位置。' },
+  skeleton: { category: 'feedback', title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
+  'no-data': { category: 'feedback', title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
+
+  card: { category: 'data', title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
+  collapse: { category: 'data', title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },
+  tabs: { category: 'data', title: 'Tabs 标签页', desc: 'roving tabindex、方向键与 Home / End 导航。' },
+  avatar: { category: 'data', title: 'Avatar 头像', desc: '图片 → 图标 → 文字三级回退，文字超宽自动缩放。' },
+  'avatar-group': { category: 'data', title: 'AvatarGroup 头像组', desc: '叠加展示，超出 maxCount 折叠为 +N。' },
+  badge: { category: 'data', title: 'Badge 徽标数', desc: '数字封顶、小圆点与独立使用。' },
+  typewriter: { category: 'data', title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
+};
+
+/** `no-data` → `NoData`，与四框架的导出名一致。 */
+const toComponentName = (slug) =>
+  slug
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+
+/** 文档站有实时预览的组件。新增一个示例时把它加进来。 */
+const WITH_EXAMPLE = new Set([
+  'title',
+  'button',
+  'divider',
+  'tag',
+  'scrollbar',
+  'background',
+  'footer',
+  'input',
+  'progress',
+  'skeleton',
+  'no-data',
+  'card',
+  'collapse',
+  'tabs',
+  'avatar',
+  'avatar-group',
+  'badge',
+  'cursor',
+  'typewriter',
+]);
+
+const whitelist = JSON.parse(await readFile(CONTRACTS, 'utf8'));
+const contracts = whitelist.components;
+
+const missing = Object.keys(contracts).filter((slug) => !META[slug]);
+if (missing.length > 0) {
+  console.error(
+    `[docs-data] 以下组件缺少分组与说明，请补 META：${missing.join(', ')}\n` +
+      '新增组件时同步更新本脚本与 tests/specs 的侧边栏分组。',
+  );
+  process.exit(1);
+}
+
+const orphan = Object.keys(META).filter((slug) => !contracts[slug]);
+if (orphan.length > 0) {
+  console.error(`[docs-data] META 里有契约不存在的组件：${orphan.join(', ')}`);
+  process.exit(1);
+}
+
+const components = Object.keys(contracts)
+  .sort()
+  .map((slug) => {
+    const contract = contracts[slug];
+    const meta = META[slug];
+    return {
+      slug,
+      name: toComponentName(slug),
+      title: meta.title,
+      desc: meta.desc,
+      category: meta.category,
+      level: contract.level,
+      props: contract.props,
+      parts: contract.parts,
+      state: contract.state,
+      messages: contract.messages,
+      keyboard: contract.keyboard,
+      structure: contract.structure,
+      decisions: contract.decisions,
+      hasExample: WITH_EXAMPLE.has(slug),
+    };
+  });
+
+const categories = CATEGORIES.map((category) => ({
+  ...category,
+  components: components.filter((item) => item.category === category.key).map((item) => item.slug),
+}));
+
+const emptyCategories = categories.filter((category) => category.components.length === 0);
+if (emptyCategories.length > 0) {
+  console.error(
+    `[docs-data] 以下分组没有组件，导航会空一块：${emptyCategories.map((c) => c.key).join(', ')}`,
+  );
+  process.exit(1);
+}
+
+const content = `${JSON.stringify({ categories, components }, null, 2)}\n`;
+
+if (process.argv.includes('--check')) {
+  let actual = null;
+  try {
+    actual = await readFile(OUTPUT, 'utf8');
+  } catch {
+    actual = null;
+  }
+  if (actual !== content) {
+    console.error('[docs-data] src/data/components.json 与契约不同步，运行 pnpm build:icons 前的 docs-data 步骤。');
+    process.exit(1);
+  }
+  console.log(`[docs-data] 已同步（${components.length} 个组件）`);
+} else {
+  await writeFile(OUTPUT, content, 'utf8');
+  console.log(`[docs-data] 已写入 ${components.length} 个组件、${categories.length} 个分组`);
+}

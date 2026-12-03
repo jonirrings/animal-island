@@ -11,6 +11,7 @@
     "node_modules",
     // Solid 专属文件，交给 tsconfig.solid.json
     "src/components/SolidIcons.tsx",
-    "src/examples/icon/solid/**"
+    "src/examples/icon/solid/**",
+    "src/examples/docs/solid/**"
   ]
 }

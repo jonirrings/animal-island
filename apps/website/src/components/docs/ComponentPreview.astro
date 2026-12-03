@@ -1,0 +1,32 @@
+---
+/**
+ * 按当前框架选择预览包装。
+ *
+ * 四个包装文件各自静态 import 一份示例实现；这里只做映射。
+ * 每个框架的示例都在一个文件里按 slug 分支，避免 20 × 4 个包装文件。
+ */
+import ReactPreview from './previews/component.react.astro';
+import VuePreview from './previews/component.vue.astro';
+import SveltePreview from './previews/component.svelte.astro';
+import SolidPreview from './previews/component.solid.astro';
+
+type Framework = 'react' | 'vue' | 'svelte' | 'solid';
+
+const { slug, framework } = Astro.props as { slug: string; framework: Framework };
+
+const PREVIEWS = {
+  react: ReactPreview,
+  vue: VuePreview,
+  svelte: SveltePreview,
+  solid: SolidPreview,
+} as const;
+
+const Preview = PREVIEWS[framework];
+---
+
+<div class="docs-preview">
+  <Preview slug={slug} />
+  <p class="docs-preview__note">
+    这是 {framework} 的实时渲染；其余框架的同一组件在上面切换。
+  </p>
+</div>

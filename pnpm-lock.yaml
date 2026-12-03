@@ -211,15 +211,30 @@ importers:
 
   apps/website:
     dependencies:
+      '@animal-island/react':
+        specifier: workspace:*
+        version: link:../../packages/react
       '@animal-island/react-icons':
         specifier: workspace:*
         version: link:../../packages/icons/react
+      '@animal-island/solid':
+        specifier: workspace:*
+        version: link:../../packages/solid
       '@animal-island/solid-icons':
         specifier: workspace:*
         version: link:../../packages/icons/solid
+      '@animal-island/styles':
+        specifier: workspace:*
+        version: link:../../packages/styles
+      '@animal-island/svelte':
+        specifier: workspace:*
+        version: link:../../packages/svelte
       '@animal-island/svelte-icons':
         specifier: workspace:*
         version: link:../../packages/icons/svelte
+      '@animal-island/vue':
+        specifier: workspace:*
+        version: link:../../packages/vue
       '@animal-island/vue-icons':
         specifier: workspace:*
         version: link:../../packages/icons/vue

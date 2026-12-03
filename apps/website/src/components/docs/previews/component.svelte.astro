@@ -1,0 +1,10 @@
+---
+// 静态 import 是 Astro `client:*` 的前提：预览不能靠运行时选组件。
+//
+// 用 `client:only` 而不是 `client:load`：@animal-island/svelte 目前只发布
+// 客户端构建（内部直接 import `svelte/internal/client`），在 Node 里做 SSR
+// 会因为没有 document 而失败。文档站只在浏览器里渲染这棵子树。
+import DocsExample from '../../../examples/docs/svelte/Examples.svelte';
+---
+
+<DocsExample slug={Astro.props.slug} client:only="svelte" />

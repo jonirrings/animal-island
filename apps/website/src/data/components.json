@@ -1,0 +1,1476 @@
+{
+  "categories": [
+    {
+      "key": "basic",
+      "label": "基础",
+      "note": "无内部状态，纯 props 渲染",
+      "components": [
+        "background",
+        "button",
+        "cursor",
+        "divider",
+        "footer",
+        "scrollbar",
+        "tag",
+        "title"
+      ]
+    },
+    {
+      "key": "form",
+      "label": "表单",
+      "note": "数据录入与校验",
+      "components": [
+        "input"
+      ]
+    },
+    {
+      "key": "feedback",
+      "label": "反馈",
+      "note": "浮层、状态与异步反馈",
+      "components": [
+        "modal",
+        "no-data",
+        "progress",
+        "skeleton"
+      ]
+    },
+    {
+      "key": "data",
+      "label": "数据展示",
+      "note": "容器、列表与排版",
+      "components": [
+        "avatar",
+        "avatar-group",
+        "badge",
+        "card",
+        "collapse",
+        "tabs",
+        "typewriter"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "slug": "avatar",
+      "name": "Avatar",
+      "title": "Avatar 头像",
+      "desc": "图片 → 图标 → 文字三级回退，文字超宽自动缩放。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "shape": "'circle' | 'square' = 'circle'",
+        "size": "'small' | 'middle' | 'large' | number = 'middle'",
+        "src": "string",
+        "alt": "string",
+        "icon": "node",
+        "gap": "number = 4",
+        "onError": "callback?",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-avatar",
+        "img": "animal-avatar__img",
+        "string": "animal-avatar__string"
+      },
+      "state": {
+        "placeholder": [
+          "data-placeholder"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Avatar 不可聚焦；图片加载失败不改变焦点顺序"
+      ],
+      "structure": {
+        "root": [
+          "img",
+          "string"
+        ],
+        "order": "root 内只有一个子节点：有图是 img，无图是 string（内含图标或文字）。图片加载失败且 onError 未返回 false 时回退到 string"
+      },
+      "decisions": [
+        {
+          "topic": "占位态的表达",
+          "verdict": "`data-placeholder`（存在即真），不再输出 `--placeholder` 类名（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。",
+          "breaking": true
+        },
+        {
+          "topic": "shape 的表达",
+          "verdict": "保留修饰符 `--shape-square`",
+          "reason": "shape 是 prop 派生的形态而非运行中翻转的状态，与 Button 的 `--primary` 同类；Vue 存量已经是这个写法，保留即可。圆形是默认值，不输出修饰符。",
+          "breaking": false
+        },
+        {
+          "topic": "尺寸与字号的表达",
+          "verdict": "width / height / lineHeight / fontSize 写内联 style",
+          "reason": "size 可以是任意像素数，预设只是三个取值；字号随尺寸换算（自定义尺寸按 0.4 倍）。这属于 §5.7 允许的动态几何，写成类名会退化成 3 个固定档位。",
+          "breaking": false
+        },
+        {
+          "topic": "文字缩放的算式",
+          "verdict": "`avatarTextScale(textWidth, size, gap)` 放 core，四框架共用",
+          "reason": "两版都是 `textWidth > size - gap*2 ? available / textWidth : 1`。这类边界条件（available <= 0、宽度未测到）必须四份实现一致，放 core 只写一遍。",
+          "breaking": false
+        },
+        {
+          "topic": "纯图标头像的无障碍名",
+          "verdict": "无图且无文字时 root 加 `role=\"img\"` 与 `aria-label=\"avatar\"`",
+          "reason": "两版都这么做：纯装饰图标如果被读屏读成一串 path 是无意义的。有文字时文字本身就是可访问名，不再加 role。\n注意：`avatar` 这个英文名目前硬编码，与 messages 的分工是「可翻译 UI 文案进 messages，结构性默认名暂留」；后续若需要本地化，追加 `avatar.label` 键即可（追加不 breaking）。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "avatar-group",
+      "name": "AvatarGroup",
+      "title": "AvatarGroup 头像组",
+      "desc": "叠加展示，超出 maxCount 折叠为 +N。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "maxCount": "number",
+        "maxStyle": "style?",
+        "size": "'small' | 'middle' | 'large' | number",
+        "shape": "'circle' | 'square'",
+        "gap": "number = 8",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-avatar-group",
+        "more": "animal-avatar-group__more"
+      },
+      "state": {},
+      "messages": {},
+      "keyboard": [
+        "AvatarGroup 不可聚焦；子头像的焦点顺序不变"
+      ],
+      "structure": {
+        "root": [
+          "more"
+        ],
+        "order": "按 children 顺序渲染前 maxCount 个子头像，末尾按需追加 more（+N）"
+      },
+      "decisions": [
+        {
+          "topic": "导出的形态",
+          "verdict": "独立导出 `AvatarGroup`；React 侧同时保留 `Avatar.Group` 静态属性",
+          "reason": "Vue 是独立导出，React 是静态属性。四框架统一出名 `AvatarGroup`，React 额外挂一个静态属性只为兼容存量写法，不增加实现。",
+          "breaking": false
+        },
+        {
+          "topic": "组级 size / shape 的下发方式",
+          "verdict": "契约只声明「子级未显式指定时生效」，下发机制各框架自选",
+          "reason": "React 能用 cloneElement（但会覆盖子元素自身的 props 处理），Vue/Solid/Svelte 用 provide/inject 或 context。机制不同但可观察行为一致：子级显式 props 永远优先。",
+          "breaking": false
+        },
+        {
+          "topic": "叠放间距",
+          "verdict": "`--avatar-group-gap` 变量，由 gap prop 写入内联样式",
+          "reason": "间距同时用于负 margin（叠放）与 z-index 阶梯，写成一个变量后使用方也能覆盖。与 Vue 存量一致。",
+          "breaking": false
+        },
+        {
+          "topic": "Svelte 的子项传法",
+          "verdict": "Svelte 用 `items: Snippet[]` 数组，其余三框架用 children",
+          "reason": "Svelte 的 snippet 不透明：组件内既数不出子节点个数，也切不了片，而「只渲染前 maxCount 个」必须在渲染前决定。显式数组是唯一能在渲染前切片的形式；DOM 与折叠行为与其余三框架一致，只是传参方式按框架惯例（§6.3 对 messages 也是这个态度）。",
+          "breaking": false
+        },
+        {
+          "topic": "折叠项的类名",
+          "verdict": "`animal-avatar-group__more`",
+          "reason": "Vue 存量已是该名；React 用的是哈希类名，迁移到公开类名。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "background",
+      "name": "Background",
+      "title": "Background 背景",
+      "desc": "19 种手绘壁纸，场景图走变量而非打包图片。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "type": "BackgroundType = default",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-background"
+      },
+      "state": {
+        "scene": [
+          "data-scene"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Background 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children；壁纸是 root 自身的 background"
+      },
+      "decisions": [
+        {
+          "topic": "dots-gray 的归属",
+          "verdict": "保留 dots-gray，四框架都支持（Vue 补齐）",
+          "reason": "React 有该类型（白底浅灰波点），Vue 的 types 缺。按 §4.4 规则 1 取并集，样式从 React 版移植。",
+          "breaking": false
+        },
+        {
+          "topic": "两张场景背景图的交付方式",
+          "verdict": "`data-scene=\"sweet-corner|coffee-break\"` + `--animal-scene-*` 变量（**breaking**）",
+          "reason": "与 Progress 的 variant 同一处理：§5.6 要求插画零资源依赖。两版都在组件里 import 两张 SVG，会让组件包多出几百 KB；改变量后使用方换图只改一行 CSS。",
+          "breaking": true
+        },
+        {
+          "topic": "type=default 的类名",
+          "verdict": "仍输出 `animal-background--default`",
+          "reason": "default 不是「无壁纸」，而是一种具体的奶油色波点壁纸。与 Card 的 color=default 不同，这里没有「不输出修饰符」的语义可退，因此两版都输出，保留。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "badge",
+      "name": "Badge",
+      "title": "Badge 徽标数",
+      "desc": "数字封顶、小圆点与独立使用。",
+      "category": "data",
+      "level": "L0",
+      "props": {
+        "count": "node",
+        "overflowCount": "number = 99",
+        "showZero": "boolean = false",
+        "dot": "boolean = false",
+        "size": "'small' | 'medium' = 'medium'",
+        "color": "'app-red' | 'app-pink' | 'app-orange' | 'app-yellow' | 'app-teal' | 'app-green' | 'app-blue' | 'purple' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink' = 'app-red'",
+        "title": "string?",
+        "children": "node"
+      },
+      "parts": {
+        "root": "animal-badge",
+        "indicator": "animal-badge__indicator"
+      },
+      "state": {
+        "standalone": [
+          "data-standalone"
+        ],
+        "dot": [
+          "data-dot"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Badge 不可聚焦，自身不响应键盘",
+        "children 内部的焦点顺序不受角标影响"
+      ],
+      "structure": {
+        "root": [
+          "indicator"
+        ],
+        "order": "children 先渲染，indicator 作为最后一个子节点追加"
+      },
+      "decisions": [
+        {
+          "topic": "count 的取值类型",
+          "verdict": "契约声明 node；React 直接渲染任意节点，Vue/Solid/Svelte 另有 count 插槽/snippet 承载富内容",
+          "reason": "两版能力是交叉的：React 的 count 接受 ReactNode（图标等），Vue 的 count 只接受 string | number，富内容走 #count 插槽。按 §4.4 行为取并集：简写值统一走 count prop（字符串/数字），富内容各框架用本家插槽机制，产物 DOM 一致。",
+          "breaking": false
+        },
+        {
+          "topic": "dot 与 standalone 的表达",
+          "verdict": "用 data-dot / data-standalone（存在即真），不再输出 --dot / --standalone 类名",
+          "reason": "PORTING-PLAN §5.3 规定布尔状态一律 data-*、§5.7 禁止用类名切换状态。Vue 存量的 --dot / --standalone 属于状态类名，迁移后样式改由 data-* 驱动（breaking）。与 Button 的 data-loading / data-disabled 保持同一套写法。",
+          "breaking": true
+        },
+        {
+          "topic": "circle 仍为修饰符",
+          "verdict": "保持 animal-badge--circle 修饰符",
+          "reason": "circle 不是可开关的状态，而是由 count 位数与全角判定派生出的几何修饰符，与 --small / --color-* 同类。样式里用它锁死 width == height。",
+          "breaking": false
+        },
+        {
+          "topic": "title 的归属",
+          "verdict": "title 是 Badge 的 prop，落在 indicator 上，不透传到根元素",
+          "reason": "两版都把原生 tooltip 放在角标元素上；若同时透传到根元素会出现两个 tooltip。未显式传 title 时用未封顶的真实数值作提示（100 显示为 99+，提示仍是 100）。",
+          "breaking": false
+        },
+        {
+          "topic": "空内容的判定",
+          "verdict": "null / undefined / 空白字符串都视为无内容，不渲染 indicator",
+          "reason": "两版已一致。显式 count 为空字符串时若仍渲染会得到一个空心胶囊；数值 0 在 showZero=false 时同样隐藏。count 插槽存在时不参与空值判定。",
+          "breaking": false
+        },
+        {
+          "topic": "独立使用",
+          "verdict": "不传 children 时 root 输出 data-standalone，indicator 回到正常文档流",
+          "reason": "没有覆盖目标时角标不应相对某个空盒子绝对定位。React 与 Vue 都用类名表达同一语义，这里只把类名换成 data-*，行为不变。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "button",
+      "name": "Button",
+      "title": "Button 按钮",
+      "desc": "六种类型、三种尺寸，支持 danger / ghost / block / loading。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "type": "'primary' | 'default' | 'dashed' | 'text' | 'link' = 'default'",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "danger": "boolean = false",
+        "ghost": "boolean = false",
+        "block": "boolean = false",
+        "loading": "boolean = false",
+        "disabled": "boolean = false",
+        "icon": "node",
+        "htmlType": "'submit' | 'reset' | 'button' = 'button'",
+        "children": "node"
+      },
+      "parts": {
+        "root": "animal-btn",
+        "icon": "animal-btn__icon",
+        "loadingIcon": "animal-btn__loading-icon",
+        "label": "animal-btn__label"
+      },
+      "state": {
+        "disabled": [
+          "data-disabled"
+        ],
+        "loading": [
+          "data-loading"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Enter / Space activates the button (native button element)",
+        "Tab moves focus to the button and away in DOM order",
+        "disabled button is not focusable and does not fire click"
+      ],
+      "structure": {
+        "root": [
+          "icon",
+          "loadingIcon",
+          "label"
+        ],
+        "order": "icon and loadingIcon are mutually exclusive; label follows them"
+      },
+      "decisions": [
+        {
+          "topic": "块名与组件名不一致",
+          "verdict": "组件名 button，BEM 块名 btn（类名为 animal-btn）",
+          "reason": "PORTING-PLAN §5.2 的示例就是 .animal-btn，Vue 存量也全部是 animal-btn*。组件名用作目录名与 messages 命名空间，块名用作类名前缀，两者分开声明，避免为了「名字对齐」而给已公开的 btn 类名断代。",
+          "breaking": false
+        },
+        {
+          "topic": "size 修饰符命名",
+          "verdict": "采用 --small / --middle / --large，与 prop 取值同名",
+          "reason": "PORTING-PLAN §5.2 的示例写的是 --sm / --md / --lg，但 Vue 版全仓实际使用 --small（19 处）、--middle（12 处）、--large（15 处），没有一处 --sm/--md/--lg；且 prop 取值本来就是 small/middle/large。采用示例写法等于让类名与 prop 出现两种词汇，并给已公开的 Vue 类名断代。",
+          "breaking": false
+        },
+        {
+          "topic": "loading 的状态表达与视觉",
+          "verdict": "状态用 data-loading（存在即真），视觉采用 React 版的旋转图标",
+          "reason": "PORTING-PLAN §5.3 明列 data-loading，§5.7 禁止用类名切换状态。P0 的验收口径是「与现有 React 版截图差异在阈值内」，而两版 loading 视觉本就不同：React 是图标旋转（animal-btn-spin 2.5s），Vue 是背景斑马纹平移。视觉取 React，类名与状态取 data-loading。",
+          "breaking": true
+        },
+        {
+          "topic": "修饰符顺序",
+          "verdict": "type → size → state 修饰，固定顺序",
+          "reason": "PORTING-PLAN §5.2 规定顺序固定便于断言。存量两侧顺序相反（React type→size，Vue size→type），两侧都要改，因此不存在\"谁更兼容\"的问题。",
+          "breaking": true
+        },
+        {
+          "topic": "label 是否需要包裹元素",
+          "verdict": "children 包在 animal-btn__label 里，仅在有 children 时渲染",
+          "reason": "React 版把 children 包在无类名的 <span> 里，Vue 版包在裸 <span> 里。契约保留包裹但给稳定类名，避免样式依赖裸标签选择器。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "card",
+      "name": "Card",
+      "title": "Card 卡片",
+      "desc": "两种形态、13 种配色与点阵花纹。",
+      "category": "data",
+      "level": "L0",
+      "props": {
+        "type": "'default' | 'dashed' = 'default'",
+        "color": "CardColor = default",
+        "pattern": "CardPattern = none",
+        "hoverable": "boolean = false",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-card"
+      },
+      "state": {
+        "hoverable": [
+          "data-hoverable"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Card 默认不可聚焦；hoverable 只改变视觉，不改变 Tab 顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children，不插入额外元素"
+      },
+      "decisions": [
+        {
+          "topic": "color / pattern 的类名",
+          "verdict": "`--color-<name>` 与 `--pattern-<name>`；color=default 不加颜色类名",
+          "reason": "Vue 存量对 default 也输出 `--color-default`，但该修饰符在样式里没有对应规则（默认背景挂在 `--default` 上）。去掉后类名集合更短，且四框架容易对齐。",
+          "breaking": false
+        },
+        {
+          "topic": "hoverable 的表达",
+          "verdict": "`data-hoverable`（存在即真），不再输出 `--hoverable` 类名（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。",
+          "breaking": true
+        },
+        {
+          "topic": "pattern 与 color 同时给出",
+          "verdict": "两者都输出，pattern 的规则写在 color 之后，视觉上以 pattern 为准",
+          "reason": "两版都是这个优先级（CSS 源序）。契约不改行为，只把「后写者胜」固化成 spec 断言，避免以后某个框架调整顺序导致四份实现不一致。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "collapse",
+      "name": "Collapse",
+      "title": "Collapse 折叠面板",
+      "desc": "受控 / 非受控展开，高度动画与键盘支持。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "question": "node",
+        "answer": "node",
+        "expanded": "boolean?",
+        "defaultExpanded": "boolean = false",
+        "disabled": "boolean = false",
+        "onExpandedChange": "callback?"
+      },
+      "parts": {
+        "root": "animal-collapse",
+        "header": "animal-collapse__header",
+        "icon": "animal-collapse__icon",
+        "title": "animal-collapse__title",
+        "decoration": "animal-collapse__decoration",
+        "panel": "animal-collapse__panel",
+        "content": "animal-collapse__content"
+      },
+      "state": {
+        "expanded": [
+          "data-state=open",
+          "data-state=closed"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Enter / Space on header toggles expanded state",
+        "Tab moves focus from header to the next focusable element",
+        "disabled header is not focusable and does not toggle"
+      ],
+      "structure": {
+        "root": [
+          "header",
+          "panel"
+        ],
+        "panel": [
+          "content"
+        ],
+        "order": "header before panel; panel carries role=\"region\" and aria-labelledby=header id"
+      },
+      "decisions": [
+        {
+          "topic": "受控 prop 命名",
+          "verdict": "受控用 expanded + onExpandedChange，非受控用 defaultExpanded",
+          "reason": "PORTING-PLAN §4.3 草案写 open / defaultOpen / accordion，但 React 版是 defaultExpanded（无受控），Vue 版是 expanded + defaultExpanded。按 §4.4 规则 3 命名以 React 为准，React 的 defaultExpanded 保留；按规则 1 行为取并集，吸收 Vue 的受控 expanded。open/defaultOpen 两版都不存在，不引入。",
+          "breaking": false
+        },
+        {
+          "topic": "accordion prop",
+          "verdict": "不提供 accordion",
+          "reason": "Collapse 是单卡片组件（root 就是一张卡片），没有\"一组卡片只开一个\"的容器语义。accordion 需要组合容器，属于另一个组件，P0 不引入无落点的开关（§4.4 规则 2：props 取最小充分集）。",
+          "breaking": false
+        },
+        {
+          "topic": "parts 层级",
+          "verdict": "root > header + panel > content，共七个 part",
+          "reason": "PORTING-PLAN §4.3 草案只列 root / header / content 三个 part，但两版实现都有中间的动画层：React 是 answerWrapper > answerContent，Vue 是 panel > content，且 panel 承载 role=\"region\" 与 height 动画。少列这一层会导致契约测试无法定位 aria-labelledby 的宿主。",
+          "breaking": false
+        },
+        {
+          "topic": "内置文案",
+          "verdict": "不声明 messages",
+          "reason": "header 内是使用方传入的 question 文本，图标为 aria-hidden，展开态用 aria-expanded 表达而不是文本。PORTING-PLAN §4.3 草案里的 expand / collapse 文案在两版实现中都不存在，不凭空新增。",
+          "breaking": false
+        },
+        {
+          "topic": "展开态类名",
+          "verdict": "不输出 animal-collapse--expanded，状态只走 data-state",
+          "reason": "Vue 版用 animal-collapse--expanded 表达展开态，§5.3/§5.7 要求状态一律 data-*。样式包改写为 [data-state=\"open\"] 选择器。",
+          "breaking": true
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "cursor",
+      "name": "Cursor",
+      "title": "Cursor 光标",
+      "desc": "自定义光标外壳，图像走 CSS 变量，不依赖外部图片。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "type": "'default' | 'raindrop' = 'default'",
+        "forceAll": "boolean = true",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-cursor"
+      },
+      "state": {},
+      "messages": {},
+      "keyboard": [
+        "Cursor 不改变后代的 Tab 顺序，也不自己接收焦点"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children，不插入任何额外元素"
+      },
+      "decisions": [
+        {
+          "topic": "force / scoped / raindrop 的类名",
+          "verdict": "保留为修饰符：`--force` / `--scoped` / `--raindrop`，不改成 data-*",
+          "reason": "PORTING-PLAN §5.3 规定的是「可切换状态」用 data-*。这三个是 prop 直接派生的模式变体（forceAll、type），生命周期内不随交互翻转，与 Button 的 `--primary` / `--small` 同类。样式里它们参与 `::selection` 与后代光标规则的选择器，改成 data-* 只会多一层翻译。真正的状态（如禁用）不在 Cursor 上表达。",
+          "breaking": false
+        },
+        {
+          "topic": "根元素锚点",
+          "verdict": "root 输出 `data-part=\"root\"`，四框架一致",
+          "reason": "P0 的 React 实现带了 data-part，Vue 版没有。契约要求逐字一致（§7 硬性要求），因此 Vue/Solid/Svelte 一并补上；data-part 是 part 的稳定锚点，样式可用 `[data-part=root]` 兜底。",
+          "breaking": false
+        },
+        {
+          "topic": "光标图像与选区颜色",
+          "verdict": "图像走 `--animal-cursor-img` 变量，选区底色/字色走 `--animal-selection-*` 变量",
+          "reason": "换图只改一个变量，且不使用外部图片资源（§5.6）。raindrop 覆盖选区变量，因为自定义变量按最近的 Cursor 祖先取值，嵌套时内层自动赢，不需要 !important。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "divider",
+      "name": "Divider",
+      "title": "Divider 分割线",
+      "desc": "六种装饰分隔线，含图标循环与海浪动画。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "type": "'dashed-brown' | 'thin' | 'hairline' | 'wave-yellow' | 'squiggle' | 'ocean-wave' = 'dashed-brown'",
+        "animated": "boolean = true",
+        "icon": "node",
+        "iconSize": "number = 24",
+        "iconGap": "number = 8",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-divider",
+        "iconCycle": "animal-divider__icon-cycle",
+        "iconGap": "animal-divider__icon-gap",
+        "iconLine": "animal-divider__icon-line",
+        "wave": "animal-divider__wave"
+      },
+      "state": {
+        "icon": [
+          "data-icon"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Divider 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "wave"
+        ],
+        "order": "icon 模式：root > iconCycle（重复 N 次，N 由容器宽度决定）> icon + iconGap > iconLine；非 icon 模式：root 只承载背景，ocean-wave 时额外渲染 wave",
+        "wrapper": "wave 是绝对定位的装饰层，aria-hidden"
+      },
+      "decisions": [
+        {
+          "topic": "ocean-wave 与 animated",
+          "verdict": "保留 React 独有的 ocean-wave 与 animated，四框架补齐",
+          "reason": "按 §4.4 规则 1 行为取并集：Vue 侧缺这两个能力，补齐而非删除。animated 只对 ocean-wave 生效，关闭后保留静态波形。",
+          "breaking": false
+        },
+        {
+          "topic": "icon 模式的 DOM 与测量",
+          "verdict": "root 带 `data-icon`；循环次数由 core 的 `iconCycles(width, iconSize, iconGap)` 计算",
+          "reason": "icon 模式不是一种视觉变体，而是「有/无 icon」的二态结构差，因此用 data-icon 表达，样式据此切到 flex 布局。测量逻辑（容器宽度 ÷ 周期，至少 1）在四框架里必须同一算式，放 core 只写一遍；各框架只负责自己的尺寸观测（ResizeObserver）。",
+          "breaking": false
+        },
+        {
+          "topic": "icon 的传入方式",
+          "verdict": "契约声明 node：React/Solid 传节点，Vue 传组件，Svelte 传 snippet",
+          "reason": "与 Badge 的 count 同理。Vue 存量收的是组件（`<component :is=\"icon\" />`），Svelte 的 snippet 无法用组件表达；三者最终渲染结果一致，DOM 契约不受影响。",
+          "breaking": false
+        },
+        {
+          "topic": "wave 的 part 归属",
+          "verdict": "wave 是本组件的 part（`animal-divider__wave`），不单独出 `animal-wave` 类名",
+          "reason": "契约校验要求 part 类名以 `animal-<block>__` 开头，共享的全局类名会让 Divider 与 Progress 互相依赖对方的类名。样式层用 Less mixin 复用同一份海浪规则，各有各的类名。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "footer",
+      "name": "Footer",
+      "title": "Footer 页脚",
+      "desc": "版权行，年份缺省取当前年。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "text": "string = 'All Rights Reserved.'",
+        "year": "number?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-footer"
+      },
+      "state": {},
+      "messages": {},
+      "keyboard": [
+        "Footer 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包含文本：`© {year} {text}`，不插入额外元素"
+      },
+      "decisions": [
+        {
+          "topic": "year 的默认值",
+          "verdict": "不传时取 `new Date().getFullYear()`，与两版一致",
+          "reason": "年份只在使用方不传时由运行时钟决定，一年才变一次，不构成 SSR 水合风险（同一年内服务端与客户端结果相同）。需要确定性渲染时使用方传 year。",
+          "breaking": false
+        },
+        {
+          "topic": "根元素锚点",
+          "verdict": "root 输出 `data-part=\"root\"`",
+          "reason": "契约要求四框架 DOM 逐字一致（§7），Vue 存量没有 data-part，一并补上。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "input",
+      "name": "Input",
+      "title": "Input 输入框",
+      "desc": "受控 / 非受控、前缀后缀、可清除与校验状态。",
+      "category": "form",
+      "level": "L1",
+      "props": {
+        "value": "string",
+        "defaultValue": "string = \"\"",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "prefix": "node",
+        "suffix": "node",
+        "allowClear": "boolean = false",
+        "status": "'error' | 'warning'",
+        "shadow": "boolean = false",
+        "disabled": "boolean = false",
+        "placeholder": "string",
+        "type": "string = \"text\"",
+        "readonly": "boolean = false",
+        "maxLength": "number",
+        "messages": "DeepPartial<Messages.input>?",
+        "onChange": "callback?",
+        "onClear": "callback?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-input",
+        "prefix": "animal-input__prefix",
+        "input": "animal-input__inner",
+        "clear": "animal-input__clear",
+        "suffix": "animal-input__suffix"
+      },
+      "state": {
+        "disabled": [
+          "data-disabled"
+        ],
+        "shadow": [
+          "data-shadow"
+        ],
+        "error": [
+          "data-status=error"
+        ],
+        "warning": [
+          "data-status=warning"
+        ]
+      },
+      "messages": {
+        "clearAria": "清除"
+      },
+      "keyboard": [
+        "Tab 聚焦到 input；清除按钮是原生 button，可单独 Tab 到并用 Enter / Space 触发",
+        "清除后 input 保持焦点，值变为空字符串",
+        "禁用时 input 与清除按钮都不可聚焦"
+      ],
+      "structure": {
+        "root": [
+          "prefix",
+          "input",
+          "clear",
+          "suffix"
+        ],
+        "order": "prefix、input、clear、suffix 依次渲染；clear 仅在 allowClear 且非空且非禁用时存在"
+      },
+      "decisions": [
+        {
+          "topic": "受控与非受控的命名",
+          "verdict": "契约用 value + defaultValue + onChange；Vue 额外提供 v-model",
+          "reason": "§6.3 的映射表：React/Solid 用 value，Vue 用 defineModel，Svelte 用 bind:value。Vue 的 modelValue 是 v-model 的产物，不算命名冲突；四者在 core 层是同一套解析。",
+          "breaking": false
+        },
+        {
+          "topic": "清除按钮的无障碍名",
+          "verdict": "取 messages 的 `input.clearAria`，默认「清除」",
+          "reason": "两版都硬编码这个字符串。抽到 messages 后使用方可以覆盖，符合 §6.6；React 的 prop 名 `clearAriaLabel` 保留为 Vue/Svelte 的兼容别名不再是必要项——统一走 messages 一层，避免「prop 与 messages 两套覆盖」并存。",
+          "breaking": true
+        },
+        {
+          "topic": "shadow 的表达",
+          "verdict": "`data-shadow`（存在即真），不再输出 `--no-shadow` 类名（**breaking**）",
+          "reason": "React 存量用「默认加 --no-shadow 类」的反向表达，Vue 用 `--shadow` 正向表达。统一为正向 data-* 后语义与 prop 一致（shadow=true 才有阴影）。",
+          "breaking": true
+        },
+        {
+          "topic": "status 的 DOM 表达",
+          "verdict": "`data-status=\"error|warning\"` + error 时 `aria-invalid=\"true\"`",
+          "reason": "状态不是可切换的布尔量，而是三态枚举，因此用带值的 data-*（与 §5.3 的 data-state 同类）。aria-invalid 只在 error 时给，warning 不是「无效」。",
+          "breaking": false
+        },
+        {
+          "topic": "清除后的事件派发",
+          "verdict": "清除后派发真实 input 事件，走与用户输入同一条变更通道",
+          "reason": "两版都这么做（Vue 用原生 setter + dispatchEvent，React 同理），因为手搓假事件会丢掉 target 与 preventDefault。四框架统一：清除 = 设值为空 + 走一次正常的变更。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "modal",
+      "name": "Modal",
+      "title": "Modal 弹窗",
+      "desc": "portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。",
+      "category": "feedback",
+      "level": "L2",
+      "props": {
+        "open": "boolean",
+        "variant": "'default' | 'game' = 'game'",
+        "title": "node",
+        "width": "number | string = 520",
+        "maskClosable": "boolean = true",
+        "footer": "node | null",
+        "onClose": "callback?",
+        "onOk": "callback?",
+        "typeSpeed": "number = 80",
+        "typewriter": "boolean = true",
+        "maskStyle": "style?",
+        "messages": "DeepPartial<Messages.modal>?",
+        "className": "string?",
+        "style": "style?",
+        "onClick": "callback?",
+        "children": "node"
+      },
+      "parts": {
+        "mask": "animal-modal__mask",
+        "root": "animal-modal",
+        "body": "animal-modal__body",
+        "header": "animal-modal__header",
+        "title": "animal-modal__title",
+        "content": "animal-modal__content",
+        "footer": "animal-modal__footer"
+      },
+      "state": {
+        "open": [
+          "data-state=open"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": {
+        "cancel": "取消",
+        "confirm": "确定"
+      },
+      "keyboard": [
+        "Escape closes the modal",
+        "Tab cycles focus within the dialog and wraps at both ends",
+        "Shift+Tab cycles backwards within the dialog",
+        "focus returns to the previously focused element on close"
+      ],
+      "structure": {
+        "root": [
+          "body"
+        ],
+        "body": [
+          "header",
+          "title",
+          "content",
+          "footer"
+        ],
+        "order": "mask wraps root; root > body > header > title, then content, then footer",
+        "wrapper": "animal-modal__mask is the portal-level backdrop, rendered outside root"
+      },
+      "decisions": [
+        {
+          "topic": "默认 footer 的开关",
+          "verdict": "footer 三态：undefined = 渲染默认取消/确定，null = 不渲染，node = 自定义",
+          "reason": "PORTING-PLAN §4.4 规则 2 的示例就是这条。两版都已确认这层语义：React 用 footer === undefined/null 判断，Vue 另加 showFooter 布尔。按最小充分集，showFooter 并入 footer 三态，Vue 侧迁移时删除该 prop。",
+          "breaking": true
+        },
+        {
+          "topic": "variant 默认值",
+          "verdict": "默认 game",
+          "reason": "两版实现都默认 game。React 的 JSDoc 注释写成「默认 default」是注释错误，不是行为差异；本次一并订正注释（PORTING-PLAN §10 事实订正项）。",
+          "breaking": false
+        },
+        {
+          "topic": "关闭/确认事件命名",
+          "verdict": "onClose / onOk",
+          "reason": "§4.4 规则 3：命名以 React 为准。Vue 侧的 close / ok 事件映射为 onClose / onOk，Vue 的 update:open 保留为 v-model 糖。",
+          "breaking": false
+        },
+        {
+          "topic": "variant 的 DOM 表达",
+          "verdict": "用 animal-modal--game 修饰符，不用 data-variant",
+          "reason": "variant 是视觉变体而非状态（§5.2 修饰符 --<variant>），开关它改变的是外框形状与 clip-path；state 只承载 open（§5.3）。两版存量也都是修饰符形态（Vue --game、React 哈希）。",
+          "breaking": false
+        },
+        {
+          "topic": "P0 的隐藏依赖",
+          "verdict": "Cursor 与 Typewriter 随 Modal 一并在 P0 做最小实现",
+          "reason": "React 与 Vue 的 Modal 实现都直接内嵌 Cursor 与 Typewriter，二者不是可选装饰。若只做 Modal 会导致指针契约里引用了不存在的组件；因此 P0 实际范围是 5 个组件。",
+          "breaking": false
+        }
+      ],
+      "hasExample": false
+    },
+    {
+      "slug": "no-data",
+      "name": "NoData",
+      "title": "NoData 空状态",
+      "desc": "三级可见性、可选边框与操作区。",
+      "category": "feedback",
+      "level": "L0",
+      "props": {
+        "variant": "'default' | 'search' | 'simple' = 'default'",
+        "size": "'small' | 'medium' | 'large' = 'medium'",
+        "title": "node | null | false",
+        "description": "node | null | false",
+        "icon": "node | null | false",
+        "extra": "node | null | false",
+        "children": "node",
+        "bordered": "boolean = false",
+        "className": "string?"
+      },
+      "parts": {
+        "root": "animal-no-data",
+        "artwork": "animal-no-data__artwork",
+        "sceneIcon": "animal-no-data__scene-icon",
+        "symbol": "animal-no-data__symbol",
+        "title": "animal-no-data__title",
+        "description": "animal-no-data__description",
+        "actions": "animal-no-data__actions"
+      },
+      "state": {
+        "bordered": [
+          "data-bordered"
+        ],
+        "customIcon": [
+          "data-custom-icon"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "NoData 不可聚焦；操作区里的按钮按自身语义参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "artwork",
+          "title",
+          "description",
+          "actions"
+        ],
+        "order": "artwork、title、description、actions 依次渲染，各自按「undefined 用默认 / null 或 false 隐藏」决定是否存在；artwork 与其内层均 aria-hidden"
+      },
+      "decisions": [
+        {
+          "topic": "`title` 与原生 title 属性重名",
+          "verdict": "组件自己的 `title` 覆盖原生 tooltip 属性",
+          "reason": "两版都是如此（React 用 Omit<HTMLAttributes, \"title\">）。空态的标题是本组件的主内容，同名时优先于 HTML 的原生 tooltip；需要原生 tooltip 时使用方用 `data-title` 或包一层。",
+          "breaking": false
+        },
+        {
+          "topic": "bordered 与自定义图标的表达",
+          "verdict": "用 `data-bordered` / `data-custom-icon`，不再输出 `--bordered` / `__artwork--custom`（**breaking**）",
+          "reason": "PORTING-PLAN §5.3 / §5.7：布尔状态一律 data-*。这两个都是 prop 派生的布尔开关，与 Badge 的 dot / standalone 同类。Vue 存量用类名，迁移时改名。",
+          "breaking": true
+        },
+        {
+          "topic": "操作区的优先级",
+          "verdict": "`extra` 优先于 children / 默认插槽",
+          "reason": "两版一致：extra 是显式指定的操作区，children 是简写。两者同时给时用 extra，避免出现两个操作区。",
+          "breaking": false
+        },
+        {
+          "topic": "默认图标来自哪里",
+          "verdict": "内置插画来自图标包，作为 peer 依赖外部化，不打进组件包",
+          "reason": "图标独立演进（已到 1.x），组件只用到两个图标。与 Button / Collapse 的既有做法一致（D5）。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "progress",
+      "name": "Progress",
+      "title": "Progress 进度条",
+      "desc": "场景图进度、波浪装饰与三种文字位置。",
+      "category": "feedback",
+      "level": "L0",
+      "props": {
+        "percent": "number",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "variant": "'sweet-corner' | 'forest-grove' | 'starry-camp' | 'coffee-break'",
+        "color": "string",
+        "wave": "boolean = false",
+        "animated": "boolean = true",
+        "showInfo": "boolean = true",
+        "infoFormat": "callback?",
+        "infoPosition": "'inside' | 'right' | 'top' = 'right'",
+        "duration": "number = 0.6",
+        "ariaLabel": "string?",
+        "ariaLabelledby": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-progress",
+        "row": "animal-progress__row",
+        "track": "animal-progress__track",
+        "fill": "animal-progress__fill",
+        "info": "animal-progress__info",
+        "infoInside": "animal-progress__info-inside",
+        "wave": "animal-progress__wave"
+      },
+      "state": {
+        "scene": [
+          "data-scene"
+        ],
+        "noTransition": [
+          "data-no-transition"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Progress 不可聚焦；读屏依赖 role=\"progressbar\" 与 aria-valuenow"
+      ],
+      "structure": {
+        "root": [
+          "row"
+        ],
+        "order": "row > (info--top) > track > (fill > wave, infoInside) > (info--right)；track 只承担轨道视觉，fill 绝对定位在 track 内并按百分比设宽"
+      },
+      "decisions": [
+        {
+          "topic": "场景图的交付方式",
+          "verdict": "fill 输出 `data-scene=\"<variant>\"`，样式读 `--animal-scene-<variant>` 变量（**breaking**）",
+          "reason": "PORTING-PLAN §5.6 规定插画零资源依赖：组件包与样式包都不带图片。两版存量在组件里 new URL / import 4 张 SVG，会让组件包体积多出几百 KB。改为变量后，使用方换图只改一个 CSS 变量；未赋值时回退到默认渐变。",
+          "breaking": true
+        },
+        {
+          "topic": "infoPosition 的取值",
+          "verdict": "保留 Vue 的 inside / right / top，默认 right",
+          "reason": "按 §4.4 行为取并集：React 固定右侧，Vue 有 inside 与 top。三种位置只是布局差异，成本低。",
+          "breaking": false
+        },
+        {
+          "topic": "inside 文字的两处落点",
+          "verdict": "进度 ≥ 18% 时文字在 fill 内随进度移动，否则退到 track 右侧",
+          "reason": "fill 太窄时白色文字会落在沙色轨道上看不清（Vue 存量的 INSIDE_MIN_FILL 常量）。四框架沿用同一个阈值，契约只声明 part，不声明「文字在哪一层」。",
+          "breaking": false
+        },
+        {
+          "topic": "波浪动画的播放控制",
+          "verdict": "只按 `animated && 0 < percent < 100` 设置 play-state，不做视口观察",
+          "reason": "Wave 与 Divider 共用同一份样式 mixin。Divider 是常驻装饰，值得做 IntersectionObserver；进度条通常短暂出现、且在 0% / 100% 时本就停止，额外观察的收益小于四框架各写一套的成本。",
+          "breaking": false
+        },
+        {
+          "topic": "duration=0 的表达",
+          "verdict": "`data-no-transition`（存在即真），不再输出 `--no-transition` 类名（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。",
+          "breaking": true
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "scrollbar",
+      "name": "Scrollbar",
+      "title": "Scrollbar 滚动条",
+      "desc": "保留原生滚动行为，只替换轨道与滑块外观。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "height": "number | string",
+        "maxHeight": "number | string",
+        "width": "number | string",
+        "maxWidth": "number | string",
+        "direction": "'vertical' | 'horizontal' | 'both' = 'vertical'",
+        "thumbColor": "string",
+        "thumbSize": "number = 8",
+        "showTrack": "boolean = false",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-scrollbar"
+      },
+      "state": {
+        "showTrack": [
+          "data-show-track"
+        ],
+        "hidden": [
+          "data-hidden"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "root 带 tabindex=0，方向键可滚动（旧版 Chrome / Safari 需要焦点才响应）",
+        "Tab 进入与离开滚动区，不改变内部元素的焦点顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children；滚动条是 root 自身的 ::-webkit-scrollbar"
+      },
+      "decisions": [
+        {
+          "topic": "出现范围",
+          "verdict": "四框架都实现（Vue 及另外两个框架补齐）",
+          "reason": "方案附录 B 已列为缺口：「Scrollbar：React 有，Vue 无 → 其他框架补齐」。实现只是 div + CSS 变量 + 类名，没有需要共享的行为核。",
+          "breaking": false
+        },
+        {
+          "topic": "showTrack / hidden 的表达",
+          "verdict": "`data-show-track` / `data-hidden`（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。`hidden` 在 Firefox 分支里还要用于 `scrollbar-width: none`，选择器改为 `[data-hidden]` 后语义不变。",
+          "breaking": true
+        },
+        {
+          "topic": "thumbSize 的归一化",
+          "verdict": "非有限数回退到 8，负数按 0 处理，写进契约",
+          "reason": "负值会让整条宽度声明失效、退回 15px 的系统滚动条（比默认还宽）。这条规则四框架必须一致，因此放 core 的纯函数而不是各写一遍。",
+          "breaking": false
+        },
+        {
+          "topic": "尺寸 prop 的表达",
+          "verdict": "height / width 等写进内联 style",
+          "reason": "由使用方指定、随场景变化，属于 §5.7 允许的动态几何。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "skeleton",
+      "name": "Skeleton",
+      "title": "Skeleton 骨架屏",
+      "desc": "四种变体与三个预设，流光可关闭。",
+      "category": "feedback",
+      "level": "L0",
+      "props": {
+        "loading": "boolean = true",
+        "variant": "'text' | 'circle' | 'rect' | 'paragraph' = 'text'",
+        "active": "boolean = true",
+        "rows": "number = 3",
+        "width": "number | string",
+        "rowWidths": "(number | string)[]",
+        "widthValue": "number | string",
+        "heightValue": "number | string",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-skeleton",
+        "line": "animal-skeleton__line"
+      },
+      "state": {
+        "active": [
+          "data-active"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Skeleton 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "line"
+        ],
+        "order": "paragraph 变体在 root 内渲染 rows 个 line；其余变体 root 为空；loading=false 且传了 children 时整个骨架不渲染，直接输出 children"
+      },
+      "decisions": [
+        {
+          "topic": "变体类名的写法",
+          "verdict": "`animal-skeleton--text/circle/rect/paragraph`（**breaking**）",
+          "reason": "Vue 存量是 `animal-skeleton--vt-text`，`vt-` 是 CSS Modules 时代的残余前缀，在 BEM 里没有语义。改为直接以变体名作修饰符，与 Button 的 `--primary` 一致。",
+          "breaking": true
+        },
+        {
+          "topic": "active 的表达",
+          "verdict": "`data-active`（存在即真），不再输出 `--active` 类名（**breaking**）",
+          "reason": "PORTING-PLAN §5.3 / §5.7：动画开关是布尔状态，走 data-*。",
+          "breaking": true
+        },
+        {
+          "topic": "三个预设组件的类名",
+          "verdict": "`animal-skeleton--btn` / `--input` / `--avatar`，共用 `animal-skeleton` block",
+          "reason": "Button/Input/Avatar 骨架只是同一视觉的不同尺寸预设，视觉与动画完全相同。React 存量给 Button 加了 `skeleton-btn` 独立类，Vue 无对应；统一成 block 修饰符后四框架的类名集合可以逐字对齐。",
+          "breaking": false
+        },
+        {
+          "topic": "宽高的表达",
+          "verdict": "内联 style 承载 width / height",
+          "reason": "宽高由 props 直接驱动（数字或百分比字符串），属于 §5.7 允许的「动态几何」，与进度宽度同类。写成 CSS 变量再覆盖反而要拼字符串，且无法表达百分比 + 数字混用。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "tabs",
+      "name": "Tabs",
+      "title": "Tabs 标签页",
+      "desc": "roving tabindex、方向键与 Home / End 导航。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "items": "TabItem[]",
+        "activeKey": "string",
+        "defaultActiveKey": "string",
+        "shadow": "boolean = true",
+        "ariaLabel": "string",
+        "onChange": "callback?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-tabs",
+        "list": "animal-tabs__list",
+        "tab": "animal-tabs__tab",
+        "tabIcon": "animal-tabs__tab-icon",
+        "tabLabel": "animal-tabs__tab-label",
+        "panel": "animal-tabs__panel",
+        "panelInner": "animal-tabs__panel-inner"
+      },
+      "state": {
+        "shadow": [
+          "data-shadow"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "ArrowRight / ArrowLeft 在标签间循环移动，并立即激活",
+        "Home / End 跳到第一个 / 最后一个标签，并立即激活",
+        "Tab 只在「当前激活的 tab」与 tabpanel 之间移动（roving tabindex）"
+      ],
+      "structure": {
+        "root": [
+          "list",
+          "panel"
+        ],
+        "order": "list 内按 items 顺序渲染 tab；panel 只渲染当前激活项的内容，id 与 aria-controls / aria-labelledby 双向关联"
+      },
+      "decisions": [
+        {
+          "topic": "受控 prop 的命名",
+          "verdict": "activeKey + onChange；Vue 额外提供 v-model（modelValue）",
+          "reason": "§4.4 规则 3：命名冲突以 React 为准。Vue 存量的 modelValue 保留为 v-model 糖，两者同时出现时 activeKey 优先（与存量一致）。",
+          "breaking": false
+        },
+        {
+          "topic": "激活态的 DOM 表达",
+          "verdict": "只用 `aria-selected=\"true\"`，不额外输出 data-active",
+          "reason": "激活态本身就是 WAI-ARIA 的选中状态，已有标准属性可断言、也可用于样式选择器。再叠一层 data-* 会让「哪个是真的」需要解释。样式写 `.animal-tabs__tab[aria-selected='true']`，仍是「类 + 属性」的单层选择器。",
+          "breaking": false
+        },
+        {
+          "topic": "shadow 的表达",
+          "verdict": "root 上 `data-shadow`（存在即真），去掉 `active-shadow` 类名（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔开关走 data-*。React 存量把 shadow 做成激活 tab 的独立类名，Vue 没有对应实现，导致两版视觉不同。统一到 root 的 data-shadow 后，样式只需一条 `[data-shadow] .animal-tabs__tab[aria-selected='true']` 规则。",
+          "breaking": true
+        },
+        {
+          "topic": "leafAnimation",
+          "verdict": "不进入契约，四框架都不接受该 prop",
+          "reason": "React 侧已标注 `@deprecated`，装饰已移除，传了也不生效。保留一个永不生效的 prop 只会让使用方以为它还有作用。",
+          "breaking": true
+        },
+        {
+          "topic": "aria-label 的 prop 名",
+          "verdict": "统一为 `ariaLabel`（React 存量的 `'aria-label'` 改名，**breaking**）",
+          "reason": "契约的 props 用 camelCase，四框架才有一致的写法；React 允许带连字符的 prop 名，Vue/Svelte 的 props 则必须是合法标识符。改名后使用方写 `ariaLabel`。",
+          "breaking": true
+        },
+        {
+          "topic": "id 的生成",
+          "verdict": "各框架原生 useId；Vue 存量用 Math.random() 的 idBase 会被替换",
+          "reason": "PORTING-PLAN §5.8：Math.random() 在 SSR 下服务端与客户端必然不同，aria-controls 会指向不存在的节点。React 已用 useId，Good。",
+          "breaking": false
+        },
+        {
+          "topic": "items 的内容字段",
+          "verdict": "`{ key, label, children }`；四框架的 children 都承载面板内容",
+          "reason": "Vue 存量同时支持 items[].children 与具名插槽。契约只保留字段一种形式，避免同一份数据有两条渲染路径；富内容用节点/snippet 表达即可。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "tag",
+      "name": "Tag",
+      "title": "Tag 标签",
+      "desc": "四种变体与 13 种配色，可关闭、可点击。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "size": "'small' | 'medium' | 'large' = 'medium'",
+        "variant": "'solid' | 'outlined' | 'dashed' | 'soft' = 'soft'",
+        "color": "TagColor = default",
+        "closable": "boolean = false",
+        "disabled": "boolean = false",
+        "onClick": "callback?",
+        "onClose": "callback?",
+        "messages": "DeepPartial<Messages.tag>?",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-tag",
+        "text": "animal-tag__text",
+        "close": "animal-tag__close"
+      },
+      "state": {
+        "disabled": [
+          "data-disabled"
+        ],
+        "interactive": [
+          "data-interactive"
+        ]
+      },
+      "messages": {
+        "closeAria": "关闭"
+      },
+      "keyboard": [
+        "onClick 存在时 root 可聚焦（tabindex=0，role=button）",
+        "Enter / Space 触发 onClick",
+        "close 按钮是原生 button，Enter / Space 关闭"
+      ],
+      "structure": {
+        "root": [
+          "text",
+          "close"
+        ],
+        "order": "text 在前，close 按钮在后且仅在 closable 时渲染"
+      },
+      "decisions": [
+        {
+          "topic": "颜色类名的写法",
+          "verdict": "`animal-tag--color-<name>`，去掉 `--colored` 与 `__color--x`（**breaking**）",
+          "reason": "Vue 存量用 `animal-tag--<color>` + `animal-tag--colored` 两个类名，React 用哈希。统一成 `--color-<name>`（与 Badge / Title 一致），只留一个修饰符，样式按 `&--color-x.animal-tag--solid` 组合选择。",
+          "breaking": true
+        },
+        {
+          "topic": "disabled / interactive 的表达",
+          "verdict": "`data-disabled` / `data-interactive`（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。Vue 存量的 `--disabled` / `--clickable` 迁移时改名。",
+          "breaking": true
+        },
+        {
+          "topic": "关闭按钮的 aria-label",
+          "verdict": "取 messages 的 `tag.closeAria`，默认「关闭」",
+          "reason": "存量硬编码英文 \"close\"，在中文界面里读屏会中英混杂。这是 messages 的真实消费点，与 §6.6 的三层覆盖（prop → LocaleProvider → 内置默认值）一致。",
+          "breaking": false
+        },
+        {
+          "topic": "onClick 与键盘",
+          "verdict": "有 onClick 时 root 加 role=\"button\" 与 tabindex=0，Enter / Space 触发",
+          "reason": "两版一致。可点击的 span 必须补齐键盘等价路径，否则不满足无障碍基线。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "title",
+      "name": "Title",
+      "title": "Title 标题",
+      "desc": "带飘带、双层纸与折角便签三种形态的装饰标题。",
+      "category": "basic",
+      "level": "L0",
+      "props": {
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "color": "'default' | 'app-pink' | 'purple' | 'app-blue' | 'app-yellow' | 'app-orange' | 'app-teal' | 'app-green' | 'app-red' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink' = 'default'",
+        "variant": "'ribbon' | 'layer' | 'tab' = 'ribbon'",
+        "children": "node",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-title",
+        "ribbon": "animal-title__ribbon",
+        "ribbonBack": "animal-title__ribbon-back",
+        "ribbonFold": "animal-title__ribbon-fold",
+        "ribbonFront": "animal-title__ribbon-front",
+        "ribbonText": "animal-title__ribbon-text",
+        "layer": "animal-title__layer",
+        "layerFront": "animal-title__layer-front",
+        "tab": "animal-title__tab",
+        "tabText": "animal-title__tab-text"
+      },
+      "state": {},
+      "messages": {},
+      "keyboard": [
+        "Title 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "ribbon",
+          "layer",
+          "tab"
+        ],
+        "order": "root 只渲染当前 variant 对应的一个 part；ribbon 内部顺序固定为 back-left、back-right、fold-left、fold-right、front、text；装饰层均 aria-hidden"
+      },
+      "decisions": [
+        {
+          "topic": "颜色类名的写法",
+          "verdict": "统一为 `animal-title--color-<name>`，落在内层 part 上（**breaking**）",
+          "reason": "Vue 存量是 `animal-title__color--<name>`，既不符合 BEM 的修饰符语法（`--` 前不该再嵌 `__`），也无法被契约校验接受。改为 `--color-<name>` 与 Badge 的 `animal-badge--color-app-red` 一致。这是迁移期的一次改名，尚未发布，对使用方无影响。",
+          "breaking": true
+        },
+        {
+          "topic": "尺寸的表达",
+          "verdict": "`animal-title--<size>` 修饰符 + 样式里的 font-size，不用内联样式",
+          "reason": "两版都用内联 `font-size`（14/20/28px）。§5.7 禁止内联样式承载可变状态，字号属于尺寸修饰符而非动态几何。改为类名后使用方也能覆盖，且 SSR 输出稳定。",
+          "breaking": false
+        },
+        {
+          "topic": "color=default 的含义",
+          "verdict": "不加颜色类名，保留样式里的内置绿色（`--rf: #27d039`）",
+          "reason": "两版一致：default 不是「无色」，而是内置的绿色飘带。它之所以不叫 green，是因为 app-green 是另一套较浅的色板值，两者不能合并。",
+          "breaking": false
+        },
+        {
+          "topic": "装饰层是否参与无障碍",
+          "verdict": "ribbon 的 back / fold / front 全部 aria-hidden，只有文本节点可读",
+          "reason": "装饰层是纯视觉元素，重复朗读会打断标题语义。两版已如此，契约只是把它固化成断言。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    },
+    {
+      "slug": "typewriter",
+      "name": "Typewriter",
+      "title": "Typewriter 打字机",
+      "desc": "逐字显示且零包裹元素。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "children": "node",
+        "speed": "number = 90",
+        "trigger": "unknown",
+        "autoPlay": "boolean = true",
+        "onDone": "callback?"
+      },
+      "parts": {},
+      "state": {},
+      "messages": {},
+      "keyboard": [],
+      "structure": {
+        "root": [],
+        "order": "不产生布局盒；React/Vue/Solid 把裁剪后的 children 直接交回父级，Svelte 允许一个 display:contents 的宿主 span（无类名、无盒）"
+      },
+      "decisions": [
+        {
+          "topic": "无 DOM 契约的组件如何进契约体系",
+          "verdict": "契约新增 `headless: true`，允许 parts 为空、structure.root 为空数组",
+          "reason": "P0 的失误记录里有一条：「Typewriter 用 span 包裹会破坏零布局影响，改回 Fragment」。零包裹是这个组件的核心语义，如果契约强制要求 parts.root，就等于逼实现加一层包裹。headless 只放宽类名部分，props / keyboard / structure 仍然必填，导出对齐检查也照常生效。",
+          "breaking": false
+        },
+        {
+          "topic": "autoPlay=false 时的 onDone",
+          "verdict": "不触发 onDone",
+          "reason": "autoPlay=false 的语义是「不播放、直接全显」，不存在「播放完成」这件事。Vue/Svelte 存量即如此；React 存量的 effect 在挂载时就会因为 count >= total 触发一次，属于实现副作用，本次一并对齐到 Vue 语义。",
+          "breaking": false
+        },
+        {
+          "topic": "Svelte 的 display:contents 宿主",
+          "verdict": "允许一个无类名的 display:contents span，不视为包裹",
+          "reason": "Svelte 的 snippet 不透明，无法像 React 那样 cloneElement 逐层裁剪文本，需要在挂载后对 DOM 文本节点操作，因此必须拿到一个宿主引用。display:contents 让宿主不生成布局盒，视觉与布局影响为零；契约的 headless 约束因此定义为「无布局盒」，而不是「无元素节点」。宿主不带任何 animal- 类名，也不会成为样式选择器的落点。",
+          "breaking": false
+        },
+        {
+          "topic": "trigger 的类型",
+          "verdict": "unknown，值变化即重启",
+          "reason": "常见用法是递增计数或弹窗打开次数。约束成 number 会排除字符串 key；约束成特定对象会强迫使用方包一层。四框架都用「值变化」判断，比较方式按各框架惯用法（React effect 依赖、Vue watch、Solid/Svelte 响应式依赖）。",
+          "breaking": false
+        }
+      ],
+      "hasExample": true
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+---
+/**
+ * 图标文档页：`/components/<framework>/icon`。
+ *
+ * 独立于 `[slug].astro` 的契约驱动页面 —— 图标包不在组件契约里
+ * （`tools/contracts/contracts/` 只描述组件），它的文档说明是手写的。
+ * Astro 的静态段优先于动态段，因此这条路由不会被 `[slug].astro` 抢走。
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Example from '../../../components/docs/Example.astro';
+import { FRAMEWORKS, FRAMEWORK_LABELS, type Framework } from '../../../components/docs/registry';
+
+export function getStaticPaths() {
+  return FRAMEWORKS.map((framework) => ({ params: { framework } }));
+}
+
+const { framework } = Astro.props as { framework: Framework };
+const label = FRAMEWORK_LABELS[framework];
+---
+
+<BaseLayout title={`图标示例 · ${label}`}>
+  <section class="sec">
+    <div class="shell doc-layout">
+      <aside class="doc-frameworks">
+        <p class="doc-frameworks__label">Framework</p>
+        {
+          FRAMEWORKS.map((item) => (
+            <a
+              class:list={['doc-frameworks__link', { 'is-active': item === framework }]}
+              href={`/components/${item}/icon`}
+              aria-current={item === framework ? 'page' : undefined}
+            >
+              <span>{FRAMEWORK_LABELS[item]}</span>
+            </a>
+          ))
+        }
+        <a class="doc-frameworks__back" href="/components">← 全部组件</a>
+      </aside>
+
+      <article class="doc">
+        <p class="eyebrow">{label}</p>
+        <h1 class="page-title">图标示例</h1>
+        <p class="page-lead">
+          用四个图标包验证「一份文档、四个框架路由、只挂载当前框架」的文档链路。
+        </p>
+        <p class="doc__status">机制验证</p>
+
+        <p>
+          这个页面不是为了介绍某个具体组件，而是验证组件文档的链路：同一份说明生成
+          <code>/components/&#123;react,vue,svelte,solid&#125;/icon</code> 四个路由，每个路由只挂载当前框架的示例，
+          不把四套运行时塞进同一页。四个框架都真实挂载，Solid 走 <code>@astrojs/solid-js</code> 8（Solid 2）。
+        </p>
+
+        <h2>基础用法</h2>
+        <Example id="basic" />
+      </article>
+    </div>
+  </section>
+</BaseLayout>

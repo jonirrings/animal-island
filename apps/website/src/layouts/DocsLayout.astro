@@ -1,0 +1,173 @@
+---
+/**
+ * 组件文档布局。
+ *
+ * 参考 animal-island-ui 的 demo：左侧常驻侧边栏（按功能分组的菜单 + 底部拼色波浪），
+ * 右侧独立滚动正文；窄屏折叠为顶栏 + 抽屉。
+ *
+ * 菜单来自 `src/data/components.json`（由 `scripts/build-docs-data.mjs` 从契约生成），
+ * 因此新增组件只要跑一次生成脚本，导航就自动更新。
+ */
+// 组件样式包：预览必须装上，否则示例只有浏览器默认样式。
+// 组件包本身不依赖样式（§4.1），文档站作为使用方显式引入。
+import '@animal-island/styles/animal.css';
+import '../styles/docs-fonts.css';
+import '../styles/docs.css';
+import docs from '../data/components.json';
+
+type Framework = 'react' | 'vue' | 'svelte' | 'solid';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** 当前框架；决定菜单链接指向哪一份文档。 */
+  framework?: Framework;
+  /** 当前组件 slug，用于高亮菜单项。 */
+  active?: string;
+  /** 是否显示顶部的框架切换。索引页没有按框架的对应路由，传 false。 */
+  framebar?: boolean;
+}
+
+const {
+  title,
+  description = 'Animal Island 四框架组件文档',
+  framework = 'react',
+  active,
+  framebar = true,
+} = Astro.props;
+
+const FRAMEWORK_LABELS: Record<Framework, string> = {
+  react: 'React 19',
+  vue: 'Vue 3.5',
+  svelte: 'Svelte 5',
+  solid: 'Solid 2',
+};
+
+const bySlug = new Map(docs.components.map((component) => [component.slug, component]));
+const menuGroups = docs.categories.map((category) => ({
+  ...category,
+  items: category.components.map((slug) => bySlug.get(slug)!),
+}));
+
+const current = active ? bySlug.get(active) : undefined;
+const pageTitle = current?.title ?? title;
+
+const href = (slug: string) => `/components/${framework}/${slug}`;
+---
+
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <title>{pageTitle} · Animal Island</title>
+  </head>
+  <body class="docs-shell">
+    <a class="skip" href="#docs-main">跳到主要内容</a>
+
+    <aside class="docs-sidebar" aria-label="组件导航">
+      <a class="docs-sidebar__brand" href="/">
+        <img src="/docs/logo.png" alt="" width="25" height="25" />
+        Animal Island UI
+      </a>
+      <nav class="docs-menu">
+        {
+          menuGroups.map((group) => (
+            <div class="docs-menu__group">
+              <div class="docs-menu__label">{group.label}</div>
+              {group.items.map((item) => (
+                <a
+                  class="docs-menu__link"
+                  href={href(item.slug)}
+                  aria-current={item.slug === active ? 'page' : undefined}
+                >
+                  <span>{item.title}</span>
+                  <span class="docs-menu__level">{item.level}</span>
+                </a>
+              ))}
+            </div>
+          ))
+        }
+        <div class="docs-menu__group">
+          <div class="docs-menu__label">────</div>
+          <a class="docs-menu__link" href="/icons">
+            <span>图标库</span>
+          </a>
+          <a class="docs-menu__link" href="/">
+            <span>站点首页</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <header class="docs-topbar">
+      <a class="docs-topbar__title" href="/components">{pageTitle}</a>
+      <button type="button" id="docsDrawerOpen" aria-label="打开组件导航">☰</button>
+    </header>
+
+    <div class="docs-backdrop" id="docsBackdrop" hidden></div>
+
+    <aside class="docs-drawer" id="docsDrawer" aria-label="组件导航（移动端）" hidden>
+      <a class="docs-sidebar__brand" href="/">
+        <img src="/docs/logo.png" alt="" width="25" height="25" />
+        Animal Island UI
+      </a>
+      <nav class="docs-menu">
+        {
+          menuGroups.map((group) => (
+            <div class="docs-menu__group">
+              <div class="docs-menu__label">{group.label}</div>
+              {group.items.map((item) => (
+                <a
+                  class="docs-menu__link"
+                  href={href(item.slug)}
+                  aria-current={item.slug === active ? 'page' : undefined}
+                >
+                  <span>{item.title}</span>
+                  <span class="docs-menu__level">{item.level}</span>
+                </a>
+              ))}
+            </div>
+          ))
+        }
+      </nav>
+    </aside>
+
+    <main class="docs-main" id="docs-main">
+      <div class="docs-page">
+        <div class="docs-framebar" aria-label="框架切换" hidden={!framebar}>
+          {
+            (Object.keys(FRAMEWORK_LABELS) as Framework[]).map((item) => (
+              <a
+                href={`/components/${item}${active ? `/${active}` : ''}`}
+                aria-current={item === framework ? 'page' : undefined}
+              >
+                {FRAMEWORK_LABELS[item]}
+              </a>
+            ))
+          }
+        </div>
+        <slot />
+      </div>
+    </main>
+
+    <script>
+      // 移动端抽屉：只做开合与遮罩点击关闭，不改路由。
+      const open = document.getElementById('docsDrawerOpen');
+      const close = () => {
+        document.getElementById('docsDrawer')?.setAttribute('hidden', '');
+        document.getElementById('docsBackdrop')?.setAttribute('hidden', '');
+      };
+      open?.addEventListener('click', () => {
+        document.getElementById('docsDrawer')?.removeAttribute('hidden');
+        document.getElementById('docsBackdrop')?.removeAttribute('hidden');
+      });
+      document.getElementById('docsBackdrop')?.addEventListener('click', close);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') close();
+      });
+    </script>
+  </body>
+</html>

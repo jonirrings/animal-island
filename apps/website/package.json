@@ -5,17 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node ./scripts/build-data.mjs && astro build",
+    "build": "node ./scripts/build-docs-data.mjs && node ./scripts/build-data.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "typecheck": "tsc -p tsconfig.react.json --noEmit && tsc -p tsconfig.solid.json --noEmit",
     "fonts": "python3 scripts/subset-fonts.py",
-    "fonts:check": "python3 scripts/subset-fonts.py --check"
+    "fonts:check": "python3 scripts/subset-fonts.py --check",
+    "docs:data": "node ./scripts/build-docs-data.mjs",
+    "docs:data:check": "node ./scripts/build-docs-data.mjs --check",
+    "fonts:docs": "python3 scripts/subset-docs-fonts.py",
+    "fonts:docs:check": "python3 scripts/subset-docs-fonts.py --check"
   },
   "dependencies": {
+    "@animal-island/react": "workspace:*",
     "@animal-island/react-icons": "workspace:*",
+    "@animal-island/solid": "workspace:*",
     "@animal-island/solid-icons": "workspace:*",
+    "@animal-island/styles": "workspace:*",
+    "@animal-island/svelte": "workspace:*",
     "@animal-island/svelte-icons": "workspace:*",
+    "@animal-island/vue": "workspace:*",
     "@animal-island/vue-icons": "workspace:*",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/react": "^7.1.9",

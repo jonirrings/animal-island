@@ -1,0 +1,553 @@
+/* ==========================================================================
+   组件文档站 —— 布局与排版
+   参考 animal-island-ui 的 demo 站点：左侧常驻侧边栏（分组菜单 + 底部拼色波浪），
+   右侧可滚动正文，移动端折叠为顶栏 + 抽屉。
+
+   与站点其余部分（landing / icons）的 naive.css 互不影响：
+   这套样式只作用于 .docs-* 命名空间，且由 DocsLayout 引入。
+   ========================================================================== */
+
+.docs-shell {
+  --docs-cream: #faf8f3;
+  --docs-ink: #725d42;
+  --docs-ink-soft: #8a7b66;
+  --docs-ink-faint: #a0936e;
+  --docs-line: #e8e2d6;
+  --docs-active: #b7c6e5;
+  --docs-active-soft: #d6dff0;
+  --docs-card: #fffdf7;
+  --docs-radius: 16px;
+  --docs-sidebar-width: 220px;
+
+  --docs-font-sans:
+    Nunito, 'Noto Sans SC', 'Zen Maru Gothic', -apple-system, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --docs-font-brand:
+    'GROBOLD', Nunito, 'Zen Maru Gothic', -apple-system, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --docs-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 组件库把插画做成了变量（§5.6）：文档站作为使用方给它们赋值，
+     Background / Progress 的 data-scene 才会显示场景图。 */
+  --animal-scene-sweet-corner: url('/docs/scenes/sweet-corner.svg');
+  --animal-scene-forest-grove: url('/docs/scenes/forest-grove.svg');
+  --animal-scene-starry-camp: url('/docs/scenes/starry-camp.svg');
+  --animal-scene-coffee-break: url('/docs/scenes/coffee-break.svg');
+
+  display: flex;
+  align-items: stretch;
+  min-height: 100dvh;
+  font-family: var(--docs-font-sans);
+  color: var(--docs-ink);
+  background:
+    radial-gradient(circle, rgb(90 160 105 / 40%) 1.5px, transparent 1.5px) 0 0 / 28px 28px,
+    radial-gradient(circle, rgb(110 180 125 / 30%) 1px, transparent 1px) 7px 7px / 14px 14px,
+    #88c9a1;
+}
+
+/* 盒模型统一：站点没有引入 naive.css 的全局 reset，
+   组件示例常带 inline padding（如 Background 的 padding:24），
+   content-box 下 width:100% 会溢出预览框。 */
+.docs-shell,
+.docs-shell *,
+.docs-shell *::before,
+.docs-shell *::after {
+  box-sizing: border-box;
+}
+
+/* hidden 属性兜底：UA 的 [hidden] 优先级低于作者样式表，
+   这里很多块自带 display（flex / grid），必须显式兜底。 */
+.docs-shell [hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------- 跳到主要内容 */
+.skip {
+  position: absolute;
+  left: -9999px;
+  z-index: 100;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--docs-ink);
+  background: #fff;
+  border: 1.5px solid var(--docs-line);
+  border-radius: 10px;
+}
+
+.skip:focus {
+  top: 8px;
+  left: 8px;
+  outline: 2px solid var(--docs-active);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------- 侧边栏 */
+.docs-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--docs-sidebar-width);
+  width: var(--docs-sidebar-width);
+  height: calc(100dvh - 20px);
+  margin: 12px 0 12px 12px;
+  overflow: hidden;
+  background-color: var(--docs-cream);
+  /* 底部拼色：雾蓝色块，顶边为正弦曲线 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='130' viewBox='0 0 220 130'%3E%3Cpath fill='%23a2b0e7ff' d='M0 70 Q55 40 110 70 T220 70 V130 H0 Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 220px 130px;
+  border: 2px solid #fafafa;
+  border-radius: var(--docs-radius);
+  box-shadow: 0 4px 16px rgb(61 52 40 / 10%);
+}
+
+.docs-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 20px 12px;
+  font-family: var(--docs-font-brand);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--docs-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--docs-line);
+}
+
+.docs-sidebar__brand img {
+  display: block;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  transform: translateY(-2px);
+}
+
+.docs-menu {
+  flex: 1;
+  padding: 8px 0 82px;
+  overflow-y: auto;
+}
+
+.docs-menu__group + .docs-menu__group {
+  margin-top: 2px;
+}
+
+.docs-menu__label {
+  padding: 12px 16px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--docs-ink-faint);
+}
+
+.docs-menu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  margin: 1px 5px;
+  padding: 0 12px 0 26px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--docs-ink-soft);
+  text-decoration: none;
+  border-radius: 12px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.docs-menu__link:hover {
+  color: var(--docs-ink);
+  background: var(--docs-active-soft);
+}
+
+.docs-menu__link[aria-current='page'] {
+  color: #fff;
+  background: var(--docs-active);
+}
+
+.docs-menu__level {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--docs-ink-faint);
+  background: rgb(114 93 66 / 8%);
+  border-radius: 8px;
+  line-height: 14px;
+}
+
+.docs-menu__link[aria-current='page'] .docs-menu__level {
+  color: var(--docs-ink);
+  background: #fff;
+}
+
+/* ---------------------------------------------------- 正文 */
+.docs-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 100dvh;
+  padding: 32px 40px 64px;
+  overflow-y: auto;
+}
+
+.docs-page {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.docs-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--docs-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--docs-ink-faint);
+}
+
+.docs-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-family: var(--docs-font-brand);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--docs-ink);
+}
+
+.docs-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  font-family: var(--docs-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--docs-ink);
+  background: #fff;
+  border: 1.5px solid var(--docs-line);
+  border-radius: 999px;
+}
+
+.docs-lead {
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--docs-ink-soft);
+}
+
+/* ---------------------------------------------------- 区块 */
+.docs-section {
+  margin: 0 0 26px;
+  padding: 20px 22px;
+  background: var(--docs-card);
+  border: 1.5px solid var(--docs-line);
+  border-radius: var(--docs-radius);
+  box-shadow: 0 2px 0 rgb(61 52 40 / 4%);
+}
+
+.docs-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--docs-ink);
+}
+
+.docs-section__hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--docs-ink-faint);
+}
+
+/* ---------------------------------------------------- 表格 */
+.docs-table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+
+.docs-table th,
+.docs-table td {
+  padding: 9px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--docs-line);
+}
+
+.docs-table th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--docs-ink-faint);
+  white-space: nowrap;
+}
+
+.docs-table tr:last-child td {
+  border-bottom: none;
+}
+
+.docs-table code {
+  font-family: var(--docs-font-mono);
+  font-size: 12px;
+  color: #b4552d;
+}
+
+.docs-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--docs-ink-faint);
+}
+
+/* ---------------------------------------------------- 列表 */
+.docs-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--docs-ink-soft);
+}
+
+.docs-list code {
+  font-family: var(--docs-font-mono);
+  font-size: 12px;
+  color: #b4552d;
+}
+
+/* ---------------------------------------------------- 裁决记录 */
+.docs-decision {
+  padding: 12px 0;
+  border-top: 1px dashed var(--docs-line);
+}
+
+.docs-decision:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.docs-decision__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.docs-decision__breaking {
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #c0392b;
+  background: #fdecea;
+  border-radius: 6px;
+}
+
+.docs-decision__reason {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--docs-ink-soft);
+  white-space: pre-line;
+}
+
+/* ---------------------------------------------------- 预览 */
+.docs-preview {
+  padding: 28px 22px;
+  background:
+    radial-gradient(circle, rgb(196 184 158 / 12%) 1.5px, transparent 1.5px) 0 0 / 24px 24px,
+    #fdfbf5;
+  border: 1.5px dashed var(--docs-line);
+  border-radius: 12px;
+}
+
+.docs-preview__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.docs-preview__note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--docs-ink-faint);
+}
+
+/* ---------------------------------------------------- 索引页 */
+.docs-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-index__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--docs-card);
+  border: 1.5px solid var(--docs-line);
+  border-radius: var(--docs-radius);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.docs-index__card:hover {
+  border-color: var(--docs-active);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgb(61 52 40 / 10%);
+}
+
+.docs-index__card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.docs-index__card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--docs-ink-soft);
+}
+
+.docs-index__meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+  font-family: var(--docs-font-mono);
+  font-size: 10.5px;
+  color: var(--docs-ink-faint);
+}
+
+/* ---------------------------------------------------- 框架切换 */
+.docs-framebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+
+.docs-framebar a {
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--docs-ink-soft);
+  text-decoration: none;
+  background: #fff;
+  border: 1.5px solid var(--docs-line);
+  border-radius: 999px;
+  transition: all 0.15s;
+}
+
+.docs-framebar a:hover {
+  border-color: var(--docs-active);
+}
+
+.docs-framebar a[aria-current='page'] {
+  color: #fff;
+  background: var(--docs-active);
+  border-color: var(--docs-active);
+}
+
+/* ---------------------------------------------------- 移动端 */
+.docs-topbar,
+.docs-drawer,
+.docs-backdrop {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .docs-shell {
+    display: block;
+  }
+
+  .docs-sidebar {
+    display: none;
+  }
+
+  .docs-main {
+    max-height: none;
+    padding: 72px 16px 48px;
+  }
+
+  .docs-topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 12px;
+    background: rgb(255 252 244 / 92%);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--docs-line);
+  }
+
+  .docs-topbar__title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--docs-ink);
+  }
+
+  .docs-topbar button {
+    padding: 4px 8px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--docs-ink);
+    background: none;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .docs-backdrop[data-open] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: block;
+    background: rgb(61 52 40 / 35%);
+  }
+
+  .docs-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 61;
+    flex-direction: column;
+    width: 260px;
+    max-width: 82vw;
+    background: var(--docs-cream);
+    box-shadow: 0 4px 24px rgb(61 52 40 / 25%);
+  }
+
+  .docs-drawer[data-open] {
+    display: flex;
+  }
+
+  .docs-drawer .docs-menu {
+    padding-bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-menu__link,
+  .docs-index__card,
+  .docs-framebar a {
+    transition: none;
+  }
+}

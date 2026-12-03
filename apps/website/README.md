@@ -15,30 +15,70 @@
 src/pages/
   index.astro                          landing
   icons/index.astro                    图标 explorer
-  components/index.astro               组件索引
-  components/[framework]/[slug].astro  四框架文档路由
-src/content.config.ts                  组件文档集合（MDX + frontmatter schema）
-src/content/components/*.mdx           一份 MDX 服务四个框架路由
-src/components/docs/Example.astro      按当前框架选预览与源码
-src/components/docs/registry.ts        示例源码登记
-src/components/docs/previews/          静态 import + client:load 的预览包装
-src/examples/                          过渡期示例（后续移到组件包内）
+  components/index.astro               组件索引（按功能分组）
+  components/[framework]/[slug].astro  契约驱动的组件文档（四框架路由）
+  components/[framework]/icon.astro    图标包的机制验证页（手写）
+src/layouts/DocsLayout.astro           组件文档布局：侧边栏 + 正文 + 移动端抽屉
+src/data/components.json               由契约生成的文档数据（不手改）
+src/examples/docs/<framework>/         文档示例实现（一个文件按 slug 分支）
+src/components/docs/ComponentPreview.astro  按框架选预览包装
+src/components/docs/previews/          静态 import + client:* 的预览包装
 ```
 
 ## 组件文档
 
-当前是机制验证阶段，示例暂放在 `src/examples/`。新增一个示例：
+组件文档由**契约**驱动，不是手写页面：
 
-1. 在 `src/examples/<component>/<framework>/<id>.*` 写示例组件；
-2. 在 `src/components/docs/registry.ts` 登记 `?raw` 源码与是否可挂载；
-3. 在 `src/components/docs/previews/<component>/` 加静态 import 的 Astro 包装；
-4. 在 `src/content/components/<component>.mdx` 用 `<Example id="..." />` 引用。
+```
+tools/contracts/contracts/*.ts
+        │ pnpm contracts
+        ▼
+tools/contracts/generated/contracts.json
+        │ pnpm --filter @animal-island/website docs:data
+        ▼
+apps/website/src/data/components.json
+        │ 页面在构建期读取
+        ▼
+/components/<framework>/<slug>    props / parts / state / messages / keyboard / 裁决记录
+```
 
-Astro 的 `client:*` 指令需要静态组件，所以预览不能靠运行时选组件：包装文件负责静态 import，
-`Example.astro` 只负责按框架挑包装。四个框架都有对应的预览包装。
+因此新增一个组件只需要：写契约 → `pnpm contracts` → 跑 `docs:data`。菜单、索引页、
+文档页的表格都会自动多出这一项，不需要改站点代码。
 
-组件包落地后，示例按约定移到
-`packages/<framework>/src/components/<component>/examples/`，`registry.ts` 改由脚本生成。
+站点脚本只补契约里没有的两类信息（写在 `scripts/build-docs-data.mjs`）：
+
+- **分组**：侧边栏的「基础 / 表单 / 反馈 / 数据展示」；
+- **一句话说明**：契约记录决策，不写展示文案。
+
+新增组件时如果没有在 `META` 里登记，`docs:data` 会直接失败并列出缺的 slug —— 这是有意的，
+避免导航里悄悄少一项。
+
+### 实时预览
+
+预览用 `src/examples/docs/<framework>/Examples.*` 一个文件按 slug 分支，外层
+`previews/component.<framework>.astro` 静态 import 并挂载。一个组件四份实现，
+而不是 20 × 4 个包装文件。
+
+两个框架必须用 `client:only`：
+
+| 框架 | 指令 | 原因 |
+| --- | --- | --- |
+| React / Vue | `client:load` | 可以 SSR，首屏就有 HTML |
+| Svelte | `client:only="svelte"` | `@animal-island/svelte` 只发布客户端构建，Node 里没有 `document` |
+| Solid | `client:only="solid-js"` | 产物直接调 `@solidjs/template` 等客户端 API，SSR 会抛错 |
+
+预览必须引入组件样式包，否则只剩浏览器默认样式：
+
+```ts
+// DocsLayout.astro
+import '@animal-island/styles/animal.css';
+```
+
+### 新增一个示例
+
+1. 在 `src/examples/docs/<framework>/Examples.*` 加一个 `case` / 分支；
+2. 把 slug 加进 `scripts/build-docs-data.mjs` 的 `WITH_EXAMPLE`；
+3. 跑 `docs:data`，页面会自动显示预览。
 
 ## 本地开发
 
@@ -110,6 +150,36 @@ pnpm --filter @animal-island/website typecheck
 而不是等到运行时才发现图标渲染不出来。
 
 ## 字体
+
+站点有两套字体，分工不同、来源不同：
+
+| 用途 | 字体 | 位置 | 子集化脚本 |
+| --- | --- | --- | --- |
+| landing / 图标页的手写体 | LXGW Yozai | `public/fonts/` | `scripts/subset-fonts.py` |
+| 组件文档正文与界面 | Nunito + Noto Sans SC + GROBOLD | `public/docs/fonts/` | `scripts/subset-docs-fonts.py` |
+
+### 组件文档字体（`public/docs/fonts/`）
+
+参考站用 Google Fonts 的 `text=` 参数按需裁中文，本站不走外部 CDN，改成在仓库里裁好：
+
+- `nunito-latin-{500,700,900}.woff2` 与 `noto-sans-sc-latin-{400,500,700}.woff2`：上游原样拷贝，各 ~13–17 KB；
+- `noto-sans-sc-cjk-{400,500,700}.woff2`：由上游 1.1 MB 的全量字体按本站文案裁剪，各 ~190 KB；
+- `grobold.ttf`：品牌名与页面主标题。
+
+`src/styles/docs-fonts.css` 用 `unicode-range` 把拉丁与中文子集拆成同族的两个 `@font-face`，
+浏览器只下载命中的那一份。
+
+```sh
+# 重新生成（需要 fonttools + brotli，仓库自带 scripts/.venv）
+apps/website/scripts/.venv/bin/python apps/website/scripts/subset-docs-fonts.py
+
+# CI：只检查字符清单与产物是否最新
+apps/website/scripts/.venv/bin/python apps/website/scripts/subset-docs-fonts.py --check
+```
+
+脚本会回读字体的 cmap 自检：汉字缺失超过 3% 直接失败，符号缺失只提示（回退系统字体）。
+
+### 手写体（`public/fonts/`）
 
 手写体用的是 LXGW Yozai（SIL OFL 1.1）。`public/fonts/` 里的是**子集化**后的
 字体，只包含本站实际用到的字符。
@@ -225,12 +295,12 @@ python3 apps/website/scripts/subset-fonts.py --manifest-only
 
 | 设置项 | 值 |
 | --- | --- |
-| 构建命令 | `pnpm install && pnpm build:icons && pnpm --filter @animal-island/website build` |
+| 构建命令 | `pnpm install && pnpm build:icons && pnpm build:components && pnpm --filter @animal-island/website build` |
 | 输出目录 | `apps/website/dist` |
 | Node 版本 | `22.23.4` 或更高（Astro 7 要求），在环境变量里设 `NODE_VERSION` |
 
-注意构建命令里必须带 `pnpm build:icons` —— 图标包的 `dist` 不进 git，
-新检出的仓库里没有这些文件，站点构建会失败。
+注意构建命令里必须带 `pnpm build:icons` 与 `pnpm build:components` —— 图标包与组件包的
+`dist` 都不进 git，新检出的仓库里没有这些文件，站点构建会失败。
 
 ## 结构
 

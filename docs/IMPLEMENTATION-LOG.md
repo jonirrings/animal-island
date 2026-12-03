@@ -447,3 +447,93 @@ L1 共 19 个，已完成 5 个（Collapse、Typewriter 在 P0，Avatar / Input 
 Loading、Pagination、Radio、Rate、Switch、Table、Time。
 
 L2 的 11 个尚未开始。
+
+---
+
+## 组件文档站：参考 demo 布局重建（2026-12-03）
+
+`apps/website` 的组件文档从「机制验证页」换成真正的文档站：左侧分组菜单、
+右侧独立滚动正文、移动端顶栏 + 抽屉，视觉与交互对齐
+`animal-island-ui/demo`。站点用的字体、贴图与样式全部收进 website 仓库。
+
+### 布局与导航
+
+| 部分 | 实现 |
+| --- | --- |
+| 页面骨架 | `src/layouts/DocsLayout.astro` + `src/styles/docs.css`（`.docs-*` 命名空间，不影响 landing / icons） |
+| 侧边栏 | 220px、奶油底、底部雾蓝正弦拼色（与参考站同一条 SVG 曲线）、选中项蓝底白字 |
+| 移动端 | ≤860px 折叠为顶栏 + 抽屉；`Esc` 与点击遮罩关闭 |
+| 背景 | 绿色双层波点壁纸（参考站同款两层 `radial-gradient`） |
+| 菜单 | 四组（基础 / 表单 / 反馈 / 数据展示），每项带 L0/L1/L2 徽标 |
+
+### 菜单与页面数据来自契约
+
+```
+tools/contracts/contracts/*.ts
+  → pnpm contracts → tools/contracts/generated/contracts.json
+  → pnpm --filter @animal-island/website docs:data
+  → apps/website/src/data/components.json
+  → 索引页 + /components/<framework>/<slug>
+```
+
+为此把 `renderWhitelist` 扩展为同时输出 `props` 与 `decisions`（导出对齐检查只读
+`components` 的键，多两个字段不影响它）。文档页的 props / DOM 契约 / 状态 / 文案 /
+键盘 / 裁决记录六张表全部由这份数据渲染，没有一份是手写的。
+
+`scripts/build-docs-data.mjs` 只补契约没有的两类信息：分组与一句话说明；新增组件
+没登记分组时脚本直接失败并列出 slug。
+
+### 实时预览
+
+`src/examples/docs/<framework>/Examples.*` 一个文件按 slug 分支，`previews/component.<framework>.astro`
+静态 import 并挂载。20 个组件 × 4 框架，只有 4 个实现文件 + 4 个包装。
+
+两个框架必须用 `client:only`：
+
+- **Svelte**：`@animal-island/svelte` 只发布客户端构建，Node 里 SSR 会因为没有 `document` 失败；
+- **Solid**：产物直接调 `@solidjs/web` 的 `template` / `insert`，SSR 抛
+  「Client-only API called on the server side」。
+
+React / Vue 仍是 `client:load`，首屏有 HTML。
+
+### 静态资源
+
+| 资源 | 位置 | 说明 |
+| --- | --- | --- |
+| Nunito 500/700/900 | `public/docs/fonts/` | 上游原样拷贝，各 16 KB |
+| Noto Sans SC 拉丁 400/500/700 | 同上 | 各 13 KB，`unicode-range` 限定 ASCII |
+| Noto Sans SC 中文 400/500/700 | 同上 | 上游 1.1 MB 全量 → 按本站文案裁到 ~190 KB |
+| GROBOLD | 同上 | 品牌名与页面主标题，32 KB |
+| logo 与 4 张场景图 | `public/docs/`、`public/docs/scenes/` | Background / Progress 的 `--animal-scene-*` 变量指向它们 |
+
+总增量约 1.1 MB。中文子集由 `scripts/subset-docs-fonts.py` 生成，回读 cmap 自检：
+汉字缺字 >3% 失败，符号缺失只提示。
+
+### 途中修掉的问题
+
+| 问题 | 原因 | 处理 |
+| --- | --- | --- |
+| Svelte 组件包被二次编译，报 `$ name is reserved` | 插件把 `.svelte.js` 当源码，过滤要写进 `experimental.compileModule.exclude` 而不是顶层 `exclude` | 按后者配置 |
+| Svelte / Solid 预览在构建时崩 | 两个包只发布客户端构建 | 预览改 `client:only` |
+| `FRAMEWORKS is not defined` | Astro 把 `getStaticPaths` 拆到独立 chunk，只保留 import | 框架列表写成函数内字面量 |
+| 索引页的框架切换链接 404 | 索引没有按框架的路由 | `DocsLayout` 加 `framebar` 开关 |
+| 「跳到主要内容」常驻可见 | 文档布局没引入 naive.css，缺 `.skip` 样式 | 在 docs.css 里补 |
+| 预览组件没有样式 | 站点没引 `@animal-island/styles` | 在 `DocsLayout` 引入 `animal.css`，并给四个 `--animal-scene-*` 赋值 |
+| Background 预览溢出圆角框 | 站点没有全局 `box-sizing`，组件带 inline padding | `.docs-shell *` 统一 `border-box` |
+
+### 验证
+
+```
+pnpm --filter @animal-island/website build   → 87 个页面，exit 0
+pnpm --filter @animal-island/website typecheck → exit 0（React + Solid 两个 project）
+docs:data --check / fonts:docs --check       → 已同步
+pnpm lint:vite-imports                       → 通过
+```
+
+浏览器实拍（`astro preview` + Playwright）：
+
+- 桌面 1280px：侧边栏 21 项、Props 表、裁决记录齐全；
+- 移动 390px：顶栏 + 抽屉可开合，抽屉内 20 个组件链接；
+- React 页预览挂载 6 个按钮、Vue 页 6 个、Solid 页 5 个 tag、Svelte 页 3 个 tab，均无 console 错误；
+- 组件样式生效（`border-radius: 50px`、teal loading 态），字体 `document.fonts.check` 为 true；
+- 页面无横向溢出（Background 的右边界在预览框内 23px）。
