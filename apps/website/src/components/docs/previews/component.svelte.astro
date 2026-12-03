@@ -4,7 +4,9 @@
 // 用 `client:only` 而不是 `client:load`：@animal-island/svelte 目前只发布
 // 客户端构建（内部直接 import `svelte/internal/client`），在 Node 里做 SSR
 // 会因为没有 document 而失败。文档站只在浏览器里渲染这棵子树。
-import DocsExample from '../../../examples/docs/svelte/Examples.svelte';
+//
+// 薄壳内部按 slug 动态 import 具体示例，页面只下载自己那一个 chunk。
+import ComponentExample from '../../../examples/docs/svelte/ComponentExample.svelte';
 ---
 
-<DocsExample slug={Astro.props.slug} client:only="svelte" />
+<ComponentExample slug={Astro.props.slug} client:only="svelte" />

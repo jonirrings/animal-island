@@ -1,6 +1,9 @@
 ---
 // 静态 import 是 Astro `client:*` 的前提：预览不能靠运行时选组件。
-import DocsExample from '../../../examples/docs/react/Examples';
+//
+// 薄壳内部按 slug 动态 import 具体示例，所以这里只引一个文件，
+// 页面实际只下载自己那一个示例的 chunk。
+import ComponentExample from '../../../examples/docs/react/ComponentExample';
 ---
 
-<DocsExample slug={Astro.props.slug} client:load />
+<ComponentExample slug={Astro.props.slug} client:load />

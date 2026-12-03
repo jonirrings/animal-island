@@ -1,5 +1,6 @@
 ---
-import DocsExample from '../../../examples/docs/vue/Examples';
+// 薄壳内部按 slug 动态 import 具体示例，页面只下载自己那一个 chunk。
+import ComponentExample from '../../../examples/docs/vue/ComponentExample';
 ---
 
-<DocsExample slug={Astro.props.slug} client:load />
+<ComponentExample slug={Astro.props.slug} client:load />

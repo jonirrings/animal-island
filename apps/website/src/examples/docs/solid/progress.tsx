@@ -1,0 +1,144 @@
+/**
+ * Progress 组件的文档示例。
+ *
+ * 由 Examples.tsx 拆分而来，只负责 progress 一个组件的形态展示。
+ */
+
+import {
+  Button,
+  Progress,
+} from '@animal-island/solid';
+import { createSignal, onCleanup } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { label, row } from './shared';
+
+export default function ProgressExample() {
+  return (
+    <>
+      <ProgressScenarios />
+      {label('基础用法（25 / 50 / 100）')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={25} />
+        <Progress percent={50} />
+        <Progress percent={100} />
+      </div>
+      <ControlledProgress />
+      {label('size 尺寸')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={40} size="small" />
+        <Progress percent={60} size="middle" />
+        <Progress percent={80} size="large" />
+      </div>
+      {label('wave 波浪装饰')}
+      <Progress percent={35} wave />
+      {label('infoPosition 文字位置')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={50} infoPosition="right" />
+        <Progress percent={50} infoPosition="top" />
+        <Progress percent={50} infoPosition="inside" />
+      </div>
+      {label('variant 场景图（4 种全展开）')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={70} variant="sweet-corner" />
+        <Progress percent={70} variant="forest-grove" />
+        <Progress percent={70} variant="starry-camp" />
+        <Progress percent={70} variant="coffee-break" />
+      </div>
+      {label('完成态 / 自定义颜色')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={100} />
+        <Progress percent={45} color="#889df0" />
+      </div>
+      {label('duration=0 关闭动画 / showInfo=false 只渲染条')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={65} duration={0} />
+        <Progress percent={65} showInfo={false} />
+      </div>
+      {label('infoFormat 自定义文案')}
+      <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+        <Progress percent={60} infoFormat={(percent) => `${percent / 10} / 10 任务`} />
+        <Progress percent={72} infoFormat={(percent) => `经验 ${percent}/100`} />
+      </div>
+    </>
+  );
+}
+
+function ProgressScenarios(): JSX.Element {
+  const [uploadPercent, setUploadPercent] = createSignal(0);
+  const [uploading, setUploading] = createSignal(false);
+  const [expPercent, setExpPercent] = createSignal(72);
+
+  let timer: number | undefined;
+  const startUpload = () => {
+    setUploadPercent(0);
+    setUploading(true);
+    window.clearInterval(timer);
+    timer = window.setInterval(() => {
+      setUploadPercent((value) => {
+        if (value >= 100) {
+          window.clearInterval(timer);
+          window.setTimeout(() => setUploading(false), 600);
+          return 100;
+        }
+        return value + 5;
+      });
+    }, 220);
+  };
+  onCleanup(() => window.clearInterval(timer));
+
+  return (
+    <>
+      {label('经典场景 — 上传 / 经验 / 任务')}
+      <div style={{ display: 'grid', gap: '18px', width: '100%', 'max-width': '560px' }}>
+        <div>
+          <div style={{ 'font-size': '12px', color: '#9f927d', 'margin-bottom': '4px', 'font-weight': 600 }}>岛屿截图上传</div>
+          <Progress
+            percent={uploadPercent()}
+            infoFormat={(percent) => (percent >= 100 ? '上传完成 ✓' : `${Math.round(percent)}%`)}
+          />
+          <div style={{ 'margin-top': '8px' }}>
+            <Button
+              size="small"
+              type="primary"
+              disabled={uploading()}
+              onClick={startUpload}
+            >
+              {uploading() ? '上传中…' : '开始上传'}
+            </Button>
+          </div>
+        </div>
+        <div>
+          <div style={{ 'font-size': '12px', color: '#9f927d', 'margin-bottom': '4px', 'font-weight': 600 }}>岛屿评价经验</div>
+          <Progress
+            percent={expPercent()}
+            infoFormat={(percent) => `${Math.round((percent / 100) * 5000)} / 5000 星`}
+          />
+          <div style={{ 'margin-top': '8px', display: 'flex', gap: '8px' }}>
+            <Button size="small" onClick={() => setExpPercent((value) => Math.max(0, value - 10))}>−10</Button>
+            <Button size="small" onClick={() => setExpPercent((value) => Math.min(100, value + 10))}>+10</Button>
+          </div>
+        </div>
+        <div>
+          <div style={{ 'font-size': '12px', color: '#9f927d', 'margin-bottom': '4px', 'font-weight': 600 }}>今日 DIY 任务</div>
+          <Progress percent={60} infoFormat={(percent) => `${Math.round((percent / 100) * 10)} / 10`} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ControlledProgress(): JSX.Element {
+  const [percent, setPercent] = createSignal(40);
+  return (
+    <>
+      {label('受控 percent')}
+      {row(
+        <>
+          <Button size="small" onClick={() => setPercent((value) => Math.max(0, value - 10))}>-10</Button>
+          <Button size="small" onClick={() => setPercent((value) => Math.min(100, value + 10))}>+10</Button>
+        </>,
+      )}
+      <Progress percent={percent()} />
+    </>
+  );
+}

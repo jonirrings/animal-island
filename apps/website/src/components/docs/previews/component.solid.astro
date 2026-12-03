@@ -4,7 +4,9 @@
 // Solid 预览同样用 `client:only`：@animal-island/solid 的产物直接依赖
 // @solidjs/web 的客户端 API（template / insert），在 Node 里 SSR 会抛
 // 「Client-only API called on the server side」。
-import DocsExample from '../../../examples/docs/solid/Examples';
+//
+// 薄壳内部按 slug 动态 import 具体示例，页面只下载自己那一个 chunk。
+import ComponentExample from '../../../examples/docs/solid/ComponentExample';
 ---
 
-<DocsExample slug={Astro.props.slug} client:only="solid-js" />
+<ComponentExample slug={Astro.props.slug} client:only="solid-js" />

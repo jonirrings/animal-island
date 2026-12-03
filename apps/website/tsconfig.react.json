@@ -12,6 +12,10 @@
     // Solid 专属文件：凡是路径里带 /solid/ 段的一律归 tsconfig.solid.json。
     // 用通配段而不是逐个列目录，新增 examples/<x>/solid/ 时不必再改这里。
     "src/components/SolidIcons.tsx",
-    "src/examples/**/solid/**"
+    "src/examples/**/solid/**",
+    // Svelte 示例：@animal-island/svelte 目前不产出 .d.ts（组件类型由 svelte-check
+    // 从源码直接推断），.ts 文件在这里引用它的导出类型会解析失败。
+    // 这一组文件改由 svelte-check 检查。
+    "src/examples/**/svelte/**"
   ]
 }

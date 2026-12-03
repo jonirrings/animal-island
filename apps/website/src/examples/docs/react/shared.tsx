@@ -1,0 +1,47 @@
+/**
+ * 文档站示例共用的排版工具与色板。
+ *
+ * 每个组件的示例文件只 import 自己用到的符号；色板在这里定义一次，
+ * 四框架各自持有一份等价副本，保持文件结构对称。
+ */
+import type { CardColor, CardPattern, BadgeColor, TagColor, TitleColor } from '@animal-island/react';
+import type { CSSProperties, ReactNode } from 'react';
+
+export const label = (text: string) => <p className="docs-demo__label">{text}</p>;
+export const row = (children: ReactNode) => <div className="docs-preview__row">{children}</div>;
+export const box = (style: Record<string, string | number>, children: ReactNode) => (
+  <div style={style}>{children}</div>
+);
+
+export const chip: CSSProperties = {
+  display: 'inline-block',
+  padding: '8px 14px',
+  background: '#f5f0e6',
+  borderRadius: 10,
+};
+
+/** 与 Card / Tag / Badge / Title 同源的十三色板。 */
+export const PALETTE: [string, string][] = [
+  ['default', '默认'],
+  ['app-pink', '应用粉'],
+  ['purple', '紫色'],
+  ['app-blue', '应用蓝'],
+  ['app-yellow', '应用黄'],
+  ['app-orange', '应用橙'],
+  ['app-teal', '应用青'],
+  ['app-green', '应用绿'],
+  ['app-red', '应用红'],
+  ['lime-green', '青柠绿'],
+  ['yellow-green', '黄绿色'],
+  ['brown', '棕色'],
+  ['warm-peach-pink', '暖桃粉'],
+];
+
+export const TITLE_COLORS = PALETTE.map(([value]) => value as TitleColor);
+export const CARD_COLORS = PALETTE.map(([value]) => value as CardColor);
+export const TAG_COLORS = PALETTE.map(([value]) => value as TagColor);
+export const CARD_PATTERNS = ['none', ...CARD_COLORS] as CardPattern[];
+export const BADGE_COLORS: BadgeColor[] = PALETTE.filter(([value]) => value !== 'default').map(
+  ([value]) => value as BadgeColor,
+);
+export const TAG_VARIANTS = ['soft', 'solid', 'outlined', 'dashed'] as const;
