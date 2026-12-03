@@ -1,0 +1,97 @@
+@layer animal.components {
+    // ============================================
+    // Radio
+    //
+    // 类名取自契约 tools/contracts/contracts/radio.ts：
+    //   - root / __item / __input / __dot / __label
+    //   - checked / disabled 走 data-*，尺寸与方向仍是修饰符
+    // ============================================
+
+    .animal-radio {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--animal-spacing-lg, 16px);
+        font-family: var(--animal-font-family);
+
+        &--vertical {
+            flex-direction: column;
+            gap: var(--animal-spacing-md, 12px);
+        }
+
+        &__item {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--animal-spacing-sm, 8px);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        &__item[data-disabled] {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        // ---------- Size ----------
+        &--small {
+            --animal-radio-size: 18px;
+        }
+
+        &--middle {
+            --animal-radio-size: 22px;
+        }
+
+        &--large {
+            --animal-radio-size: 28px;
+        }
+
+        &--small &__label {
+            font-size: var(--animal-font-size-sm);
+        }
+
+        &--middle &__label {
+            font-size: var(--animal-font-size-base);
+        }
+
+        &--large &__label {
+            font-size: var(--animal-font-size-lg);
+        }
+
+        &__input {
+            width: var(--animal-radio-size, 22px);
+            height: var(--animal-radio-size, 22px);
+            margin: 0;
+            cursor: pointer;
+            appearance: none;
+            background: rgb(247 243 223);
+            border: 2px solid #c4b89e;
+            border-radius: 50%;
+            transition:
+                border-color var(--animal-motion-duration-base) var(--animal-motion-ease),
+                background var(--animal-motion-duration-base) var(--animal-motion-ease);
+        }
+
+        &__input:focus-visible {
+            outline: 2px solid var(--animal-primary-color);
+            outline-offset: 2px;
+        }
+
+        // 选中态直接在 input 上画内圈，省掉一层绝对定位的装饰节点。
+        &__item[data-checked] &__input {
+            border-color: var(--animal-primary-color-active);
+            background: radial-gradient(
+                circle,
+                var(--animal-primary-color-active) 0 42%,
+                rgb(247 243 223) 46%
+            );
+        }
+
+        // __dot 保留给需要自定义内圈形状的使用方；默认不参与布局。
+        &__dot {
+            display: none;
+        }
+
+        &__label {
+            line-height: 1.4;
+        }
+    }
+}

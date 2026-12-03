@@ -10,6 +10,7 @@
  */
 import DocsLayout from '../../../layouts/DocsLayout.astro';
 import ComponentPreview from '../../../components/docs/ComponentPreview.astro';
+import UsagePreview from '../../../components/docs/UsagePreview.astro';
 import docs from '../../../data/components.json';
 
 // 不把框架列表提成模块常量：Astro 会把 getStaticPaths 拆到独立 chunk，
@@ -114,7 +115,8 @@ const structure = component.structure as { order?: string; root?: string[] };
       使用示例
       <span class="docs-section__hint">最短可运行用法；完整形态见上方预览</span>
     </h2>
-    <pre class="docs-code"><code>{component.usage}</code></pre>
+    <UsagePreview code={component.usage} framework={framework} />
+    <p class="docs-preview__note">代码块由库里的 CodeBlock 组件渲染，可点击右上角复制。</p>
   </section>
 
   <section class="docs-section">

@@ -5,6 +5,8 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
+  CodeBlock,
   Collapse,
   Cursor,
   Divider,
@@ -13,11 +15,14 @@ import {
   Modal,
   NoData,
   Progress,
+  Radio,
+  Rate,
   Scrollbar,
   Skeleton,
   SkeletonAvatar,
   SkeletonButton,
   SkeletonInput,
+  Switch,
   Tabs,
   Tag,
   Title,
@@ -267,6 +272,98 @@ const TagFixture = defineComponent({
   },
 });
 
+function formOptions() {
+  // 三个选项覆盖「正常 / 可禁用 / 正常」，四个表单组件共用。
+  return [
+    { label: '选项一', value: 'a' },
+    { label: '选项二', value: 'b', disabled: flag('disableB') },
+    { label: '选项三', value: 'c' },
+  ];
+}
+
+function recordFormValue(value: unknown) {
+  (window as unknown as { __formValue?: unknown }).__formValue = value;
+}
+
+const CheckboxFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Checkbox, {
+        options: formOptions(),
+        size: text('size', 'middle'),
+        direction: text('direction', 'horizontal'),
+        disabled: flag('disabled'),
+        value: flag('controlled')
+          ? text('value', 'a').split(',').filter(Boolean)
+          : undefined,
+        defaultValue: flag('controlled')
+          ? undefined
+          : text('value', 'a').split(',').filter(Boolean),
+        onChange: recordFormValue,
+      });
+  },
+});
+
+const RadioFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Radio, {
+        options: formOptions(),
+        size: text('size', 'middle'),
+        direction: text('direction', 'horizontal'),
+        disabled: flag('disabled'),
+        value: flag('controlled') ? text('value', 'a') : undefined,
+        defaultValue: flag('controlled') ? undefined : text('value', 'a'),
+        onChange: recordFormValue,
+      });
+  },
+});
+
+const SwitchFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Switch, {
+        size: text('size', 'default'),
+        disabled: flag('disabled'),
+        loading: flag('loading'),
+        checked: flag('controlled') ? flag('checked') : undefined,
+        defaultChecked: flag('controlled') ? undefined : flag('checked'),
+        checkedChildren: text('onText', ''),
+        unCheckedChildren: text('offText', ''),
+        onChange: recordFormValue,
+      });
+  },
+});
+
+const RateFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Rate, {
+        size: text('size', 'middle'),
+        count: Number(text('count', '5')),
+        readonly: flag('readonly'),
+        allowClear: !flag('noClear'),
+        value: flag('controlled') ? Number(text('value', '0')) : undefined,
+        defaultValue: flag('controlled') ? undefined : Number(text('value', '0')),
+        onChange: recordFormValue,
+      });
+  },
+});
+
+const CodeBlockFixture = defineComponent({
+  setup() {
+    return () =>
+      h(CodeBlock, {
+        code: text('code', '<Button type="primary">Hi</Button>'),
+        copyable: !flag('noCopy'),
+        onCopy: () => {
+          const w = window as unknown as { __codeCopied?: string };
+          w.__codeCopied = 'yes';
+        },
+      });
+  },
+});
+
 const CardFixture = defineComponent({
   setup() {
     return () =>
@@ -436,6 +533,16 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'checkbox'
+    ? CheckboxFixture
+    : component === 'radio'
+    ? RadioFixture
+    : component === 'switch'
+    ? SwitchFixture
+    : component === 'rate'
+    ? RateFixture
+    : component === 'code-block'
+    ? CodeBlockFixture
     : component === 'tag'
     ? TagFixture
     : component === 'progress'

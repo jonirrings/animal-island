@@ -7,6 +7,7 @@
       "components": [
         "background",
         "button",
+        "code-block",
         "cursor",
         "divider",
         "footer",
@@ -20,7 +21,11 @@
       "label": "表单",
       "note": "数据录入与校验",
       "components": [
-        "input"
+        "checkbox",
+        "input",
+        "radio",
+        "rate",
+        "switch"
       ]
     },
     {
@@ -460,6 +465,162 @@
         }
       ],
       "usage": "<Card color=\"app-teal\">纯色卡片</Card>\n<Card pattern=\"app-pink\" hoverable>\n  带花纹、可悬停\n</Card>",
+      "hasExample": true
+    },
+    {
+      "slug": "checkbox",
+      "name": "Checkbox",
+      "title": "Checkbox 多选框",
+      "desc": "一组选项共用一个值数组，支持选项级与组级禁用。",
+      "category": "form",
+      "level": "L1",
+      "props": {
+        "value": "(string | number)[]",
+        "defaultValue": "(string | number)[] = []",
+        "options": "CheckboxOption[]",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "disabled": "boolean = false",
+        "direction": "'horizontal' | 'vertical' = 'horizontal'",
+        "onChange": "callback?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-checkbox",
+        "item": "animal-checkbox__item",
+        "input": "animal-checkbox__input",
+        "box": "animal-checkbox__box",
+        "mark": "animal-checkbox__mark",
+        "label": "animal-checkbox__label"
+      },
+      "state": {
+        "checked": [
+          "data-checked"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Space toggles the focused checkbox",
+        "Tab moves between checkboxes in DOM order"
+      ],
+      "structure": {
+        "root": [
+          "item"
+        ],
+        "order": "root（role=group）> item（label）> input + box > mark + label；checked / disabled 同时落在 item 与 input 上",
+        "wrapper": "input 视觉隐藏但保留在无障碍树内，check 由 box 的兄弟 svg 绘制"
+      },
+      "decisions": [
+        {
+          "topic": "受控 / 非受控",
+          "verdict": "`value` 给定即受控，否则用 `defaultValue` 起步",
+          "reason": "与 Input / Tabs 一致的受控解析（core 的 isControlled / resolveValue）。",
+          "breaking": false
+        },
+        {
+          "topic": "单个选项的禁用",
+          "verdict": "选项级 `disabled` 与组级 `disabled` 取或",
+          "reason": "选项级禁用只影响自身，组级禁用是整体关闭，两者语义不冲突。",
+          "breaking": false
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "`data-checked` / `data-disabled`，不输出 `--checked` 类名",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符（`--small`、`--vertical`）。",
+          "breaking": false
+        }
+      ],
+      "usage": "<Checkbox\n  defaultValue={['a']}\n  options={[\n    { label: '选项一', value: 'a' },\n    { label: '选项二', value: 'b' },\n  ]}\n/>",
+      "hasExample": true
+    },
+    {
+      "slug": "code-block",
+      "name": "CodeBlock",
+      "title": "CodeBlock 代码块",
+      "desc": "自带语法着色与复制按钮，shell 与 JSX 两套规则。",
+      "category": "basic",
+      "level": "L1",
+      "props": {
+        "code": "string",
+        "copyable": "boolean = true",
+        "onCopy": "callback?",
+        "messages": "DeepPartial<Messages.codeBlock>?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-code-block",
+        "pre": "animal-code-block__pre",
+        "copy": "animal-code-block__copy",
+        "token": "animal-code-block__token"
+      },
+      "state": {
+        "copy": [
+          "data-copy-state=idle",
+          "data-copy-state=copied",
+          "data-copy-state=error"
+        ],
+        "language": [
+          "data-language=jsx",
+          "data-language=shell"
+        ]
+      },
+      "messages": {
+        "copy": "复制",
+        "copied": "已复制",
+        "copyFailed": "复制失败",
+        "copyAria": "复制代码",
+        "copiedAria": "代码已复制",
+        "copyFailedAria": "代码复制失败"
+      },
+      "keyboard": [
+        "The copy button is a native button: Enter and Space activate it",
+        "The copy button is not reachable while copyable is false"
+      ],
+      "structure": {
+        "root": [
+          "pre",
+          "copy"
+        ],
+        "order": "root > pre（承载着色后的 token）+ copy（绝对定位在右上角）",
+        "wrapper": "pre 内的每个 token 是带 data-token 的 span，未着色的正文同样包一层"
+      },
+      "decisions": [
+        {
+          "topic": "着色器的归属",
+          "verdict": "规则与 token 切分放 `@animal-island/core`，四框架只做渲染",
+          "reason": "两版存量各自维护一份 100 行左右的同一套正则。着色结果只依赖 code 文本，与框架无关；放进 core 后规则只改一处，也保证四份实现的颜色与切分完全一致。",
+          "breaking": false
+        },
+        {
+          "topic": "shell 与 jsx 的判定",
+          "verdict": "`looksLikeShell(code)` 决定走哪套规则，结果写进 `data-language`",
+          "reason": "存量用同一份代码块演示安装命令，靠行首命令名（npm / pnpm / git…）识别。判定结果落在 root 上，样式与测试都能据此断言，不必猜测着色分支。",
+          "breaking": false
+        },
+        {
+          "topic": "复制状态的三态表达",
+          "verdict": "`data-copy-state` 三值（idle / copied / error），2 秒后回到 idle",
+          "reason": "§5.3：可枚举状态走 data-*。两版存量都用同一个 `Record<CopyStatus, …>` 表，本契约把它固化成三个取值，并把 aria-label 与按钮文字一起纳入 messages。",
+          "breaking": false
+        },
+        {
+          "topic": "复制实现的降级",
+          "verdict": "优先 `navigator.clipboard.writeText`，不可用时回退到临时 textarea",
+          "reason": "非安全上下文（http）下 clipboard API 不存在。存量已实现该降级，本契约要求四框架行为一致：降级失败才进入 error 态。",
+          "breaking": false
+        },
+        {
+          "topic": "copyable=false 时的 DOM",
+          "verdict": "不渲染 copy part，root 上仍带 `data-copy-state=idle`",
+          "reason": "保持 root 的状态属性始终存在，样式与测试不必分辨「按钮不存在」和「按钮在 idle」。",
+          "breaking": false
+        }
+      ],
+      "usage": "<CodeBlock code=\"<Button type=\"primary\">Hi</Button>\" />",
       "hasExample": true
     },
     {
@@ -1068,6 +1229,151 @@
       "hasExample": true
     },
     {
+      "slug": "radio",
+      "name": "Radio",
+      "title": "Radio 单选框",
+      "desc": "原生 radio group，方向键在组内移动并立即选中。",
+      "category": "form",
+      "level": "L1",
+      "props": {
+        "value": "string | number",
+        "defaultValue": "string | number",
+        "options": "RadioOption[]",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "disabled": "boolean = false",
+        "direction": "'horizontal' | 'vertical' = 'horizontal'",
+        "onChange": "callback?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-radio",
+        "item": "animal-radio__item",
+        "input": "animal-radio__input",
+        "dot": "animal-radio__dot",
+        "label": "animal-radio__label"
+      },
+      "state": {
+        "checked": [
+          "data-checked"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "ArrowRight / ArrowDown selects the next option and wraps at the end",
+        "ArrowLeft / ArrowUp selects the previous option and wraps at the start",
+        "Space selects the focused option",
+        "Only the checked radio is in the Tab sequence (roving tabindex)"
+      ],
+      "structure": {
+        "root": [
+          "item"
+        ],
+        "order": "root（role=radiogroup）> item（label）> input + dot + label；同组 input 共享 name",
+        "wrapper": "input 视觉隐藏但保留在无障碍树内，圆点由 dot 绘制"
+      },
+      "decisions": [
+        {
+          "topic": "roving tabindex",
+          "verdict": "整组只有一个 radio 在 Tab 序列里；未选中时是第一项",
+          "reason": "原生 radio group 的既有行为：Tab 进入组，方向键在组内移动。四个框架必须一致，否则键盘用户在不同框架下遇到不同的焦点模型。",
+          "breaking": false
+        },
+        {
+          "topic": "方向键是否立即选中",
+          "verdict": "立即选中并触发 onChange",
+          "reason": "与原生 radio 一致；两版存量都如此。",
+          "breaking": false
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "`data-checked` / `data-disabled`",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符。",
+          "breaking": false
+        }
+      ],
+      "usage": "<Radio\n  defaultValue=\"a\"\n  options={[\n    { label: '选项一', value: 'a' },\n    { label: '选项二', value: 'b' },\n  ]}\n/>",
+      "hasExample": true
+    },
+    {
+      "slug": "rate",
+      "name": "Rate",
+      "title": "Rate 评分",
+      "desc": "悬停预览、再次点击清空，键盘上下调分。",
+      "category": "form",
+      "level": "L1",
+      "props": {
+        "value": "number",
+        "defaultValue": "number = 0",
+        "count": "number = 5",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "readonly": "boolean = false",
+        "allowClear": "boolean = true",
+        "onChange": "callback?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-rate",
+        "item": "animal-rate__item",
+        "input": "animal-rate__input",
+        "star": "animal-rate__star"
+      },
+      "state": {
+        "active": [
+          "data-active"
+        ],
+        "readonly": [
+          "data-readonly"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "ArrowRight / ArrowUp increases the rating by one, capped at count",
+        "ArrowLeft / ArrowDown decreases the rating by one, floored at 1",
+        "Home sets the rating to 1, End sets it to count",
+        "Space selects the focused star"
+      ],
+      "structure": {
+        "root": [
+          "item"
+        ],
+        "order": "root（role=radiogroup）> item（label）> input（radio）+ star；已点亮的 star 带 data-active",
+        "wrapper": "input 视觉隐藏但保留在无障碍树内，星形由 star 绘制"
+      },
+      "decisions": [
+        {
+          "topic": "清空与键盘下限",
+          "verdict": "allowClear 时再次点击同一颗星归零；键盘方向键下限为 1，不归零",
+          "reason": "归零是鼠标的「反悔」通道；键盘用户已经有 End/Home 的明确语义，再让 ArrowDown 悄悄把评分清零会造成误操作。两版存量的键盘分支也是从 1 起算。",
+          "breaking": false
+        },
+        {
+          "topic": "悬停预览的取值",
+          "verdict": "悬停值只影响视觉，不触发 onChange；鼠标离开后回到已提交值",
+          "reason": "悬停是预览而非提交，只有这样键盘与鼠标的最终值才一致。",
+          "breaking": false
+        },
+        {
+          "topic": "readonly 的可访问性",
+          "verdict": "root 带 `aria-readonly`，每颗星的 input 设为 disabled",
+          "reason": "只读仍要让读屏用户听到当前评分，因此保留 radiogroup 结构；但用 disabled 阻止交互，而不是从无障碍树里移除。",
+          "breaking": false
+        },
+        {
+          "topic": "加分动效的实现方式",
+          "verdict": "纯 CSS 动画，不产出 splash 节点",
+          "reason": "§5.6 要求插画与动效零资源依赖。加分时点亮新星只需给 star 加 data-active，弹出效果由 CSS 过渡承担；为此多渲染一个绝对定位的 span 会让四份实现都要维护一份 burst 状态，却换不到任何可断言的公共契约。React 存量有一个 splash 节点，属于实现细节，不进契约。",
+          "breaking": false
+        }
+      ],
+      "usage": "<Rate defaultValue={3} />",
+      "hasExample": true
+    },
+    {
       "slug": "scrollbar",
       "name": "Scrollbar",
       "title": "Scrollbar 滚动条",
@@ -1202,6 +1508,80 @@
         }
       ],
       "usage": "<Skeleton width=\"200px\" />\n<Skeleton variant=\"paragraph\" rows={4} />\n<SkeletonAvatar />",
+      "hasExample": true
+    },
+    {
+      "slug": "switch",
+      "name": "Switch",
+      "title": "Switch 开关",
+      "desc": "role=switch 的即时开关，支持 loading 与两侧文案。",
+      "category": "form",
+      "level": "L1",
+      "props": {
+        "checked": "boolean",
+        "defaultChecked": "boolean = false",
+        "size": "'small' | 'default' = 'default'",
+        "disabled": "boolean = false",
+        "loading": "boolean = false",
+        "checkedChildren": "node",
+        "unCheckedChildren": "node",
+        "onChange": "callback?",
+        "aria-label": "string?",
+        "aria-labelledby": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "parts": {
+        "root": "animal-switch",
+        "handle": "animal-switch__handle",
+        "spinner": "animal-switch__spinner",
+        "inner": "animal-switch__inner"
+      },
+      "state": {
+        "checked": [
+          "data-checked"
+        ],
+        "disabled": [
+          "data-disabled"
+        ],
+        "loading": [
+          "data-loading"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Space and Enter toggle the switch",
+        "A disabled or loading switch does not toggle and is not focusable when disabled"
+      ],
+      "structure": {
+        "root": [
+          "handle",
+          "inner"
+        ],
+        "order": "root（button role=switch）> handle > spinner（仅 loading）+ inner",
+        "wrapper": "root 是原生 button，aria-checked 反映状态，aria-busy 反映 loading"
+      },
+      "decisions": [
+        {
+          "topic": "role=switch 而非 checkbox",
+          "verdict": "root 使用 `role=\"switch\"` + `aria-checked`",
+          "reason": "开关是「立即生效」的二元状态，与需要提交的多选框语义不同（§5.5）。",
+          "breaking": false
+        },
+        {
+          "topic": "loading 的交互",
+          "verdict": "loading 期间点击与按键都不切换，但节点保持可聚焦前状态",
+          "reason": "两版存量都在 handleClick 里同时挡掉 disabled 与 loading。loading 不设置 disabled 属性，避免焦点在切换中被浏览器丢弃。",
+          "breaking": false
+        },
+        {
+          "topic": "尺寸取值",
+          "verdict": "`'small' | 'default'`，不是 small/middle/large",
+          "reason": "两版存量都只有两档，且第二档叫 default；按 §4.4 取并集后保持原样。",
+          "breaking": false
+        }
+      ],
+      "usage": "<Switch defaultChecked />",
       "hasExample": true
     },
     {

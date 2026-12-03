@@ -26,3 +26,16 @@ export {
   normalizeThumbSize,
   toNumeric,
 } from './text.js';
+
+export {
+  CODE_COLORS,
+  type CodeColor,
+  type CodeLanguage,
+  type CodeSegment,
+  type CodeToken,
+  type CopyStatus,
+  codeSegments,
+  copyToClipboard,
+  detectLanguage,
+  tokenizeCode,
+} from './highlight.js';

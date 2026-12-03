@@ -1,0 +1,6 @@
+---
+// 与 component.svelte.astro 同理：@animal-island/svelte 只发布客户端构建。
+import UsageCode from '../../../examples/docs/svelte/UsageCode.svelte';
+---
+
+<UsageCode code={Astro.props.code} client:only="svelte" />

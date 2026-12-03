@@ -1,0 +1,141 @@
+@layer animal.components {
+    // ============================================
+    // Checkbox
+    //
+    // 类名取自契约 tools/contracts/contracts/checkbox.ts：
+    //   - root / __item / __input / __box / __mark / __label
+    //   - checked / disabled 走 data-*，尺寸与方向仍是修饰符
+    // 视觉基线取自 React 存量的 checkbox.module.less（圆形盒 + 打勾动画）。
+    // ============================================
+
+    @keyframes animal-checkbox-splash {
+        from {
+            box-shadow: 0 0 0 0 rgb(25 200 185 / 35%);
+        }
+
+        to {
+            box-shadow: 0 0 0 8px rgb(25 200 185 / 0%);
+        }
+    }
+
+    .animal-checkbox {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--animal-spacing-lg, 16px);
+        font-family: var(--animal-font-family);
+
+        &--vertical {
+            flex-direction: column;
+            gap: var(--animal-spacing-md, 12px);
+        }
+
+        &__item {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--animal-spacing-sm, 8px);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        &__item[data-disabled] {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        // ---------- Size ----------
+        &--small {
+            --animal-checkbox-size: 18px;
+            --animal-checkbox-mark-w: 10px;
+            --animal-checkbox-mark-h: 9px;
+        }
+
+        &--middle {
+            --animal-checkbox-size: 22px;
+            --animal-checkbox-mark-w: 12px;
+            --animal-checkbox-mark-h: 11px;
+        }
+
+        &--large {
+            --animal-checkbox-size: 28px;
+            --animal-checkbox-mark-w: 15px;
+            --animal-checkbox-mark-h: 14px;
+        }
+
+        &--small &__label {
+            font-size: var(--animal-font-size-sm);
+        }
+
+        &--middle &__label {
+            font-size: var(--animal-font-size-base);
+        }
+
+        &--large &__label {
+            font-size: var(--animal-font-size-lg);
+        }
+
+        &__box {
+            position: relative;
+            flex-shrink: 0;
+            width: var(--animal-checkbox-size, 22px);
+            height: var(--animal-checkbox-size, 22px);
+            box-sizing: border-box;
+        }
+
+        // 原生 input 就是那个圆盒：视觉隐藏到这里而不是 display:none，
+        // 否则焦点、Space、读屏全部失效（§5.5）。
+        &__input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+            appearance: none;
+            background: rgb(247 243 223);
+            border: 2px solid #c4b89e;
+            border-radius: 50%;
+            transition: border-color var(--animal-motion-duration-base) var(--animal-motion-ease);
+        }
+
+        &__input:focus-visible {
+            outline: 2px solid var(--animal-primary-color);
+            outline-offset: 2px;
+        }
+
+        &__item[data-checked] &__input {
+            border-color: var(--animal-primary-color-active);
+            animation: animal-checkbox-splash 0.6s ease;
+        }
+
+        &__mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 1;
+            width: var(--animal-checkbox-mark-w, 12px);
+            height: var(--animal-checkbox-mark-h, 11px);
+            pointer-events: none;
+            transform: translate(-50%, -54%);
+        }
+
+        &__mark path {
+            stroke: #fff;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 19;
+            stroke-dashoffset: 19;
+            transition: stroke-dashoffset 0.3s ease 0.2s;
+        }
+
+        &__item[data-checked] &__mark path {
+            stroke-dashoffset: 0;
+        }
+
+        &__label {
+            line-height: 1.4;
+        }
+    }
+}

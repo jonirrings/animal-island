@@ -1,0 +1,104 @@
+@layer animal.components {
+    // ============================================
+    // Switch
+    //
+    // 类名取自契约 tools/contracts/contracts/switch.ts：
+    //   - root / __handle / __spinner / __inner
+    //   - checked / disabled / loading 走 data-*
+    // 尺寸只有 small 与 default 两档（与两版存量一致）。
+    // ============================================
+
+    @keyframes animal-switch-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .animal-switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        padding: 0;
+        font-family: var(--animal-font-family);
+        cursor: pointer;
+        background: #c4b89e;
+        border: none;
+        border-radius: 999px;
+        transition: background var(--animal-motion-duration-base) var(--animal-motion-ease);
+
+        // ---------- Size ----------
+        &--default {
+            --animal-switch-width: 52px;
+            --animal-switch-height: 30px;
+            --animal-switch-knob: 24px;
+        }
+
+        &--small {
+            --animal-switch-width: 40px;
+            --animal-switch-height: 24px;
+            --animal-switch-knob: 18px;
+        }
+
+        width: var(--animal-switch-width, 52px);
+        height: var(--animal-switch-height, 30px);
+
+        &[data-checked] {
+            background: var(--animal-primary-color-active);
+        }
+
+        &[data-disabled] {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--animal-primary-color);
+            outline-offset: 2px;
+        }
+
+        &__handle {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            display: grid;
+            place-items: center;
+            width: var(--animal-switch-knob, 24px);
+            height: var(--animal-switch-knob, 24px);
+            background: #fffdf7;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgb(61 52 40 / 25%);
+            transition: transform var(--animal-motion-duration-base) var(--animal-motion-ease);
+        }
+
+        &[data-checked] &__handle {
+            transform: translateX(
+                calc(var(--animal-switch-width, 52px) - var(--animal-switch-knob, 24px) - 6px)
+            );
+        }
+
+        &__spinner {
+            width: 60%;
+            height: 60%;
+            border: 2px solid rgb(61 52 40 / 25%);
+            border-top-color: var(--animal-primary-color-active);
+            border-radius: 50%;
+            animation: animal-switch-spin 0.8s linear infinite;
+        }
+
+        &__inner {
+            display: block;
+            width: 100%;
+            font-size: var(--animal-font-size-sm);
+            line-height: 1;
+            color: #fff;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        // 有文案时留出滑轮宽度，否则文字会被滑轮盖住。
+        &__inner:empty {
+            display: none;
+        }
+    }
+}

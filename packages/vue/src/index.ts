@@ -50,3 +50,13 @@ export {
 } from './internal/environment.js';
 export { Modal, type ModalEmits, type ModalProps, type ModalVariant } from './modal/index.js';
 export { Typewriter, type TypewriterProps } from './typewriter/index.js';
+export { CodeBlock } from './code-block/index.js';
+export type { CodeBlockEmits, CodeBlockProps } from './code-block/index.js';
+export { Checkbox } from './checkbox/index.js';
+export type { CheckboxOption, CheckboxProps, CheckboxSize } from './checkbox/index.js';
+export { Radio } from './radio/index.js';
+export type { RadioOption, RadioProps, RadioSize } from './radio/index.js';
+export { Switch } from './switch/index.js';
+export type { SwitchProps, SwitchSize } from './switch/index.js';
+export { Rate } from './rate/index.js';
+export type { RateProps, RateSize } from './rate/index.js';

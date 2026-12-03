@@ -13,6 +13,15 @@ export interface Messages {
   badge: Record<string, never>;
   button: Record<string, never>;
   card: Record<string, never>;
+  checkbox: Record<string, never>;
+  'code-block': {
+    copied: string;
+    copiedAria: string;
+    copy: string;
+    copyAria: string;
+    copyFailed: string;
+    copyFailedAria: string;
+  };
   collapse: Record<string, never>;
   cursor: Record<string, never>;
   divider: Record<string, never>;
@@ -26,8 +35,11 @@ export interface Messages {
   };
   'no-data': Record<string, never>;
   progress: Record<string, never>;
+  radio: Record<string, never>;
+  rate: Record<string, never>;
   scrollbar: Record<string, never>;
   skeleton: Record<string, never>;
+  switch: Record<string, never>;
   tabs: Record<string, never>;
   tag: {
     closeAria: string;

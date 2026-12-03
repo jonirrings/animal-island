@@ -1,0 +1,6 @@
+---
+// 与 component.solid.astro 同理：@animal-island/solid 只发布客户端构建。
+import UsageCode from '../../../examples/docs/solid/UsageCode';
+---
+
+<UsageCode code={Astro.props.code} client:only="solid-js" />

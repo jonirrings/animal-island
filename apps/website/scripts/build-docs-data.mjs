@@ -51,7 +51,12 @@ const META = {
   background: { category: 'basic', title: 'Background 背景', desc: '19 种手绘壁纸，场景图走变量而非打包图片。' },
   footer: { category: 'basic', title: 'Footer 页脚', desc: '版权行，年份缺省取当前年。' },
 
+  'code-block': { category: 'basic', title: 'CodeBlock 代码块', desc: '自带语法着色与复制按钮，shell 与 JSX 两套规则。' },
   input: { category: 'form', title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
+  checkbox: { category: 'form', title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
+  radio: { category: 'form', title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
+  switch: { category: 'form', title: 'Switch 开关', desc: 'role=switch 的即时开关，支持 loading 与两侧文案。' },
+  rate: { category: 'form', title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
 
   modal: { category: 'feedback', title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
   progress: { category: 'feedback', title: 'Progress 进度条', desc: '场景图进度、波浪装饰与三种文字位置。' },
@@ -115,6 +120,23 @@ const USAGE = {
 <Divider icon={<StarIcon />} iconGap={16} />`,
   footer: `<Footer />
 <Footer text="保留所有权利。" year={2024} />`,
+  'code-block': `<CodeBlock code="<Button type=\"primary\">Hi</Button>" />`,
+  checkbox: `<Checkbox
+  defaultValue={['a']}
+  options={[
+    { label: '选项一', value: 'a' },
+    { label: '选项二', value: 'b' },
+  ]}
+/>`,
+  radio: `<Radio
+  defaultValue="a"
+  options={[
+    { label: '选项一', value: 'a' },
+    { label: '选项二', value: 'b' },
+  ]}
+/>`,
+  switch: `<Switch defaultChecked />`,
+  rate: `<Rate defaultValue={3} />`,
   input: `<Input placeholder="搜索" allowClear />
 <Input prefix={<SearchIcon />} status="error" />
 <Input size="large" shadow />`,
@@ -176,7 +198,12 @@ const WITH_EXAMPLE = new Set([
   'scrollbar',
   'background',
   'footer',
+  'code-block',
   'input',
+  'checkbox',
+  'radio',
+  'switch',
+  'rate',
   'modal',
   'progress',
   'skeleton',

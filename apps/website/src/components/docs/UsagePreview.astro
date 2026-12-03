@@ -1,0 +1,27 @@
+---
+/**
+ * 按当前框架选择「使用示例」的渲染包装。
+ *
+ * 与 ComponentPreview 同一套机制：每个框架一个静态 import 的包装文件，
+ * 这里只做映射。代码内容由页面从 `components.json` 传入。
+ */
+import ReactUsage from './previews/usage.react.astro';
+import VueUsage from './previews/usage.vue.astro';
+import SvelteUsage from './previews/usage.svelte.astro';
+import SolidUsage from './previews/usage.solid.astro';
+
+type Framework = 'react' | 'vue' | 'svelte' | 'solid';
+
+const { code, framework } = Astro.props as { code: string; framework: Framework };
+
+const PREVIEWS = {
+  react: ReactUsage,
+  vue: VueUsage,
+  svelte: SvelteUsage,
+  solid: SolidUsage,
+} as const;
+
+const Usage = PREVIEWS[framework];
+---
+
+<Usage code={code} />

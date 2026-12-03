@@ -5,6 +5,8 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
+  CodeBlock,
   Collapse,
   Cursor,
   Divider,
@@ -13,11 +15,14 @@ import {
   Modal,
   NoData,
   Progress,
+  Radio,
+  Rate,
   Scrollbar,
   Skeleton,
   SkeletonAvatar,
   SkeletonButton,
   SkeletonInput,
+  Switch,
   Tabs,
   Tag,
   Title,
@@ -229,6 +234,93 @@ function TagFixture() {
   );
 }
 
+function FormOptions() {
+  // 三个选项覆盖「正常 / 已禁用 / 第二个正常」，供四个表单组件共用。
+  return [
+    { label: '选项一', value: 'a' },
+    { label: '选项二', value: 'b', disabled: flag('disableB') },
+    { label: '选项三', value: 'c' },
+  ];
+}
+
+function CheckboxFixture() {
+  return (
+    <Checkbox
+      options={FormOptions()}
+      size={text('size', 'middle') as 'middle'}
+      direction={text('direction', 'horizontal') as 'horizontal'}
+      disabled={flag('disabled')}
+      value={flag('controlled') ? (text('value', 'a').split(',').filter(Boolean) as string[]) : undefined}
+      defaultValue={flag('controlled') ? undefined : (text('value', 'a').split(',').filter(Boolean) as string[])}
+      onChange={(values) => {
+        (window as unknown as { __formValue?: unknown }).__formValue = values;
+      }}
+    />
+  );
+}
+
+function RadioFixture() {
+  return (
+    <Radio
+      options={FormOptions()}
+      size={text('size', 'middle') as 'middle'}
+      direction={text('direction', 'horizontal') as 'horizontal'}
+      disabled={flag('disabled')}
+      value={flag('controlled') ? text('value', 'a') : undefined}
+      defaultValue={flag('controlled') ? undefined : text('value', 'a')}
+      onChange={(value) => {
+        (window as unknown as { __formValue?: unknown }).__formValue = value;
+      }}
+    />
+  );
+}
+
+function SwitchFixture() {
+  return (
+    <Switch
+      size={text('size', 'default') as 'default'}
+      disabled={flag('disabled')}
+      loading={flag('loading')}
+      checked={flag('controlled') ? flag('checked') : undefined}
+      defaultChecked={flag('controlled') ? undefined : flag('checked')}
+      checkedChildren={text('onText', '')}
+      unCheckedChildren={text('offText', '')}
+      onChange={(checked) => {
+        (window as unknown as { __formValue?: unknown }).__formValue = checked;
+      }}
+    />
+  );
+}
+
+function RateFixture() {
+  return (
+    <Rate
+      size={text('size', 'middle') as 'middle'}
+      count={Number(text('count', '5'))}
+      readonly={flag('readonly')}
+      allowClear={!flag('noClear')}
+      value={flag('controlled') ? Number(text('value', '0')) : undefined}
+      defaultValue={flag('controlled') ? undefined : Number(text('value', '0'))}
+      onChange={(value) => {
+        (window as unknown as { __formValue?: unknown }).__formValue = value;
+      }}
+    />
+  );
+}
+
+function CodeBlockFixture() {
+  return (
+    <CodeBlock
+      code={text('code', '<Button type="primary">Hi</Button>')}
+      copyable={!flag('noCopy')}
+      onCopy={() => {
+        const w = window as unknown as { __codeCopied?: string };
+        w.__codeCopied = 'yes';
+      }}
+    />
+  );
+}
+
 function CardFixture() {
   return (
     <Card
@@ -364,6 +456,11 @@ function App() {
   if (component === 'no-data') return <NoDataFixture />;
   if (component === 'skeleton') return <SkeletonFixture />;
   if (component === 'progress') return <ProgressFixture />;
+  if (component === 'checkbox') return <CheckboxFixture />;
+  if (component === 'radio') return <RadioFixture />;
+  if (component === 'switch') return <SwitchFixture />;
+  if (component === 'rate') return <RateFixture />;
+  if (component === 'code-block') return <CodeBlockFixture />;
   if (component === 'tag') return <TagFixture />;
   if (component === 'card') return <CardFixture />;
   if (component === 'background') return <BackgroundFixture />;

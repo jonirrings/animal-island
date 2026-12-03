@@ -258,6 +258,106 @@ _无状态属性_
 | hoverable 的表达 | `data-hoverable`（存在即真），不再输出 `--hoverable` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
 | pattern 与 color 同时给出 | 两者都输出，pattern 的规则写在 color 之后，视觉上以 pattern 为准 | 两版都是这个优先级（CSS 源序）。契约不改行为，只把「后写者胜」固化成 spec 断言，避免以后某个框架调整顺序导致四份实现不一致。 | 否 |
 
+## checkbox（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `box` | `animal-checkbox__box` |
+| `input` | `animal-checkbox__input` |
+| `item` | `animal-checkbox__item` |
+| `label` | `animal-checkbox__label` |
+| `mark` | `animal-checkbox__mark` |
+| `root` | `animal-checkbox` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `className` | `string?` |
+| `defaultValue` | `(string \| number)[] = []` |
+| `direction` | `'horizontal' \| 'vertical' = 'horizontal'` |
+| `disabled` | `boolean = false` |
+| `onChange` | `callback?` |
+| `options` | `CheckboxOption[]` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
+| `style` | `style?` |
+| `value` | `(string \| number)[]` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `checked` | `data-checked` |
+| `disabled` | `data-disabled` |
+
+### keyboard
+
+- Space toggles the focused checkbox
+- Tab moves between checkboxes in DOM order
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 受控 / 非受控 | `value` 给定即受控，否则用 `defaultValue` 起步 | 与 Input / Tabs 一致的受控解析（core 的 isControlled / resolveValue）。 | 否 |
+| 单个选项的禁用 | 选项级 `disabled` 与组级 `disabled` 取或 | 选项级禁用只影响自身，组级禁用是整体关闭，两者语义不冲突。 | 否 |
+| 状态表达 | `data-checked` / `data-disabled`，不输出 `--checked` 类名 | §5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符（`--small`、`--vertical`）。 | 否 |
+
+## code-block（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `copy` | `animal-code-block__copy` |
+| `pre` | `animal-code-block__pre` |
+| `root` | `animal-code-block` |
+| `token` | `animal-code-block__token` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `className` | `string?` |
+| `code` | `string` |
+| `copyable` | `boolean = true` |
+| `messages` | `DeepPartial<Messages.codeBlock>?` |
+| `onCopy` | `callback?` |
+| `style` | `style?` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `copy` | `data-copy-state=idle` / `data-copy-state=copied` / `data-copy-state=error` |
+| `language` | `data-language=jsx` / `data-language=shell` |
+
+### keyboard
+
+- The copy button is a native button: Enter and Space activate it
+- The copy button is not reachable while copyable is false
+
+### messages
+
+- `code-block.copied` → 已复制
+- `code-block.copiedAria` → 代码已复制
+- `code-block.copy` → 复制
+- `code-block.copyAria` → 复制代码
+- `code-block.copyFailed` → 复制失败
+- `code-block.copyFailedAria` → 代码复制失败
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 着色器的归属 | 规则与 token 切分放 `@animal-island/core`，四框架只做渲染 | 两版存量各自维护一份 100 行左右的同一套正则。着色结果只依赖 code 文本，与框架无关；放进 core 后规则只改一处，也保证四份实现的颜色与切分完全一致。 | 否 |
+| shell 与 jsx 的判定 | `looksLikeShell(code)` 决定走哪套规则，结果写进 `data-language` | 存量用同一份代码块演示安装命令，靠行首命令名（npm / pnpm / git…）识别。判定结果落在 root 上，样式与测试都能据此断言，不必猜测着色分支。 | 否 |
+| 复制状态的三态表达 | `data-copy-state` 三值（idle / copied / error），2 秒后回到 idle | §5.3：可枚举状态走 data-*。两版存量都用同一个 `Record<CopyStatus, …>` 表，本契约把它固化成三个取值，并把 aria-label 与按钮文字一起纳入 messages。 | 否 |
+| 复制实现的降级 | 优先 `navigator.clipboard.writeText`，不可用时回退到临时 textarea | 非安全上下文（http）下 clipboard API 不存在。存量已实现该降级，本契约要求四框架行为一致：降级失败才进入 error 态。 | 否 |
+| copyable=false 时的 DOM | 不渲染 copy part，root 上仍带 `data-copy-state=idle` | 保持 root 的状态属性始终存在，样式与测试不必分辨「按钮不存在」和「按钮在 idle」。 | 否 |
+
 ## collapse（L1）
 
 ### parts
@@ -645,6 +745,102 @@ _无状态属性_
 | 波浪动画的播放控制 | 只按 `animated && 0 < percent < 100` 设置 play-state，不做视口观察 | Wave 与 Divider 共用同一份样式 mixin。Divider 是常驻装饰，值得做 IntersectionObserver；进度条通常短暂出现、且在 0% / 100% 时本就停止，额外观察的收益小于四框架各写一套的成本。 | 否 |
 | duration=0 的表达 | `data-no-transition`（存在即真），不再输出 `--no-transition` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
 
+## radio（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `dot` | `animal-radio__dot` |
+| `input` | `animal-radio__input` |
+| `item` | `animal-radio__item` |
+| `label` | `animal-radio__label` |
+| `root` | `animal-radio` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `className` | `string?` |
+| `defaultValue` | `string \| number` |
+| `direction` | `'horizontal' \| 'vertical' = 'horizontal'` |
+| `disabled` | `boolean = false` |
+| `onChange` | `callback?` |
+| `options` | `RadioOption[]` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
+| `style` | `style?` |
+| `value` | `string \| number` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `checked` | `data-checked` |
+| `disabled` | `data-disabled` |
+
+### keyboard
+
+- ArrowRight / ArrowDown selects the next option and wraps at the end
+- ArrowLeft / ArrowUp selects the previous option and wraps at the start
+- Space selects the focused option
+- Only the checked radio is in the Tab sequence (roving tabindex)
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| roving tabindex | 整组只有一个 radio 在 Tab 序列里；未选中时是第一项 | 原生 radio group 的既有行为：Tab 进入组，方向键在组内移动。四个框架必须一致，否则键盘用户在不同框架下遇到不同的焦点模型。 | 否 |
+| 方向键是否立即选中 | 立即选中并触发 onChange | 与原生 radio 一致；两版存量都如此。 | 否 |
+| 状态表达 | `data-checked` / `data-disabled` | §5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符。 | 否 |
+
+## rate（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `input` | `animal-rate__input` |
+| `item` | `animal-rate__item` |
+| `root` | `animal-rate` |
+| `star` | `animal-rate__star` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `allowClear` | `boolean = true` |
+| `className` | `string?` |
+| `count` | `number = 5` |
+| `defaultValue` | `number = 0` |
+| `onChange` | `callback?` |
+| `readonly` | `boolean = false` |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` |
+| `style` | `style?` |
+| `value` | `number` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+| `readonly` | `data-readonly` |
+
+### keyboard
+
+- ArrowRight / ArrowUp increases the rating by one, capped at count
+- ArrowLeft / ArrowDown decreases the rating by one, floored at 1
+- Home sets the rating to 1, End sets it to count
+- Space selects the focused star
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 清空与键盘下限 | allowClear 时再次点击同一颗星归零；键盘方向键下限为 1，不归零 | 归零是鼠标的「反悔」通道；键盘用户已经有 End/Home 的明确语义，再让 ArrowDown 悄悄把评分清零会造成误操作。两版存量的键盘分支也是从 1 起算。 | 否 |
+| 悬停预览的取值 | 悬停值只影响视觉，不触发 onChange；鼠标离开后回到已提交值 | 悬停是预览而非提交，只有这样键盘与鼠标的最终值才一致。 | 否 |
+| readonly 的可访问性 | root 带 `aria-readonly`，每颗星的 input 设为 disabled | 只读仍要让读屏用户听到当前评分，因此保留 radiogroup 结构；但用 disabled 阻止交互，而不是从无障碍树里移除。 | 否 |
+| 加分动效的实现方式 | 纯 CSS 动画，不产出 splash 节点 | §5.6 要求插画与动效零资源依赖。加分时点亮新星只需给 star 加 data-active，弹出效果由 CSS 过渡承担；为此多渲染一个绝对定位的 span 会让四份实现都要维护一份 burst 状态，却换不到任何可断言的公共契约。React 存量有一个 splash 节点，属于实现细节，不进契约。 | 否 |
+
 ## scrollbar（L0）
 
 ### parts
@@ -733,6 +929,55 @@ _无状态属性_
 | active 的表达 | `data-active`（存在即真），不再输出 `--active` 类名（**breaking**） | PORTING-PLAN §5.3 / §5.7：动画开关是布尔状态，走 data-*。 | **是** |
 | 三个预设组件的类名 | `animal-skeleton--btn` / `--input` / `--avatar`，共用 `animal-skeleton` block | Button/Input/Avatar 骨架只是同一视觉的不同尺寸预设，视觉与动画完全相同。React 存量给 Button 加了 `skeleton-btn` 独立类，Vue 无对应；统一成 block 修饰符后四框架的类名集合可以逐字对齐。 | 否 |
 | 宽高的表达 | 内联 style 承载 width / height | 宽高由 props 直接驱动（数字或百分比字符串），属于 §5.7 允许的「动态几何」，与进度宽度同类。写成 CSS 变量再覆盖反而要拼字符串，且无法表达百分比 + 数字混用。 | 否 |
+
+## switch（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `handle` | `animal-switch__handle` |
+| `inner` | `animal-switch__inner` |
+| `root` | `animal-switch` |
+| `spinner` | `animal-switch__spinner` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `aria-label` | `string?` |
+| `aria-labelledby` | `string?` |
+| `checked` | `boolean` |
+| `checkedChildren` | `node` |
+| `className` | `string?` |
+| `defaultChecked` | `boolean = false` |
+| `disabled` | `boolean = false` |
+| `loading` | `boolean = false` |
+| `onChange` | `callback?` |
+| `size` | `'small' \| 'default' = 'default'` |
+| `style` | `style?` |
+| `unCheckedChildren` | `node` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `checked` | `data-checked` |
+| `disabled` | `data-disabled` |
+| `loading` | `data-loading` |
+
+### keyboard
+
+- Space and Enter toggle the switch
+- A disabled or loading switch does not toggle and is not focusable when disabled
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| role=switch 而非 checkbox | root 使用 `role="switch"` + `aria-checked` | 开关是「立即生效」的二元状态，与需要提交的多选框语义不同（§5.5）。 | 否 |
+| loading 的交互 | loading 期间点击与按键都不切换，但节点保持可聚焦前状态 | 两版存量都在 handleClick 里同时挡掉 disabled 与 loading。loading 不设置 disabled 属性，避免焦点在切换中被浏览器丢弃。 | 否 |
+| 尺寸取值 | `'small' \| 'default'`，不是 small/middle/large | 两版存量都只有两档，且第二档叫 default；按 §4.4 取并集后保持原样。 | 否 |
 
 ## tabs（L1）
 

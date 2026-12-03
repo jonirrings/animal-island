@@ -5,6 +5,8 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
+  CodeBlock,
   Collapse,
   Cursor,
   Divider,
@@ -13,11 +15,14 @@ import {
   Modal,
   NoData,
   Progress,
+  Radio,
+  Rate,
   Scrollbar,
   Skeleton,
   SkeletonAvatar,
   SkeletonButton,
   SkeletonInput,
+  Switch,
   Tabs,
   Tag,
   Title,
@@ -34,6 +39,20 @@ const params = new URLSearchParams(location.search);
 const component = params.get('c') ?? 'button';
 const flag = (key: string) => params.get(key) === '1';
 const text = (key: string, fallback: string) => params.get(key) ?? fallback;
+
+/** 三个选项覆盖「正常 / 可禁用 / 正常」，四个表单组件共用。 */
+function formOptions() {
+  return [
+    { label: '选项一', value: 'a' },
+    { label: '选项二', value: 'b', disabled: flag('disableB') },
+    { label: '选项三', value: 'c' },
+  ];
+}
+
+function recordFormValue(value: unknown) {
+  (window as unknown as { __formValue?: unknown }).__formValue = value;
+}
+
 
 const labelSnippet = (value: string) =>
   createRawSnippet(() => ({
@@ -92,6 +111,75 @@ async function bootstrap() {
         pattern: text('pattern', 'none') as 'none',
         hoverable: flag('hoverable'),
         children: rawTextSnippet(text('label', '卡片内容')),
+      },
+    });
+  } else if (component === 'checkbox') {
+    mount(Checkbox, {
+      target,
+      props: {
+        options: formOptions(),
+        size: text('size', 'middle') as 'middle',
+        direction: text('direction', 'horizontal') as 'horizontal',
+        disabled: flag('disabled'),
+        value: flag('controlled')
+          ? (text('value', 'a').split(',').filter(Boolean) as string[])
+          : undefined,
+        defaultValue: flag('controlled')
+          ? undefined
+          : (text('value', 'a').split(',').filter(Boolean) as string[]),
+        onChange: recordFormValue,
+      },
+    });
+  } else if (component === 'radio') {
+    mount(Radio, {
+      target,
+      props: {
+        options: formOptions(),
+        size: text('size', 'middle') as 'middle',
+        direction: text('direction', 'horizontal') as 'horizontal',
+        disabled: flag('disabled'),
+        value: flag('controlled') ? text('value', 'a') : undefined,
+        defaultValue: flag('controlled') ? undefined : text('value', 'a'),
+        onChange: recordFormValue,
+      },
+    });
+  } else if (component === 'switch') {
+    mount(Switch, {
+      target,
+      props: {
+        size: text('size', 'default') as 'default',
+        disabled: flag('disabled'),
+        loading: flag('loading'),
+        checked: flag('controlled') ? flag('checked') : undefined,
+        defaultChecked: flag('controlled') ? undefined : flag('checked'),
+        checkedChildren: text('onText', ''),
+        unCheckedChildren: text('offText', ''),
+        onChange: recordFormValue,
+      },
+    });
+  } else if (component === 'rate') {
+    mount(Rate, {
+      target,
+      props: {
+        size: text('size', 'middle') as 'middle',
+        count: Number(text('count', '5')),
+        readonly: flag('readonly'),
+        allowClear: !flag('noClear'),
+        value: flag('controlled') ? Number(text('value', '0')) : undefined,
+        defaultValue: flag('controlled') ? undefined : Number(text('value', '0')),
+        onChange: recordFormValue,
+      },
+    });
+  } else if (component === 'code-block') {
+    mount(CodeBlock, {
+      target,
+      props: {
+        code: text('code', '<Button type="primary">Hi</Button>'),
+        copyable: !flag('noCopy'),
+        onCopy: () => {
+          const w = window as unknown as { __codeCopied?: string };
+          w.__codeCopied = 'yes';
+        },
       },
     });
   } else if (component === 'tag') {

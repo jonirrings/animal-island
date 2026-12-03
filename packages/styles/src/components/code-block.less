@@ -1,0 +1,94 @@
+@layer animal.components {
+    // ============================================
+    // CodeBlock
+    //
+    // 类名取自契约 tools/contracts/contracts/code-block.ts：
+    //   - root / __pre / __copy / __token
+    //   - 复制状态走 data-copy-state，语言走 data-language
+    // 调色板与 @animal-island/core 的 CODE_COLORS 一一对应；着色在 core 里完成，
+    // 样式只负责布局与未着色正文的兜底颜色。
+    // ============================================
+
+    .animal-code-block {
+        position: relative;
+        min-width: 0;
+        margin: 0;
+        font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+        font-size: var(--animal-font-size-sm);
+        font-weight: 600;
+        color: #e8d5bc;
+        background: #2b2118;
+        border: 1px solid #3d3028;
+        border-radius: 20px;
+
+        &__pre {
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0;
+            padding: 20px 24px;
+            overflow: auto;
+            font: inherit;
+            line-height: 1.7;
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        // 有复制按钮时给右上角留出空间，避免长行钻到按钮底下。
+        &[data-copyable] &__pre {
+            padding-right: 96px;
+        }
+
+        &__token {
+            font-style: normal;
+        }
+
+        &__token[data-token-italic] {
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        &__copy {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            min-width: 62px;
+            height: 32px;
+            padding: 0 12px;
+            font-family: var(--animal-font-family);
+            font-size: var(--animal-font-size-sm);
+            font-weight: 700;
+            color: #e8d5bc;
+            cursor: pointer;
+            background: rgb(61 48 40 / 94%);
+            border: 1px solid rgb(232 213 188 / 30%);
+            border-radius: 50px;
+            transition: all var(--animal-motion-duration-base, 0.2s)
+                var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+        }
+
+        &__copy:hover {
+            background: #4b3b31;
+            transform: translateY(-1px);
+        }
+
+        &__copy:active {
+            transform: translateY(0);
+        }
+
+        &__copy:focus-visible {
+            outline: 2px solid var(--animal-primary-color);
+            outline-offset: 2px;
+        }
+
+        // copied / error 只换按钮底色，不改变尺寸，避免复制时按钮跳动。
+        &[data-copy-state='copied'] &__copy {
+            color: #a8d4a0;
+            border-color: rgb(168 212 160 / 45%);
+        }
+
+        &[data-copy-state='error'] &__copy {
+            color: #f0a870;
+            border-color: rgb(240 168 112 / 45%);
+        }
+    }
+}

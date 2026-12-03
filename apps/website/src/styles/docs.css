@@ -37,6 +37,7 @@
   display: flex;
   align-items: stretch;
   min-height: 100dvh;
+  margin: 0;
   font-family: var(--docs-font-sans);
   color: var(--docs-ink);
   background:
@@ -410,28 +411,6 @@
    给一个最小高度，避免 hydrate 时把下方内容顶动。 */
 .docs-preview__loading {
   min-height: 60px;
-}
-
-/* ---------------------------------------------------- 使用示例 */
-/* 深色代码块。标题在 section 里独立一行，所以四角都圆；
-   demo 的左上角直角是给贴着标签的写法用的，这里不适用。 */
-.docs-code {
-  position: relative;
-  margin: 0;
-  padding: 18px 20px;
-  overflow-x: auto;
-  font-family: var(--docs-font-mono);
-  font-size: 12.5px;
-  line-height: 1.75;
-  color: #e8d5bc;
-  background: #2b2118;
-  border-radius: 14px;
-  tab-size: 2;
-}
-
-.docs-code code {
-  font: inherit;
-  white-space: pre;
 }
 
 /* 页面主标题：用 Title 组件的契约 DOM 渲染（ribbon / large）。
