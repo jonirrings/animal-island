@@ -30,7 +30,15 @@
     Title,
     Typewriter,
   } from '@animal-island/svelte';
-  import { SearchIcon, StarIcon } from '@animal-island/svelte-icons';
+  import { SearchIcon, StarIcon, BellIcon, FlameIcon, GiftIcon, ImageIcon, CoffeeCupIcon, RabbitIcon, OwlIcon, CameraIcon, SunIcon, RainbowIcon, CloudIcon, LeafIcon, MushroomIcon, StrawberryIcon, DonutIcon, IcecreamIcon, CoffeeIcon, BalloonIcon, RocketIcon, SailboatIcon, MusicIcon, HeartIcon } from '@animal-island/svelte-icons';
+  import type {
+    BackgroundType,
+    BadgeColor,
+    CardColor,
+    CardPattern,
+    TagColor,
+    TitleColor,
+  } from '@animal-island/svelte';
 
   let { slug }: { slug: string } = $props();
 
@@ -41,6 +49,109 @@
   let noDataQuery = $state('星星');
   const noDataIslands = (query: string) =>
     ['薄荷岛', '蜜桃岛', '珊瑚岛'].filter((name) => name.includes(query));
+
+  let tagItems = $state<{ name: string; color: TagColor }[]>([
+    { name: 'Apple', color: 'app-pink' },
+    { name: 'Banana', color: 'app-yellow' },
+    { name: 'Grape', color: 'purple' },
+    { name: 'Blueberry', color: 'app-blue' },
+    { name: 'Mint', color: 'app-teal' },
+    { name: 'Lime', color: 'lime-green' },
+    { name: 'Orange', color: 'app-orange' },
+  ]);
+
+  let uploadPercent = $state(0);
+  let uploading = $state(false);
+  let expPercent = $state(72);
+  let uploadTimer: ReturnType<typeof setInterval> | undefined;
+
+  const startUpload = () => {
+    uploadPercent = 0;
+    uploading = true;
+    if (uploadTimer) clearInterval(uploadTimer);
+    uploadTimer = setInterval(() => {
+      if (uploadPercent >= 100) {
+        if (uploadTimer) clearInterval(uploadTimer);
+        setTimeout(() => {
+          uploading = false;
+        }, 600);
+        return;
+      }
+      uploadPercent += 5;
+    }, 220);
+  };
+
+  /** 与 Card / Tag / Badge / Title 同源的十色板 + default。 */
+  const PALETTE: [string, string][] = [
+    ['default', '默认'],
+    ['app-pink', '应用粉'],
+    ['purple', '紫色'],
+    ['app-blue', '应用蓝'],
+    ['app-yellow', '应用黄'],
+    ['app-orange', '应用橙'],
+    ['app-teal', '应用青'],
+    ['app-green', '应用绿'],
+    ['app-red', '应用红'],
+    ['lime-green', '青柠绿'],
+    ['yellow-green', '黄绿色'],
+    ['brown', '棕色'],
+    ['warm-peach-pink', '暖桃粉'],
+  ];
+
+  const TITLE_COLORS = PALETTE.map(([value]) => value as TitleColor);
+  const CARD_COLORS = PALETTE.map(([value]) => value as CardColor);
+  const TAG_COLORS = PALETTE.map(([value]) => value as TagColor);
+  const CARD_PATTERNS = ['none', ...CARD_COLORS] as CardPattern[];
+  const BADGE_COLORS: BadgeColor[] = PALETTE.filter(([value]) => value !== 'default').map(
+    ([value]) => value as BadgeColor,
+  );
+  const TAG_VARIANTS = ['soft', 'solid', 'outlined', 'dashed'] as const;
+
+  const BACKGROUND_TYPES: [BackgroundType, string][] = [
+    ['default', '奶油色波点'],
+    ['grid', '网格'],
+    ['dots-dark-green', '深绿波点'],
+    ['sprinkles', '彩色针糖'],
+    ['sweet-corner', '甜点街角'],
+    ['coffee-break', '咖啡时光'],
+    ['dots-pink', '应用粉'],
+    ['dots-purple', '紫色'],
+    ['dots-blue', '应用蓝'],
+    ['dots-yellow', '应用黄'],
+    ['dots-orange', '应用橙'],
+    ['dots-teal', '应用青'],
+    ['dots-green', '应用绿'],
+    ['dots-red', '应用红'],
+    ['dots-lime-green', '青柠绿'],
+    ['dots-yellow-green', '黄绿色'],
+    ['dots-brown', '棕色'],
+    ['dots-warm-peach-pink', '暖桃粉'],
+    ['dots-gray', '浅灰波点'],
+  ];
+
+  /** demo 同款图标头像墙：动物 / 天气 / 食物 / 物件混合。 */
+  const ICON_AVATARS = [
+    ImageIcon,
+    CoffeeCupIcon,
+    RabbitIcon,
+    OwlIcon,
+    CameraIcon,
+    SunIcon,
+    RainbowIcon,
+    CloudIcon,
+    StarIcon,
+    LeafIcon,
+    MushroomIcon,
+    StrawberryIcon,
+    DonutIcon,
+    IcecreamIcon,
+    CoffeeIcon,
+    BalloonIcon,
+    RocketIcon,
+    SailboatIcon,
+    MusicIcon,
+    HeartIcon,
+  ];
 
   const closeModal = () => {
     modalOpen = null;
@@ -59,6 +170,11 @@
 {#snippet suffixCom()}.com{/snippet}
 {#snippet iconStar()}<StarIcon size={16} />{/snippet}
 {#snippet avatarIcon()}<StarIcon size={22} />{/snippet}
+{#snippet avatarImage()}<ImageIcon size={22} />{/snippet}
+{#snippet bellIcon()}<BellIcon size={24} />{/snippet}
+{#snippet bellDotIcon()}<BellIcon size={26} />{/snippet}
+{#snippet giftBadge()}<GiftIcon size={12} />{/snippet}
+{#snippet flameIcon()}<FlameIcon size={18} style="vertical-align:middle" />{/snippet}
 
 {#snippet memberA()}A{/snippet}
 {#snippet memberB()}B{/snippet}
@@ -76,11 +192,17 @@
 {/snippet}
 
 {#if slug === 'title'}
-  <p class="docs-demo__label">variant 三种形态</p>
+  <p class="docs-demo__label">全部类型（三种 variant）</p>
   <div class="docs-preview__row">
-    <Title>飘带</Title>
+    <Title variant="ribbon">飘带类型</Title>
     <Title variant="layer">双层纸</Title>
     <Title variant="tab">折角便签</Title>
+  </div>
+  <p class="docs-demo__label">配色变体（13 色全展开）</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;width:100%">
+    {#each PALETTE as [color, cn] (color)}
+      <Title color={color as TitleColor} size="small">{cn}</Title>
+    {/each}
   </div>
   <p class="docs-demo__label">size 尺寸</p>
   <div class="docs-preview__row">
@@ -88,17 +210,19 @@
     <Title size="middle">Middle</Title>
     <Title size="large">Large</Title>
   </div>
-  <p class="docs-demo__label">color 配色（落在装饰层）</p>
+  <p class="docs-demo__label">支持英文文案</p>
+  <Title>LET'S PLAY!</Title>
+  <p class="docs-demo__label">飘带 Ribbon</p>
+  <Title variant="ribbon">飘带类型</Title>
+  <p class="docs-demo__label">双层纸 Layer</p>
   <div class="docs-preview__row">
-    <Title color="app-pink" size="small">Pink</Title>
-    <Title color="app-teal" size="small">Teal</Title>
-    <Title color="app-yellow" size="small">Yellow</Title>
-    <Title color="purple" size="small">Purple</Title>
+    <Title variant="layer" color="app-yellow">蜂蜜阳光</Title>
+    <Title variant="layer" color="app-blue">海风信箱</Title>
   </div>
-  <p class="docs-demo__label">英文 / 长文案</p>
-  <div style="display:grid;gap:10px">
-    <Title size="middle">Island Adventures</Title>
-    <Title variant="layer" size="small">A Long English Title Wraps</Title>
+  <p class="docs-demo__label">折角便签 Tab</p>
+  <div class="docs-preview__row">
+    <Title variant="tab" color="lime-green">青柠苏打</Title>
+    <Title variant="tab" color="brown">热可可</Title>
   </div>
 {:else if slug === 'button'}
   <p class="docs-demo__label">type 类型</p>
@@ -154,38 +278,44 @@
     <Divider icon={iconStar} iconSize={20} iconGap={16} />
   </div>
 {:else if slug === 'tag'}
-  <p class="docs-demo__label">variant 变体</p>
+  <p class="docs-demo__label">variant 风格变体（含带图标标签）</p>
   <div class="docs-preview__row">
-    <Tag>Soft</Tag>
-    <Tag variant="solid">Solid</Tag>
-    <Tag variant="outlined">Outlined</Tag>
-    <Tag variant="dashed">Dashed</Tag>
+    <Tag variant="solid">solid</Tag>
+    <Tag variant="outlined" color="app-blue">outlined</Tag>
+    <Tag variant="soft" color="app-green">soft</Tag>
+    <Tag variant="dashed" color="app-orange">dashed</Tag>
+    <Tag variant="soft" color="app-red">{@render flameIcon()} hot</Tag>
   </div>
   <p class="docs-demo__label">size 尺寸</p>
   <div class="docs-preview__row">
-    <Tag size="small">Small</Tag>
-    <Tag size="medium">Medium</Tag>
-    <Tag size="large">Large</Tag>
+    <Tag size="small" color="app-blue">small</Tag>
+    <Tag size="medium" color="app-blue">medium</Tag>
+    <Tag size="large" color="app-blue">large</Tag>
   </div>
-  <p class="docs-demo__label">color 配色</p>
-  <div class="docs-preview__row">
-    <Tag color="app-pink" variant="solid">Pink</Tag>
-    <Tag color="app-teal" variant="solid">Teal</Tag>
-    <Tag color="app-yellow" variant="solid">Yellow</Tag>
-    <Tag color="purple" variant="outlined">Purple</Tag>
+  {#each TAG_VARIANTS as variant (variant)}
+    <p class="docs-demo__label">color 颜色（{variant} · 13 色）</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%">
+      {#each TAG_COLORS as color (color)}
+        <Tag {variant} {color}>{color}</Tag>
+      {/each}
+    </div>
+  {/each}
+  <p class="docs-demo__label">closable 可关闭（点击 × 移除）</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%">
+    {#each tagItems as item (item.name)}
+      <Tag color={item.color} closable onClose={() => (tagItems = tagItems.filter((entry) => entry.name !== item.name))}>
+        {item.name}
+      </Tag>
+    {/each}
+    {#if tagItems.length === 0}
+      <span style="font-size:12px;color:#a0936e">所有标签都已关闭</span>
+    {/if}
   </div>
-  <p class="docs-demo__label">color × variant（soft / dashed）</p>
+  <p class="docs-demo__label">onClick 可点击 / disabled</p>
   <div class="docs-preview__row">
-    <Tag color="app-pink">Soft Pink</Tag>
-    <Tag color="app-teal">Soft Teal</Tag>
-    <Tag color="purple" variant="dashed">Dashed Purple</Tag>
-    <Tag color="app-yellow" variant="dashed">Dashed Yellow</Tag>
-  </div>
-  <p class="docs-demo__label">closable / 可点击 / disabled</p>
-  <div class="docs-preview__row">
-    <Tag closable>可关闭</Tag>
-    <Tag onClick={() => {}}>可点击</Tag>
-    <Tag disabled>禁用</Tag>
+    <Tag color="app-blue" onClick={() => {}}>可点击</Tag>
+    <Tag variant="outlined" color="app-green" onClick={() => {}}>outlined 可点击</Tag>
+    <Tag color="brown" onClick={() => {}} disabled>disabled</Tag>
   </div>
 {:else if slug === 'scrollbar'}
   <p class="docs-demo__label">vertical（默认）</p>
@@ -236,27 +366,26 @@
     </div>
   </Scrollbar>
 {:else if slug === 'background'}
-  <p class="docs-demo__label">default / grid / sprinkles</p>
-  <div style={stack}>
-    <Background type="default" style="padding:18px;border-radius:12px">奶油色波点</Background>
-    <Background type="grid" style="padding:18px;border-radius:12px">24px 网格</Background>
-    <Background type="sprinkles" style="padding:18px;border-radius:12px">彩色针糖</Background>
+  <p class="docs-demo__label">全部 19 种类型（dots-* 底色对应 Card pattern-* 系列）</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%">
+    {#each BACKGROUND_TYPES as [type, cn] (type)}
+      <Background {type} style="padding:16px;border-radius:12px;min-height:84px;font-size:13px">
+        <span style="display:block;font-weight:600">{type}</span>
+        <span style="display:block;font-size:12px;opacity:0.85">{cn}</span>
+      </Background>
+    {/each}
   </div>
-  <p class="docs-demo__label">dots-* 粉彩波点</p>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
-    <Background type="dots-pink" style="padding:18px;border-radius:12px">pink</Background>
-    <Background type="dots-teal" style="padding:18px;border-radius:12px">teal</Background>
-    <Background type="dots-gray" style="padding:18px;border-radius:12px">gray</Background>
-  </div>
-  <p class="docs-demo__label">场景图（data-scene + CSS 变量）</p>
-  <Background type="sweet-corner" style="padding:24px;border-radius:12px;min-height:100px">
-    场景图由 --animal-scene-sweet-corner 提供
+  <p class="docs-demo__label">承载内容（children 渲染在图案之上）</p>
+  <Background type="sprinkles" style="padding:24px;border-radius:12px;min-height:100px">
+    <span>卡片内容、表单、图表都可以放在这里</span>
   </Background>
 {:else if slug === 'footer'}
   <p class="docs-demo__label">默认文案</p>
   <Footer />
-  <p class="docs-demo__label">自定义 text 与 year</p>
+  <p class="docs-demo__label">自定义文字与年份</p>
   <Footer text="保留所有权利。" year={2024} />
+  <p class="docs-demo__label">自定义样式</p>
+  <Footer text="保留所有权利。" year={2024} style="padding:16px;border-radius:12px" />
 {:else if slug === 'input'}
   <p class="docs-demo__label">size 尺寸</p>
   <div style={field}>
@@ -288,6 +417,36 @@
     <Input defaultValue="不可编辑" disabled />
   </div>
 {:else if slug === 'progress'}
+  <p class="docs-demo__label">经典场景 — 上传 / 经验 / 任务</p>
+  <div style="display:grid;gap:18px;width:100%;max-width:560px">
+    <div>
+      <div style="font-size:12px;color:#9f927d;margin-bottom:4px;font-weight:600">岛屿截图上传</div>
+      <Progress percent={uploadPercent} infoFormat={(percent) => (percent >= 100 ? '上传完成 ✓' : `${Math.round(percent)}%`)} />
+      <div style="margin-top:8px">
+        <Button size="small" type="primary" disabled={uploading} onclick={startUpload}>
+          {uploading ? '上传中…' : '开始上传'}
+        </Button>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:#9f927d;margin-bottom:4px;font-weight:600">岛屿评价经验</div>
+      <Progress percent={expPercent} infoFormat={(percent) => `${Math.round((percent / 100) * 5000)} / 5000 星`} />
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <Button size="small" onclick={() => (expPercent = Math.max(0, expPercent - 10))}>−10</Button>
+        <Button size="small" onclick={() => (expPercent = Math.min(100, expPercent + 10))}>+10</Button>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:#9f927d;margin-bottom:4px;font-weight:600">今日 DIY 任务</div>
+      <Progress percent={60} infoFormat={(percent) => `${Math.round((percent / 100) * 10)} / 10`} />
+    </div>
+  </div>
+  <p class="docs-demo__label">基础用法（25 / 50 / 100）</p>
+  <div style={stack}>
+    <Progress percent={25} />
+    <Progress percent={50} />
+    <Progress percent={100} />
+  </div>
   <p class="docs-demo__label">受控 percent</p>
   <div class="docs-preview__row">
     <Button size="small" onclick={() => (progressPercent = Math.max(0, progressPercent - 10))}>-10</Button>
@@ -308,8 +467,13 @@
     <Progress percent={50} infoPosition="top" />
     <Progress percent={50} infoPosition="inside" />
   </div>
-  <p class="docs-demo__label">variant 场景图</p>
-  <Progress percent={55} variant="starry-camp" />
+  <p class="docs-demo__label">variant 场景图（4 种全展开）</p>
+  <div style={stack}>
+    <Progress percent={70} variant="sweet-corner" />
+    <Progress percent={70} variant="forest-grove" />
+    <Progress percent={70} variant="starry-camp" />
+    <Progress percent={70} variant="coffee-break" />
+  </div>
   <p class="docs-demo__label">完成态 / 自定义颜色</p>
   <div style={stack}>
     <Progress percent={100} />
@@ -391,21 +555,40 @@
     />
   {/if}
 {:else if slug === 'card'}
-  <p class="docs-demo__label">type 形态</p>
+  <p class="docs-demo__label">type="default"（短文本 / 长文本）</p>
   <div style={stack}>
-    <Card>默认卡片</Card>
-    <Card type="dashed">虚线卡片</Card>
+    <Card><p>基础卡片</p></Card>
+    <Card style="max-width:560px">
+      <p>长文本卡片示例：卡片组件适合展示一段介绍文字、列表内容或图文混排信息，内容过长时会自动换行并保持内边距一致。</p>
+    </Card>
   </div>
-  <p class="docs-demo__label">color 配色</p>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
-    <Card color="app-pink">pink</Card>
-    <Card color="app-teal">teal</Card>
-    <Card color="app-yellow">yellow</Card>
+  <p class="docs-demo__label">type="dashed"</p>
+  <div style={stack}>
+    <Card type="dashed"><p>虚线边框卡片</p></Card>
+    <Card type="dashed" style="max-width:360px">
+      <p>欢迎来到小岛！虚线边框适合用于轻量提示或次要信息展示。</p>
+    </Card>
   </div>
-  <p class="docs-demo__label">pattern 花纹</p>
-  <Card pattern="app-teal">带点阵花纹的卡片</Card>
-  <p class="docs-demo__label">hoverable</p>
-  <Card hoverable>悬停时上浮</Card>
+  <p class="docs-demo__label">hoverable 启用 hover（默认关闭）</p>
+  <Card hoverable style="max-width:260px"><p>鼠标移上来看看</p></Card>
+  <p class="docs-demo__label">pattern — 风格花纹（14 种全展开）</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%">
+    {#each CARD_PATTERNS as pattern (pattern)}
+      <Card {pattern}>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">{pattern}</div>
+        <div style="font-size:12px;opacity:0.85">{pattern === 'none' ? '无花纹' : PALETTE.find(([value]) => value === pattern)?.[1]}</div>
+      </Card>
+    {/each}
+  </div>
+  <p class="docs-demo__label">color 配色（13 色全展开）</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%">
+    {#each CARD_COLORS as color (color)}
+      <Card {color} style="padding:16px 20px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">{color}</div>
+        <div style="font-size:12px;opacity:0.85">{PALETTE.find(([value]) => value === color)?.[1]}</div>
+      </Card>
+    {/each}
+  </div>
 {:else if slug === 'collapse'}
   <p class="docs-demo__label">基础用法</p>
   <Collapse question="什么是 Animal Island？" answer="一套手绘风格的四框架组件库。" />
@@ -456,29 +639,42 @@
     ]}
   />
 {:else if slug === 'avatar'}
-  <p class="docs-demo__label">文字头像（size / shape）</p>
+  <p class="docs-demo__label">基础用法：文字 / 图标 / 图片三种形态</p>
   <div class="docs-preview__row">
-    <Avatar size="small">小</Avatar>
-    <Avatar>中</Avatar>
-    <Avatar size="large">大</Avatar>
-    <Avatar shape="square">方</Avatar>
+    <Avatar>岛</Avatar>
+    <Avatar icon={avatarImage} />
+    <Avatar src="/docs/scenes/sweet-corner.svg" alt="岛屿风景" />
   </div>
-  <p class="docs-demo__label">数字尺寸</p>
+  <p class="docs-demo__label">形状：圆形 / 方形</p>
   <div class="docs-preview__row">
-    <Avatar size={56}>56</Avatar>
-    <Avatar size={72}>72</Avatar>
+    <Avatar shape="circle">圆</Avatar>
+    <Avatar shape="circle" icon={avatarIcon} />
+    <Avatar shape="square">方</Avatar>
+    <Avatar shape="square" icon={avatarIcon} />
+  </div>
+  <p class="docs-demo__label">尺寸：预设三档 + 任意数值</p>
+  <div class="docs-preview__row">
+    <Avatar size="small">S</Avatar>
+    <Avatar size="middle">M</Avatar>
+    <Avatar size="large">L</Avatar>
+    <Avatar size={64}>64</Avatar>
+    <Avatar size={96} src="/docs/scenes/coffee-break.svg" alt="岛屿远眺" />
   </div>
   <p class="docs-demo__label">图片头像</p>
   <div class="docs-preview__row">
     <Avatar src="/docs/scenes/sweet-corner.svg" alt="示例图片" />
     <Avatar src="/docs/scenes/coffee-break.svg" alt="示例图片" size="large" />
   </div>
-  <p class="docs-demo__label">icon 头像</p>
-  <Avatar icon={avatarIcon} />
   <p class="docs-demo__label">加载失败回退（依次尝试 icon → 文字）</p>
   <div class="docs-preview__row">
     <Avatar src="/broken-avatar.png" icon={avatarIcon} />
     <Avatar src="/broken-avatar.png">岛</Avatar>
+  </div>
+  <p class="docs-demo__label">图标头像：20 个图标作为 children</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;width:100%">
+    {#each ICON_AVATARS as Icon, index (index)}
+      <Avatar size="middle"><Icon /></Avatar>
+    {/each}
   </div>
 {:else if slug === 'avatar-group'}
   <p class="docs-demo__label">maxCount=3 折叠为 +N</p>
@@ -488,31 +684,51 @@
   <p class="docs-demo__label">组级 shape / gap 透传</p>
   <AvatarGroup size="small" shape="square" gap={12} items={[memberA, memberB, memberC]} />
 {:else if slug === 'badge'}
-  <p class="docs-demo__label">count 数字</p>
+  <p class="docs-demo__label">基本：包裹图标 / 头像</p>
   <div class="docs-preview__row">
-    <Badge count={5}><span style={chipStyle}>消息</span></Badge>
-    <Badge count={12} size="small"><span style={chipStyle}>小号</span></Badge>
+    <Badge count={5}><Avatar shape="square" size="large">{@render bellIcon()}</Avatar></Badge>
+    <Badge count={12}><Avatar shape="square" size="large">狸</Avatar></Badge>
+    <Badge count={giftBadge} color="purple"><Avatar shape="square" size="large">礼</Avatar></Badge>
   </div>
-  <p class="docs-demo__label">overflowCount 封顶</p>
-  <div class="docs-preview__row">
-    <Badge count={100}><span style={chipStyle}>收件箱</span></Badge>
-    <Badge count={100} overflowCount={9}><span style={chipStyle}>9 封顶</span></Badge>
-  </div>
-  <p class="docs-demo__label">dot / color</p>
-  <div class="docs-preview__row">
-    <Badge dot><span style={chipStyle}>通知</span></Badge>
-    <Badge count={3} color="app-teal"><span style={chipStyle}>teal</span></Badge>
-    <Badge count={3} color="purple"><span style={chipStyle}>purple</span></Badge>
-  </div>
-  <p class="docs-demo__label">count=0 默认隐藏 / showZero 强制显示</p>
+  <p class="docs-demo__label">count=0 默认隐藏，showZero 强制展示</p>
   <div class="docs-preview__row">
     <Badge count={0}><span style={chipStyle}>默认隐藏</span></Badge>
     <Badge count={0} showZero><span style={chipStyle}>showZero</span></Badge>
   </div>
-  <p class="docs-demo__label">独立使用</p>
+  <p class="docs-demo__label">独立使用：不包裹任何元素</p>
   <div class="docs-preview__row">
-    <Badge count={8} />
-    <Badge count={0} showZero />
+    <Badge count={11} />
+    <Badge count={25} color="app-teal" />
+    <Badge count="新" color="app-orange" />
+    <Badge count={0} showZero color="brown" />
+  </div>
+  <p class="docs-demo__label">封顶数字：超过 overflowCount（默认 99）显示为「99+」</p>
+  <div class="docs-preview__row">
+    <Badge count={99}><span style={chipStyle}>99</span></Badge>
+    <Badge count={100}><span style={chipStyle}>100 → 99+</span></Badge>
+    <Badge count={100} overflowCount={10}><span style={chipStyle}>10 封顶</span></Badge>
+    <Badge count={1000} overflowCount={999}><span style={chipStyle}>999 封顶</span></Badge>
+  </div>
+  <p class="docs-demo__label">小红点（无具体数字）</p>
+  <div class="docs-preview__row">
+    <Badge dot><span style={chipStyle}>通知</span></Badge>
+    <Badge dot color="app-green">{@render bellDotIcon()}</Badge>
+    <Badge dot color="app-teal"><span style={chipStyle}>一段文字</span></Badge>
+  </div>
+  <p class="docs-demo__label">size 尺寸（medium / small）</p>
+  <div class="docs-preview__row">
+    <Badge count={5} size="medium"><span style={chipStyle}>M</span></Badge>
+    <Badge count={5} size="small"><span style={chipStyle}>S</span></Badge>
+    <Badge count={5} size="small" color="app-blue" />
+  </div>
+  <p class="docs-demo__label">color 多彩徽标（12 色全展开）</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;width:100%">
+    {#each BADGE_COLORS as color (color)}
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+        <Badge count={12} {color} />
+        <span>{color}</span>
+      </div>
+    {/each}
   </div>
 {:else if slug === 'cursor'}
   <p class="docs-demo__label">默认 forceAll（容器内所有元素都用手绘箭头）</p>

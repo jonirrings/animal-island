@@ -29,8 +29,16 @@ import {
   Title,
   Typewriter,
 } from '@animal-island/vue';
-import { SearchIcon, StarIcon } from '@animal-island/vue-icons';
+import { SearchIcon, StarIcon, BellIcon, FlameIcon, GiftIcon, ImageIcon, CoffeeCupIcon, RabbitIcon, OwlIcon, CameraIcon, SunIcon, RainbowIcon, CloudIcon, LeafIcon, MushroomIcon, StrawberryIcon, DonutIcon, IcecreamIcon, CoffeeIcon, BalloonIcon, RocketIcon, SailboatIcon, MusicIcon, HeartIcon } from '@animal-island/vue-icons';
 import { defineComponent, h, ref, type VNode } from 'vue';
+import type {
+  BackgroundType,
+  BadgeColor,
+  CardColor,
+  CardPattern,
+  TagColor,
+  TitleColor,
+} from '@animal-island/vue';
 
 const lbl = (text: string): VNode => h('p', { class: 'docs-demo__label' }, text);
 const r = (...children: VNode[]): VNode => h('div', { class: 'docs-preview__row' }, children);
@@ -51,6 +59,78 @@ const tabs = [
   { key: 'api', label: 'API', children: h('span', 'API 面板：props、事件与键盘行为都由契约定义。') },
 ];
 
+/** 与 Card / Tag / Badge / Title 同源的十色板 + default。 */
+const PALETTE: [string, string][] = [
+  ['default', '默认'],
+  ['app-pink', '应用粉'],
+  ['purple', '紫色'],
+  ['app-blue', '应用蓝'],
+  ['app-yellow', '应用黄'],
+  ['app-orange', '应用橙'],
+  ['app-teal', '应用青'],
+  ['app-green', '应用绿'],
+  ['app-red', '应用红'],
+  ['lime-green', '青柠绿'],
+  ['yellow-green', '黄绿色'],
+  ['brown', '棕色'],
+  ['warm-peach-pink', '暖桃粉'],
+];
+
+const TITLE_COLORS = PALETTE.map(([value]) => value as TitleColor);
+const CARD_COLORS = PALETTE.map(([value]) => value as CardColor);
+const TAG_COLORS = PALETTE.map(([value]) => value as TagColor);
+const CARD_PATTERNS = ['none', ...CARD_COLORS] as CardPattern[];
+const BADGE_COLORS: BadgeColor[] = PALETTE.filter(([value]) => value !== 'default').map(
+  ([value]) => value as BadgeColor,
+);
+const TAG_VARIANTS = ['soft', 'solid', 'outlined', 'dashed'] as const;
+
+const BACKGROUND_TYPES: [BackgroundType, string][] = [
+  ['default', '奶油色波点'],
+  ['grid', '网格'],
+  ['dots-dark-green', '深绿波点'],
+  ['sprinkles', '彩色针糖'],
+  ['sweet-corner', '甜点街角'],
+  ['coffee-break', '咖啡时光'],
+  ['dots-pink', '应用粉'],
+  ['dots-purple', '紫色'],
+  ['dots-blue', '应用蓝'],
+  ['dots-yellow', '应用黄'],
+  ['dots-orange', '应用橙'],
+  ['dots-teal', '应用青'],
+  ['dots-green', '应用绿'],
+  ['dots-red', '应用红'],
+  ['dots-lime-green', '青柠绿'],
+  ['dots-yellow-green', '黄绿色'],
+  ['dots-brown', '棕色'],
+  ['dots-warm-peach-pink', '暖桃粉'],
+  ['dots-gray', '浅灰波点'],
+];
+
+/** demo 同款图标头像墙：动物 / 天气 / 食物 / 物件混合。 */
+const ICON_AVATARS = [
+  ImageIcon,
+  CoffeeCupIcon,
+  RabbitIcon,
+  OwlIcon,
+  CameraIcon,
+  SunIcon,
+  RainbowIcon,
+  CloudIcon,
+  StarIcon,
+  LeafIcon,
+  MushroomIcon,
+  StrawberryIcon,
+  DonutIcon,
+  IcecreamIcon,
+  CoffeeIcon,
+  BalloonIcon,
+  RocketIcon,
+  SailboatIcon,
+  MusicIcon,
+  HeartIcon,
+];
+
 export default defineComponent({
   name: 'DocsExample',
   props: { slug: { type: String, required: true } },
@@ -64,31 +144,69 @@ export default defineComponent({
     const tabKey = ref('overview');
     const noDataQuery = ref('星星');
     const noDataIslands = (query: string) => ['薄荷岛', '蜜桃岛', '珊瑚岛'].filter((name) => name.includes(query));
+    const tagItems = ref([
+      { name: 'Apple', color: 'app-pink' as TagColor },
+      { name: 'Banana', color: 'app-yellow' as TagColor },
+      { name: 'Grape', color: 'purple' as TagColor },
+      { name: 'Blueberry', color: 'app-blue' as TagColor },
+      { name: 'Mint', color: 'app-teal' as TagColor },
+      { name: 'Lime', color: 'lime-green' as TagColor },
+      { name: 'Orange', color: 'app-orange' as TagColor },
+    ]);
+    const uploadPercent = ref(0);
+    const uploading = ref(false);
+    const expPercent = ref(72);
+    let uploadTimer: ReturnType<typeof setInterval> | undefined;
+    const startUpload = () => {
+      uploadPercent.value = 0;
+      uploading.value = true;
+      if (uploadTimer) clearInterval(uploadTimer);
+      uploadTimer = setInterval(() => {
+        if (uploadPercent.value >= 100) {
+          if (uploadTimer) clearInterval(uploadTimer);
+          setTimeout(() => {
+            uploading.value = false;
+          }, 600);
+          return;
+        }
+        uploadPercent.value += 5;
+      }, 220);
+    };
 
     return () => {
       switch (props.slug) {
         case 'title':
           return [
-            lbl('variant 三种形态'),
-            r(h(Title, null, () => '飘带'), h(Title, { variant: 'layer' }, () => '双层纸'), h(Title, { variant: 'tab' }, () => '折角便签')),
+            lbl('全部类型（三种 variant）'),
+            r(
+              h(Title, { variant: 'ribbon' }, () => '飘带类型'),
+              h(Title, { variant: 'layer' }, () => '双层纸'),
+              h(Title, { variant: 'tab' }, () => '折角便签'),
+            ),
+            lbl('配色变体（13 色全展开）'),
+            grid(
+              { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px', width: '100%' },
+              ...PALETTE.map(([color, cn]) => h(Title, { color: color as TitleColor, size: 'small' }, () => cn)),
+            ),
             lbl('size 尺寸'),
             r(
               h(Title, { size: 'small' }, () => 'Small'),
               h(Title, { size: 'middle' }, () => 'Middle'),
               h(Title, { size: 'large' }, () => 'Large'),
             ),
-            lbl('color 配色（落在装饰层）'),
+            lbl('支持英文文案'),
+            h(Title, null, () => "LET'S PLAY!"),
+            lbl('飘带 Ribbon'),
+            h(Title, { variant: 'ribbon' }, () => '飘带类型'),
+            lbl('双层纸 Layer'),
             r(
-              h(Title, { color: 'app-pink', size: 'small' }, () => 'Pink'),
-              h(Title, { color: 'app-teal', size: 'small' }, () => 'Teal'),
-              h(Title, { color: 'app-yellow', size: 'small' }, () => 'Yellow'),
-              h(Title, { color: 'purple', size: 'small' }, () => 'Purple'),
+              h(Title, { variant: 'layer', color: 'app-yellow' }, () => '蜂蜜阳光'),
+              h(Title, { variant: 'layer', color: 'app-blue' }, () => '海风信箱'),
             ),
-            lbl('英文 / 长文案'),
-            grid(
-              { display: 'grid', gap: '10px' },
-              h(Title, { size: 'middle' }, () => 'Island Adventures'),
-              h(Title, { variant: 'layer', size: 'small' }, () => 'A Long English Title Wraps'),
+            lbl('折角便签 Tab'),
+            r(
+              h(Title, { variant: 'tab', color: 'lime-green' }, () => '青柠苏打'),
+              h(Title, { variant: 'tab', color: 'brown' }, () => '热可可'),
             ),
           ];
 
@@ -150,38 +268,55 @@ export default defineComponent({
 
         case 'tag':
           return [
-            lbl('variant 变体'),
+            lbl('variant 风格变体（含带图标标签）'),
             r(
-              h(Tag, null, () => 'Soft'),
-              h(Tag, { variant: 'solid' }, () => 'Solid'),
-              h(Tag, { variant: 'outlined' }, () => 'Outlined'),
-              h(Tag, { variant: 'dashed' }, () => 'Dashed'),
+              h(Tag, { variant: 'solid' }, () => 'solid'),
+              h(Tag, { variant: 'outlined', color: 'app-blue' }, () => 'outlined'),
+              h(Tag, { variant: 'soft', color: 'app-green' }, () => 'soft'),
+              h(Tag, { variant: 'dashed', color: 'app-orange' }, () => 'dashed'),
+              h(Tag, { variant: 'soft', color: 'app-red' }, () => [
+                h(FlameIcon, { size: 18, style: { verticalAlign: 'middle' } }),
+                ' hot',
+              ]),
             ),
             lbl('size 尺寸'),
             r(
-              h(Tag, { size: 'small' }, () => 'Small'),
-              h(Tag, { size: 'medium' }, () => 'Medium'),
-              h(Tag, { size: 'large' }, () => 'Large'),
+              h(Tag, { size: 'small', color: 'app-blue' }, () => 'small'),
+              h(Tag, { size: 'medium', color: 'app-blue' }, () => 'medium'),
+              h(Tag, { size: 'large', color: 'app-blue' }, () => 'large'),
             ),
-            lbl('color 配色'),
-            r(
-              h(Tag, { color: 'app-pink', variant: 'solid' }, () => 'Pink'),
-              h(Tag, { color: 'app-teal', variant: 'solid' }, () => 'Teal'),
-              h(Tag, { color: 'app-yellow', variant: 'solid' }, () => 'Yellow'),
-              h(Tag, { color: 'purple', variant: 'outlined' }, () => 'Purple'),
+            ...TAG_VARIANTS.flatMap((variant) => [
+              lbl(`color 颜色（${variant} · 13 色）`),
+              grid(
+                { display: 'flex', flexWrap: 'wrap', gap: '8px', width: '100%' },
+                ...TAG_COLORS.map((color) => h(Tag, { variant, color }, () => color)),
+              ),
+            ]),
+            lbl('closable 可关闭（点击 × 移除）'),
+            grid(
+              { display: 'flex', flexWrap: 'wrap', gap: '8px', width: '100%' },
+              ...tagItems.value.map((item) =>
+                h(
+                  Tag,
+                  {
+                    color: item.color,
+                    closable: true,
+                    onClose: () => {
+                      tagItems.value = tagItems.value.filter((entry) => entry.name !== item.name);
+                    },
+                  },
+                  () => item.name,
+                ),
+              ),
+              ...(tagItems.value.length === 0
+                ? [h('span', { style: { fontSize: '12px', color: '#a0936e' } }, '所有标签都已关闭')]
+                : []),
             ),
-            lbl('color × variant（soft / dashed）'),
+            lbl('onClick 可点击 / disabled'),
             r(
-              h(Tag, { color: 'app-pink' }, () => 'Soft Pink'),
-              h(Tag, { color: 'app-teal' }, () => 'Soft Teal'),
-              h(Tag, { color: 'purple', variant: 'dashed' }, () => 'Dashed Purple'),
-              h(Tag, { color: 'app-yellow', variant: 'dashed' }, () => 'Dashed Yellow'),
-            ),
-            lbl('closable / 可点击 / disabled'),
-            r(
-              h(Tag, { closable: true }, () => '可关闭'),
-              h(Tag, { onClick: () => {} }, () => '可点击'),
-              h(Tag, { disabled: true }, () => '禁用'),
+              h(Tag, { color: 'app-blue', onClick: () => {} }, () => '可点击'),
+              h(Tag, { variant: 'outlined', color: 'app-green', onClick: () => {} }, () => 'outlined 可点击'),
+              h(Tag, { color: 'brown', onClick: () => {}, disabled: true }, () => 'disabled'),
             ),
           ];
 
@@ -270,25 +405,25 @@ export default defineComponent({
 
         case 'background':
           return [
-            lbl('default / grid / sprinkles'),
+            lbl('全部 19 种类型（dots-* 底色对应 Card pattern-* 系列）'),
             grid(
-              { display: 'grid', gap: '10px', width: '100%' },
-              h(Background, { type: 'default', style: { padding: '18px', borderRadius: '12px' } }, () => '奶油色波点'),
-              h(Background, { type: 'grid', style: { padding: '18px', borderRadius: '12px' } }, () => '24px 网格'),
-              h(Background, { type: 'sprinkles', style: { padding: '18px', borderRadius: '12px' } }, () => '彩色针糖'),
+              { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', width: '100%' },
+              ...BACKGROUND_TYPES.map(([type, cn]) =>
+                h(
+                  Background,
+                  { type, style: { padding: '16px', borderRadius: '12px', minHeight: '84px', fontSize: '13px' } },
+                  () => [
+                    h('span', { style: { display: 'block', fontWeight: 600 } }, type),
+                    h('span', { style: { display: 'block', fontSize: '12px', opacity: 0.85 } }, cn),
+                  ],
+                ),
+              ),
             ),
-            lbl('dots-* 粉彩波点'),
-            grid(
-              { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', width: '100%' },
-              h(Background, { type: 'dots-pink', style: { padding: '18px', borderRadius: '12px' } }, () => 'pink'),
-              h(Background, { type: 'dots-teal', style: { padding: '18px', borderRadius: '12px' } }, () => 'teal'),
-              h(Background, { type: 'dots-gray', style: { padding: '18px', borderRadius: '12px' } }, () => 'gray'),
-            ),
-            lbl('场景图（data-scene + CSS 变量）'),
+            lbl('承载内容（children 渲染在图案之上）'),
             h(
               Background,
-              { type: 'sweet-corner', style: { padding: '24px', borderRadius: '12px', minHeight: '100px' } },
-              () => '场景图由 --animal-scene-sweet-corner 提供',
+              { type: 'sprinkles', style: { padding: '24px', borderRadius: '12px', minHeight: '100px' } },
+              () => h('span', '卡片内容、表单、图表都可以放在这里'),
             ),
           ];
 
@@ -296,8 +431,10 @@ export default defineComponent({
           return [
             lbl('默认文案'),
             h(Footer),
-            lbl('自定义 text 与 year'),
+            lbl('自定义文字与年份'),
             h(Footer, { text: '保留所有权利。', year: 2024 }),
+            lbl('自定义样式'),
+            h(Footer, { text: '保留所有权利。', year: 2024, style: { padding: '16px', borderRadius: '12px' } }),
           ];
 
         case 'input':
@@ -337,6 +474,54 @@ export default defineComponent({
 
         case 'progress':
           return [
+            lbl('经典场景 — 上传 / 经验 / 任务'),
+            grid(
+              { display: 'grid', gap: '18px', width: '100%', maxWidth: '560px' },
+              h('div', [
+                h('div', { style: { fontSize: '12px', color: '#9f927d', marginBottom: '4px', fontWeight: 600 } }, '岛屿截图上传'),
+                h(Progress, {
+                  percent: uploadPercent.value,
+                  infoFormat: (percent: number) => (percent >= 100 ? '上传完成 ✓' : `${Math.round(percent)}%`),
+                }),
+                h('div', { style: { marginTop: '8px' } }, [
+                  h(
+                    Button,
+                    { size: 'small', type: 'primary', disabled: uploading.value, onClick: startUpload },
+                    () => (uploading.value ? '上传中…' : '开始上传'),
+                  ),
+                ]),
+              ]),
+              h('div', [
+                h('div', { style: { fontSize: '12px', color: '#9f927d', marginBottom: '4px', fontWeight: 600 } }, '岛屿评价经验'),
+                h(Progress, {
+                  percent: expPercent.value,
+                  infoFormat: (percent: number) => `${Math.round((percent / 100) * 5000)} / 5000 星`,
+                }),
+                h('div', { style: { marginTop: '8px', display: 'flex', gap: '8px' } }, [
+                  h(
+                    Button,
+                    { size: 'small', onClick: () => { expPercent.value = Math.max(0, expPercent.value - 10); } },
+                    () => '−10',
+                  ),
+                  h(
+                    Button,
+                    { size: 'small', onClick: () => { expPercent.value = Math.min(100, expPercent.value + 10); } },
+                    () => '+10',
+                  ),
+                ]),
+              ]),
+              h('div', [
+                h('div', { style: { fontSize: '12px', color: '#9f927d', marginBottom: '4px', fontWeight: 600 } }, '今日 DIY 任务'),
+                h(Progress, { percent: 60, infoFormat: (percent: number) => `${Math.round((percent / 100) * 10)} / 10` }),
+              ]),
+            ),
+            lbl('基础用法（25 / 50 / 100）'),
+            grid(
+              { display: 'grid', gap: '10px', width: '100%' },
+              h(Progress, { percent: 25 }),
+              h(Progress, { percent: 50 }),
+              h(Progress, { percent: 100 }),
+            ),
             lbl('受控 percent'),
             r(
               h(Button, { size: 'small', onClick: () => { progressPercent.value = Math.max(0, progressPercent.value - 10); } }, () => '-10'),
@@ -359,8 +544,14 @@ export default defineComponent({
               h(Progress, { percent: 50, infoPosition: 'top' }),
               h(Progress, { percent: 50, infoPosition: 'inside' }),
             ),
-            lbl('variant 场景图'),
-            h(Progress, { percent: 55, variant: 'starry-camp' }),
+            lbl('variant 场景图（4 种全展开）'),
+            grid(
+              { display: 'grid', gap: '10px', width: '100%' },
+              h(Progress, { percent: 70, variant: 'sweet-corner' }),
+              h(Progress, { percent: 70, variant: 'forest-grove' }),
+              h(Progress, { percent: 70, variant: 'starry-camp' }),
+              h(Progress, { percent: 70, variant: 'coffee-break' }),
+            ),
             lbl('完成态 / 自定义颜色'),
             grid(
               { display: 'grid', gap: '10px', width: '100%' },
@@ -478,23 +669,55 @@ export default defineComponent({
 
         case 'card':
           return [
-            lbl('type 形态'),
+            lbl('type="default"（短文本 / 长文本）'),
             grid(
               { display: 'grid', gap: '10px', width: '100%' },
-              h(Card, null, () => '默认卡片'),
-              h(Card, { type: 'dashed' }, () => '虚线卡片'),
+              h(Card, null, () => h('p', '基础卡片')),
+              h(Card, { style: { maxWidth: '560px' } }, () =>
+                h(
+                  'p',
+                  '长文本卡片示例：卡片组件适合展示一段介绍文字、列表内容或图文混排信息，内容过长时会自动换行并保持内边距一致。',
+                ),
+              ),
             ),
-            lbl('color 配色'),
+            lbl('type="dashed"'),
             grid(
-              { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', width: '100%' },
-              h(Card, { color: 'app-pink' }, () => 'pink'),
-              h(Card, { color: 'app-teal' }, () => 'teal'),
-              h(Card, { color: 'app-yellow' }, () => 'yellow'),
+              { display: 'grid', gap: '10px', width: '100%' },
+              h(Card, { type: 'dashed' }, () => h('p', '虚线边框卡片')),
+              h(Card, { type: 'dashed', style: { maxWidth: '360px' } }, () =>
+                h('p', '欢迎来到小岛！虚线边框适合用于轻量提示或次要信息展示。'),
+              ),
             ),
-            lbl('pattern 花纹'),
-            h(Card, { pattern: 'app-teal' }, () => '带点阵花纹的卡片'),
-            lbl('hoverable'),
-            h(Card, { hoverable: true }, () => '悬停时上浮'),
+            lbl('hoverable 启用 hover（默认关闭）'),
+            h(Card, { hoverable: true, style: { maxWidth: '260px' } }, () => h('p', '鼠标移上来看看')),
+            lbl('pattern — 风格花纹（14 种全展开）'),
+            grid(
+              { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', width: '100%' },
+              ...CARD_PATTERNS.map((pattern) =>
+                h(Card, { pattern }, () => [
+                  h('div', { style: { fontWeight: 700, fontSize: '14px', marginBottom: '4px' } }, pattern),
+                  h(
+                    'div',
+                    { style: { fontSize: '12px', opacity: 0.85 } },
+                    pattern === 'none' ? '无花纹' : PALETTE.find(([value]) => value === pattern)?.[1],
+                  ),
+                ]),
+              ),
+            ),
+            lbl('color 配色（13 色全展开）'),
+            grid(
+              { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', width: '100%' },
+              ...CARD_COLORS.map((color) =>
+                h(Card, { color, style: { padding: '16px 20px' } }, () => [
+                  h('div', { style: { fontWeight: 700, fontSize: '14px', marginBottom: '4px' } }, color),
+                  h(
+                    'div',
+                    { style: { fontSize: '12px', opacity: 0.85 } },
+                    PALETTE.find(([value]) => value === color)?.[1],
+                  ),
+                ]),
+              ),
+            ),
           ];
 
         case 'collapse':
@@ -529,26 +752,41 @@ export default defineComponent({
 
         case 'avatar':
           return [
-            lbl('文字头像（size / shape）'),
+            lbl('基础用法：文字 / 图标 / 图片三种形态'),
             r(
-              h(Avatar, { size: 'small' }, () => '小'),
-              h(Avatar, null, () => '中'),
-              h(Avatar, { size: 'large' }, () => '大'),
-              h(Avatar, { shape: 'square' }, () => '方'),
+              h(Avatar, null, () => '岛'),
+              h(Avatar, { icon: h(ImageIcon, { size: 22 }) }),
+              h(Avatar, { src: '/docs/scenes/sweet-corner.svg', alt: '岛屿风景' }),
             ),
-            lbl('数字尺寸'),
-            r(h(Avatar, { size: 56 }, () => '56'), h(Avatar, { size: 72 }, () => '72')),
+            lbl('形状：圆形 / 方形'),
+            r(
+              h(Avatar, { shape: 'circle' }, () => '圆'),
+              h(Avatar, { shape: 'circle', icon: h(StarIcon, { size: 22 }) }),
+              h(Avatar, { shape: 'square' }, () => '方'),
+              h(Avatar, { shape: 'square', icon: h(StarIcon, { size: 22 }) }),
+            ),
+            lbl('尺寸：预设三档 + 任意数值'),
+            r(
+              h(Avatar, { size: 'small' }, () => 'S'),
+              h(Avatar, { size: 'middle' }, () => 'M'),
+              h(Avatar, { size: 'large' }, () => 'L'),
+              h(Avatar, { size: 64 }, () => '64'),
+              h(Avatar, { size: 96, src: '/docs/scenes/coffee-break.svg', alt: '岛屿远眺' }),
+            ),
             lbl('图片头像'),
             r(
               h(Avatar, { src: '/docs/scenes/sweet-corner.svg', alt: '示例图片' }),
               h(Avatar, { src: '/docs/scenes/coffee-break.svg', alt: '示例图片', size: 'large' }),
             ),
-            lbl('icon 头像'),
-            h(Avatar, { icon: h(StarIcon, { size: 22 }) }),
             lbl('加载失败回退（依次尝试 icon → 文字）'),
             r(
               h(Avatar, { src: '/broken-avatar.png', icon: h(StarIcon, { size: 22 }) }),
               h(Avatar, { src: '/broken-avatar.png' }, () => '岛'),
+            ),
+            lbl('图标头像：20 个图标作为 children'),
+            grid(
+              { display: 'flex', flexWrap: 'wrap', gap: '12px', width: '100%' },
+              ...ICON_AVATARS.map((Icon) => h(Avatar, { size: 'middle' }, () => h(Icon))),
             ),
           ];
 
@@ -570,29 +808,57 @@ export default defineComponent({
 
         case 'badge':
           return [
-            lbl('count 数字'),
+            lbl('基本：包裹图标 / 头像'),
             r(
-              h(Badge, { count: 5 }, { default: () => chip('消息') }),
-              h(Badge, { count: 12, size: 'small' }, { default: () => chip('小号') }),
+              h(Badge, { count: 5 }, { default: () => h(Avatar, { shape: 'square', size: 'large' }, () => h(BellIcon, { size: 24 })) }),
+              h(Badge, { count: 12 }, { default: () => h(Avatar, { shape: 'square', size: 'large' }, () => '狸') }),
+              h(
+                Badge,
+                { count: h(GiftIcon, { size: 12 }), color: 'purple' },
+                { default: () => h(Avatar, { shape: 'square', size: 'large' }, () => '礼') },
+              ),
             ),
-            lbl('overflowCount 封顶'),
-            r(
-              h(Badge, { count: 100 }, { default: () => chip('收件箱') }),
-              h(Badge, { count: 100, overflowCount: 9 }, { default: () => chip('9 封顶') }),
-            ),
-            lbl('dot / color'),
-            r(
-              h(Badge, { dot: true }, { default: () => chip('通知') }),
-              h(Badge, { count: 3, color: 'app-teal' }, { default: () => chip('teal') }),
-              h(Badge, { count: 3, color: 'purple' }, { default: () => chip('purple') }),
-            ),
-            lbl('count=0 默认隐藏 / showZero 强制显示'),
+            lbl('count=0 默认隐藏，showZero 强制展示'),
             r(
               h(Badge, { count: 0 }, { default: () => chip('默认隐藏') }),
               h(Badge, { count: 0, showZero: true }, { default: () => chip('showZero') }),
             ),
-            lbl('独立使用'),
-            r(h(Badge, { count: 8 }), h(Badge, { count: 0, showZero: true })),
+            lbl('独立使用：不包裹任何元素'),
+            r(
+              h(Badge, { count: 11 }),
+              h(Badge, { count: 25, color: 'app-teal' }),
+              h(Badge, { count: '新', color: 'app-orange' }),
+              h(Badge, { count: 0, showZero: true, color: 'brown' }),
+            ),
+            lbl('封顶数字：超过 overflowCount（默认 99）显示为「99+」'),
+            r(
+              h(Badge, { count: 99 }, { default: () => chip('99') }),
+              h(Badge, { count: 100 }, { default: () => chip('100 → 99+') }),
+              h(Badge, { count: 100, overflowCount: 10 }, { default: () => chip('10 封顶') }),
+              h(Badge, { count: 1000, overflowCount: 999 }, { default: () => chip('999 封顶') }),
+            ),
+            lbl('小红点（无具体数字）'),
+            r(
+              h(Badge, { dot: true }, { default: () => chip('通知') }),
+              h(Badge, { dot: true, color: 'app-green' }, { default: () => h(BellIcon, { size: 26 }) }),
+              h(Badge, { dot: true, color: 'app-teal' }, { default: () => chip('一段文字') }),
+            ),
+            lbl('size 尺寸（medium / small）'),
+            r(
+              h(Badge, { count: 5, size: 'medium' }, { default: () => chip('M') }),
+              h(Badge, { count: 5, size: 'small' }, { default: () => chip('S') }),
+              h(Badge, { count: 5, size: 'small', color: 'app-blue' }),
+            ),
+            lbl('color 多彩徽标（12 色全展开）'),
+            grid(
+              { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '12px', width: '100%' },
+              ...BADGE_COLORS.map((color) =>
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' } }, [
+                  h(Badge, { count: 12, color }),
+                  h('span', color),
+                ]),
+              ),
+            ),
           ];
 
         case 'cursor':

@@ -29,8 +29,16 @@ import {
   Title,
   Typewriter,
 } from '@animal-island/solid';
-import { SearchIcon, StarIcon } from '@animal-island/solid-icons';
-import { createSignal } from 'solid-js';
+import { SearchIcon, StarIcon, BellIcon, FlameIcon, GiftIcon, ImageIcon, CoffeeCupIcon, RabbitIcon, OwlIcon, CameraIcon, SunIcon, RainbowIcon, CloudIcon, LeafIcon, MushroomIcon, StrawberryIcon, DonutIcon, IcecreamIcon, CoffeeIcon, BalloonIcon, RocketIcon, SailboatIcon, MusicIcon, HeartIcon } from '@animal-island/solid-icons';
+import { For, createSignal, onCleanup } from 'solid-js';
+import type {
+  BackgroundType,
+  BadgeColor,
+  CardColor,
+  CardPattern,
+  TagColor,
+  TitleColor,
+} from '@animal-island/solid';
 import type { JSX } from '@solidjs/web';
 
 export interface DocsExampleProps {
@@ -52,6 +60,111 @@ const tabs = [
   { key: 'usage', label: '用法', children: '用法面板：切换标签时只渲染当前项的内容。' },
   { key: 'api', label: 'API', children: 'API 面板：props、事件与键盘行为都由契约定义。' },
 ];
+
+/** 与 Card / Tag / Badge / Title 同源的十色板 + default。 */
+const PALETTE: [string, string][] = [
+  ['default', '默认'],
+  ['app-pink', '应用粉'],
+  ['purple', '紫色'],
+  ['app-blue', '应用蓝'],
+  ['app-yellow', '应用黄'],
+  ['app-orange', '应用橙'],
+  ['app-teal', '应用青'],
+  ['app-green', '应用绿'],
+  ['app-red', '应用红'],
+  ['lime-green', '青柠绿'],
+  ['yellow-green', '黄绿色'],
+  ['brown', '棕色'],
+  ['warm-peach-pink', '暖桃粉'],
+];
+
+const TITLE_COLORS = PALETTE.map(([value]) => value as TitleColor);
+const CARD_COLORS = PALETTE.map(([value]) => value as CardColor);
+const TAG_COLORS = PALETTE.map(([value]) => value as TagColor);
+const CARD_PATTERNS = ['none', ...CARD_COLORS] as CardPattern[];
+const BADGE_COLORS: BadgeColor[] = PALETTE.filter(([value]) => value !== 'default').map(
+  ([value]) => value as BadgeColor,
+);
+const TAG_VARIANTS = ['soft', 'solid', 'outlined', 'dashed'] as const;
+
+const BACKGROUND_TYPES: [BackgroundType, string][] = [
+  ['default', '奶油色波点'],
+  ['grid', '网格'],
+  ['dots-dark-green', '深绿波点'],
+  ['sprinkles', '彩色针糖'],
+  ['sweet-corner', '甜点街角'],
+  ['coffee-break', '咖啡时光'],
+  ['dots-pink', '应用粉'],
+  ['dots-purple', '紫色'],
+  ['dots-blue', '应用蓝'],
+  ['dots-yellow', '应用黄'],
+  ['dots-orange', '应用橙'],
+  ['dots-teal', '应用青'],
+  ['dots-green', '应用绿'],
+  ['dots-red', '应用红'],
+  ['dots-lime-green', '青柠绿'],
+  ['dots-yellow-green', '黄绿色'],
+  ['dots-brown', '棕色'],
+  ['dots-warm-peach-pink', '暖桃粉'],
+  ['dots-gray', '浅灰波点'],
+];
+
+/** demo 同款图标头像墙：动物 / 天气 / 食物 / 物件混合。 */
+const ICON_AVATARS = [
+  ImageIcon,
+  CoffeeCupIcon,
+  RabbitIcon,
+  OwlIcon,
+  CameraIcon,
+  SunIcon,
+  RainbowIcon,
+  CloudIcon,
+  StarIcon,
+  LeafIcon,
+  MushroomIcon,
+  StrawberryIcon,
+  DonutIcon,
+  IcecreamIcon,
+  CoffeeIcon,
+  BalloonIcon,
+  RocketIcon,
+  SailboatIcon,
+  MusicIcon,
+  HeartIcon,
+];
+
+function TagClosableDemo(): JSX.Element {
+  const [items, setItems] = createSignal<{ name: string; color: TagColor }[]>([
+    { name: 'Apple', color: 'app-pink' },
+    { name: 'Banana', color: 'app-yellow' },
+    { name: 'Grape', color: 'purple' },
+    { name: 'Blueberry', color: 'app-blue' },
+    { name: 'Mint', color: 'app-teal' },
+    { name: 'Lime', color: 'lime-green' },
+    { name: 'Orange', color: 'app-orange' },
+  ]);
+  return (
+    <>
+      {label('closable 可关闭（点击 × 移除）')}
+      <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '8px', width: '100%' }}>
+        <For each={items()}>
+          {(item) => (
+            <Tag
+              color={item.color}
+              closable
+              onClose={() => setItems(items().filter((entry) => entry.name !== item.name))}
+            >
+              {item.name}
+            </Tag>
+          )}
+        </For>
+        {items().length === 0 && (
+          <span style={{ 'font-size': '12px', color: '#a0936e' }}>所有标签都已关闭</span>
+        )}
+      </div>
+    </>
+  );
+}
 
 function ModalExamples(): JSX.Element {
   const [open, setOpen] = createSignal<null | 'base' | 'game' | 'footer' | 'notype' | 'mask'>(null);
@@ -113,6 +226,70 @@ function ModalExamples(): JSX.Element {
       >
         这是一个浅色遮罩的弹窗，遮罩几乎透明。
       </Modal>
+    </>
+  );
+}
+
+function ProgressScenarios(): JSX.Element {
+  const [uploadPercent, setUploadPercent] = createSignal(0);
+  const [uploading, setUploading] = createSignal(false);
+  const [expPercent, setExpPercent] = createSignal(72);
+
+  let timer: number | undefined;
+  const startUpload = () => {
+    setUploadPercent(0);
+    setUploading(true);
+    window.clearInterval(timer);
+    timer = window.setInterval(() => {
+      setUploadPercent((value) => {
+        if (value >= 100) {
+          window.clearInterval(timer);
+          window.setTimeout(() => setUploading(false), 600);
+          return 100;
+        }
+        return value + 5;
+      });
+    }, 220);
+  };
+  onCleanup(() => window.clearInterval(timer));
+
+  return (
+    <>
+      {label('经典场景 — 上传 / 经验 / 任务')}
+      <div style={{ display: 'grid', gap: '18px', width: '100%', 'max-width': '560px' }}>
+        <div>
+          <div style={{ 'font-size': '12px', color: '#9f927d', 'margin-bottom': '4px', 'font-weight': 600 }}>岛屿截图上传</div>
+          <Progress
+            percent={uploadPercent()}
+            infoFormat={(percent) => (percent >= 100 ? '上传完成 ✓' : `${Math.round(percent)}%`)}
+          />
+          <div style={{ 'margin-top': '8px' }}>
+            <Button
+              size="small"
+              type="primary"
+              disabled={uploading()}
+              onClick={startUpload}
+            >
+              {uploading() ? '上传中…' : '开始上传'}
+            </Button>
+          </div>
+        </div>
+        <div>
+          <div style={{ 'font-size': '12px', color: '#9f927d', 'margin-bottom': '4px', 'font-weight': 600 }}>岛屿评价经验</div>
+          <Progress
+            percent={expPercent()}
+            infoFormat={(percent) => `${Math.round((percent / 100) * 5000)} / 5000 星`}
+          />
+          <div style={{ 'margin-top': '8px', display: 'flex', gap: '8px' }}>
+            <Button size="small" onClick={() => setExpPercent((value) => Math.max(0, value - 10))}>−10</Button>
+            <Button size="small" onClick={() => setExpPercent((value) => Math.min(100, value + 10))}>+10</Button>
+          </div>
+        </div>
+        <div>
+          <div style={{ 'font-size': '12px', color: '#9f927d', 'margin-bottom': '4px', 'font-weight': 600 }}>今日 DIY 任务</div>
+          <Progress percent={60} infoFormat={(percent) => `${Math.round((percent / 100) * 10)} / 10`} />
+        </div>
+      </div>
     </>
   );
 }
@@ -199,14 +376,24 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'title':
       return (
         <>
-          {label('variant 三种形态')}
+          {label('全部类型（三种 variant）')}
           {row(
             <>
-              <Title>飘带</Title>
+              <Title variant="ribbon">飘带类型</Title>
               <Title variant="layer">双层纸</Title>
               <Title variant="tab">折角便签</Title>
             </>,
           )}
+          {label('配色变体（13 色全展开）')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px', width: '100%' }}>
+            <For each={PALETTE}>
+              {([color, cn]) => (
+                <Title color={color as TitleColor} size="small">
+                  {cn}
+                </Title>
+              )}
+            </For>
+          </div>
           {label('size 尺寸')}
           {row(
             <>
@@ -215,20 +402,24 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
               <Title size="large">Large</Title>
             </>,
           )}
-          {label('color 配色（落在装饰层）')}
+          {label('支持英文文案')}
+          <Title>LET'S PLAY!</Title>
+          {label('飘带 Ribbon')}
+          <Title variant="ribbon">飘带类型</Title>
+          {label('双层纸 Layer')}
           {row(
             <>
-              <Title color="app-pink" size="small">Pink</Title>
-              <Title color="app-teal" size="small">Teal</Title>
-              <Title color="app-yellow" size="small">Yellow</Title>
-              <Title color="purple" size="small">Purple</Title>
+              <Title variant="layer" color="app-yellow">蜂蜜阳光</Title>
+              <Title variant="layer" color="app-blue">海风信箱</Title>
             </>,
           )}
-          {label('英文 / 长文案')}
-          <div style={{ display: 'grid', gap: '10px' }}>
-            <Title size="middle">Island Adventures</Title>
-            <Title variant="layer" size="small">A Long English Title Wraps</Title>
-          </div>
+          {label('折角便签 Tab')}
+          {row(
+            <>
+              <Title variant="tab" color="lime-green">青柠苏打</Title>
+              <Title variant="tab" color="brown">热可可</Title>
+            </>,
+          )}
         </>
       );
 
@@ -308,47 +499,49 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'tag':
       return (
         <>
-          {label('variant 变体')}
+          {label('variant 风格变体（含带图标标签）')}
           {row(
             <>
-              <Tag>Soft</Tag>
-              <Tag variant="solid">Solid</Tag>
-              <Tag variant="outlined">Outlined</Tag>
-              <Tag variant="dashed">Dashed</Tag>
+              <Tag variant="solid">solid</Tag>
+              <Tag variant="outlined" color="app-blue">outlined</Tag>
+              <Tag variant="soft" color="app-green">soft</Tag>
+              <Tag variant="dashed" color="app-orange">dashed</Tag>
+              <Tag variant="soft" color="app-red">
+                <FlameIcon size={18} style={{ 'vertical-align': 'middle' }} /> hot
+              </Tag>
             </>,
           )}
           {label('size 尺寸')}
           {row(
             <>
-              <Tag size="small">Small</Tag>
-              <Tag size="medium">Medium</Tag>
-              <Tag size="large">Large</Tag>
+              <Tag size="small" color="app-blue">small</Tag>
+              <Tag size="medium" color="app-blue">medium</Tag>
+              <Tag size="large" color="app-blue">large</Tag>
             </>,
           )}
-          {label('color 配色')}
+          <For each={TAG_VARIANTS}>
+            {(variant) => (
+              <>
+                {label(`color 颜色（${variant} · 13 色）`)}
+                <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '8px', width: '100%' }}>
+                  <For each={TAG_COLORS}>
+                    {(color) => (
+                      <Tag variant={variant} color={color}>
+                        {color}
+                      </Tag>
+                    )}
+                  </For>
+                </div>
+              </>
+            )}
+          </For>
+          <TagClosableDemo />
+          {label('onClick 可点击 / disabled')}
           {row(
             <>
-              <Tag color="app-pink" variant="solid">Pink</Tag>
-              <Tag color="app-teal" variant="solid">Teal</Tag>
-              <Tag color="app-yellow" variant="solid">Yellow</Tag>
-              <Tag color="purple" variant="outlined">Purple</Tag>
-            </>,
-          )}
-          {label('color × variant（soft / dashed）')}
-          {row(
-            <>
-              <Tag color="app-pink">Soft Pink</Tag>
-              <Tag color="app-teal">Soft Teal</Tag>
-              <Tag color="purple" variant="dashed">Dashed Purple</Tag>
-              <Tag color="app-yellow" variant="dashed">Dashed Yellow</Tag>
-            </>,
-          )}
-          {label('closable / 可点击 / disabled')}
-          {row(
-            <>
-              <Tag closable>可关闭</Tag>
-              <Tag onClick={() => {}}>可点击</Tag>
-              <Tag disabled>禁用</Tag>
+              <Tag color="app-blue" onClick={() => {}}>可点击</Tag>
+              <Tag variant="outlined" color="app-green" onClick={() => {}}>outlined 可点击</Tag>
+              <Tag color="brown" onClick={() => {}} disabled>disabled</Tag>
             </>,
           )}
         </>
@@ -413,24 +606,20 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'background':
       return (
         <>
-          {label('default / grid / sprinkles')}
-          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
-            <Background type="default" style={{ padding: '18px', 'border-radius': '12px' }}>奶油色波点</Background>
-            <Background type="grid" style={{ padding: '18px', 'border-radius': '12px' }}>24px 网格</Background>
-            <Background type="sprinkles" style={{ padding: '18px', 'border-radius': '12px' }}>彩色针糖</Background>
+          {label('全部 19 种类型（dots-* 底色对应 Card pattern-* 系列）')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', width: '100%' }}>
+            <For each={BACKGROUND_TYPES}>
+              {([type, cn]) => (
+                <Background type={type} style={{ padding: '16px', 'border-radius': '12px', 'min-height': '84px', 'font-size': '13px' }}>
+                  <span style={{ display: 'block', 'font-weight': 600 }}>{type}</span>
+                  <span style={{ display: 'block', 'font-size': '12px', opacity: 0.85 }}>{cn}</span>
+                </Background>
+              )}
+            </For>
           </div>
-          {label('dots-* 粉彩波点')}
-          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(3, 1fr)', gap: '10px', width: '100%' }}>
-            <Background type="dots-pink" style={{ padding: '18px', 'border-radius': '12px' }}>pink</Background>
-            <Background type="dots-teal" style={{ padding: '18px', 'border-radius': '12px' }}>teal</Background>
-            <Background type="dots-gray" style={{ padding: '18px', 'border-radius': '12px' }}>gray</Background>
-          </div>
-          {label('场景图（data-scene + CSS 变量）')}
-          <Background
-            type="sweet-corner"
-            style={{ padding: '24px', 'border-radius': '12px', 'min-height': '100px' }}
-          >
-            场景图由 --animal-scene-sweet-corner 提供
+          {label('承载内容（children 渲染在图案之上）')}
+          <Background type="sprinkles" style={{ padding: '24px', 'border-radius': '12px', 'min-height': '100px' }}>
+            <span>卡片内容、表单、图表都可以放在这里</span>
           </Background>
         </>
       );
@@ -440,8 +629,10 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
         <>
           {label('默认文案')}
           <Footer />
-          {label('自定义 text 与 year')}
+          {label('自定义文字与年份')}
           <Footer text="保留所有权利。" year={2024} />
+          {label('自定义样式')}
+          <Footer text="保留所有权利。" year={2024} style={{ padding: '16px', 'border-radius': '12px' }} />
         </>
       );
 
@@ -483,6 +674,13 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'progress':
       return (
         <>
+          <ProgressScenarios />
+          {label('基础用法（25 / 50 / 100）')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Progress percent={25} />
+            <Progress percent={50} />
+            <Progress percent={100} />
+          </div>
           <ControlledProgress />
           {label('size 尺寸')}
           <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
@@ -498,8 +696,13 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
             <Progress percent={50} infoPosition="top" />
             <Progress percent={50} infoPosition="inside" />
           </div>
-          {label('variant 场景图')}
-          <Progress percent={55} variant="starry-camp" />
+          {label('variant 场景图（4 种全展开）')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Progress percent={70} variant="sweet-corner" />
+            <Progress percent={70} variant="forest-grove" />
+            <Progress percent={70} variant="starry-camp" />
+            <Progress percent={70} variant="coffee-break" />
+          </div>
           {label('完成态 / 自定义颜色')}
           <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
             <Progress percent={100} />
@@ -583,21 +786,56 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'card':
       return (
         <>
-          {label('type 形态')}
+          {label('type="default"（短文本 / 长文本）')}
           <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
-            <Card>默认卡片</Card>
-            <Card type="dashed">虚线卡片</Card>
+            <Card>
+              <p>基础卡片</p>
+            </Card>
+            <Card style={{ 'max-width': '560px' }}>
+              <p>
+                长文本卡片示例：卡片组件适合展示一段介绍文字、列表内容或图文混排信息，内容过长时会自动换行并保持内边距一致。
+              </p>
+            </Card>
           </div>
-          {label('color 配色')}
-          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(3, 1fr)', gap: '10px', width: '100%' }}>
-            <Card color="app-pink">pink</Card>
-            <Card color="app-teal">teal</Card>
-            <Card color="app-yellow">yellow</Card>
+          {label('type="dashed"')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Card type="dashed">
+              <p>虚线边框卡片</p>
+            </Card>
+            <Card type="dashed" style={{ 'max-width': '360px' }}>
+              <p>欢迎来到小岛！虚线边框适合用于轻量提示或次要信息展示。</p>
+            </Card>
           </div>
-          {label('pattern 花纹')}
-          <Card pattern="app-teal">带点阵花纹的卡片</Card>
-          {label('hoverable')}
-          <Card hoverable>悬停时上浮</Card>
+          {label('hoverable 启用 hover（默认关闭）')}
+          <Card hoverable style={{ 'max-width': '260px' }}>
+            <p>鼠标移上来看看</p>
+          </Card>
+          {label('pattern — 风格花纹（14 种全展开）')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', width: '100%' }}>
+            <For each={CARD_PATTERNS}>
+              {(pattern) => (
+                <Card pattern={pattern}>
+                  <div style={{ 'font-weight': 700, 'font-size': '14px', 'margin-bottom': '4px' }}>{pattern}</div>
+                  <div style={{ 'font-size': '12px', opacity: 0.85 }}>
+                    {pattern === 'none' ? '无花纹' : PALETTE.find(([value]) => value === pattern)?.[1]}
+                  </div>
+                </Card>
+              )}
+            </For>
+          </div>
+          {label('color 配色（13 色全展开）')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', width: '100%' }}>
+            <For each={CARD_COLORS}>
+              {(color) => (
+                <Card color={color} style={{ padding: '16px 20px' }}>
+                  <div style={{ 'font-weight': 700, 'font-size': '14px', 'margin-bottom': '4px' }}>{color}</div>
+                  <div style={{ 'font-size': '12px', opacity: 0.85 }}>
+                    {PALETTE.find(([value]) => value === color)?.[1]}
+                  </div>
+                </Card>
+              )}
+            </For>
+          </div>
         </>
       );
 
@@ -627,20 +865,31 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'avatar':
       return (
         <>
-          {label('文字头像（size / shape）')}
+          {label('基础用法：文字 / 图标 / 图片三种形态')}
           {row(
             <>
-              <Avatar size="small">小</Avatar>
-              <Avatar>中</Avatar>
-              <Avatar size="large">大</Avatar>
-              <Avatar shape="square">方</Avatar>
+              <Avatar>岛</Avatar>
+              <Avatar icon={<ImageIcon size={22} />} />
+              <Avatar src="/docs/scenes/sweet-corner.svg" alt="岛屿风景" />
             </>,
           )}
-          {label('数字尺寸')}
+          {label('形状：圆形 / 方形')}
           {row(
             <>
-              <Avatar size={56}>56</Avatar>
-              <Avatar size={72}>72</Avatar>
+              <Avatar shape="circle">圆</Avatar>
+              <Avatar shape="circle" icon={<StarIcon size={22} />} />
+              <Avatar shape="square">方</Avatar>
+              <Avatar shape="square" icon={<StarIcon size={22} />} />
+            </>,
+          )}
+          {label('尺寸：预设三档 + 任意数值')}
+          {row(
+            <>
+              <Avatar size="small">S</Avatar>
+              <Avatar size="middle">M</Avatar>
+              <Avatar size="large">L</Avatar>
+              <Avatar size={64}>64</Avatar>
+              <Avatar size={96} src="/docs/scenes/coffee-break.svg" alt="岛屿远眺" />
             </>,
           )}
           {label('图片头像')}
@@ -650,8 +899,6 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
               <Avatar src="/docs/scenes/coffee-break.svg" alt="示例图片" size="large" />
             </>,
           )}
-          {label('icon 头像')}
-          <Avatar icon={<StarIcon size={22} />} />
           {label('加载失败回退（依次尝试 icon → 文字）')}
           {row(
             <>
@@ -659,6 +906,16 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
               <Avatar src="/broken-avatar.png">岛</Avatar>
             </>,
           )}
+          {label('图标头像：20 个图标作为 children')}
+          <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '12px', width: '100%' }}>
+            <For each={ICON_AVATARS}>
+              {(Icon) => (
+                <Avatar size="middle">
+                  <Icon />
+                </Avatar>
+              )}
+            </For>
+          </div>
         </>
       );
 
@@ -691,42 +948,74 @@ export default function DocsExample(props: DocsExampleProps): JSX.Element {
     case 'badge':
       return (
         <>
-          {label('count 数字')}
+          {label('基本：包裹图标 / 头像')}
           {row(
             <>
-              <Badge count={5}><span style={chip}>消息</span></Badge>
-              <Badge count={12} size="small"><span style={chip}>小号</span></Badge>
+              <Badge count={5}>
+                <Avatar shape="square" size="large">
+                  <BellIcon size={24} />
+                </Avatar>
+              </Badge>
+              <Badge count={12}>
+                <Avatar shape="square" size="large">狸</Avatar>
+              </Badge>
+              <Badge count={<GiftIcon size={12} />} color="purple">
+                <Avatar shape="square" size="large">礼</Avatar>
+              </Badge>
             </>,
           )}
-          {label('overflowCount 封顶')}
-          {row(
-            <>
-              <Badge count={100}><span style={chip}>收件箱</span></Badge>
-              <Badge count={100} overflowCount={9}><span style={chip}>9 封顶</span></Badge>
-            </>,
-          )}
-          {label('dot / color')}
-          {row(
-            <>
-              <Badge dot><span style={chip}>通知</span></Badge>
-              <Badge count={3} color="app-teal"><span style={chip}>teal</span></Badge>
-              <Badge count={3} color="purple"><span style={chip}>purple</span></Badge>
-            </>,
-          )}
-          {label('count=0 默认隐藏 / showZero 强制显示')}
+          {label('count=0 默认隐藏，showZero 强制展示')}
           {row(
             <>
               <Badge count={0}><span style={chip}>默认隐藏</span></Badge>
               <Badge count={0} showZero><span style={chip}>showZero</span></Badge>
             </>,
           )}
-          {label('独立使用')}
+          {label('独立使用：不包裹任何元素')}
           {row(
             <>
-              <Badge count={8} />
-              <Badge count={0} showZero />
+              <Badge count={11} />
+              <Badge count={25} color="app-teal" />
+              <Badge count="新" color="app-orange" />
+              <Badge count={0} showZero color="brown" />
             </>,
           )}
+          {label('封顶数字：超过 overflowCount（默认 99）显示为「99+」')}
+          {row(
+            <>
+              <Badge count={99}><span style={chip}>99</span></Badge>
+              <Badge count={100}><span style={chip}>100 → 99+</span></Badge>
+              <Badge count={100} overflowCount={10}><span style={chip}>10 封顶</span></Badge>
+              <Badge count={1000} overflowCount={999}><span style={chip}>999 封顶</span></Badge>
+            </>,
+          )}
+          {label('小红点（无具体数字）')}
+          {row(
+            <>
+              <Badge dot><span style={chip}>通知</span></Badge>
+              <Badge dot color="app-green"><BellIcon size={26} /></Badge>
+              <Badge dot color="app-teal"><span style={chip}>一段文字</span></Badge>
+            </>,
+          )}
+          {label('size 尺寸（medium / small）')}
+          {row(
+            <>
+              <Badge count={5} size="medium"><span style={chip}>M</span></Badge>
+              <Badge count={5} size="small"><span style={chip}>S</span></Badge>
+              <Badge count={5} size="small" color="app-blue" />
+            </>,
+          )}
+          {label('color 多彩徽标（12 色全展开）')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(110px, 1fr))', gap: '12px', width: '100%' }}>
+            <For each={BADGE_COLORS}>
+              {(color) => (
+                <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'font-size': '12px' }}>
+                  <Badge count={12} color={color} />
+                  <span>{color}</span>
+                </div>
+              )}
+            </For>
+          </div>
         </>
       );
 
