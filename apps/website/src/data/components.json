@@ -128,7 +128,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Avatar>岛</Avatar>\n<Avatar src=\"/photo.png\" alt=\"岛屿风景\" />\n<Avatar size={64} shape=\"square\">64</Avatar>",
+      "usage": {
+        "react": "import { Avatar } from '@animal-island/react';\nimport { UserIcon } from '@animal-island/react-icons';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 文字头像 */}\n      <Avatar>岛</Avatar>\n\n      {/* 图标头像 */}\n      <Avatar icon={<UserIcon />} />\n\n      {/* 图片头像，加载失败会回退到图标 */}\n      <Avatar src=\"/photo.png\" alt=\"岛屿风景\" />\n\n      {/* 尺寸与形状 */}\n      <Avatar size={64}>64</Avatar>\n      <Avatar shape=\"square\">方</Avatar>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Avatar } from '@animal-island/vue';\nimport { UserIcon } from '@animal-island/vue-icons';\n</script>\n\n<template>\n  <!-- 文字头像 -->\n  <Avatar>岛</Avatar>\n\n  <!-- 图标头像 -->\n  <Avatar>\n    <UserIcon />\n  </Avatar>\n\n  <!-- 图片头像，加载失败会回退到图标 -->\n  <Avatar src=\"/photo.png\" alt=\"岛屿风景\" />\n\n  <!-- 尺寸与形状 -->\n  <Avatar :size=\"64\">64</Avatar>\n  <Avatar shape=\"square\">方</Avatar>\n</template>",
+        "solid": "import { Avatar } from '@animal-island/solid';\nimport { UserIcon } from '@animal-island/solid-icons';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 文字头像 */}\n      <Avatar>岛</Avatar>\n\n      {/* 图标头像 */}\n      <Avatar icon={<UserIcon />} />\n\n      {/* 图片头像，加载失败会回退到图标 */}\n      <Avatar src=\"/photo.png\" alt=\"岛屿风景\" />\n\n      {/* 尺寸与形状 */}\n      <Avatar size={64}>64</Avatar>\n      <Avatar shape=\"square\">方</Avatar>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Avatar } from '@animal-island/svelte';\n  import { UserIcon } from '@animal-island/svelte-icons';\n</script>\n\n{#snippet user()}\n  <UserIcon />\n{/snippet}\n\n<!-- 文字头像 -->\n<Avatar>岛</Avatar>\n\n<!-- 图标头像 -->\n<Avatar icon={user} />\n\n<!-- 图片头像，加载失败会回退到图标 -->\n<Avatar src=\"/photo.png\" alt=\"岛屿风景\" />\n\n<!-- 尺寸与形状 -->\n<Avatar size={64}>64</Avatar>\n<Avatar shape=\"square\">方</Avatar>"
+      },
       "hasExample": true
     },
     {
@@ -195,7 +200,12 @@
           "breaking": false
         }
       ],
-      "usage": "<AvatarGroup maxCount={3} size=\"small\">\n  <Avatar>A</Avatar>\n  <Avatar>B</Avatar>\n  <Avatar>C</Avatar>\n  <Avatar>D</Avatar>\n</AvatarGroup>",
+      "usage": {
+        "react": "import { Avatar, AvatarGroup } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <AvatarGroup maxCount={3}>\n      <Avatar src=\"/a.png\" alt=\"A\" />\n      <Avatar src=\"/b.png\" alt=\"B\" />\n      <Avatar>C</Avatar>\n      <Avatar>D</Avatar>\n      <Avatar>E</Avatar>\n    </AvatarGroup>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Avatar, AvatarGroup } from '@animal-island/vue';\n</script>\n\n<template>\n  <AvatarGroup :max-count=\"3\">\n    <Avatar src=\"/a.png\" alt=\"A\" />\n    <Avatar src=\"/b.png\" alt=\"B\" />\n    <Avatar>C</Avatar>\n    <Avatar>D</Avatar>\n    <Avatar>E</Avatar>\n  </AvatarGroup>\n</template>",
+        "solid": "import { Avatar, AvatarGroup } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <AvatarGroup maxCount={3}>\n      <Avatar src=\"/a.png\" alt=\"A\" />\n      <Avatar src=\"/b.png\" alt=\"B\" />\n      <Avatar>C</Avatar>\n      <Avatar>D</Avatar>\n      <Avatar>E</Avatar>\n    </AvatarGroup>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Avatar, AvatarGroup } from '@animal-island/svelte';\n</script>\n\n<!-- Svelte 版用 items 传 snippet 数组，而不是子元素 -->\n{#snippet a()}<Avatar src=\"/a.png\" alt=\"A\" />{/snippet}\n{#snippet b()}<Avatar src=\"/b.png\" alt=\"B\" />{/snippet}\n{#snippet c()}<Avatar>C</Avatar>{/snippet}\n{#snippet d()}<Avatar>D</Avatar>{/snippet}\n{#snippet e()}<Avatar>E</Avatar>{/snippet}\n\n<AvatarGroup maxCount={3} items={[a, b, c, d, e]} />"
+      },
       "hasExample": true
     },
     {
@@ -275,7 +285,12 @@
           "breaking": false
         }
       ],
-      "usage": "<BackTop\n  visibilityHeight={400}\n  duration={300}\n/>",
+      "usage": {
+        "react": "import { useRef } from 'react';\nimport { BackTop } from '@animal-island/react';\n\nexport default function App() {\n  const box = useRef<HTMLDivElement>(null);\n\n  return (\n    <div ref={box} style={{ height: 320, overflow: 'auto' }}>\n      <div style={{ height: 1200 }}>向下滚动 400px 后右下角出现火箭</div>\n\n      {/* 页面级：监听 window 滚动 */}\n      <BackTop visibilityHeight={400} />\n\n      {/* 自定义动画时长 */}\n      <BackTop duration={800} />\n\n      {/* 容器内滚动：传一个返回滚动容器的函数 */}\n      <BackTop target={() => box.current!} visibilityHeight={200} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { BackTop } from '@animal-island/vue';\n\nconst box = ref<HTMLElement | null>(null);\n</script>\n\n<template>\n  <div ref=\"box\" style=\"height: 320px; overflow: auto\">\n    <div style=\"height: 1200px\">向下滚动 400px 后右下角出现火箭</div>\n\n    <!-- 页面级：监听 window 滚动 -->\n    <BackTop :visibility-height=\"400\" />\n\n    <!-- 自定义动画时长 -->\n    <BackTop :duration=\"800\" />\n\n    <!-- 容器内滚动：传一个返回滚动容器的函数 -->\n    <BackTop :target=\"() => box!\" :visibility-height=\"200\" />\n  </div>\n</template>",
+        "solid": "import { BackTop } from '@animal-island/solid';\n\nexport default function App() {\n  let box: HTMLDivElement | undefined;\n\n  return (\n    <div ref={box} style={{ height: '320px', overflow: 'auto' }}>\n      <div style={{ height: '1200px' }}>向下滚动 400px 后右下角出现火箭</div>\n\n      {/* 页面级：监听 window 滚动 */}\n      <BackTop visibilityHeight={400} />\n\n      {/* 自定义动画时长 */}\n      <BackTop duration={800} />\n\n      {/* 容器内滚动：传一个返回滚动容器的函数 */}\n      <BackTop target={() => box!} visibilityHeight={200} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { BackTop } from '@animal-island/svelte';\n\n  let box: HTMLDivElement;\n</script>\n\n<div bind:this={box} style=\"height: 320px; overflow: auto\">\n  <div style=\"height: 1200px\">向下滚动 400px 后右下角出现火箭</div>\n\n  <!-- 页面级：监听 window 滚动 -->\n  <BackTop visibilityHeight={400} />\n\n  <!-- 自定义动画时长 -->\n  <BackTop duration={800} />\n\n  <!-- 容器内滚动：传一个返回滚动容器的函数 -->\n  <BackTop target={() => box} visibilityHeight={200} />\n</div>"
+      },
       "hasExample": true
     },
     {
@@ -327,7 +342,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Background type=\"sprinkles\" style={{ padding: 24 }}>\n  内容渲染在图案之上\n</Background>",
+      "usage": {
+        "react": "import { Background } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 奶油色波点壁纸（默认） */}\n      <Background style={{ height: 200 }} />\n\n      {/* 网格、深绿波点、彩色针糖 */}\n      <Background type=\"grid\" style={{ height: 200 }} />\n      <Background type=\"dots-dark-green\" style={{ height: 200 }} />\n      <Background type=\"sprinkles\" style={{ height: 200 }} />\n\n      {/* 场景背景图（cover 铺满，图片走 CSS 变量） */}\n      <Background type=\"sweet-corner\" style={{ height: 200 }} />\n      <Background type=\"coffee-break\" style={{ height: 200 }} />\n\n      {/* 作为内容区块的背景容器 */}\n      <Background type=\"sprinkles\" style={{ minHeight: 200, padding: 24 }}>\n        <p>内容渲染在图案背景之上</p>\n      </Background>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Background } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 奶油色波点壁纸（默认） -->\n  <Background :style=\"{ height: '200px' }\" />\n\n  <!-- 网格、深绿波点、彩色针糖 -->\n  <Background type=\"grid\" :style=\"{ height: '200px' }\" />\n  <Background type=\"dots-dark-green\" :style=\"{ height: '200px' }\" />\n  <Background type=\"sprinkles\" :style=\"{ height: '200px' }\" />\n\n  <!-- 场景背景图（cover 铺满，图片走 CSS 变量） -->\n  <Background type=\"sweet-corner\" :style=\"{ height: '200px' }\" />\n  <Background type=\"coffee-break\" :style=\"{ height: '200px' }\" />\n\n  <!-- 作为内容区块的背景容器 -->\n  <Background type=\"sprinkles\" :style=\"{ minHeight: '200px', padding: '24px' }\">\n    <p>内容渲染在图案背景之上</p>\n  </Background>\n</template>",
+        "solid": "import { Background } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 奶油色波点壁纸（默认） */}\n      <Background style={{ height: '200px' }} />\n\n      {/* 网格、深绿波点、彩色针糖 */}\n      <Background type=\"grid\" style={{ height: '200px' }} />\n      <Background type=\"dots-dark-green\" style={{ height: '200px' }} />\n      <Background type=\"sprinkles\" style={{ height: '200px' }} />\n\n      {/* 场景背景图（cover 铺满，图片走 CSS 变量） */}\n      <Background type=\"sweet-corner\" style={{ height: '200px' }} />\n      <Background type=\"coffee-break\" style={{ height: '200px' }} />\n\n      {/* 作为内容区块的背景容器 */}\n      <Background type=\"sprinkles\" style={{ 'min-height': '200px', padding: '24px' }}>\n        <p>内容渲染在图案背景之上</p>\n      </Background>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Background } from '@animal-island/svelte';\n</script>\n\n<!-- 奶油色波点壁纸（默认） -->\n<Background style=\"height: 200px\" />\n\n<!-- 网格、深绿波点、彩色针糖 -->\n<Background type=\"grid\" style=\"height: 200px\" />\n<Background type=\"dots-dark-green\" style=\"height: 200px\" />\n<Background type=\"sprinkles\" style=\"height: 200px\" />\n\n<!-- 场景背景图（cover 铺满，图片走 CSS 变量） -->\n<Background type=\"sweet-corner\" style=\"height: 200px\" />\n<Background type=\"coffee-break\" style=\"height: 200px\" />\n\n<!-- 作为内容区块的背景容器 -->\n<Background type=\"sprinkles\" style=\"min-height: 200px; padding: 24px\">\n  <p>内容渲染在图案背景之上</p>\n</Background>"
+      },
       "hasExample": true
     },
     {
@@ -408,7 +428,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Badge count={5}>\n  <span>消息</span>\n</Badge>\n<Badge dot color=\"app-teal\">\n  <span>通知</span>\n</Badge>\n<Badge count={100} overflowCount={99} />",
+      "usage": {
+        "react": "import { Avatar, Badge } from '@animal-island/react';\nimport { BellIcon } from '@animal-island/react-icons';\n\nexport default function App() {\n  return (\n    <div style={{ display: 'flex', gap: 28, alignItems: 'center' }}>\n      {/* 包裹图标 / 头像 */}\n      <Badge count={5}>\n        <Avatar shape=\"square\" size=\"large\">\n          <BellIcon size={24} />\n        </Avatar>\n      </Badge>\n\n      {/* 0 默认隐藏，showZero 强制展示 */}\n      <Badge count={0} showZero>\n        <Avatar shape=\"square\" size=\"large\">零</Avatar>\n      </Badge>\n\n      {/* 封顶数字：100 → 「99+」 */}\n      <Badge count={100} overflowCount={99}>\n        <Avatar shape=\"square\" size=\"large\">100</Avatar>\n      </Badge>\n\n      {/* 小红点 */}\n      <Badge dot>\n        <Avatar shape=\"square\" size=\"large\">\n          <BellIcon size={24} />\n        </Avatar>\n      </Badge>\n\n      {/* 独立使用：不包裹任何元素 */}\n      <Badge count={25} color=\"app-teal\" />\n\n      {/* 尺寸 */}\n      <Badge count={5} size=\"small\" color=\"app-blue\">\n        <Avatar shape=\"square\" size=\"large\">S</Avatar>\n      </Badge>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Avatar, Badge } from '@animal-island/vue';\nimport { BellIcon } from '@animal-island/vue-icons';\n</script>\n\n<template>\n  <div style=\"display: flex; gap: 28px; align-items: center\">\n    <!-- 包裹图标 / 头像 -->\n    <Badge :count=\"5\">\n      <Avatar shape=\"square\" size=\"large\">\n        <BellIcon :size=\"24\" />\n      </Avatar>\n    </Badge>\n\n    <!-- 0 默认隐藏，show-zero 强制展示 -->\n    <Badge :count=\"0\" show-zero>\n      <Avatar shape=\"square\" size=\"large\">零</Avatar>\n    </Badge>\n\n    <!-- 封顶数字：100 → 「99+」 -->\n    <Badge :count=\"100\" :overflow-count=\"99\">\n      <Avatar shape=\"square\" size=\"large\">100</Avatar>\n    </Badge>\n\n    <!-- 小红点 -->\n    <Badge dot>\n      <Avatar shape=\"square\" size=\"large\">\n        <BellIcon :size=\"24\" />\n      </Avatar>\n    </Badge>\n\n    <!-- 独立使用：不包裹任何元素 -->\n    <Badge :count=\"25\" color=\"app-teal\" />\n\n    <!-- 尺寸 -->\n    <Badge :count=\"5\" size=\"small\" color=\"app-blue\">\n      <Avatar shape=\"square\" size=\"large\">S</Avatar>\n    </Badge>\n  </div>\n</template>",
+        "solid": "import { Avatar, Badge } from '@animal-island/solid';\nimport { BellIcon } from '@animal-island/solid-icons';\n\nexport default function App() {\n  return (\n    <div style={{ display: 'flex', gap: '28px', 'align-items': 'center' }}>\n      {/* 包裹图标 / 头像 */}\n      <Badge count={5}>\n        <Avatar shape=\"square\" size=\"large\">\n          <BellIcon size={24} />\n        </Avatar>\n      </Badge>\n\n      {/* 0 默认隐藏，showZero 强制展示 */}\n      <Badge count={0} showZero>\n        <Avatar shape=\"square\" size=\"large\">零</Avatar>\n      </Badge>\n\n      {/* 封顶数字：100 → 「99+」 */}\n      <Badge count={100} overflowCount={99}>\n        <Avatar shape=\"square\" size=\"large\">100</Avatar>\n      </Badge>\n\n      {/* 小红点 */}\n      <Badge dot>\n        <Avatar shape=\"square\" size=\"large\">\n          <BellIcon size={24} />\n        </Avatar>\n      </Badge>\n\n      {/* 独立使用：不包裹任何元素 */}\n      <Badge count={25} color=\"app-teal\" />\n\n      {/* 尺寸 */}\n      <Badge count={5} size=\"small\" color=\"app-blue\">\n        <Avatar shape=\"square\" size=\"large\">S</Avatar>\n      </Badge>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Avatar, Badge } from '@animal-island/svelte';\n  import { BellIcon } from '@animal-island/svelte-icons';\n</script>\n\n<div style=\"display: flex; gap: 28px; align-items: center\">\n  <!-- 包裹图标 / 头像 -->\n  <Badge count={5}>\n    <Avatar shape=\"square\" size=\"large\">\n      <BellIcon size={24} />\n    </Avatar>\n  </Badge>\n\n  <!-- 0 默认隐藏，showZero 强制展示 -->\n  <Badge count={0} showZero>\n    <Avatar shape=\"square\" size=\"large\">零</Avatar>\n  </Badge>\n\n  <!-- 封顶数字：100 → 「99+」 -->\n  <Badge count={100} overflowCount={99}>\n    <Avatar shape=\"square\" size=\"large\">100</Avatar>\n  </Badge>\n\n  <!-- 小红点 -->\n  <Badge dot>\n    <Avatar shape=\"square\" size=\"large\">\n      <BellIcon size={24} />\n    </Avatar>\n  </Badge>\n\n  <!-- 独立使用：不包裹任何元素 -->\n  <Badge count={25} color=\"app-teal\" />\n\n  <!-- 尺寸 -->\n  <Badge count={5} size=\"small\" color=\"app-blue\">\n    <Avatar shape=\"square\" size=\"large\">S</Avatar>\n  </Badge>\n</div>"
+      },
       "hasExample": true
     },
     {
@@ -490,7 +515,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Button type=\"primary\">Primary</Button>\n<Button type=\"dashed\">Dashed</Button>\n<Button type=\"primary\" danger loading>\n  删除\n</Button>",
+      "usage": {
+        "react": "import { Button } from '@animal-island/react';\nimport { SearchIcon } from '@animal-island/react-icons';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 类型 */}\n      <Button type=\"primary\">Primary</Button>\n      <Button>Default</Button>\n      <Button type=\"dashed\">Dashed</Button>\n      <Button type=\"text\">Text</Button>\n      <Button type=\"link\">Link</Button>\n\n      {/* 状态 */}\n      <Button type=\"primary\" danger>Danger</Button>\n      <Button type=\"primary\" ghost>Ghost</Button>\n      <Button type=\"primary\" loading>Loading</Button>\n      <Button disabled>Disabled</Button>\n\n      {/* 尺寸与块级 */}\n      <Button type=\"primary\" size=\"large\">Large</Button>\n      <Button type=\"primary\" size=\"small\">Small</Button>\n      <Button type=\"primary\" block>Block</Button>\n\n      {/* 图标 */}\n      <Button type=\"primary\" icon={<SearchIcon size={16} />}>搜索</Button>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { h } from 'vue';\nimport { Button } from '@animal-island/vue';\nimport { SearchIcon } from '@animal-island/vue-icons';\n</script>\n\n<template>\n  <!-- 类型 -->\n  <Button type=\"primary\">Primary</Button>\n  <Button>Default</Button>\n  <Button type=\"dashed\">Dashed</Button>\n  <Button type=\"text\">Text</Button>\n  <Button type=\"link\">Link</Button>\n\n  <!-- 状态 -->\n  <Button type=\"primary\" danger>Danger</Button>\n  <Button type=\"primary\" ghost>Ghost</Button>\n  <Button type=\"primary\" loading>Loading</Button>\n  <Button disabled>Disabled</Button>\n\n  <!-- 尺寸与块级 -->\n  <Button type=\"primary\" size=\"large\">Large</Button>\n  <Button type=\"primary\" size=\"small\">Small</Button>\n  <Button type=\"primary\" block>Block</Button>\n\n  <!-- 图标：icon 是 prop，传渲染好的 VNode -->\n  <Button type=\"primary\" :icon=\"h(SearchIcon, { size: 16 })\">搜索</Button>\n</template>",
+        "solid": "import { Button } from '@animal-island/solid';\nimport { SearchIcon } from '@animal-island/solid-icons';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 类型 */}\n      <Button type=\"primary\">Primary</Button>\n      <Button>Default</Button>\n      <Button type=\"dashed\">Dashed</Button>\n      <Button type=\"text\">Text</Button>\n      <Button type=\"link\">Link</Button>\n\n      {/* 状态 */}\n      <Button type=\"primary\" danger>Danger</Button>\n      <Button type=\"primary\" ghost>Ghost</Button>\n      <Button type=\"primary\" loading>Loading</Button>\n      <Button disabled>Disabled</Button>\n\n      {/* 尺寸与块级 */}\n      <Button type=\"primary\" size=\"large\">Large</Button>\n      <Button type=\"primary\" size=\"small\">Small</Button>\n      <Button type=\"primary\" block>Block</Button>\n\n      {/* 图标 */}\n      <Button type=\"primary\" icon={<SearchIcon size={16} />}>搜索</Button>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Button } from '@animal-island/svelte';\n  import { SearchIcon } from '@animal-island/svelte-icons';\n</script>\n\n{#snippet searchIcon()}\n  <SearchIcon size={16} />\n{/snippet}\n\n<!-- 类型 -->\n<Button type=\"primary\">Primary</Button>\n<Button>Default</Button>\n<Button type=\"dashed\">Dashed</Button>\n<Button type=\"text\">Text</Button>\n<Button type=\"link\">Link</Button>\n\n<!-- 状态 -->\n<Button type=\"primary\" danger>Danger</Button>\n<Button type=\"primary\" ghost>Ghost</Button>\n<Button type=\"primary\" loading>Loading</Button>\n<Button disabled>Disabled</Button>\n\n<!-- 尺寸与块级 -->\n<Button type=\"primary\" size=\"large\">Large</Button>\n<Button type=\"primary\" size=\"small\">Small</Button>\n<Button type=\"primary\" block>Block</Button>\n\n<!-- 图标 -->\n<Button type=\"primary\" icon={searchIcon}>搜索</Button>"
+      },
       "hasExample": true
     },
     {
@@ -545,7 +575,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Card color=\"app-teal\">纯色卡片</Card>\n<Card pattern=\"app-pink\" hoverable>\n  带花纹、可悬停\n</Card>",
+      "usage": {
+        "react": "import { Card } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础卡片 */}\n      <Card style={{ width: 260 }}>基础卡片</Card>\n\n      {/* 虚线卡片 */}\n      <Card type=\"dashed\" style={{ width: 260 }}>虚线卡片</Card>\n\n      {/* 颜色变体 */}\n      <Card color=\"app-blue\">蓝色卡片</Card>\n      <Card color=\"warm-peach-pink\">暖桃粉卡片</Card>\n\n      {/* 花纹 */}\n      <Card pattern=\"default\">默认花纹卡片</Card>\n\n      {/* hover 需要显式开启 */}\n      <Card hoverable style={{ width: 260 }}>鼠标移上来看看</Card>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Card } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 基础卡片 -->\n  <Card :style=\"{ width: '260px' }\">基础卡片</Card>\n\n  <!-- 虚线卡片 -->\n  <Card type=\"dashed\" :style=\"{ width: '260px' }\">虚线卡片</Card>\n\n  <!-- 颜色变体 -->\n  <Card color=\"app-blue\">蓝色卡片</Card>\n  <Card color=\"warm-peach-pink\">暖桃粉卡片</Card>\n\n  <!-- 花纹 -->\n  <Card pattern=\"default\">默认花纹卡片</Card>\n\n  <!-- hover 需要显式开启 -->\n  <Card hoverable :style=\"{ width: '260px' }\">鼠标移上来看看</Card>\n</template>",
+        "solid": "import { Card } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础卡片 */}\n      <Card style={{ width: '260px' }}>基础卡片</Card>\n\n      {/* 虚线卡片 */}\n      <Card type=\"dashed\" style={{ width: '260px' }}>虚线卡片</Card>\n\n      {/* 颜色变体 */}\n      <Card color=\"app-blue\">蓝色卡片</Card>\n      <Card color=\"warm-peach-pink\">暖桃粉卡片</Card>\n\n      {/* 花纹 */}\n      <Card pattern=\"default\">默认花纹卡片</Card>\n\n      {/* hover 需要显式开启 */}\n      <Card hoverable style={{ width: '260px' }}>鼠标移上来看看</Card>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Card } from '@animal-island/svelte';\n</script>\n\n<!-- 基础卡片 -->\n<Card style=\"width: 260px\">基础卡片</Card>\n\n<!-- 虚线卡片 -->\n<Card type=\"dashed\" style=\"width: 260px\">虚线卡片</Card>\n\n<!-- 颜色变体 -->\n<Card color=\"app-blue\">蓝色卡片</Card>\n<Card color=\"warm-peach-pink\">暖桃粉卡片</Card>\n\n<!-- 花纹 -->\n<Card pattern=\"default\">默认花纹卡片</Card>\n\n<!-- hover 需要显式开启 -->\n<Card hoverable style=\"width: 260px\">鼠标移上来看看</Card>"
+      },
       "hasExample": true
     },
     {
@@ -614,7 +649,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Checkbox\n  defaultValue={['a']}\n  options={[\n    { label: '选项一', value: 'a' },\n    { label: '选项二', value: 'b' },\n  ]}\n/>",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Checkbox } from '@animal-island/react';\n\nconst options = [\n  { label: '海滩', value: 'beach' },\n  { label: '森林', value: 'forest' },\n  { label: '花园', value: 'garden' },\n];\n\nexport default function App() {\n  const [values, setValues] = useState<(string | number)[]>(['beach']);\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Checkbox options={options} defaultValue={['beach']} />\n\n      {/* 受控 */}\n      <Checkbox options={options} value={values} onChange={setValues} />\n\n      {/* 垂直排列 */}\n      <Checkbox options={options} direction=\"vertical\" />\n\n      {/* 整体禁用 */}\n      <Checkbox options={options} disabled />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Checkbox } from '@animal-island/vue';\n\nconst options = [\n  { label: '海滩', value: 'beach' },\n  { label: '森林', value: 'forest' },\n  { label: '花园', value: 'garden' },\n];\n\nconst values = ref<(string | number)[]>(['beach']);\n</script>\n\n<template>\n  <!-- 非受控 -->\n  <Checkbox :options=\"options\" :default-value=\"['beach']\" />\n\n  <!-- 受控 -->\n  <Checkbox :options=\"options\" :value=\"values\" @change=\"(next) => (values = next)\" />\n\n  <!-- 垂直排列 -->\n  <Checkbox :options=\"options\" direction=\"vertical\" />\n\n  <!-- 整体禁用 -->\n  <Checkbox :options=\"options\" disabled />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Checkbox } from '@animal-island/solid';\n\nconst options = [\n  { label: '海滩', value: 'beach' },\n  { label: '森林', value: 'forest' },\n  { label: '花园', value: 'garden' },\n];\n\nexport default function App() {\n  const [values, setValues] = createSignal<(string | number)[]>(['beach']);\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Checkbox options={options} defaultValue={['beach']} />\n\n      {/* 受控 */}\n      <Checkbox options={options} value={values()} onChange={setValues} />\n\n      {/* 垂直排列 */}\n      <Checkbox options={options} direction=\"vertical\" />\n\n      {/* 整体禁用 */}\n      <Checkbox options={options} disabled />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Checkbox } from '@animal-island/svelte';\n\n  const options = [\n    { label: '海滩', value: 'beach' },\n    { label: '森林', value: 'forest' },\n    { label: '花园', value: 'garden' },\n  ];\n\n  let values = $state<(string | number)[]>(['beach']);\n</script>\n\n<!-- 非受控 -->\n<Checkbox {options} defaultValue={['beach']} />\n\n<!-- 受控 -->\n<Checkbox {options} value={values} onChange={(next) => (values = next)} />\n\n<!-- 垂直排列 -->\n<Checkbox {options} direction=\"vertical\" />\n\n<!-- 整体禁用 -->\n<Checkbox {options} disabled />"
+      },
       "hasExample": true
     },
     {
@@ -701,7 +741,12 @@
           "breaking": false
         }
       ],
-      "usage": "<CodeBlock code=\"<Button type=\"primary\">Hi</Button>\" />",
+      "usage": {
+        "react": "import { CodeBlock } from '@animal-island/react';\n\nconst code = \"export const greeting = 'hello, island';\";\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认带复制按钮 */}\n      <CodeBlock code={code} />\n\n      {/* 关闭复制按钮 */}\n      <CodeBlock code={code} copyable={false} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { CodeBlock } from '@animal-island/vue';\n\nconst code = \"export const greeting = 'hello, island';\";\n</script>\n\n<template>\n  <!-- 默认带复制按钮 -->\n  <CodeBlock :code=\"code\" />\n\n  <!-- 关闭复制按钮 -->\n  <CodeBlock :code=\"code\" :copyable=\"false\" />\n</template>",
+        "solid": "import { CodeBlock } from '@animal-island/solid';\n\nconst code = \"export const greeting = 'hello, island';\";\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认带复制按钮 */}\n      <CodeBlock code={code} />\n\n      {/* 关闭复制按钮 */}\n      <CodeBlock code={code} copyable={false} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { CodeBlock } from '@animal-island/svelte';\n\n  const code = \"export const greeting = 'hello, island';\";\n</script>\n\n<!-- 默认带复制按钮 -->\n<CodeBlock {code} />\n\n<!-- 关闭复制按钮 -->\n<CodeBlock {code} copyable={false} />"
+      },
       "hasExample": true
     },
     {
@@ -785,7 +830,12 @@
           "breaking": true
         }
       ],
-      "usage": "<Collapse question=\"什么是 Animal Island？\" answer=\"一套手绘风格的四框架组件库。\" />\n<Collapse question=\"默认展开\" answer=\"这条默认是展开的。\" defaultExpanded />",
+      "usage": {
+        "react": "import { Collapse } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础用法 */}\n      <Collapse question=\"问题\" answer={<p>回答内容</p>} />\n\n      {/* 默认展开 */}\n      <Collapse question=\"默认展开\" answer={<p>答案</p>} defaultExpanded />\n\n      {/* 禁用状态 */}\n      <Collapse question=\"禁用\" answer={<p>答案</p>} disabled />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { h } from 'vue';\nimport { Collapse } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 基础用法：answer 是 prop，传 VNode -->\n  <Collapse question=\"问题\" :answer=\"h('p', '回答内容')\" />\n\n  <!-- 默认展开 -->\n  <Collapse question=\"默认展开\" :answer=\"h('p', '答案')\" default-expanded />\n\n  <!-- 禁用状态 -->\n  <Collapse question=\"禁用\" :answer=\"h('p', '答案')\" disabled />\n</template>",
+        "solid": "import { Collapse } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础用法 */}\n      <Collapse question=\"问题\" answer={<p>回答内容</p>} />\n\n      {/* 默认展开 */}\n      <Collapse question=\"默认展开\" answer={<p>答案</p>} defaultExpanded />\n\n      {/* 禁用状态 */}\n      <Collapse question=\"禁用\" answer={<p>答案</p>} disabled />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Collapse } from '@animal-island/svelte';\n</script>\n\n{#snippet answer()}\n  <p>回答内容</p>\n{/snippet}\n\n{#snippet disabledAnswer()}\n  <p>答案</p>\n{/snippet}\n\n<!-- 基础用法 -->\n<Collapse question=\"问题\" {answer} />\n\n<!-- 默认展开 -->\n<Collapse question=\"默认展开\" answer={disabledAnswer} defaultExpanded />\n\n<!-- 禁用状态 -->\n<Collapse question=\"禁用\" answer={disabledAnswer} disabled />"
+      },
       "hasExample": true
     },
     {
@@ -834,7 +884,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Cursor type=\"raindrop\">\n  <div>这片区域的指针会变成雨滴</div>\n</Cursor>",
+      "usage": {
+        "react": "import { Cursor } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认：手指箭头，forceAll 默认 true，覆盖所有后代 */}\n      <Cursor>\n        <div>鼠标移入此区域将显示自定义光标</div>\n      </Cursor>\n\n      {/* type=\"raindrop\"：雨滴光标 */}\n      <Cursor type=\"raindrop\">\n        <div>鼠标移入此区域将显示雨滴光标</div>\n      </Cursor>\n\n      {/* forceAll={false}：保留交互语义（a/button 仍是 pointer，input 仍是 text） */}\n      <Cursor forceAll={false}>\n        <a href=\"#\">链接保留 pointer</a>\n        <button>按钮保留 pointer</button>\n        <input type=\"text\" placeholder=\"输入框保留 text\" />\n      </Cursor>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Cursor } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 默认：手指箭头，forceAll 默认 true，覆盖所有后代 -->\n  <Cursor>\n    <div>鼠标移入此区域将显示自定义光标</div>\n  </Cursor>\n\n  <!-- type=\"raindrop\"：雨滴光标 -->\n  <Cursor type=\"raindrop\">\n    <div>鼠标移入此区域将显示雨滴光标</div>\n  </Cursor>\n\n  <!-- :force-all=\"false\"：保留交互语义 -->\n  <Cursor :force-all=\"false\">\n    <a href=\"#\">链接保留 pointer</a>\n    <button>按钮保留 pointer</button>\n    <input type=\"text\" placeholder=\"输入框保留 text\" />\n  </Cursor>\n</template>",
+        "solid": "import { Cursor } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认：手指箭头，forceAll 默认 true，覆盖所有后代 */}\n      <Cursor>\n        <div>鼠标移入此区域将显示自定义光标</div>\n      </Cursor>\n\n      {/* type=\"raindrop\"：雨滴光标 */}\n      <Cursor type=\"raindrop\">\n        <div>鼠标移入此区域将显示雨滴光标</div>\n      </Cursor>\n\n      {/* forceAll={false}：保留交互语义 */}\n      <Cursor forceAll={false}>\n        <a href=\"#\">链接保留 pointer</a>\n        <button>按钮保留 pointer</button>\n        <input type=\"text\" placeholder=\"输入框保留 text\" />\n      </Cursor>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Cursor } from '@animal-island/svelte';\n</script>\n\n<!-- 默认：手指箭头，forceAll 默认 true，覆盖所有后代 -->\n<Cursor>\n  <div>鼠标移入此区域将显示自定义光标</div>\n</Cursor>\n\n<!-- type=\"raindrop\"：雨滴光标 -->\n<Cursor type=\"raindrop\">\n  <div>鼠标移入此区域将显示雨滴光标</div>\n</Cursor>\n\n<!-- forceAll={false}：保留交互语义 -->\n<Cursor forceAll={false}>\n  <a href=\"/\">链接保留 pointer</a>\n  <button>按钮保留 pointer</button>\n  <input type=\"text\" placeholder=\"输入框保留 text\" />\n</Cursor>"
+      },
       "hasExample": true
     },
     {
@@ -902,7 +957,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Divider />\n<Divider type=\"wave-yellow\" />\n<Divider icon={<StarIcon />} iconGap={16} />",
+      "usage": {
+        "react": "import { Divider } from '@animal-island/react';\nimport { FishIcon, StarIcon } from '@animal-island/react-icons';\n\nexport default function App() {\n  return (\n    <div>\n      <Divider type=\"dashed-brown\" />\n      <Divider type=\"thin\" />\n      <Divider type=\"hairline\" />\n      <Divider type=\"wave-yellow\" />\n      <Divider type=\"squiggle\" />\n      <Divider type=\"ocean-wave\" />\n\n      {/* 单图标相连：图标 + 居中短连接线循环铺满 */}\n      <Divider icon={<FishIcon size={24} />} />\n      <Divider icon={<StarIcon size={24} />} iconGap={16} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { h } from 'vue';\nimport { Divider } from '@animal-island/vue';\nimport { FishIcon, StarIcon } from '@animal-island/vue-icons';\n</script>\n\n<template>\n  <Divider type=\"dashed-brown\" />\n  <Divider type=\"thin\" />\n  <Divider type=\"hairline\" />\n  <Divider type=\"wave-yellow\" />\n  <Divider type=\"squiggle\" />\n  <Divider type=\"ocean-wave\" />\n\n  <!-- 单图标相连：图标 + 居中短连接线循环铺满 -->\n  <Divider :icon=\"h(FishIcon, { size: 24 })\" />\n  <Divider :icon=\"h(StarIcon, { size: 24 })\" :icon-gap=\"16\" />\n</template>",
+        "solid": "import { Divider } from '@animal-island/solid';\nimport { FishIcon, StarIcon } from '@animal-island/solid-icons';\n\nexport default function App() {\n  return (\n    <div>\n      <Divider type=\"dashed-brown\" />\n      <Divider type=\"thin\" />\n      <Divider type=\"hairline\" />\n      <Divider type=\"wave-yellow\" />\n      <Divider type=\"squiggle\" />\n      <Divider type=\"ocean-wave\" />\n\n      {/* 单图标相连：图标 + 居中短连接线循环铺满 */}\n      <Divider icon={<FishIcon size={24} />} />\n      <Divider icon={<StarIcon size={24} />} iconGap={16} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Divider } from '@animal-island/svelte';\n  import { FishIcon, StarIcon } from '@animal-island/svelte-icons';\n</script>\n\n{#snippet fish()}\n  <FishIcon size={24} />\n{/snippet}\n\n{#snippet star()}\n  <StarIcon size={24} />\n{/snippet}\n\n<Divider type=\"dashed-brown\" />\n<Divider type=\"thin\" />\n<Divider type=\"hairline\" />\n<Divider type=\"wave-yellow\" />\n<Divider type=\"squiggle\" />\n<Divider type=\"ocean-wave\" />\n\n<!-- 单图标相连：图标 + 居中短连接线循环铺满 -->\n<Divider icon={fish} />\n<Divider icon={star} iconGap={16} />"
+      },
       "hasExample": true
     },
     {
@@ -944,7 +1004,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Footer />\n<Footer text=\"保留所有权利。\" year={2024} />",
+      "usage": {
+        "react": "import { Footer } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* © 2026 All Rights Reserved. */}\n      <Footer />\n\n      {/* 自定义文案 */}\n      <Footer text=\"Acme Ltd.\" />\n\n      {/* 自定义年份 */}\n      <Footer text=\"Acme\" year={2020} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Footer } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- © 2026 All Rights Reserved. -->\n  <Footer />\n\n  <!-- 自定义文案 -->\n  <Footer text=\"Acme Ltd.\" />\n\n  <!-- 自定义年份 -->\n  <Footer text=\"Acme\" :year=\"2020\" />\n</template>",
+        "solid": "import { Footer } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* © 2026 All Rights Reserved. */}\n      <Footer />\n\n      {/* 自定义文案 */}\n      <Footer text=\"Acme Ltd.\" />\n\n      {/* 自定义年份 */}\n      <Footer text=\"Acme\" year={2020} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Footer } from '@animal-island/svelte';\n</script>\n\n<!-- © 2026 All Rights Reserved. -->\n<Footer />\n\n<!-- 自定义文案 -->\n<Footer text=\"Acme Ltd.\" />\n\n<!-- 自定义年份 -->\n<Footer text=\"Acme\" year={2020} />"
+      },
       "hasExample": true
     },
     {
@@ -1044,7 +1109,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Input placeholder=\"搜索\" allowClear />\n<Input prefix={<SearchIcon />} status=\"error\" />\n<Input size=\"large\" shadow />",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Input } from '@animal-island/react';\nimport { LocationIcon } from '@animal-island/react-icons';\n\nexport default function App() {\n  const [value, setValue] = useState('');\n\n  return (\n    <div>\n      {/* 基础 */}\n      <Input placeholder=\"Basic input\" />\n\n      {/* 受控 + 清除按钮 */}\n      <Input\n        placeholder=\"With clear\"\n        allowClear\n        value={value}\n        onChange={(event) => setValue(event.target.value)}\n      />\n\n      {/* 前后缀 */}\n      <Input placeholder=\"Prefix\" prefix={<LocationIcon size={20} />} suffix=\"⏎\" />\n\n      {/* 尺寸 */}\n      <Input placeholder=\"Small\" size=\"small\" />\n      <Input placeholder=\"Large\" size=\"large\" />\n\n      {/* 校验状态 */}\n      <Input placeholder=\"Error\" status=\"error\" />\n      <Input placeholder=\"Warning\" status=\"warning\" />\n\n      {/* 阴影 */}\n      <Input placeholder=\"With shadow\" shadow />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Input } from '@animal-island/vue';\nimport { LocationIcon } from '@animal-island/vue-icons';\n\nconst value = ref('');\n</script>\n\n<template>\n  <!-- 基础 -->\n  <Input placeholder=\"Basic input\" />\n\n  <!-- 受控 + 清除按钮 -->\n  <Input\n    placeholder=\"With clear\"\n    allow-clear\n    :value=\"value\"\n    @change=\"(next) => (value = next)\"\n  />\n\n  <!-- 前后缀 -->\n  <Input placeholder=\"Prefix\">\n    <template #prefix><LocationIcon :size=\"20\" /></template>\n  </Input>\n  <Input placeholder=\"Suffix\">\n    <template #suffix>⏎</template>\n  </Input>\n\n  <!-- 尺寸 -->\n  <Input placeholder=\"Small\" size=\"small\" />\n  <Input placeholder=\"Large\" size=\"large\" />\n\n  <!-- 校验状态 -->\n  <Input placeholder=\"Error\" status=\"error\" />\n  <Input placeholder=\"Warning\" status=\"warning\" />\n\n  <!-- 阴影 -->\n  <Input placeholder=\"With shadow\" shadow />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Input } from '@animal-island/solid';\nimport { LocationIcon } from '@animal-island/solid-icons';\n\nexport default function App() {\n  const [value, setValue] = createSignal('');\n\n  return (\n    <div>\n      {/* 基础 */}\n      <Input placeholder=\"Basic input\" />\n\n      {/* 受控 + 清除按钮 */}\n      <Input\n        placeholder=\"With clear\"\n        allowClear\n        value={value()}\n        onChange={setValue}\n      />\n\n      {/* 前后缀 */}\n      <Input placeholder=\"Prefix\" prefix={<LocationIcon size={20} />} suffix=\"⏎\" />\n\n      {/* 尺寸 */}\n      <Input placeholder=\"Small\" size=\"small\" />\n      <Input placeholder=\"Large\" size=\"large\" />\n\n      {/* 校验状态 */}\n      <Input placeholder=\"Error\" status=\"error\" />\n      <Input placeholder=\"Warning\" status=\"warning\" />\n\n      {/* 阴影 */}\n      <Input placeholder=\"With shadow\" shadow />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Input } from '@animal-island/svelte';\n  import { LocationIcon } from '@animal-island/svelte-icons';\n\n  let value = $state('');\n</script>\n\n{#snippet location()}\n  <LocationIcon size={20} />\n{/snippet}\n\n{#snippet enter()}\n  ⏎\n{/snippet}\n\n<!-- 基础 -->\n<Input placeholder=\"Basic input\" />\n\n<!-- 受控 + 清除按钮 -->\n<Input\n  placeholder=\"With clear\"\n  allowClear\n  {value}\n  onChange={(next) => (value = next)}\n/>\n\n<!-- 前后缀 -->\n<Input placeholder=\"Prefix\" prefix={location} />\n<Input placeholder=\"Suffix\" suffix={enter} />\n\n<!-- 尺寸 -->\n<Input placeholder=\"Small\" size=\"small\" />\n<Input placeholder=\"Large\" size=\"large\" />\n\n<!-- 校验状态 -->\n<Input placeholder=\"Error\" status=\"error\" />\n<Input placeholder=\"Warning\" status=\"warning\" />\n\n<!-- 阴影 -->\n<Input placeholder=\"With shadow\" shadow />"
+      },
       "hasExample": true
     },
     {
@@ -1144,7 +1214,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Modal open={open} title=\"确认操作\" onClose={close} onOk={close}>\n  确定要让这位居民搬走吗？\n</Modal>",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Button, Modal } from '@animal-island/react';\n\nexport default function App() {\n  const [open, setOpen] = useState(false);\n  const close = () => setOpen(false);\n\n  return (\n    <div>\n      <Button type=\"primary\" onClick={() => setOpen(true)}>打开 Modal</Button>\n\n      {/* 默认是手绘异形外观（variant=\"game\"） */}\n      <Modal open={open} onClose={close} onOk={close}>\n        Modal 内容\n      </Modal>\n\n      {/* 常规矩形外观 */}\n      <Modal variant=\"default\" open={open} onClose={close}>\n        常规弹窗\n      </Modal>\n\n      {/* 带标题 */}\n      <Modal open={open} title=\"标题\" onClose={close}>\n        内容\n      </Modal>\n\n      {/* 自定义 Footer */}\n      <Modal open={open} title=\"确认\" footer={<Button>自定义按钮</Button>} onClose={close}>\n        内容\n      </Modal>\n\n      {/* 无 Footer */}\n      <Modal open={open} footer={null} onClose={close}>\n        无底部按钮\n      </Modal>\n\n      {/* 关闭打字机效果 */}\n      <Modal open={open} typewriter={false} onClose={close}>\n        直接显示全部内容\n      </Modal>\n\n      {/* 自定义遮罩样式 */}\n      <Modal open={open} maskStyle={{ background: 'rgba(0, 0, 0, 0.08)' }} onClose={close}>\n        浅色遮罩\n      </Modal>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Button, Modal } from '@animal-island/vue';\n\nconst open = ref(false);\nconst close = () => (open.value = false);\n</script>\n\n<template>\n  <Button type=\"primary\" @click=\"open = true\">打开 Modal</Button>\n\n  <!-- 默认是手绘异形外观（variant=\"game\"），v-model:open 绑定开合 -->\n  <Modal v-model:open=\"open\" @ok=\"close\">\n    Modal 内容\n  </Modal>\n\n  <!-- 常规矩形外观 -->\n  <Modal variant=\"default\" :open=\"open\" @close=\"close\">常规弹窗</Modal>\n\n  <!-- 带标题 -->\n  <Modal :open=\"open\" title=\"标题\" @close=\"close\">内容</Modal>\n\n  <!-- 自定义 Footer -->\n  <Modal :open=\"open\" title=\"确认\" @close=\"close\">\n    内容\n    <template #footer><Button>自定义按钮</Button></template>\n  </Modal>\n\n  <!-- 无 Footer -->\n  <Modal :open=\"open\" :footer=\"null\" @close=\"close\">无底部按钮</Modal>\n\n  <!-- 关闭打字机效果 -->\n  <Modal :open=\"open\" :typewriter=\"false\" @close=\"close\">直接显示全部内容</Modal>\n\n  <!-- 自定义遮罩样式 -->\n  <Modal :open=\"open\" :mask-style=\"{ background: 'rgba(0, 0, 0, 0.08)' }\" @close=\"close\">\n    浅色遮罩\n  </Modal>\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Button, Modal } from '@animal-island/solid';\n\nexport default function App() {\n  const [open, setOpen] = createSignal(false);\n  const close = () => setOpen(false);\n\n  return (\n    <div>\n      <Button type=\"primary\" onClick={() => setOpen(true)}>打开 Modal</Button>\n\n      {/* 默认是手绘异形外观（variant=\"game\"） */}\n      <Modal open={open()} onClose={close} onOk={close}>\n        Modal 内容\n      </Modal>\n\n      {/* 常规矩形外观 */}\n      <Modal variant=\"default\" open={open()} onClose={close}>\n        常规弹窗\n      </Modal>\n\n      {/* 带标题 */}\n      <Modal open={open()} title=\"标题\" onClose={close}>\n        内容\n      </Modal>\n\n      {/* 自定义 Footer */}\n      <Modal open={open()} title=\"确认\" footer={<Button>自定义按钮</Button>} onClose={close}>\n        内容\n      </Modal>\n\n      {/* 无 Footer */}\n      <Modal open={open()} footer={null} onClose={close}>\n        无底部按钮\n      </Modal>\n\n      {/* 关闭打字机效果 */}\n      <Modal open={open()} typewriter={false} onClose={close}>\n        直接显示全部内容\n      </Modal>\n\n      {/* 自定义遮罩样式 */}\n      <Modal open={open()} maskStyle={{ background: 'rgba(0, 0, 0, 0.08)' }} onClose={close}>\n        浅色遮罩\n      </Modal>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Button, Modal } from '@animal-island/svelte';\n\n  let open = $state(false);\n  const close = () => (open = false);\n</script>\n\n{#snippet customFooter()}\n  <Button>自定义按钮</Button>\n{/snippet}\n\n<Button type=\"primary\" onclick={() => (open = true)}>打开 Modal</Button>\n\n<!-- 默认是手绘异形外观（variant=\"game\"） -->\n<Modal {open} onClose={close} onOk={close}>\n  Modal 内容\n</Modal>\n\n<!-- 常规矩形外观 -->\n<Modal variant=\"default\" {open} onClose={close}>常规弹窗</Modal>\n\n<!-- 带标题 -->\n<Modal {open} title=\"标题\" onClose={close}>内容</Modal>\n\n<!-- 自定义 Footer -->\n<Modal {open} title=\"确认\" footer={customFooter} onClose={close}>内容</Modal>\n\n<!-- 无 Footer -->\n<Modal {open} footer={null} onClose={close}>无底部按钮</Modal>\n\n<!-- 关闭打字机效果 -->\n<Modal {open} typewriter={false} onClose={close}>直接显示全部内容</Modal>\n\n<!-- 自定义遮罩样式 -->\n<Modal {open} maskStyle=\"background: rgba(0, 0, 0, 0.08)\" onClose={close}>浅色遮罩</Modal>"
+      },
       "hasExample": true
     },
     {
@@ -1221,7 +1296,12 @@
           "breaking": false
         }
       ],
-      "usage": "<NoData />\n<NoData\n  variant=\"search\"\n  description=\"试试其他关键词。\"\n  extra={<Button>清除搜索</Button>}\n/>",
+      "usage": {
+        "react": "import { Button, NoData } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <NoData />\n\n      {/* 搜索场景：自定义文案与操作区 */}\n      <NoData\n        variant=\"search\"\n        description=\"试试其他名称，或清除条件查看全部岛屿。\"\n        extra={<Button>清除搜索</Button>}\n      />\n\n      {/* 大尺寸 + 边框 */}\n      <NoData size=\"large\" bordered description=\"大号带边框\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Button, NoData } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 基础 -->\n  <NoData />\n\n  <!-- 搜索场景：自定义文案与操作区 -->\n  <NoData variant=\"search\" description=\"试试其他名称，或清除条件查看全部岛屿。\">\n    <Button>清除搜索</Button>\n  </NoData>\n\n  <!-- 大尺寸 + 边框 -->\n  <NoData size=\"large\" bordered description=\"大号带边框\" />\n</template>",
+        "solid": "import { Button, NoData } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <NoData />\n\n      {/* 搜索场景：自定义文案与操作区 */}\n      <NoData\n        variant=\"search\"\n        description=\"试试其他名称，或清除条件查看全部岛屿。\"\n        extra={<Button>清除搜索</Button>}\n      />\n\n      {/* 大尺寸 + 边框 */}\n      <NoData size=\"large\" bordered description=\"大号带边框\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Button, NoData } from '@animal-island/svelte';\n</script>\n\n{#snippet clearSearch()}\n  <Button>清除搜索</Button>\n{/snippet}\n\n<!-- 基础 -->\n<NoData />\n\n<!-- 搜索场景：自定义文案与操作区 -->\n<NoData variant=\"search\" description=\"试试其他名称，或清除条件查看全部岛屿。\" extra={clearSearch} />\n\n<!-- 大尺寸 + 边框 -->\n<NoData size=\"large\" bordered description=\"大号带边框\" />"
+      },
       "hasExample": true
     },
     {
@@ -1306,7 +1386,12 @@
           "breaking": true
         }
       ],
-      "usage": "<Progress percent={40} />\n<Progress percent={70} variant=\"starry-camp\" />\n<Progress percent={60} infoFormat={(p) => `${p / 10} / 10`} />",
+      "usage": {
+        "react": "import { Progress } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <Progress percent={45} />\n\n      {/* 尺寸 */}\n      <Progress percent={50} size=\"small\" />\n      <Progress percent={50} size=\"large\" />\n\n      {/* 场景图填充（传 variant 时生效；不传为纯色） */}\n      <Progress percent={50} variant=\"forest-grove\" />\n\n      {/* 自定义文案，例如 5/10 任务 */}\n      <Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n      {/* 关闭填充动画 / 隐藏文字 */}\n      <Progress percent={60} duration={0} />\n      <Progress percent={75} showInfo={false} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Progress } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 基础 -->\n  <Progress :percent=\"45\" />\n\n  <!-- 尺寸 -->\n  <Progress :percent=\"50\" size=\"small\" />\n  <Progress :percent=\"50\" size=\"large\" />\n\n  <!-- 场景图填充（传 variant 时生效；不传为纯色） -->\n  <Progress :percent=\"50\" variant=\"forest-grove\" />\n\n  <!-- 自定义文案，例如 5/10 任务 -->\n  <Progress :percent=\"50\" :info-format=\"(percent) => `${Math.round(percent / 10)}/10`\" />\n\n  <!-- 关闭填充动画 / 隐藏文字 -->\n  <Progress :percent=\"60\" :duration=\"0\" />\n  <Progress :percent=\"75\" :show-info=\"false\" />\n</template>",
+        "solid": "import { Progress } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础 */}\n      <Progress percent={45} />\n\n      {/* 尺寸 */}\n      <Progress percent={50} size=\"small\" />\n      <Progress percent={50} size=\"large\" />\n\n      {/* 场景图填充（传 variant 时生效；不传为纯色） */}\n      <Progress percent={50} variant=\"forest-grove\" />\n\n      {/* 自定义文案，例如 5/10 任务 */}\n      <Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n      {/* 关闭填充动画 / 隐藏文字 */}\n      <Progress percent={60} duration={0} />\n      <Progress percent={75} showInfo={false} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Progress } from '@animal-island/svelte';\n</script>\n\n<!-- 基础 -->\n<Progress percent={45} />\n\n<!-- 尺寸 -->\n<Progress percent={50} size=\"small\" />\n<Progress percent={50} size=\"large\" />\n\n<!-- 场景图填充（传 variant 时生效；不传为纯色） -->\n<Progress percent={50} variant=\"forest-grove\" />\n\n<!-- 自定义文案，例如 5/10 任务 -->\n<Progress percent={50} infoFormat={(percent) => `${Math.round(percent / 10)}/10`} />\n\n<!-- 关闭填充动画 / 隐藏文字 -->\n<Progress percent={60} duration={0} />\n<Progress percent={75} showInfo={false} />"
+      },
       "hasExample": true
     },
     {
@@ -1376,7 +1461,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Radio\n  defaultValue=\"a\"\n  options={[\n    { label: '选项一', value: 'a' },\n    { label: '选项二', value: 'b' },\n  ]}\n/>",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Radio } from '@animal-island/react';\n\nconst options = [\n  { label: '春天', value: 'spring' },\n  { label: '夏天', value: 'summer' },\n  { label: '秋天', value: 'autumn' },\n  { label: '冬天', value: 'winter' },\n];\n\nexport default function App() {\n  const [value, setValue] = useState<string | number>('spring');\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Radio options={options} defaultValue=\"spring\" />\n\n      {/* 受控 */}\n      <Radio options={options} value={value} onChange={setValue} />\n\n      {/* 垂直排列 */}\n      <Radio options={options} direction=\"vertical\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Radio } from '@animal-island/vue';\n\nconst options = [\n  { label: '春天', value: 'spring' },\n  { label: '夏天', value: 'summer' },\n  { label: '秋天', value: 'autumn' },\n  { label: '冬天', value: 'winter' },\n];\n\nconst value = ref<string | number>('spring');\n</script>\n\n<template>\n  <!-- 非受控 -->\n  <Radio :options=\"options\" default-value=\"spring\" />\n\n  <!-- 受控 -->\n  <Radio :options=\"options\" :value=\"value\" @change=\"(next) => (value = next)\" />\n\n  <!-- 垂直排列 -->\n  <Radio :options=\"options\" direction=\"vertical\" />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Radio } from '@animal-island/solid';\n\nconst options = [\n  { label: '春天', value: 'spring' },\n  { label: '夏天', value: 'summer' },\n  { label: '秋天', value: 'autumn' },\n  { label: '冬天', value: 'winter' },\n];\n\nexport default function App() {\n  const [value, setValue] = createSignal<string | number>('spring');\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Radio options={options} defaultValue=\"spring\" />\n\n      {/* 受控 */}\n      <Radio options={options} value={value()} onChange={setValue} />\n\n      {/* 垂直排列 */}\n      <Radio options={options} direction=\"vertical\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Radio } from '@animal-island/svelte';\n\n  const options = [\n    { label: '春天', value: 'spring' },\n    { label: '夏天', value: 'summer' },\n    { label: '秋天', value: 'autumn' },\n    { label: '冬天', value: 'winter' },\n  ];\n\n  let value = $state<string | number>('spring');\n</script>\n\n<!-- 非受控 -->\n<Radio {options} defaultValue=\"spring\" />\n\n<!-- 受控 -->\n<Radio {options} {value} onChange={(next) => (value = next)} />\n\n<!-- 垂直排列 -->\n<Radio {options} direction=\"vertical\" />"
+      },
       "hasExample": true
     },
     {
@@ -1451,7 +1541,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Rate defaultValue={3} />",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Rate } from '@animal-island/react';\n\nexport default function App() {\n  const [score, setScore] = useState(3);\n\n  return (\n    <div>\n      {/* 受控 */}\n      <Rate value={score} onChange={setScore} />\n\n      {/* 非受控 + 尺寸 */}\n      <Rate defaultValue={4} size=\"large\" />\n\n      {/* 自定义星星数量 */}\n      <Rate count={10} defaultValue={7} />\n\n      {/* 只读展示 */}\n      <Rate defaultValue={5} readonly size=\"small\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Rate } from '@animal-island/vue';\n\nconst score = ref(3);\n</script>\n\n<template>\n  <!-- 受控 -->\n  <Rate :value=\"score\" @change=\"(next) => (score = next)\" />\n\n  <!-- 非受控 + 尺寸 -->\n  <Rate :default-value=\"4\" size=\"large\" />\n\n  <!-- 自定义星星数量 -->\n  <Rate :count=\"10\" :default-value=\"7\" />\n\n  <!-- 只读展示 -->\n  <Rate :default-value=\"5\" readonly size=\"small\" />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Rate } from '@animal-island/solid';\n\nexport default function App() {\n  const [score, setScore] = createSignal(3);\n\n  return (\n    <div>\n      {/* 受控 */}\n      <Rate value={score()} onChange={setScore} />\n\n      {/* 非受控 + 尺寸 */}\n      <Rate defaultValue={4} size=\"large\" />\n\n      {/* 自定义星星数量 */}\n      <Rate count={10} defaultValue={7} />\n\n      {/* 只读展示 */}\n      <Rate defaultValue={5} readonly size=\"small\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Rate } from '@animal-island/svelte';\n\n  let score = $state(3);\n</script>\n\n<!-- 受控 -->\n<Rate value={score} onChange={(next) => (score = next)} />\n\n<!-- 非受控 + 尺寸 -->\n<Rate defaultValue={4} size=\"large\" />\n\n<!-- 自定义星星数量 -->\n<Rate count={10} defaultValue={7} />\n\n<!-- 只读展示 -->\n<Rate defaultValue={5} readonly size=\"small\" />"
+      },
       "hasExample": true
     },
     {
@@ -1520,7 +1615,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Scrollbar height={220} showTrack>\n  {items.map((item) => (\n    <div key={item}>{item}</div>\n  ))}\n</Scrollbar>",
+      "usage": {
+        "react": "import { Scrollbar } from '@animal-island/react';\n\nconst items = Array.from({ length: 24 }, (_, i) => `第 ${i + 1} 行`);\n\nexport default function App() {\n  return (\n    <div>\n      {/* 纵向滚动 */}\n      <Scrollbar height={220}>\n        {items.map((item) => (\n          <div key={item}>{item}</div>\n        ))}\n      </Scrollbar>\n\n      {/* 显示轨道 */}\n      <Scrollbar height={150} showTrack>\n        {items.map((item) => (\n          <div key={item}>{item}</div>\n        ))}\n      </Scrollbar>\n\n      {/* 自定义滑块 */}\n      <Scrollbar height={150} thumbColor=\"var(--animal-primary-color)\" thumbSize={10}>\n        {items.map((item) => (\n          <div key={item}>{item}</div>\n        ))}\n      </Scrollbar>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Scrollbar } from '@animal-island/vue';\n\nconst items = Array.from({ length: 24 }, (_, index) => `第 ${index + 1} 行`);\n</script>\n\n<template>\n  <!-- 纵向滚动 -->\n  <Scrollbar :height=\"220\">\n    <div v-for=\"item in items\" :key=\"item\">{{ item }}</div>\n  </Scrollbar>\n\n  <!-- 显示轨道 -->\n  <Scrollbar :height=\"150\" show-track>\n    <div v-for=\"item in items\" :key=\"item\">{{ item }}</div>\n  </Scrollbar>\n\n  <!-- 自定义滑块 -->\n  <Scrollbar :height=\"150\" thumb-color=\"var(--animal-primary-color)\" :thumb-size=\"10\">\n    <div v-for=\"item in items\" :key=\"item\">{{ item }}</div>\n  </Scrollbar>\n</template>",
+        "solid": "import { For } from 'solid-js';\nimport { Scrollbar } from '@animal-island/solid';\n\nconst items = Array.from({ length: 24 }, (_, index) => `第 ${index + 1} 行`);\n\nexport default function App() {\n  return (\n    <div>\n      {/* 纵向滚动 */}\n      <Scrollbar height={220}>\n        <For each={items}>{(item) => <div>{item}</div>}</For>\n      </Scrollbar>\n\n      {/* 显示轨道 */}\n      <Scrollbar height={150} showTrack>\n        <For each={items}>{(item) => <div>{item}</div>}</For>\n      </Scrollbar>\n\n      {/* 自定义滑块 */}\n      <Scrollbar height={150} thumbColor=\"var(--animal-primary-color)\" thumbSize={10}>\n        <For each={items}>{(item) => <div>{item}</div>}</For>\n      </Scrollbar>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Scrollbar } from '@animal-island/svelte';\n\n  const items = Array.from({ length: 24 }, (_, index) => `第 ${index + 1} 行`);\n</script>\n\n<!-- 纵向滚动 -->\n<Scrollbar height={220}>\n  {#each items as item (item)}\n    <div>{item}</div>\n  {/each}\n</Scrollbar>\n\n<!-- 显示轨道 -->\n<Scrollbar height={150} showTrack>\n  {#each items as item (item)}\n    <div>{item}</div>\n  {/each}\n</Scrollbar>\n\n<!-- 自定义滑块 -->\n<Scrollbar height={150} thumbColor=\"var(--animal-primary-color)\" thumbSize={10}>\n  {#each items as item (item)}\n    <div>{item}</div>\n  {/each}\n</Scrollbar>"
+      },
       "hasExample": true
     },
     {
@@ -1588,7 +1688,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Skeleton width=\"200px\" />\n<Skeleton variant=\"paragraph\" rows={4} />\n<SkeletonAvatar />",
+      "usage": {
+        "react": "import { Skeleton } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 文字骨架 */}\n      <Skeleton variant=\"text\" width=\"100%\" />\n\n      {/* 圆形骨架 */}\n      <Skeleton variant=\"circle\" widthValue={56} />\n\n      {/* 矩形骨架 */}\n      <Skeleton variant=\"rect\" widthValue={200} heightValue={120} />\n\n      {/* 段落骨架 */}\n      <Skeleton variant=\"paragraph\" rows={4} />\n\n      {/* 关闭流光 */}\n      <Skeleton variant=\"text\" active={false} width=\"60%\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Skeleton } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 文字骨架 -->\n  <Skeleton variant=\"text\" width=\"100%\" />\n\n  <!-- 圆形骨架 -->\n  <Skeleton variant=\"circle\" :width-value=\"56\" />\n\n  <!-- 矩形骨架 -->\n  <Skeleton variant=\"rect\" :width-value=\"200\" :height-value=\"120\" />\n\n  <!-- 段落骨架 -->\n  <Skeleton variant=\"paragraph\" :rows=\"4\" />\n\n  <!-- 关闭流光 -->\n  <Skeleton variant=\"text\" :active=\"false\" width=\"60%\" />\n</template>",
+        "solid": "import { Skeleton } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 文字骨架 */}\n      <Skeleton variant=\"text\" width=\"100%\" />\n\n      {/* 圆形骨架 */}\n      <Skeleton variant=\"circle\" widthValue={56} />\n\n      {/* 矩形骨架 */}\n      <Skeleton variant=\"rect\" widthValue={200} heightValue={120} />\n\n      {/* 段落骨架 */}\n      <Skeleton variant=\"paragraph\" rows={4} />\n\n      {/* 关闭流光 */}\n      <Skeleton variant=\"text\" active={false} width=\"60%\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Skeleton } from '@animal-island/svelte';\n</script>\n\n<!-- 文字骨架 -->\n<Skeleton variant=\"text\" width=\"100%\" />\n\n<!-- 圆形骨架 -->\n<Skeleton variant=\"circle\" widthValue={56} />\n\n<!-- 矩形骨架 -->\n<Skeleton variant=\"rect\" widthValue={200} heightValue={120} />\n\n<!-- 段落骨架 -->\n<Skeleton variant=\"paragraph\" rows={4} />\n\n<!-- 关闭流光 -->\n<Skeleton variant=\"text\" active={false} width=\"60%\" />"
+      },
       "hasExample": true
     },
     {
@@ -1662,7 +1767,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Switch defaultChecked />",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Switch } from '@animal-island/react';\n\nexport default function App() {\n  const [checked, setChecked] = useState(false);\n\n  return (\n    <div>\n      {/* 受控模式 */}\n      <Switch checked={checked} onChange={setChecked} />\n\n      {/* 自定义两侧文案 */}\n      <Switch defaultChecked checkedChildren=\"开\" unCheckedChildren=\"关\" />\n\n      {/* 小尺寸与加载态 */}\n      <Switch size=\"small\" defaultChecked />\n      <Switch defaultChecked loading />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Switch } from '@animal-island/vue';\n\nconst checked = ref(false);\n</script>\n\n<template>\n  <!-- 受控模式 -->\n  <Switch :checked=\"checked\" @change=\"(next) => (checked = next)\" />\n\n  <!-- 自定义两侧文案 -->\n  <Switch default-checked checked-children=\"开\" un-checked-children=\"关\" />\n\n  <!-- 小尺寸与加载态 -->\n  <Switch size=\"small\" default-checked />\n  <Switch default-checked loading />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Switch } from '@animal-island/solid';\n\nexport default function App() {\n  const [checked, setChecked] = createSignal(false);\n\n  return (\n    <div>\n      {/* 受控模式 */}\n      <Switch checked={checked()} onChange={setChecked} />\n\n      {/* 自定义两侧文案 */}\n      <Switch defaultChecked checkedChildren=\"开\" unCheckedChildren=\"关\" />\n\n      {/* 小尺寸与加载态 */}\n      <Switch size=\"small\" defaultChecked />\n      <Switch defaultChecked loading />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Switch } from '@animal-island/svelte';\n\n  let checked = $state(false);\n</script>\n\n<!-- 受控模式 -->\n<Switch {checked} onChange={(next) => (checked = next)} />\n\n<!-- 自定义两侧文案 -->\n<Switch defaultChecked checkedChildren=\"开\" unCheckedChildren=\"关\" />\n\n<!-- 小尺寸与加载态 -->\n<Switch size=\"small\" defaultChecked />\n<Switch defaultChecked loading />"
+      },
       "hasExample": true
     },
     {
@@ -1753,7 +1863,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Tabs\n  ariaLabel=\"示例标签页\"\n  items={[\n    { key: 'overview', label: '概览', children: '概览内容' },\n    { key: 'usage', label: '用法', children: '用法内容' },\n  ]}\n/>",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Tabs } from '@animal-island/react';\n\nconst items = [\n  { key: 'tab1', label: '标签一', children: <p>内容一</p> },\n  { key: 'tab2', label: '标签二', children: <p>内容二</p> },\n  { key: 'tab3', label: '标签三', children: <p>内容三</p> },\n];\n\nexport default function App() {\n  const [activeKey, setActiveKey] = useState('tab1');\n\n  return (\n    <div>\n      {/* 非受控模式 */}\n      <Tabs items={items} defaultActiveKey=\"tab1\" ariaLabel=\"示例标签页\" />\n\n      {/* 受控模式 */}\n      <Tabs items={items} activeKey={activeKey} onChange={setActiveKey} ariaLabel=\"受控标签页\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Tabs } from '@animal-island/vue';\n\nconst items = [\n  { key: 'tab1', label: '标签一', children: '内容一' },\n  { key: 'tab2', label: '标签二', children: '内容二' },\n  { key: 'tab3', label: '标签三', children: '内容三' },\n];\n\nconst activeKey = ref('tab1');\n</script>\n\n<template>\n  <!-- 非受控模式 -->\n  <Tabs :items=\"items\" default-active-key=\"tab1\" aria-label=\"示例标签页\" />\n\n  <!-- 受控模式 -->\n  <Tabs\n    :items=\"items\"\n    :active-key=\"activeKey\"\n    aria-label=\"受控标签页\"\n    @change=\"(key) => (activeKey = key)\"\n  />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Tabs } from '@animal-island/solid';\n\nconst items = [\n  { key: 'tab1', label: '标签一', children: <p>内容一</p> },\n  { key: 'tab2', label: '标签二', children: <p>内容二</p> },\n  { key: 'tab3', label: '标签三', children: <p>内容三</p> },\n];\n\nexport default function App() {\n  const [activeKey, setActiveKey] = createSignal('tab1');\n\n  return (\n    <div>\n      {/* 非受控模式 */}\n      <Tabs items={items} defaultActiveKey=\"tab1\" ariaLabel=\"示例标签页\" />\n\n      {/* 受控模式 */}\n      <Tabs\n        items={items}\n        activeKey={activeKey()}\n        onChange={setActiveKey}\n        ariaLabel=\"受控标签页\"\n      />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Tabs } from '@animal-island/svelte';\n\n  const items = [\n    { key: 'tab1', label: '标签一', children: '内容一' },\n    { key: 'tab2', label: '标签二', children: '内容二' },\n    { key: 'tab3', label: '标签三', children: '内容三' },\n  ];\n\n  let activeKey = $state('tab1');\n</script>\n\n<!-- 非受控模式 -->\n<Tabs {items} defaultActiveKey=\"tab1\" ariaLabel=\"示例标签页\" />\n\n<!-- 受控模式 -->\n<Tabs {items} {activeKey} ariaLabel=\"受控标签页\" onChange={(key) => (activeKey = key)} />"
+      },
       "hasExample": true
     },
     {
@@ -1830,7 +1945,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Tag>Soft</Tag>\n<Tag variant=\"solid\" color=\"app-pink\">Pink</Tag>\n<Tag closable onClose={remove}>可关闭</Tag>",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Tag, type TagColor } from '@animal-island/react';\n\nconst initial: { name: string; color: TagColor }[] = [\n  { name: 'Apple', color: 'app-pink' },\n  { name: 'Blueberry', color: 'app-blue' },\n];\n\nexport default function App() {\n  const [items, setItems] = useState(initial);\n\n  return (\n    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>\n      {/* 颜色 */}\n      <Tag>default</Tag>\n      <Tag color=\"app-pink\">app-pink</Tag>\n      <Tag color=\"app-blue\">app-blue</Tag>\n      <Tag color=\"app-teal\">app-teal</Tag>\n\n      {/* 变体 */}\n      <Tag variant=\"outlined\" color=\"purple\">outlined</Tag>\n      <Tag variant=\"dashed\" color=\"app-orange\">dashed</Tag>\n      <Tag variant=\"soft\" color=\"app-teal\">soft</Tag>\n\n      {/* 尺寸 */}\n      <Tag size=\"small\">small</Tag>\n      <Tag size=\"medium\">medium</Tag>\n      <Tag size=\"large\">large</Tag>\n\n      {/* 可关闭 */}\n      {items.map((item) => (\n        <Tag\n          key={item.name}\n          color={item.color}\n          closable\n          onClose={() => setItems(items.filter((x) => x.name !== item.name))}\n        >\n          {item.name}\n        </Tag>\n      ))}\n\n      {/* 可点击与禁用 */}\n      <Tag color=\"app-blue\" onClick={() => console.log('clicked')}>可点击</Tag>\n      <Tag disabled>disabled</Tag>\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Tag, type TagColor } from '@animal-island/vue';\n\nconst items = ref<{ name: string; color: TagColor }[]>([\n  { name: 'Apple', color: 'app-pink' },\n  { name: 'Blueberry', color: 'app-blue' },\n]);\n\nfunction remove(name: string) {\n  items.value = items.value.filter((item) => item.name !== name);\n}\n</script>\n\n<template>\n  <div style=\"display: flex; gap: 8px; flex-wrap: wrap\">\n    <!-- 颜色 -->\n    <Tag>default</Tag>\n    <Tag color=\"app-pink\">app-pink</Tag>\n    <Tag color=\"app-blue\">app-blue</Tag>\n    <Tag color=\"app-teal\">app-teal</Tag>\n\n    <!-- 变体 -->\n    <Tag variant=\"outlined\" color=\"purple\">outlined</Tag>\n    <Tag variant=\"dashed\" color=\"app-orange\">dashed</Tag>\n    <Tag variant=\"soft\" color=\"app-teal\">soft</Tag>\n\n    <!-- 尺寸 -->\n    <Tag size=\"small\">small</Tag>\n    <Tag size=\"medium\">medium</Tag>\n    <Tag size=\"large\">large</Tag>\n\n    <!-- 可关闭 -->\n    <Tag\n      v-for=\"item in items\"\n      :key=\"item.name\"\n      :color=\"item.color\"\n      closable\n      @close=\"remove(item.name)\"\n    >\n      {{ item.name }}\n    </Tag>\n\n    <!-- 可点击与禁用 -->\n    <Tag color=\"app-blue\" @click=\"() => console.log('clicked')\">可点击</Tag>\n    <Tag disabled>disabled</Tag>\n  </div>\n</template>",
+        "solid": "import { For, createSignal } from 'solid-js';\nimport { Tag, type TagColor } from '@animal-island/solid';\n\nconst initial: { name: string; color: TagColor }[] = [\n  { name: 'Apple', color: 'app-pink' },\n  { name: 'Blueberry', color: 'app-blue' },\n];\n\nexport default function App() {\n  const [items, setItems] = createSignal(initial);\n\n  return (\n    <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>\n      {/* 颜色 */}\n      <Tag>default</Tag>\n      <Tag color=\"app-pink\">app-pink</Tag>\n      <Tag color=\"app-blue\">app-blue</Tag>\n      <Tag color=\"app-teal\">app-teal</Tag>\n\n      {/* 变体 */}\n      <Tag variant=\"outlined\" color=\"purple\">outlined</Tag>\n      <Tag variant=\"dashed\" color=\"app-orange\">dashed</Tag>\n      <Tag variant=\"soft\" color=\"app-teal\">soft</Tag>\n\n      {/* 尺寸 */}\n      <Tag size=\"small\">small</Tag>\n      <Tag size=\"medium\">medium</Tag>\n      <Tag size=\"large\">large</Tag>\n\n      {/* 可关闭 */}\n      <For each={items()}>\n        {(item) => (\n          <Tag\n            color={item.color}\n            closable\n            onClose={() => setItems(items().filter((x) => x.name !== item.name))}\n          >\n            {item.name}\n          </Tag>\n        )}\n      </For>\n\n      {/* 可点击与禁用 */}\n      <Tag color=\"app-blue\" onClick={() => console.log('clicked')}>可点击</Tag>\n      <Tag disabled>disabled</Tag>\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Tag, type TagColor } from '@animal-island/svelte';\n\n  let items = $state<{ name: string; color: TagColor }[]>([\n    { name: 'Apple', color: 'app-pink' },\n    { name: 'Blueberry', color: 'app-blue' },\n  ]);\n\n  function remove(name: string) {\n    items = items.filter((item) => item.name !== name);\n  }\n</script>\n\n<div style=\"display: flex; gap: 8px; flex-wrap: wrap\">\n  <!-- 颜色 -->\n  <Tag>default</Tag>\n  <Tag color=\"app-pink\">app-pink</Tag>\n  <Tag color=\"app-blue\">app-blue</Tag>\n  <Tag color=\"app-teal\">app-teal</Tag>\n\n  <!-- 变体 -->\n  <Tag variant=\"outlined\" color=\"purple\">outlined</Tag>\n  <Tag variant=\"dashed\" color=\"app-orange\">dashed</Tag>\n  <Tag variant=\"soft\" color=\"app-teal\">soft</Tag>\n\n  <!-- 尺寸 -->\n  <Tag size=\"small\">small</Tag>\n  <Tag size=\"medium\">medium</Tag>\n  <Tag size=\"large\">large</Tag>\n\n  <!-- 可关闭 -->\n  {#each items as item (item.name)}\n    <Tag color={item.color} closable onClose={() => remove(item.name)}>\n      {item.name}\n    </Tag>\n  {/each}\n\n  <!-- 可点击与禁用 -->\n  <Tag color=\"app-blue\" onClick={() => console.log('clicked')}>可点击</Tag>\n  <Tag disabled>disabled</Tag>\n</div>"
+      },
       "hasExample": true
     },
     {
@@ -1899,7 +2019,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Title>飘带标题</Title>\n<Title variant=\"layer\" color=\"app-yellow\">双层纸</Title>\n<Title variant=\"tab\" size=\"large\">折角便签</Title>",
+      "usage": {
+        "react": "import { Title } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <>\n      <Title>飘带标题</Title>\n      <Title size=\"small\">小标题</Title>\n      <Title size=\"large\" color=\"app-pink\">\n        大号粉色\n      </Title>\n      <Title color=\"purple\">紫色标题</Title>\n      <Title variant=\"layer\" color=\"app-yellow\">\n        双层纸\n      </Title>\n      <Title variant=\"tab\" color=\"lime-green\">\n        折角便签\n      </Title>\n    </>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Title } from '@animal-island/vue';\n</script>\n\n<template>\n  <Title>飘带标题</Title>\n  <Title size=\"small\">小标题</Title>\n  <Title size=\"large\" color=\"app-pink\">大号粉色</Title>\n  <Title color=\"purple\">紫色标题</Title>\n  <Title variant=\"layer\" color=\"app-yellow\">双层纸</Title>\n  <Title variant=\"tab\" color=\"lime-green\">折角便签</Title>\n</template>",
+        "solid": "import { Title } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <>\n      <Title>飘带标题</Title>\n      <Title size=\"small\">小标题</Title>\n      <Title size=\"large\" color=\"app-pink\">大号粉色</Title>\n      <Title color=\"purple\">紫色标题</Title>\n      <Title variant=\"layer\" color=\"app-yellow\">双层纸</Title>\n      <Title variant=\"tab\" color=\"lime-green\">折角便签</Title>\n    </>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Title } from '@animal-island/svelte';\n</script>\n\n<Title>飘带标题</Title>\n<Title size=\"small\">小标题</Title>\n<Title size=\"large\" color=\"app-pink\">大号粉色</Title>\n<Title color=\"purple\">紫色标题</Title>\n<Title variant=\"layer\" color=\"app-yellow\">双层纸</Title>\n<Title variant=\"tab\" color=\"lime-green\">折角便签</Title>"
+      },
       "hasExample": true
     },
     {
@@ -1950,7 +2075,12 @@
           "breaking": false
         }
       ],
-      "usage": "<Typewriter speed={60}>这段文字会逐字显示。</Typewriter>",
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Typewriter } from '@animal-island/react';\n\nexport default function App() {\n  const [key, setKey] = useState(0);\n\n  return (\n    <>\n      <Typewriter trigger={key}>你好，欢迎来到动物岛！</Typewriter>\n\n      {/* 支持多行与内联样式 */}\n      <Typewriter speed={40} trigger={key}>\n        <div>第一行</div>\n        <div style={{ color: 'orange' }}>第二行</div>\n      </Typewriter>\n\n      <button onClick={() => setKey((value) => value + 1)}>重新播放</button>\n    </>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Typewriter } from '@animal-island/vue';\n\nconst trigger = ref(0);\n</script>\n\n<template>\n  <Typewriter :trigger=\"trigger\">你好，欢迎来到动物岛！</Typewriter>\n\n  <!-- 支持多行与内联样式 -->\n  <Typewriter :speed=\"40\" :trigger=\"trigger\">\n    <div>第一行</div>\n    <div style=\"color: orange\">第二行</div>\n  </Typewriter>\n\n  <button @click=\"trigger++\">重新播放</button>\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Typewriter } from '@animal-island/solid';\n\nexport default function App() {\n  const [trigger, setTrigger] = createSignal(0);\n\n  return (\n    <>\n      <Typewriter trigger={trigger()}>你好，欢迎来到动物岛！</Typewriter>\n\n      {/* 支持多行与内联样式 */}\n      <Typewriter speed={40} trigger={trigger()}>\n        <div>第一行</div>\n        <div style={{ color: 'orange' }}>第二行</div>\n      </Typewriter>\n\n      <button onClick={() => setTrigger((value) => value + 1)}>重新播放</button>\n    </>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Typewriter } from '@animal-island/svelte';\n\n  let trigger = $state(0);\n</script>\n\n<Typewriter {trigger}>你好，欢迎来到动物岛！</Typewriter>\n\n<!-- 支持多行与内联样式 -->\n<Typewriter speed={40} {trigger}>\n  <div>第一行</div>\n  <div style=\"color: orange\">第二行</div>\n</Typewriter>\n\n<button onclick={() => trigger++}>重新播放</button>"
+      },
       "hasExample": true
     }
   ]

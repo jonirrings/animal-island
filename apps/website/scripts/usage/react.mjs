@@ -1,0 +1,685 @@
+/**
+ * 「使用示例」的 React 版本。
+ *
+ * 每段都是完整可运行的组件：带 import、一个 App 与 export default，与参考站点
+ * animal-island-ui/demo 的写法保持一致。代码只使用本仓契约里声明过的 props ——
+ * 参考站里用到了但这里尚未实现的部分（Skeleton 的 SkeletonButton/Input/Avatar
+ * 子组件、NoData 示例里的 Table）已按当前 API 改写，否则文档会演示不存在的组件。
+ *
+ * 四个框架各一份（react / vue / solid / svelte.mjs），页面按当前框架取对应那份。
+ * 代码不写死某个框架的包名之外的东西：图标一并来自同框架的图标包。
+ */
+
+export const react = {
+  title: `import { Title } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <>
+      <Title>飘带标题</Title>
+      <Title size="small">小标题</Title>
+      <Title size="large" color="app-pink">
+        大号粉色
+      </Title>
+      <Title color="purple">紫色标题</Title>
+      <Title variant="layer" color="app-yellow">
+        双层纸
+      </Title>
+      <Title variant="tab" color="lime-green">
+        折角便签
+      </Title>
+    </>
+  );
+}`,
+
+  button: `import { Button } from '@animal-island/react';
+import { SearchIcon } from '@animal-island/react-icons';
+
+export default function App() {
+  return (
+    <div>
+      {/* 类型 */}
+      <Button type="primary">Primary</Button>
+      <Button>Default</Button>
+      <Button type="dashed">Dashed</Button>
+      <Button type="text">Text</Button>
+      <Button type="link">Link</Button>
+
+      {/* 状态 */}
+      <Button type="primary" danger>Danger</Button>
+      <Button type="primary" ghost>Ghost</Button>
+      <Button type="primary" loading>Loading</Button>
+      <Button disabled>Disabled</Button>
+
+      {/* 尺寸与块级 */}
+      <Button type="primary" size="large">Large</Button>
+      <Button type="primary" size="small">Small</Button>
+      <Button type="primary" block>Block</Button>
+
+      {/* 图标 */}
+      <Button type="primary" icon={<SearchIcon size={16} />}>搜索</Button>
+    </div>
+  );
+}`,
+
+  divider: `import { Divider } from '@animal-island/react';
+import { FishIcon, StarIcon } from '@animal-island/react-icons';
+
+export default function App() {
+  return (
+    <div>
+      <Divider type="dashed-brown" />
+      <Divider type="thin" />
+      <Divider type="hairline" />
+      <Divider type="wave-yellow" />
+      <Divider type="squiggle" />
+      <Divider type="ocean-wave" />
+
+      {/* 单图标相连：图标 + 居中短连接线循环铺满 */}
+      <Divider icon={<FishIcon size={24} />} />
+      <Divider icon={<StarIcon size={24} />} iconGap={16} />
+    </div>
+  );
+}`,
+
+  tag: `import { useState } from 'react';
+import { Tag, type TagColor } from '@animal-island/react';
+
+const initial: { name: string; color: TagColor }[] = [
+  { name: 'Apple', color: 'app-pink' },
+  { name: 'Blueberry', color: 'app-blue' },
+];
+
+export default function App() {
+  const [items, setItems] = useState(initial);
+
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {/* 颜色 */}
+      <Tag>default</Tag>
+      <Tag color="app-pink">app-pink</Tag>
+      <Tag color="app-blue">app-blue</Tag>
+      <Tag color="app-teal">app-teal</Tag>
+
+      {/* 变体 */}
+      <Tag variant="outlined" color="purple">outlined</Tag>
+      <Tag variant="dashed" color="app-orange">dashed</Tag>
+      <Tag variant="soft" color="app-teal">soft</Tag>
+
+      {/* 尺寸 */}
+      <Tag size="small">small</Tag>
+      <Tag size="medium">medium</Tag>
+      <Tag size="large">large</Tag>
+
+      {/* 可关闭 */}
+      {items.map((item) => (
+        <Tag
+          key={item.name}
+          color={item.color}
+          closable
+          onClose={() => setItems(items.filter((x) => x.name !== item.name))}
+        >
+          {item.name}
+        </Tag>
+      ))}
+
+      {/* 可点击与禁用 */}
+      <Tag color="app-blue" onClick={() => console.log('clicked')}>可点击</Tag>
+      <Tag disabled>disabled</Tag>
+    </div>
+  );
+}`,
+
+  cursor: `import { Cursor } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 默认：手指箭头，forceAll 默认 true，覆盖所有后代 */}
+      <Cursor>
+        <div>鼠标移入此区域将显示自定义光标</div>
+      </Cursor>
+
+      {/* type="raindrop"：雨滴光标 */}
+      <Cursor type="raindrop">
+        <div>鼠标移入此区域将显示雨滴光标</div>
+      </Cursor>
+
+      {/* forceAll={false}：保留交互语义（a/button 仍是 pointer，input 仍是 text） */}
+      <Cursor forceAll={false}>
+        <a href="#">链接保留 pointer</a>
+        <button>按钮保留 pointer</button>
+        <input type="text" placeholder="输入框保留 text" />
+      </Cursor>
+    </div>
+  );
+}`,
+
+  scrollbar: `import { Scrollbar } from '@animal-island/react';
+
+const items = Array.from({ length: 24 }, (_, i) => \`第 \${i + 1} 行\`);
+
+export default function App() {
+  return (
+    <div>
+      {/* 纵向滚动 */}
+      <Scrollbar height={220}>
+        {items.map((item) => (
+          <div key={item}>{item}</div>
+        ))}
+      </Scrollbar>
+
+      {/* 显示轨道 */}
+      <Scrollbar height={150} showTrack>
+        {items.map((item) => (
+          <div key={item}>{item}</div>
+        ))}
+      </Scrollbar>
+
+      {/* 自定义滑块 */}
+      <Scrollbar height={150} thumbColor="var(--animal-primary-color)" thumbSize={10}>
+        {items.map((item) => (
+          <div key={item}>{item}</div>
+        ))}
+      </Scrollbar>
+    </div>
+  );
+}`,
+
+  'code-block': `import { CodeBlock } from '@animal-island/react';
+
+const code = "export const greeting = 'hello, island';";
+
+export default function App() {
+  return (
+    <div>
+      {/* 默认带复制按钮 */}
+      <CodeBlock code={code} />
+
+      {/* 关闭复制按钮 */}
+      <CodeBlock code={code} copyable={false} />
+    </div>
+  );
+}`,
+
+  background: `import { Background } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 奶油色波点壁纸（默认） */}
+      <Background style={{ height: 200 }} />
+
+      {/* 网格、深绿波点、彩色针糖 */}
+      <Background type="grid" style={{ height: 200 }} />
+      <Background type="dots-dark-green" style={{ height: 200 }} />
+      <Background type="sprinkles" style={{ height: 200 }} />
+
+      {/* 场景背景图（cover 铺满，图片走 CSS 变量） */}
+      <Background type="sweet-corner" style={{ height: 200 }} />
+      <Background type="coffee-break" style={{ height: 200 }} />
+
+      {/* 作为内容区块的背景容器 */}
+      <Background type="sprinkles" style={{ minHeight: 200, padding: 24 }}>
+        <p>内容渲染在图案背景之上</p>
+      </Background>
+    </div>
+  );
+}`,
+
+  footer: `import { Footer } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* © 2026 All Rights Reserved. */}
+      <Footer />
+
+      {/* 自定义文案 */}
+      <Footer text="Acme Ltd." />
+
+      {/* 自定义年份 */}
+      <Footer text="Acme" year={2020} />
+    </div>
+  );
+}`,
+
+  'back-top': `import { useRef } from 'react';
+import { BackTop } from '@animal-island/react';
+
+export default function App() {
+  const box = useRef<HTMLDivElement>(null);
+
+  return (
+    <div ref={box} style={{ height: 320, overflow: 'auto' }}>
+      <div style={{ height: 1200 }}>向下滚动 400px 后右下角出现火箭</div>
+
+      {/* 页面级：监听 window 滚动 */}
+      <BackTop visibilityHeight={400} />
+
+      {/* 自定义动画时长 */}
+      <BackTop duration={800} />
+
+      {/* 容器内滚动：传一个返回滚动容器的函数 */}
+      <BackTop target={() => box.current!} visibilityHeight={200} />
+    </div>
+  );
+}`,
+
+  input: `import { useState } from 'react';
+import { Input } from '@animal-island/react';
+import { LocationIcon } from '@animal-island/react-icons';
+
+export default function App() {
+  const [value, setValue] = useState('');
+
+  return (
+    <div>
+      {/* 基础 */}
+      <Input placeholder="Basic input" />
+
+      {/* 受控 + 清除按钮 */}
+      <Input
+        placeholder="With clear"
+        allowClear
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+
+      {/* 前后缀 */}
+      <Input placeholder="Prefix" prefix={<LocationIcon size={20} />} suffix="⏎" />
+
+      {/* 尺寸 */}
+      <Input placeholder="Small" size="small" />
+      <Input placeholder="Large" size="large" />
+
+      {/* 校验状态 */}
+      <Input placeholder="Error" status="error" />
+      <Input placeholder="Warning" status="warning" />
+
+      {/* 阴影 */}
+      <Input placeholder="With shadow" shadow />
+    </div>
+  );
+}`,
+
+  switch: `import { useState } from 'react';
+import { Switch } from '@animal-island/react';
+
+export default function App() {
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <div>
+      {/* 受控模式 */}
+      <Switch checked={checked} onChange={setChecked} />
+
+      {/* 自定义两侧文案 */}
+      <Switch defaultChecked checkedChildren="开" unCheckedChildren="关" />
+
+      {/* 小尺寸与加载态 */}
+      <Switch size="small" defaultChecked />
+      <Switch defaultChecked loading />
+    </div>
+  );
+}`,
+
+  checkbox: `import { useState } from 'react';
+import { Checkbox } from '@animal-island/react';
+
+const options = [
+  { label: '海滩', value: 'beach' },
+  { label: '森林', value: 'forest' },
+  { label: '花园', value: 'garden' },
+];
+
+export default function App() {
+  const [values, setValues] = useState<(string | number)[]>(['beach']);
+
+  return (
+    <div>
+      {/* 非受控 */}
+      <Checkbox options={options} defaultValue={['beach']} />
+
+      {/* 受控 */}
+      <Checkbox options={options} value={values} onChange={setValues} />
+
+      {/* 垂直排列 */}
+      <Checkbox options={options} direction="vertical" />
+
+      {/* 整体禁用 */}
+      <Checkbox options={options} disabled />
+    </div>
+  );
+}`,
+
+  radio: `import { useState } from 'react';
+import { Radio } from '@animal-island/react';
+
+const options = [
+  { label: '春天', value: 'spring' },
+  { label: '夏天', value: 'summer' },
+  { label: '秋天', value: 'autumn' },
+  { label: '冬天', value: 'winter' },
+];
+
+export default function App() {
+  const [value, setValue] = useState<string | number>('spring');
+
+  return (
+    <div>
+      {/* 非受控 */}
+      <Radio options={options} defaultValue="spring" />
+
+      {/* 受控 */}
+      <Radio options={options} value={value} onChange={setValue} />
+
+      {/* 垂直排列 */}
+      <Radio options={options} direction="vertical" />
+    </div>
+  );
+}`,
+
+  rate: `import { useState } from 'react';
+import { Rate } from '@animal-island/react';
+
+export default function App() {
+  const [score, setScore] = useState(3);
+
+  return (
+    <div>
+      {/* 受控 */}
+      <Rate value={score} onChange={setScore} />
+
+      {/* 非受控 + 尺寸 */}
+      <Rate defaultValue={4} size="large" />
+
+      {/* 自定义星星数量 */}
+      <Rate count={10} defaultValue={7} />
+
+      {/* 只读展示 */}
+      <Rate defaultValue={5} readonly size="small" />
+    </div>
+  );
+}`,
+
+  avatar: `import { Avatar } from '@animal-island/react';
+import { UserIcon } from '@animal-island/react-icons';
+
+export default function App() {
+  return (
+    <div>
+      {/* 文字头像 */}
+      <Avatar>岛</Avatar>
+
+      {/* 图标头像 */}
+      <Avatar icon={<UserIcon />} />
+
+      {/* 图片头像，加载失败会回退到图标 */}
+      <Avatar src="/photo.png" alt="岛屿风景" />
+
+      {/* 尺寸与形状 */}
+      <Avatar size={64}>64</Avatar>
+      <Avatar shape="square">方</Avatar>
+    </div>
+  );
+}`,
+
+  'avatar-group': `import { Avatar, AvatarGroup } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <AvatarGroup maxCount={3}>
+      <Avatar src="/a.png" alt="A" />
+      <Avatar src="/b.png" alt="B" />
+      <Avatar>C</Avatar>
+      <Avatar>D</Avatar>
+      <Avatar>E</Avatar>
+    </AvatarGroup>
+  );
+}`,
+
+  badge: `import { Avatar, Badge } from '@animal-island/react';
+import { BellIcon } from '@animal-island/react-icons';
+
+export default function App() {
+  return (
+    <div style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
+      {/* 包裹图标 / 头像 */}
+      <Badge count={5}>
+        <Avatar shape="square" size="large">
+          <BellIcon size={24} />
+        </Avatar>
+      </Badge>
+
+      {/* 0 默认隐藏，showZero 强制展示 */}
+      <Badge count={0} showZero>
+        <Avatar shape="square" size="large">零</Avatar>
+      </Badge>
+
+      {/* 封顶数字：100 → 「99+」 */}
+      <Badge count={100} overflowCount={99}>
+        <Avatar shape="square" size="large">100</Avatar>
+      </Badge>
+
+      {/* 小红点 */}
+      <Badge dot>
+        <Avatar shape="square" size="large">
+          <BellIcon size={24} />
+        </Avatar>
+      </Badge>
+
+      {/* 独立使用：不包裹任何元素 */}
+      <Badge count={25} color="app-teal" />
+
+      {/* 尺寸 */}
+      <Badge count={5} size="small" color="app-blue">
+        <Avatar shape="square" size="large">S</Avatar>
+      </Badge>
+    </div>
+  );
+}`,
+
+  card: `import { Card } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础卡片 */}
+      <Card style={{ width: 260 }}>基础卡片</Card>
+
+      {/* 虚线卡片 */}
+      <Card type="dashed" style={{ width: 260 }}>虚线卡片</Card>
+
+      {/* 颜色变体 */}
+      <Card color="app-blue">蓝色卡片</Card>
+      <Card color="warm-peach-pink">暖桃粉卡片</Card>
+
+      {/* 花纹 */}
+      <Card pattern="default">默认花纹卡片</Card>
+
+      {/* hover 需要显式开启 */}
+      <Card hoverable style={{ width: 260 }}>鼠标移上来看看</Card>
+    </div>
+  );
+}`,
+
+  collapse: `import { Collapse } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础用法 */}
+      <Collapse question="问题" answer={<p>回答内容</p>} />
+
+      {/* 默认展开 */}
+      <Collapse question="默认展开" answer={<p>答案</p>} defaultExpanded />
+
+      {/* 禁用状态 */}
+      <Collapse question="禁用" answer={<p>答案</p>} disabled />
+    </div>
+  );
+}`,
+
+  tabs: `import { useState } from 'react';
+import { Tabs } from '@animal-island/react';
+
+const items = [
+  { key: 'tab1', label: '标签一', children: <p>内容一</p> },
+  { key: 'tab2', label: '标签二', children: <p>内容二</p> },
+  { key: 'tab3', label: '标签三', children: <p>内容三</p> },
+];
+
+export default function App() {
+  const [activeKey, setActiveKey] = useState('tab1');
+
+  return (
+    <div>
+      {/* 非受控模式 */}
+      <Tabs items={items} defaultActiveKey="tab1" ariaLabel="示例标签页" />
+
+      {/* 受控模式 */}
+      <Tabs items={items} activeKey={activeKey} onChange={setActiveKey} ariaLabel="受控标签页" />
+    </div>
+  );
+}`,
+
+  typewriter: `import { useState } from 'react';
+import { Typewriter } from '@animal-island/react';
+
+export default function App() {
+  const [key, setKey] = useState(0);
+
+  return (
+    <>
+      <Typewriter trigger={key}>你好，欢迎来到动物岛！</Typewriter>
+
+      {/* 支持多行与内联样式 */}
+      <Typewriter speed={40} trigger={key}>
+        <div>第一行</div>
+        <div style={{ color: 'orange' }}>第二行</div>
+      </Typewriter>
+
+      <button onClick={() => setKey((value) => value + 1)}>重新播放</button>
+    </>
+  );
+}`,
+
+  modal: `import { useState } from 'react';
+import { Button, Modal } from '@animal-island/react';
+
+export default function App() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  return (
+    <div>
+      <Button type="primary" onClick={() => setOpen(true)}>打开 Modal</Button>
+
+      {/* 默认是手绘异形外观（variant="game"） */}
+      <Modal open={open} onClose={close} onOk={close}>
+        Modal 内容
+      </Modal>
+
+      {/* 常规矩形外观 */}
+      <Modal variant="default" open={open} onClose={close}>
+        常规弹窗
+      </Modal>
+
+      {/* 带标题 */}
+      <Modal open={open} title="标题" onClose={close}>
+        内容
+      </Modal>
+
+      {/* 自定义 Footer */}
+      <Modal open={open} title="确认" footer={<Button>自定义按钮</Button>} onClose={close}>
+        内容
+      </Modal>
+
+      {/* 无 Footer */}
+      <Modal open={open} footer={null} onClose={close}>
+        无底部按钮
+      </Modal>
+
+      {/* 关闭打字机效果 */}
+      <Modal open={open} typewriter={false} onClose={close}>
+        直接显示全部内容
+      </Modal>
+
+      {/* 自定义遮罩样式 */}
+      <Modal open={open} maskStyle={{ background: 'rgba(0, 0, 0, 0.08)' }} onClose={close}>
+        浅色遮罩
+      </Modal>
+    </div>
+  );
+}`,
+
+  progress: `import { Progress } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础 */}
+      <Progress percent={45} />
+
+      {/* 尺寸 */}
+      <Progress percent={50} size="small" />
+      <Progress percent={50} size="large" />
+
+      {/* 场景图填充（传 variant 时生效；不传为纯色） */}
+      <Progress percent={50} variant="forest-grove" />
+
+      {/* 自定义文案，例如 5/10 任务 */}
+      <Progress percent={50} infoFormat={(percent) => \`\${Math.round(percent / 10)}/10\`} />
+
+      {/* 关闭填充动画 / 隐藏文字 */}
+      <Progress percent={60} duration={0} />
+      <Progress percent={75} showInfo={false} />
+    </div>
+  );
+}`,
+
+  skeleton: `import { Skeleton } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 文字骨架 */}
+      <Skeleton variant="text" width="100%" />
+
+      {/* 圆形骨架 */}
+      <Skeleton variant="circle" widthValue={56} />
+
+      {/* 矩形骨架 */}
+      <Skeleton variant="rect" widthValue={200} heightValue={120} />
+
+      {/* 段落骨架 */}
+      <Skeleton variant="paragraph" rows={4} />
+
+      {/* 关闭流光 */}
+      <Skeleton variant="text" active={false} width="60%" />
+    </div>
+  );
+}`,
+
+  'no-data': `import { Button, NoData } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础 */}
+      <NoData />
+
+      {/* 搜索场景：自定义文案与操作区 */}
+      <NoData
+        variant="search"
+        description="试试其他名称，或清除条件查看全部岛屿。"
+        extra={<Button>清除搜索</Button>}
+      />
+
+      {/* 大尺寸 + 边框 */}
+      <NoData size="large" bordered description="大号带边框" />
+    </div>
+  );
+}`,
+};

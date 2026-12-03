@@ -113,9 +113,9 @@ const structure = component.structure as { order?: string; root?: string[] };
   <section class="docs-section">
     <h2 class="docs-section__title">
       使用示例
-      <span class="docs-section__hint">最短可运行用法；完整形态见上方预览</span>
+      <span class="docs-section__hint">完整可运行代码；更细的形态见上方预览</span>
     </h2>
-    <UsagePreview code={component.usage} framework={framework} />
+    <UsagePreview code={component.usage[framework]} framework={framework} />
     <p class="docs-preview__note">代码块由库里的 CodeBlock 组件渲染，可点击右上角复制。</p>
   </section>
 

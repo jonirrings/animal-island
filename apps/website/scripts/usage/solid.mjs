@@ -1,0 +1,675 @@
+/**
+ * 「使用示例」的 Solid 版本。
+ *
+ * Solid 的 JSX 与 React 接近但不完全一样：属性名是 `class` 而不是 `className`，
+ * 受控值要在模板里调用信号（`checked()`），列表用 <For>。回调名与 React 一致
+ * （onChange / onClose / onOk），因此这部分不需要改写。
+ */
+
+export const solid = {
+  title: `import { Title } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <>
+      <Title>飘带标题</Title>
+      <Title size="small">小标题</Title>
+      <Title size="large" color="app-pink">大号粉色</Title>
+      <Title color="purple">紫色标题</Title>
+      <Title variant="layer" color="app-yellow">双层纸</Title>
+      <Title variant="tab" color="lime-green">折角便签</Title>
+    </>
+  );
+}`,
+
+  button: `import { Button } from '@animal-island/solid';
+import { SearchIcon } from '@animal-island/solid-icons';
+
+export default function App() {
+  return (
+    <div>
+      {/* 类型 */}
+      <Button type="primary">Primary</Button>
+      <Button>Default</Button>
+      <Button type="dashed">Dashed</Button>
+      <Button type="text">Text</Button>
+      <Button type="link">Link</Button>
+
+      {/* 状态 */}
+      <Button type="primary" danger>Danger</Button>
+      <Button type="primary" ghost>Ghost</Button>
+      <Button type="primary" loading>Loading</Button>
+      <Button disabled>Disabled</Button>
+
+      {/* 尺寸与块级 */}
+      <Button type="primary" size="large">Large</Button>
+      <Button type="primary" size="small">Small</Button>
+      <Button type="primary" block>Block</Button>
+
+      {/* 图标 */}
+      <Button type="primary" icon={<SearchIcon size={16} />}>搜索</Button>
+    </div>
+  );
+}`,
+
+  divider: `import { Divider } from '@animal-island/solid';
+import { FishIcon, StarIcon } from '@animal-island/solid-icons';
+
+export default function App() {
+  return (
+    <div>
+      <Divider type="dashed-brown" />
+      <Divider type="thin" />
+      <Divider type="hairline" />
+      <Divider type="wave-yellow" />
+      <Divider type="squiggle" />
+      <Divider type="ocean-wave" />
+
+      {/* 单图标相连：图标 + 居中短连接线循环铺满 */}
+      <Divider icon={<FishIcon size={24} />} />
+      <Divider icon={<StarIcon size={24} />} iconGap={16} />
+    </div>
+  );
+}`,
+
+  tag: `import { For, createSignal } from 'solid-js';
+import { Tag, type TagColor } from '@animal-island/solid';
+
+const initial: { name: string; color: TagColor }[] = [
+  { name: 'Apple', color: 'app-pink' },
+  { name: 'Blueberry', color: 'app-blue' },
+];
+
+export default function App() {
+  const [items, setItems] = createSignal(initial);
+
+  return (
+    <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
+      {/* 颜色 */}
+      <Tag>default</Tag>
+      <Tag color="app-pink">app-pink</Tag>
+      <Tag color="app-blue">app-blue</Tag>
+      <Tag color="app-teal">app-teal</Tag>
+
+      {/* 变体 */}
+      <Tag variant="outlined" color="purple">outlined</Tag>
+      <Tag variant="dashed" color="app-orange">dashed</Tag>
+      <Tag variant="soft" color="app-teal">soft</Tag>
+
+      {/* 尺寸 */}
+      <Tag size="small">small</Tag>
+      <Tag size="medium">medium</Tag>
+      <Tag size="large">large</Tag>
+
+      {/* 可关闭 */}
+      <For each={items()}>
+        {(item) => (
+          <Tag
+            color={item.color}
+            closable
+            onClose={() => setItems(items().filter((x) => x.name !== item.name))}
+          >
+            {item.name}
+          </Tag>
+        )}
+      </For>
+
+      {/* 可点击与禁用 */}
+      <Tag color="app-blue" onClick={() => console.log('clicked')}>可点击</Tag>
+      <Tag disabled>disabled</Tag>
+    </div>
+  );
+}`,
+
+  cursor: `import { Cursor } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 默认：手指箭头，forceAll 默认 true，覆盖所有后代 */}
+      <Cursor>
+        <div>鼠标移入此区域将显示自定义光标</div>
+      </Cursor>
+
+      {/* type="raindrop"：雨滴光标 */}
+      <Cursor type="raindrop">
+        <div>鼠标移入此区域将显示雨滴光标</div>
+      </Cursor>
+
+      {/* forceAll={false}：保留交互语义 */}
+      <Cursor forceAll={false}>
+        <a href="#">链接保留 pointer</a>
+        <button>按钮保留 pointer</button>
+        <input type="text" placeholder="输入框保留 text" />
+      </Cursor>
+    </div>
+  );
+}`,
+
+  scrollbar: `import { For } from 'solid-js';
+import { Scrollbar } from '@animal-island/solid';
+
+const items = Array.from({ length: 24 }, (_, index) => \`第 \${index + 1} 行\`);
+
+export default function App() {
+  return (
+    <div>
+      {/* 纵向滚动 */}
+      <Scrollbar height={220}>
+        <For each={items}>{(item) => <div>{item}</div>}</For>
+      </Scrollbar>
+
+      {/* 显示轨道 */}
+      <Scrollbar height={150} showTrack>
+        <For each={items}>{(item) => <div>{item}</div>}</For>
+      </Scrollbar>
+
+      {/* 自定义滑块 */}
+      <Scrollbar height={150} thumbColor="var(--animal-primary-color)" thumbSize={10}>
+        <For each={items}>{(item) => <div>{item}</div>}</For>
+      </Scrollbar>
+    </div>
+  );
+}`,
+
+  'code-block': `import { CodeBlock } from '@animal-island/solid';
+
+const code = "export const greeting = 'hello, island';";
+
+export default function App() {
+  return (
+    <div>
+      {/* 默认带复制按钮 */}
+      <CodeBlock code={code} />
+
+      {/* 关闭复制按钮 */}
+      <CodeBlock code={code} copyable={false} />
+    </div>
+  );
+}`,
+
+  background: `import { Background } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 奶油色波点壁纸（默认） */}
+      <Background style={{ height: '200px' }} />
+
+      {/* 网格、深绿波点、彩色针糖 */}
+      <Background type="grid" style={{ height: '200px' }} />
+      <Background type="dots-dark-green" style={{ height: '200px' }} />
+      <Background type="sprinkles" style={{ height: '200px' }} />
+
+      {/* 场景背景图（cover 铺满，图片走 CSS 变量） */}
+      <Background type="sweet-corner" style={{ height: '200px' }} />
+      <Background type="coffee-break" style={{ height: '200px' }} />
+
+      {/* 作为内容区块的背景容器 */}
+      <Background type="sprinkles" style={{ 'min-height': '200px', padding: '24px' }}>
+        <p>内容渲染在图案背景之上</p>
+      </Background>
+    </div>
+  );
+}`,
+
+  footer: `import { Footer } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* © 2026 All Rights Reserved. */}
+      <Footer />
+
+      {/* 自定义文案 */}
+      <Footer text="Acme Ltd." />
+
+      {/* 自定义年份 */}
+      <Footer text="Acme" year={2020} />
+    </div>
+  );
+}`,
+
+  'back-top': `import { BackTop } from '@animal-island/solid';
+
+export default function App() {
+  let box: HTMLDivElement | undefined;
+
+  return (
+    <div ref={box} style={{ height: '320px', overflow: 'auto' }}>
+      <div style={{ height: '1200px' }}>向下滚动 400px 后右下角出现火箭</div>
+
+      {/* 页面级：监听 window 滚动 */}
+      <BackTop visibilityHeight={400} />
+
+      {/* 自定义动画时长 */}
+      <BackTop duration={800} />
+
+      {/* 容器内滚动：传一个返回滚动容器的函数 */}
+      <BackTop target={() => box!} visibilityHeight={200} />
+    </div>
+  );
+}`,
+
+  input: `import { createSignal } from 'solid-js';
+import { Input } from '@animal-island/solid';
+import { LocationIcon } from '@animal-island/solid-icons';
+
+export default function App() {
+  const [value, setValue] = createSignal('');
+
+  return (
+    <div>
+      {/* 基础 */}
+      <Input placeholder="Basic input" />
+
+      {/* 受控 + 清除按钮 */}
+      <Input
+        placeholder="With clear"
+        allowClear
+        value={value()}
+        onChange={setValue}
+      />
+
+      {/* 前后缀 */}
+      <Input placeholder="Prefix" prefix={<LocationIcon size={20} />} suffix="⏎" />
+
+      {/* 尺寸 */}
+      <Input placeholder="Small" size="small" />
+      <Input placeholder="Large" size="large" />
+
+      {/* 校验状态 */}
+      <Input placeholder="Error" status="error" />
+      <Input placeholder="Warning" status="warning" />
+
+      {/* 阴影 */}
+      <Input placeholder="With shadow" shadow />
+    </div>
+  );
+}`,
+
+  switch: `import { createSignal } from 'solid-js';
+import { Switch } from '@animal-island/solid';
+
+export default function App() {
+  const [checked, setChecked] = createSignal(false);
+
+  return (
+    <div>
+      {/* 受控模式 */}
+      <Switch checked={checked()} onChange={setChecked} />
+
+      {/* 自定义两侧文案 */}
+      <Switch defaultChecked checkedChildren="开" unCheckedChildren="关" />
+
+      {/* 小尺寸与加载态 */}
+      <Switch size="small" defaultChecked />
+      <Switch defaultChecked loading />
+    </div>
+  );
+}`,
+
+  checkbox: `import { createSignal } from 'solid-js';
+import { Checkbox } from '@animal-island/solid';
+
+const options = [
+  { label: '海滩', value: 'beach' },
+  { label: '森林', value: 'forest' },
+  { label: '花园', value: 'garden' },
+];
+
+export default function App() {
+  const [values, setValues] = createSignal<(string | number)[]>(['beach']);
+
+  return (
+    <div>
+      {/* 非受控 */}
+      <Checkbox options={options} defaultValue={['beach']} />
+
+      {/* 受控 */}
+      <Checkbox options={options} value={values()} onChange={setValues} />
+
+      {/* 垂直排列 */}
+      <Checkbox options={options} direction="vertical" />
+
+      {/* 整体禁用 */}
+      <Checkbox options={options} disabled />
+    </div>
+  );
+}`,
+
+  radio: `import { createSignal } from 'solid-js';
+import { Radio } from '@animal-island/solid';
+
+const options = [
+  { label: '春天', value: 'spring' },
+  { label: '夏天', value: 'summer' },
+  { label: '秋天', value: 'autumn' },
+  { label: '冬天', value: 'winter' },
+];
+
+export default function App() {
+  const [value, setValue] = createSignal<string | number>('spring');
+
+  return (
+    <div>
+      {/* 非受控 */}
+      <Radio options={options} defaultValue="spring" />
+
+      {/* 受控 */}
+      <Radio options={options} value={value()} onChange={setValue} />
+
+      {/* 垂直排列 */}
+      <Radio options={options} direction="vertical" />
+    </div>
+  );
+}`,
+
+  rate: `import { createSignal } from 'solid-js';
+import { Rate } from '@animal-island/solid';
+
+export default function App() {
+  const [score, setScore] = createSignal(3);
+
+  return (
+    <div>
+      {/* 受控 */}
+      <Rate value={score()} onChange={setScore} />
+
+      {/* 非受控 + 尺寸 */}
+      <Rate defaultValue={4} size="large" />
+
+      {/* 自定义星星数量 */}
+      <Rate count={10} defaultValue={7} />
+
+      {/* 只读展示 */}
+      <Rate defaultValue={5} readonly size="small" />
+    </div>
+  );
+}`,
+
+  avatar: `import { Avatar } from '@animal-island/solid';
+import { UserIcon } from '@animal-island/solid-icons';
+
+export default function App() {
+  return (
+    <div>
+      {/* 文字头像 */}
+      <Avatar>岛</Avatar>
+
+      {/* 图标头像 */}
+      <Avatar icon={<UserIcon />} />
+
+      {/* 图片头像，加载失败会回退到图标 */}
+      <Avatar src="/photo.png" alt="岛屿风景" />
+
+      {/* 尺寸与形状 */}
+      <Avatar size={64}>64</Avatar>
+      <Avatar shape="square">方</Avatar>
+    </div>
+  );
+}`,
+
+  'avatar-group': `import { Avatar, AvatarGroup } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <AvatarGroup maxCount={3}>
+      <Avatar src="/a.png" alt="A" />
+      <Avatar src="/b.png" alt="B" />
+      <Avatar>C</Avatar>
+      <Avatar>D</Avatar>
+      <Avatar>E</Avatar>
+    </AvatarGroup>
+  );
+}`,
+
+  badge: `import { Avatar, Badge } from '@animal-island/solid';
+import { BellIcon } from '@animal-island/solid-icons';
+
+export default function App() {
+  return (
+    <div style={{ display: 'flex', gap: '28px', 'align-items': 'center' }}>
+      {/* 包裹图标 / 头像 */}
+      <Badge count={5}>
+        <Avatar shape="square" size="large">
+          <BellIcon size={24} />
+        </Avatar>
+      </Badge>
+
+      {/* 0 默认隐藏，showZero 强制展示 */}
+      <Badge count={0} showZero>
+        <Avatar shape="square" size="large">零</Avatar>
+      </Badge>
+
+      {/* 封顶数字：100 → 「99+」 */}
+      <Badge count={100} overflowCount={99}>
+        <Avatar shape="square" size="large">100</Avatar>
+      </Badge>
+
+      {/* 小红点 */}
+      <Badge dot>
+        <Avatar shape="square" size="large">
+          <BellIcon size={24} />
+        </Avatar>
+      </Badge>
+
+      {/* 独立使用：不包裹任何元素 */}
+      <Badge count={25} color="app-teal" />
+
+      {/* 尺寸 */}
+      <Badge count={5} size="small" color="app-blue">
+        <Avatar shape="square" size="large">S</Avatar>
+      </Badge>
+    </div>
+  );
+}`,
+
+  card: `import { Card } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础卡片 */}
+      <Card style={{ width: '260px' }}>基础卡片</Card>
+
+      {/* 虚线卡片 */}
+      <Card type="dashed" style={{ width: '260px' }}>虚线卡片</Card>
+
+      {/* 颜色变体 */}
+      <Card color="app-blue">蓝色卡片</Card>
+      <Card color="warm-peach-pink">暖桃粉卡片</Card>
+
+      {/* 花纹 */}
+      <Card pattern="default">默认花纹卡片</Card>
+
+      {/* hover 需要显式开启 */}
+      <Card hoverable style={{ width: '260px' }}>鼠标移上来看看</Card>
+    </div>
+  );
+}`,
+
+  collapse: `import { Collapse } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础用法 */}
+      <Collapse question="问题" answer={<p>回答内容</p>} />
+
+      {/* 默认展开 */}
+      <Collapse question="默认展开" answer={<p>答案</p>} defaultExpanded />
+
+      {/* 禁用状态 */}
+      <Collapse question="禁用" answer={<p>答案</p>} disabled />
+    </div>
+  );
+}`,
+
+  tabs: `import { createSignal } from 'solid-js';
+import { Tabs } from '@animal-island/solid';
+
+const items = [
+  { key: 'tab1', label: '标签一', children: <p>内容一</p> },
+  { key: 'tab2', label: '标签二', children: <p>内容二</p> },
+  { key: 'tab3', label: '标签三', children: <p>内容三</p> },
+];
+
+export default function App() {
+  const [activeKey, setActiveKey] = createSignal('tab1');
+
+  return (
+    <div>
+      {/* 非受控模式 */}
+      <Tabs items={items} defaultActiveKey="tab1" ariaLabel="示例标签页" />
+
+      {/* 受控模式 */}
+      <Tabs
+        items={items}
+        activeKey={activeKey()}
+        onChange={setActiveKey}
+        ariaLabel="受控标签页"
+      />
+    </div>
+  );
+}`,
+
+  typewriter: `import { createSignal } from 'solid-js';
+import { Typewriter } from '@animal-island/solid';
+
+export default function App() {
+  const [trigger, setTrigger] = createSignal(0);
+
+  return (
+    <>
+      <Typewriter trigger={trigger()}>你好，欢迎来到动物岛！</Typewriter>
+
+      {/* 支持多行与内联样式 */}
+      <Typewriter speed={40} trigger={trigger()}>
+        <div>第一行</div>
+        <div style={{ color: 'orange' }}>第二行</div>
+      </Typewriter>
+
+      <button onClick={() => setTrigger((value) => value + 1)}>重新播放</button>
+    </>
+  );
+}`,
+
+  modal: `import { createSignal } from 'solid-js';
+import { Button, Modal } from '@animal-island/solid';
+
+export default function App() {
+  const [open, setOpen] = createSignal(false);
+  const close = () => setOpen(false);
+
+  return (
+    <div>
+      <Button type="primary" onClick={() => setOpen(true)}>打开 Modal</Button>
+
+      {/* 默认是手绘异形外观（variant="game"） */}
+      <Modal open={open()} onClose={close} onOk={close}>
+        Modal 内容
+      </Modal>
+
+      {/* 常规矩形外观 */}
+      <Modal variant="default" open={open()} onClose={close}>
+        常规弹窗
+      </Modal>
+
+      {/* 带标题 */}
+      <Modal open={open()} title="标题" onClose={close}>
+        内容
+      </Modal>
+
+      {/* 自定义 Footer */}
+      <Modal open={open()} title="确认" footer={<Button>自定义按钮</Button>} onClose={close}>
+        内容
+      </Modal>
+
+      {/* 无 Footer */}
+      <Modal open={open()} footer={null} onClose={close}>
+        无底部按钮
+      </Modal>
+
+      {/* 关闭打字机效果 */}
+      <Modal open={open()} typewriter={false} onClose={close}>
+        直接显示全部内容
+      </Modal>
+
+      {/* 自定义遮罩样式 */}
+      <Modal open={open()} maskStyle={{ background: 'rgba(0, 0, 0, 0.08)' }} onClose={close}>
+        浅色遮罩
+      </Modal>
+    </div>
+  );
+}`,
+
+  progress: `import { Progress } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础 */}
+      <Progress percent={45} />
+
+      {/* 尺寸 */}
+      <Progress percent={50} size="small" />
+      <Progress percent={50} size="large" />
+
+      {/* 场景图填充（传 variant 时生效；不传为纯色） */}
+      <Progress percent={50} variant="forest-grove" />
+
+      {/* 自定义文案，例如 5/10 任务 */}
+      <Progress percent={50} infoFormat={(percent) => \`\${Math.round(percent / 10)}/10\`} />
+
+      {/* 关闭填充动画 / 隐藏文字 */}
+      <Progress percent={60} duration={0} />
+      <Progress percent={75} showInfo={false} />
+    </div>
+  );
+}`,
+
+  skeleton: `import { Skeleton } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 文字骨架 */}
+      <Skeleton variant="text" width="100%" />
+
+      {/* 圆形骨架 */}
+      <Skeleton variant="circle" widthValue={56} />
+
+      {/* 矩形骨架 */}
+      <Skeleton variant="rect" widthValue={200} heightValue={120} />
+
+      {/* 段落骨架 */}
+      <Skeleton variant="paragraph" rows={4} />
+
+      {/* 关闭流光 */}
+      <Skeleton variant="text" active={false} width="60%" />
+    </div>
+  );
+}`,
+
+  'no-data': `import { Button, NoData } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 基础 */}
+      <NoData />
+
+      {/* 搜索场景：自定义文案与操作区 */}
+      <NoData
+        variant="search"
+        description="试试其他名称，或清除条件查看全部岛屿。"
+        extra={<Button>清除搜索</Button>}
+      />
+
+      {/* 大尺寸 + 边框 */}
+      <NoData size="large" bordered description="大号带边框" />
+    </div>
+  );
+}`,
+};
