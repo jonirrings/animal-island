@@ -17,6 +17,19 @@ const SCENARIOS: { name: string; params: Record<string, string> }[] = [
   { name: 'collapse-open', params: { c: 'collapse', defaultExpanded: '1' } },
   { name: 'modal-game', params: { c: 'modal' } },
   { name: 'cursor-scoped', params: { c: 'cursor', scoped: '1', label: '光标区域' } },
+  { name: 'footer-default', params: { c: 'footer', year: '2024' } },
+  { name: 'divider-dashed', params: { c: 'divider', width: '300px' } },
+  { name: 'divider-ocean', params: { c: 'divider', type: 'ocean-wave', width: '300px' } },
+  { name: 'title-ribbon', params: { c: 'title', label: '章节标题' } },
+  { name: 'title-layer-pink', params: { c: 'title', variant: 'layer', color: 'app-pink', label: '章节标题' } },
+  { name: 'no-data', params: { c: 'no-data', withDescription: '1', bordered: '1' } },
+  { name: 'skeleton-text', params: { c: 'skeleton' } },
+  { name: 'skeleton-paragraph', params: { c: 'skeleton', variant: 'paragraph', rows: '4' } },
+  { name: 'progress-default', params: { c: 'progress', percent: '60' } },
+  { name: 'tag-soft', params: { c: 'tag', color: 'app-teal', closable: '1' } },
+  { name: 'card-pattern', params: { c: 'card', pattern: 'app-teal' } },
+  { name: 'background-grid', params: { c: 'background', type: 'grid' } },
+  { name: 'scrollbar-vertical', params: { c: 'scrollbar', height: '120px' } },
 ];
 
 for (const scenario of SCENARIOS) {

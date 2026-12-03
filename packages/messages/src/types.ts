@@ -7,14 +7,26 @@
  * 只能追加，不能重命名或改变含义。
  */
 export interface Messages {
+  background: Record<string, never>;
   badge: Record<string, never>;
   button: Record<string, never>;
+  card: Record<string, never>;
   collapse: Record<string, never>;
   cursor: Record<string, never>;
+  divider: Record<string, never>;
+  footer: Record<string, never>;
   modal: {
     cancel: string;
     confirm: string;
   };
+  'no-data': Record<string, never>;
+  progress: Record<string, never>;
+  scrollbar: Record<string, never>;
+  skeleton: Record<string, never>;
+  tag: {
+    closeAria: string;
+  };
+  title: Record<string, never>;
   typewriter: Record<string, never>;
 }
 

@@ -49,9 +49,14 @@ const whitelist = JSON.parse(
   await readFile(join(repoRoot, 'tools/contracts/generated/contracts.json'), 'utf8'),
 );
 
-const contractComponents = new Set(
-  Object.keys(whitelist.components).map((name) => name.charAt(0).toUpperCase() + name.slice(1)),
-);
+/** `no-data` 这类 kebab-case 契约名要转成组件名 NoData，而不是 No-data。 */
+const toComponentName = (name) =>
+  name
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+
+const contractComponents = new Set(Object.keys(whitelist.components).map(toComponentName));
 
 const byFramework = new Map();
 for (const framework of FRAMEWORKS) {

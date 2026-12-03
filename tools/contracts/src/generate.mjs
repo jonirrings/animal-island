@@ -23,6 +23,11 @@ function quote(value) {
   return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
+/** 对象键：合法标识符直接写，kebab-case（如 no-data）要加引号。 */
+function propertyKey(name) {
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) ? name : quote(name);
+}
+
 function sortedEntries(object) {
   return Object.entries(object).sort(([a], [b]) => a.localeCompare(b));
 }
@@ -31,9 +36,10 @@ function sortedEntries(object) {
 function renderTypeBody(contract) {
   const messages = contract.messages ?? {};
   const entries = sortedEntries(messages);
-  if (entries.length === 0) return `${INDENT}${contract.name}: Record<string, never>;`;
+  const key = propertyKey(contract.name);
+  if (entries.length === 0) return `${INDENT}${key}: Record<string, never>;`;
 
-  const lines = [`${INDENT}${contract.name}: {`];
+  const lines = [`${INDENT}${key}: {`];
   for (const [key] of entries) {
     lines.push(`${INDENT}${INDENT}${key}: string;`);
   }
@@ -65,9 +71,10 @@ export function renderTypes(contracts) {
 function renderMessageBody(contract) {
   const messages = contract.messages ?? {};
   const entries = sortedEntries(messages);
-  if (entries.length === 0) return `${INDENT}${contract.name}: {},`;
+  const key = propertyKey(contract.name);
+  if (entries.length === 0) return `${INDENT}${key}: {},`;
 
-  const lines = [`${INDENT}${contract.name}: {`];
+  const lines = [`${INDENT}${key}: {`];
   for (const [key, value] of entries) {
     lines.push(`${INDENT}${INDENT}${key}: ${quote(value)},`);
   }

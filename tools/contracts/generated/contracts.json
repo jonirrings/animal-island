@@ -1,6 +1,28 @@
 {
   "generatedFrom": "tools/contracts/contracts",
   "components": {
+    "background": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-background"
+      },
+      "classNames": [
+        "animal-background"
+      ],
+      "state": {
+        "scene": [
+          "data-scene"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Background 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children；壁纸是 root 自身的 background"
+      }
+    },
     "badge": {
       "level": "L0",
       "parts": {
@@ -68,6 +90,28 @@
         "order": "icon and loadingIcon are mutually exclusive; label follows them"
       }
     },
+    "card": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-card"
+      },
+      "classNames": [
+        "animal-card"
+      ],
+      "state": {
+        "hoverable": [
+          "data-hoverable"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Card 默认不可聚焦；hoverable 只改变视觉，不改变 Tab 顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children，不插入额外元素"
+      }
+    },
     "collapse": {
       "level": "L1",
       "parts": {
@@ -132,6 +176,57 @@
         "order": "root 只包裹 children，不插入任何额外元素"
       }
     },
+    "divider": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-divider",
+        "iconCycle": "animal-divider__icon-cycle",
+        "iconGap": "animal-divider__icon-gap",
+        "iconLine": "animal-divider__icon-line",
+        "wave": "animal-divider__wave"
+      },
+      "classNames": [
+        "animal-divider",
+        "animal-divider__icon-cycle",
+        "animal-divider__icon-gap",
+        "animal-divider__icon-line",
+        "animal-divider__wave"
+      ],
+      "state": {
+        "icon": [
+          "data-icon"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Divider 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "wave"
+        ],
+        "order": "icon 模式：root > iconCycle（重复 N 次，N 由容器宽度决定）> icon + iconGap > iconLine；非 icon 模式：root 只承载背景，ocean-wave 时额外渲染 wave",
+        "wrapper": "wave 是绝对定位的装饰层，aria-hidden"
+      }
+    },
+    "footer": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-footer"
+      },
+      "classNames": [
+        "animal-footer"
+      ],
+      "state": {},
+      "messages": [],
+      "keyboard": [
+        "Footer 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包含文本：`© {year} {text}`，不插入额外元素"
+      }
+    },
     "modal": {
       "level": "L2",
       "parts": {
@@ -182,6 +277,215 @@
         ],
         "order": "mask wraps root; root > body > header > title, then content, then footer",
         "wrapper": "animal-modal__mask is the portal-level backdrop, rendered outside root"
+      }
+    },
+    "no-data": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-no-data",
+        "artwork": "animal-no-data__artwork",
+        "sceneIcon": "animal-no-data__scene-icon",
+        "symbol": "animal-no-data__symbol",
+        "title": "animal-no-data__title",
+        "description": "animal-no-data__description",
+        "actions": "animal-no-data__actions"
+      },
+      "classNames": [
+        "animal-no-data",
+        "animal-no-data__artwork",
+        "animal-no-data__scene-icon",
+        "animal-no-data__symbol",
+        "animal-no-data__title",
+        "animal-no-data__description",
+        "animal-no-data__actions"
+      ],
+      "state": {
+        "bordered": [
+          "data-bordered"
+        ],
+        "customIcon": [
+          "data-custom-icon"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "NoData 不可聚焦；操作区里的按钮按自身语义参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "artwork",
+          "title",
+          "description",
+          "actions"
+        ],
+        "order": "artwork、title、description、actions 依次渲染，各自按「undefined 用默认 / null 或 false 隐藏」决定是否存在；artwork 与其内层均 aria-hidden"
+      }
+    },
+    "progress": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-progress",
+        "row": "animal-progress__row",
+        "track": "animal-progress__track",
+        "fill": "animal-progress__fill",
+        "info": "animal-progress__info",
+        "infoInside": "animal-progress__info-inside",
+        "wave": "animal-progress__wave"
+      },
+      "classNames": [
+        "animal-progress",
+        "animal-progress__row",
+        "animal-progress__track",
+        "animal-progress__fill",
+        "animal-progress__info",
+        "animal-progress__info-inside",
+        "animal-progress__wave"
+      ],
+      "state": {
+        "scene": [
+          "data-scene"
+        ],
+        "noTransition": [
+          "data-no-transition"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Progress 不可聚焦；读屏依赖 role=\"progressbar\" 与 aria-valuenow"
+      ],
+      "structure": {
+        "root": [
+          "row"
+        ],
+        "order": "row > (info--top) > track > (fill > wave, infoInside) > (info--right)；track 只承担轨道视觉，fill 绝对定位在 track 内并按百分比设宽"
+      }
+    },
+    "scrollbar": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-scrollbar"
+      },
+      "classNames": [
+        "animal-scrollbar"
+      ],
+      "state": {
+        "showTrack": [
+          "data-show-track"
+        ],
+        "hidden": [
+          "data-hidden"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "root 带 tabindex=0，方向键可滚动（旧版 Chrome / Safari 需要焦点才响应）",
+        "Tab 进入与离开滚动区，不改变内部元素的焦点顺序"
+      ],
+      "structure": {
+        "root": [],
+        "order": "root 只包裹 children；滚动条是 root 自身的 ::-webkit-scrollbar"
+      }
+    },
+    "skeleton": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-skeleton",
+        "line": "animal-skeleton__line"
+      },
+      "classNames": [
+        "animal-skeleton",
+        "animal-skeleton__line"
+      ],
+      "state": {
+        "active": [
+          "data-active"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Skeleton 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "line"
+        ],
+        "order": "paragraph 变体在 root 内渲染 rows 个 line；其余变体 root 为空；loading=false 且传了 children 时整个骨架不渲染，直接输出 children"
+      }
+    },
+    "tag": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-tag",
+        "text": "animal-tag__text",
+        "close": "animal-tag__close"
+      },
+      "classNames": [
+        "animal-tag",
+        "animal-tag__text",
+        "animal-tag__close"
+      ],
+      "state": {
+        "disabled": [
+          "data-disabled"
+        ],
+        "interactive": [
+          "data-interactive"
+        ]
+      },
+      "messages": [
+        "closeAria"
+      ],
+      "keyboard": [
+        "onClick 存在时 root 可聚焦（tabindex=0，role=button）",
+        "Enter / Space 触发 onClick",
+        "close 按钮是原生 button，Enter / Space 关闭"
+      ],
+      "structure": {
+        "root": [
+          "text",
+          "close"
+        ],
+        "order": "text 在前，close 按钮在后且仅在 closable 时渲染"
+      }
+    },
+    "title": {
+      "level": "L0",
+      "parts": {
+        "root": "animal-title",
+        "ribbon": "animal-title__ribbon",
+        "ribbonBack": "animal-title__ribbon-back",
+        "ribbonFold": "animal-title__ribbon-fold",
+        "ribbonFront": "animal-title__ribbon-front",
+        "ribbonText": "animal-title__ribbon-text",
+        "layer": "animal-title__layer",
+        "layerFront": "animal-title__layer-front",
+        "tab": "animal-title__tab",
+        "tabText": "animal-title__tab-text"
+      },
+      "classNames": [
+        "animal-title",
+        "animal-title__ribbon",
+        "animal-title__ribbon-back",
+        "animal-title__ribbon-fold",
+        "animal-title__ribbon-front",
+        "animal-title__ribbon-text",
+        "animal-title__layer",
+        "animal-title__layer-front",
+        "animal-title__tab",
+        "animal-title__tab-text"
+      ],
+      "state": {},
+      "messages": [],
+      "keyboard": [
+        "Title 不可聚焦，不参与 Tab 顺序"
+      ],
+      "structure": {
+        "root": [
+          "ribbon",
+          "layer",
+          "tab"
+        ],
+        "order": "root 只渲染当前 variant 对应的一个 part；ribbon 内部顺序固定为 back-left、back-right、fold-left、fold-right、front、text；装饰层均 aria-hidden"
       }
     },
     "typewriter": {

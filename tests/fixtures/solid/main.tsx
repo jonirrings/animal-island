@@ -1,4 +1,24 @@
-import { Badge, Button, Collapse, Cursor, Modal, Typewriter } from '@animal-island/solid';
+import {
+  Background,
+  Badge,
+  Button,
+  Card,
+  Collapse,
+  Cursor,
+  Divider,
+  Footer,
+  Modal,
+  NoData,
+  Progress,
+  Scrollbar,
+  Skeleton,
+  SkeletonAvatar,
+  SkeletonButton,
+  SkeletonInput,
+  Tag,
+  Title,
+  Typewriter,
+} from '@animal-island/solid';
 import { createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
 
@@ -91,6 +111,155 @@ function TypewriterFixture() {
   );
 }
 
+function FooterFixture() {
+  const year = params.has('year') ? Number(params.get('year')) : undefined;
+  return <Footer text={text('text', 'All Rights Reserved.')} year={year} />;
+}
+
+function DividerFixture() {
+  return (
+    <div style={{ width: text('width', '200px') }}>
+      <Divider
+        type={text('type', 'dashed-brown') as 'dashed-brown'}
+        animated={!flag('noAnimated')}
+        icon={flag('icon') ? <span data-testid="icon">◆</span> : undefined}
+        iconSize={Number(text('iconSize', '24'))}
+        iconGap={Number(text('iconGap', '8'))}
+      />
+    </div>
+  );
+}
+
+function TitleFixture() {
+  return (
+    <Title
+      size={text('size', 'middle') as 'middle'}
+      color={text('color', 'default') as 'default'}
+      variant={text('variant', 'ribbon') as 'ribbon'}
+    >
+      {text('label', '标题')}
+    </Title>
+  );
+}
+
+function NoDataFixture() {
+  return (
+    <NoData
+      variant={text('variant', 'default') as 'default'}
+      size={text('size', 'medium') as 'medium'}
+      title={flag('noTitle') ? null : params.has('title') ? (params.get('title') as string) : undefined}
+      description={flag('withDescription') ? text('description', '说明文字') : undefined}
+      bordered={flag('bordered')}
+      extra={flag('withExtra') ? <button type="button">重试</button> : undefined}
+    />
+  );
+}
+
+function SkeletonFixture() {
+  const preset = text('preset', '');
+  if (preset === 'button') {
+    return <SkeletonButton size={text('size', 'middle') as 'middle'} active={!flag('noActive')} />;
+  }
+  if (preset === 'input') {
+    return <SkeletonInput size={text('size', 'middle') as 'middle'} active={!flag('noActive')} />;
+  }
+  if (preset === 'avatar') {
+    return (
+      <SkeletonAvatar
+        size={text('size', 'middle') as 'middle'}
+        shape={text('shape', 'circle') as 'circle'}
+        active={!flag('noActive')}
+      />
+    );
+  }
+  return (
+    <Skeleton
+      variant={text('variant', 'text') as 'text'}
+      active={!flag('noActive')}
+      rows={Number(text('rows', '3'))}
+      width={text('width', '120px')}
+      widthValue={text('widthValue', '60px')}
+      heightValue={text('heightValue', '40px')}
+    />
+  );
+}
+
+function ProgressFixture() {
+  return (
+    <Progress
+      percent={Number(text('percent', '40'))}
+      size={text('size', 'middle') as 'middle'}
+      variant={params.has('variant') ? (params.get('variant') as 'sweet-corner') : undefined}
+      wave={flag('wave')}
+      animated={!flag('noAnimated')}
+      showInfo={!flag('noInfo')}
+      infoPosition={text('infoPosition', 'right') as 'right'}
+      duration={Number(text('duration', '0.6'))}
+      ariaLabel={text('ariaLabel', '进度')}
+    />
+  );
+}
+
+function TagFixture() {
+  return (
+    <Tag
+      size={text('size', 'medium') as 'medium'}
+      variant={text('variant', 'soft') as 'soft'}
+      color={text('color', 'default') as 'default'}
+      closable={flag('closable')}
+      disabled={flag('disabled')}
+      onClick={
+        flag('clickable')
+          ? () => {
+              const w = window as unknown as { __tagClicked?: number };
+              w.__tagClicked = (w.__tagClicked ?? 0) + 1;
+            }
+          : undefined
+      }
+      onClose={() => {
+        const w = window as unknown as { __tagClosed?: number };
+        w.__tagClosed = (w.__tagClosed ?? 0) + 1;
+      }}
+    >
+      {text('label', '标签')}
+    </Tag>
+  );
+}
+
+function CardFixture() {
+  return (
+    <Card
+      type={text('type', 'default') as 'default'}
+      color={text('color', 'default') as 'default'}
+      pattern={text('pattern', 'none') as 'none'}
+      hoverable={flag('hoverable')}
+    >
+      {text('label', '卡片内容')}
+    </Card>
+  );
+}
+
+function BackgroundFixture() {
+  return (
+    <Background type={text('type', 'default') as 'default'}>{text('label', '背景内容')}</Background>
+  );
+}
+
+function ScrollbarFixture() {
+  return (
+    <Scrollbar
+      direction={text('direction', 'vertical') as 'vertical'}
+      height={text('height', '120px')}
+      width={text('width', '200px')}
+      thumbSize={Number(text('thumbSize', '8'))}
+      showTrack={flag('showTrack')}
+      thumbColor={params.has('thumbColor') ? (params.get('thumbColor') as string) : undefined}
+    >
+      <div style={{ height: '400px', width: '600px' }}>可滚动内容</div>
+    </Scrollbar>
+  );
+}
+
 function ModalFixture() {
   const [open, setOpen] = createSignal(true);
   return (
@@ -113,7 +282,27 @@ function ModalFixture() {
 }
 
 const App =
-  component === 'cursor'
+  component === 'scrollbar'
+    ? ScrollbarFixture
+    : component === 'background'
+    ? BackgroundFixture
+    : component === 'card'
+    ? CardFixture
+    : component === 'tag'
+    ? TagFixture
+    : component === 'progress'
+    ? ProgressFixture
+    : component === 'skeleton'
+    ? SkeletonFixture
+    : component === 'no-data'
+    ? NoDataFixture
+    : component === 'title'
+    ? TitleFixture
+    : component === 'divider'
+    ? DividerFixture
+    : component === 'footer'
+    ? FooterFixture
+    : component === 'cursor'
     ? CursorFixture
     : component === 'typewriter'
       ? TypewriterFixture

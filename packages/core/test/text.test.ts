@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { fitsSquare, toNumeric } from '../src/text.js';
+import { fitsSquare, iconCycles, normalizeThumbSize, toNumeric } from '../src/text.js';
 
 describe('toNumeric', () => {
   it('数字原样返回', () => {
@@ -58,5 +58,40 @@ describe('fitsSquare', () => {
 
   it('maxLength 可调', () => {
     expect(fitsSquare('100', 3)).toBe(true);
+  });
+});
+
+describe('iconCycles', () => {
+  it('按容器宽度算出循环次数', () => {
+    expect(iconCycles(120, 24, 8)).toBe(3);
+    expect(iconCycles(96, 24, 8)).toBe(3);
+  });
+
+  it('不足一个周期时至少返回 1', () => {
+    expect(iconCycles(10, 24, 8)).toBe(1);
+    expect(iconCycles(0, 24, 8)).toBe(1);
+  });
+
+  it('周期为 0 或非法时不除零', () => {
+    expect(iconCycles(120, 0, 0)).toBe(1);
+    expect(iconCycles(Number.NaN, 24, 8)).toBe(1);
+  });
+});
+
+describe('normalizeThumbSize', () => {
+  it('正常值原样返回', () => {
+    expect(normalizeThumbSize(6)).toBe(6);
+    expect(normalizeThumbSize(0)).toBe(0);
+  });
+
+  it('缺省时回退默认值', () => {
+    expect(normalizeThumbSize(undefined)).toBe(8);
+    expect(normalizeThumbSize(undefined, 10)).toBe(10);
+  });
+
+  it('负数按 0，非有限数回退默认值', () => {
+    expect(normalizeThumbSize(-3)).toBe(0);
+    expect(normalizeThumbSize(Number.NaN)).toBe(8);
+    expect(normalizeThumbSize(Number.POSITIVE_INFINITY)).toBe(8);
   });
 });

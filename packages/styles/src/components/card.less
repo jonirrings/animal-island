@@ -1,0 +1,290 @@
+@layer animal.components {
+    // ============================================
+    // Card
+    //
+    // 视觉基线取自 Vue 版（Card.vue 的 scoped 样式块），类名取自契约
+    // tools/contracts/contracts/card.ts：hoverable 走 data-hoverable。
+    // 背景色板与 Tag / Badge / Title 同源；pattern 是同色板的点阵花纹。
+    // ============================================
+
+    .animal-card {
+        font-weight: 500;
+        transition: all 0.3s ease;
+
+        // ---------- Type ----------
+        &--default {
+            padding: var(--animal-spacing-lg) var(--animal-spacing-xl);
+            background: rgb(247 243 223);
+            border-radius: 20px;
+            color: #725d42;
+        }
+
+        &--dashed {
+            padding: var(--animal-spacing-lg) var(--animal-spacing-xl);
+            background: rgb(250 248 242);
+            border: 2px dashed #e8dcc8;
+            border-radius: 20px;
+            box-shadow: none;
+        }
+
+        // ---------- Color ----------
+        &--color-app-pink {
+            background: #f8a6b2;
+            color: #fff;
+        }
+
+        &--color-purple {
+            background: #b77dee;
+            color: #fff;
+        }
+
+        &--color-app-blue {
+            background: #889df0;
+            color: #fff;
+        }
+
+        &--color-app-yellow {
+            background: #f7cd67;
+            color: #725d42;
+        }
+
+        &--color-app-orange {
+            background: #e59266;
+            color: #fff;
+        }
+
+        &--color-app-teal {
+            background: #82d5bb;
+            color: #fff;
+        }
+
+        &--color-app-green {
+            background: #8ac68a;
+            color: #fff;
+        }
+
+        &--color-app-red {
+            background: #fc736d;
+            color: #fff;
+        }
+
+        &--color-lime-green {
+            background: #d1da49;
+            color: #3d5a1a;
+        }
+
+        &--color-yellow-green {
+            background: #ecdf52;
+            color: #725d42;
+        }
+
+        &--color-brown {
+            background: #9a835a;
+            color: #fff;
+        }
+
+        &--color-warm-peach-pink {
+            background: #e18c6f;
+            color: #fff;
+        }
+
+        // ---------- Pattern ----------
+        // 两层点阵（28px 大点 + 14px 小点）+ 底色；写在 color 之后，同优先级时后者胜。
+        &--pattern-default {
+            background:
+                radial-gradient(circle, rgb(196 184 158 / 15%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(196 184 158 / 10%) 1px, transparent 1px), rgb(247 243 223);
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #d4c4a8;
+            color: #725d42;
+        }
+
+        &--pattern-app-pink {
+            background:
+                radial-gradient(circle, rgb(248 166 178 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(255 200 210 / 12%) 1px, transparent 1px), #fde4e8;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #f8a6b2;
+            color: #a85565;
+        }
+
+        &--pattern-purple {
+            background:
+                radial-gradient(circle, rgb(183 125 238 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(220 180 255 / 12%) 1px, transparent 1px), #f0e8ff;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #b77dee;
+            color: #6a3a9a;
+        }
+
+        &--pattern-app-blue {
+            background:
+                radial-gradient(circle, rgb(136 157 240 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(180 195 255 / 12%) 1px, transparent 1px), #e8edff;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #889df0;
+            color: #4a5a8a;
+        }
+
+        &--pattern-app-yellow {
+            background:
+                radial-gradient(circle, rgb(247 205 103 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(255 230 160 / 12%) 1px, transparent 1px), #fff8e0;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #f7cd67;
+            color: #7a6528;
+        }
+
+        &--pattern-app-orange {
+            background:
+                radial-gradient(circle, rgb(229 146 102 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(255 190 150 / 12%) 1px, transparent 1px), #fff0e8;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #e59266;
+            color: #8a4a2a;
+        }
+
+        &--pattern-app-teal {
+            background:
+                radial-gradient(circle, rgb(130 213 187 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(170 235 210 / 12%) 1px, transparent 1px), #e8faf5;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #82d5bb;
+            color: #2a6b5a;
+        }
+
+        &--pattern-app-green {
+            background:
+                radial-gradient(circle, rgb(138 198 138 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(180 220 180 / 12%) 1px, transparent 1px), #e8f5e8;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #8ac68a;
+            color: #3a6b3a;
+        }
+
+        &--pattern-app-red {
+            background:
+                radial-gradient(circle, rgb(252 115 109 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(255 160 155 / 12%) 1px, transparent 1px), #ffe8e8;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #fc736d;
+            color: #9a3a3a;
+        }
+
+        &--pattern-lime-green {
+            background:
+                radial-gradient(circle, rgb(209 218 73 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(230 240 130 / 12%) 1px, transparent 1px), #f5f8e0;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #d1da49;
+            color: #5a6b28;
+        }
+
+        &--pattern-yellow-green {
+            background:
+                radial-gradient(circle, rgb(236 223 82 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(255 245 140 / 12%) 1px, transparent 1px), #fffde8;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #ecdf52;
+            color: #6a5a28;
+        }
+
+        &--pattern-brown {
+            background:
+                radial-gradient(circle, rgb(154 131 90 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(190 165 120 / 12%) 1px, transparent 1px), #f5f0e0;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #9a835a;
+            color: #5a4a2a;
+        }
+
+        &--pattern-warm-peach-pink {
+            background:
+                radial-gradient(circle, rgb(225 140 111 / 18%) 1.5px, transparent 1.5px),
+                radial-gradient(circle, rgb(255 185 160 / 12%) 1px, transparent 1px), #fff0e8;
+            background-position:
+                0 0,
+                7px 7px;
+            background-size:
+                28px 28px,
+                14px 14px;
+            border: 1.5px solid #e18c6f;
+            color: #8a4a2a;
+        }
+
+        // ---------- Hoverable（opt-in）----------
+        &[data-hoverable] {
+            cursor: pointer;
+
+            &:hover {
+                transform: translateY(-2px);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-card {
+            transition: none;
+        }
+    }
+}

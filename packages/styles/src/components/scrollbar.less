@@ -1,0 +1,108 @@
+@layer animal.components {
+    // ============================================
+    // Scrollbar
+    //
+    // 视觉基线取自 React 版（scrollbar.module.less）。类名与状态取自契约
+    // tools/contracts/contracts/scrollbar.ts：showTrack / hidden 走 data-*。
+    // 只替换轨道与滑块外观，滚动行为、惯性、键盘、触摸全部保留。
+    // ============================================
+
+    .animal-scrollbar {
+        --animal-scrollbar-thumb: var(--animal-text-color-secondary, #9f927d);
+        --animal-scrollbar-thumb-hover: var(--animal-text-color, #794f27);
+        --animal-scrollbar-track: transparent;
+        // 滑块与轨道宽度；不用透明边框削宽度，保证两端半圆左右对称
+        --animal-scrollbar-size: 8px;
+
+        box-sizing: border-box;
+        overflow: auto;
+        // 滚到边界后不再把滚动链式传给外层
+        overscroll-behavior: contain;
+
+        // ---------- Chromium / Safari ----------
+        &::-webkit-scrollbar {
+            width: var(--animal-scrollbar-size);
+            height: var(--animal-scrollbar-size);
+            // 显式声明：宿主常见的全局规则 `*::-webkit-scrollbar { display: none }`
+            // 会把本组件的滚动条一起藏掉，这里用更高的特异性把自己拉回来。
+            display: block;
+        }
+
+        &::-webkit-scrollbar-track {
+            background-color: var(--animal-scrollbar-track);
+            // 大半径在 8px 宽度上自动形成对称的正半圆端头
+            border-radius: 50px;
+        }
+
+        // 两条轴同时出现时，交叉处（右下角）默认被浏览器画成一块白色方块。
+        &::-webkit-scrollbar-corner {
+            background-color: var(--animal-scrollbar-track);
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: var(--animal-scrollbar-thumb);
+            border-radius: 50px;
+            transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        &::-webkit-scrollbar-thumb:hover {
+            background-color: var(--animal-scrollbar-thumb-hover);
+        }
+
+        // 自定义滚动条默认仍会画出上下箭头，与圆润的岛国风调性冲突
+        &::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        // ---------- Direction ----------
+        &--vertical {
+            overflow-x: hidden;
+            overflow-y: auto;
+
+            &::-webkit-scrollbar {
+                width: var(--animal-scrollbar-size);
+                height: 0;
+            }
+        }
+
+        &--horizontal {
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            &::-webkit-scrollbar {
+                width: 0;
+                height: var(--animal-scrollbar-size);
+            }
+        }
+
+        &--both {
+            overflow: auto;
+        }
+
+        // ---------- Track ----------
+        &[data-show-track] {
+            --animal-scrollbar-track: var(--animal-bg-color-secondary, #f0e8d8);
+        }
+    }
+
+    // ---------- Firefox ----------
+    // Firefox 不认 ::-webkit-scrollbar，只能用标准属性；但标准属性一旦出现在同一条规则里，
+    // Chrome 121+ 会忽略 ::-webkit-scrollbar。因此隔离到「不认识 webkit 伪元素」的浏览器。
+    @supports not selector(::-webkit-scrollbar) {
+        .animal-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: var(--animal-scrollbar-thumb) var(--animal-scrollbar-track);
+        }
+
+        // thumbSize=0：WebKit 路径下 0px 宽即隐藏，Firefox 用 none 表达同一语义
+        .animal-scrollbar[data-hidden] {
+            scrollbar-width: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-scrollbar::-webkit-scrollbar-thumb {
+            transition: none;
+        }
+    }
+}

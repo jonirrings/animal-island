@@ -38,3 +38,26 @@ export function fitsSquare(value: unknown, maxLength = 2): boolean {
   if (text === null || text.length === 0 || text.length > maxLength) return false;
   return !(text.length === maxLength && FULLWIDTH.test(text));
 }
+
+/**
+ * 图标分割线/装饰带需要铺满整行：按容器宽度算出「图标 + 连接线」的循环次数。
+ *
+ * 宽度与周期都可能为 0（未挂载、容器隐藏），此时至少返回 1，
+ * 避免渲染出空容器；四框架的测量时机不同，但算式必须一致。
+ */
+export function iconCycles(width: number, iconSize: number, iconGap: number): number {
+  const cycle = iconSize + iconGap;
+  if (!Number.isFinite(width) || !Number.isFinite(cycle) || cycle <= 0) return 1;
+  return Math.max(1, Math.floor(width / cycle));
+}
+
+/**
+ * 滚动条滑块粗细的归一化。
+ *
+ * 负值会让整条宽度声明失效、退回 15px 的系统滚动条（比默认还宽），因此按 0 处理；
+ * 非有限数回退默认值。四框架必须用同一算式。
+ */
+export function normalizeThumbSize(value: number | undefined, fallback = 8): number {
+  if (value === undefined) return fallback;
+  return Number.isFinite(value) ? Math.max(0, value) : fallback;
+}

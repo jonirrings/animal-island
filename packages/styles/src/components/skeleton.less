@@ -1,0 +1,97 @@
+@layer animal.components {
+    // ============================================
+    // Skeleton
+    //
+    // 视觉基线取自 React 版（skeleton.module.less），类名取自契约
+    // tools/contracts/contracts/skeleton.ts：
+    //   变体是 `--text/--circle/--rect/--paragraph`，动画开关是 data-active。
+    // ============================================
+
+    .animal-skeleton {
+        --animal-skeleton-bg: #eae5db;
+        --animal-skeleton-line: #dfd9ce;
+        --animal-skeleton-shimmer-light: rgb(255 252 242 / 55%);
+        --animal-skeleton-shimmer-mid: rgb(255 250 235 / 18%);
+
+        position: relative;
+        display: inline-block;
+        overflow: hidden;
+        flex-shrink: 0;
+        vertical-align: middle;
+        line-height: 1;
+        background: var(--animal-skeleton-bg);
+        border-radius: 12px;
+
+        // ---------- 流光动画 ----------
+        &[data-active]::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--animal-skeleton-shimmer-mid),
+                var(--animal-skeleton-shimmer-light),
+                var(--animal-skeleton-shimmer-mid),
+                transparent
+            );
+            animation: animal-skeleton-shimmer 1.6s ease-in-out infinite;
+        }
+
+        // ---------- 变体 ----------
+        &--text {
+            height: 16px;
+            margin-bottom: var(--animal-spacing-sm);
+            border-radius: 12px;
+        }
+
+        &--circle {
+            border-radius: 50%;
+        }
+
+        &--rect {
+            border-radius: 18px;
+        }
+
+        &--paragraph {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-radius: 0;
+            background: none;
+        }
+
+        // ---------- 预设 ----------
+        &--btn,
+        &--input {
+            border-radius: 50px;
+        }
+
+        &--avatar[data-shape] {
+            border-radius: 12px;
+        }
+
+        // ---------- 段落行 ----------
+        &__line {
+            height: 14px;
+            border-radius: 12px;
+            background: var(--animal-skeleton-line);
+        }
+    }
+
+    @keyframes animal-skeleton-shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-skeleton[data-active]::after {
+            animation: none;
+        }
+    }
+}

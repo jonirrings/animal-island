@@ -6,6 +6,41 @@
 契约是四框架唯一共享的接口（DOM 结构 + 类名 + `data-*` + 键盘行为），
 类名与 `data-*` 冻结后即为公共 API。
 
+## background（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `root` | `animal-background` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `children` | `node` |
+| `className` | `string?` |
+| `style` | `style?` |
+| `type` | `BackgroundType = default` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `scene` | `data-scene` |
+
+### keyboard
+
+- Background 不可聚焦，不参与 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| dots-gray 的归属 | 保留 dots-gray，四框架都支持（Vue 补齐） | React 有该类型（白底浅灰波点），Vue 的 types 缺。按 §4.4 规则 1 取并集，样式从 React 版移植。 | 否 |
+| 两张场景背景图的交付方式 | `data-scene="sweet-corner|coffee-break"` + `--animal-scene-*` 变量（**breaking**） | 与 Progress 的 variant 同一处理：§5.6 要求插画零资源依赖。两版都在组件里 import 两张 SVG，会让组件包多出几百 KB；改变量后使用方换图只改一行 CSS。 | **是** |
+| type=default 的类名 | 仍输出 `animal-background--default` | default 不是「无壁纸」，而是一种具体的奶油色波点壁纸。与 Card 的 color=default 不同，这里没有「不输出修饰符」的语义可退，因此两版都输出，保留。 | 否 |
+
 ## badge（L0）
 
 ### parts
@@ -100,6 +135,44 @@
 | 修饰符顺序 | type → size → state 修饰，固定顺序 | PORTING-PLAN §5.2 规定顺序固定便于断言。存量两侧顺序相反（React type→size，Vue size→type），两侧都要改，因此不存在"谁更兼容"的问题。 | **是** |
 | label 是否需要包裹元素 | children 包在 animal-btn__label 里，仅在有 children 时渲染 | React 版把 children 包在无类名的 <span> 里，Vue 版包在裸 <span> 里。契约保留包裹但给稳定类名，避免样式依赖裸标签选择器。 | 否 |
 
+## card（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `root` | `animal-card` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `children` | `node` |
+| `className` | `string?` |
+| `color` | `CardColor = default` |
+| `hoverable` | `boolean = false` |
+| `pattern` | `CardPattern = none` |
+| `style` | `style?` |
+| `type` | `'default' | 'dashed' = 'default'` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `hoverable` | `data-hoverable` |
+
+### keyboard
+
+- Card 默认不可聚焦；hoverable 只改变视觉，不改变 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| color / pattern 的类名 | `--color-<name>` 与 `--pattern-<name>`；color=default 不加颜色类名 | Vue 存量对 default 也输出 `--color-default`，但该修饰符在样式里没有对应规则（默认背景挂在 `--default` 上）。去掉后类名集合更短，且四框架容易对齐。 | 否 |
+| hoverable 的表达 | `data-hoverable`（存在即真），不再输出 `--hoverable` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
+| pattern 与 color 同时给出 | 两者都输出，pattern 的规则写在 color 之后，视觉上以 pattern 为准 | 两版都是这个优先级（CSS 源序）。契约不改行为，只把「后写者胜」固化成 spec 断言，避免以后某个框架调整顺序导致四份实现不一致。 | 否 |
+
 ## collapse（L1）
 
 ### parts
@@ -182,6 +255,81 @@ _无状态属性_
 | 根元素锚点 | root 输出 `data-part="root"`，四框架一致 | P0 的 React 实现带了 data-part，Vue 版没有。契约要求逐字一致（§7 硬性要求），因此 Vue/Solid/Svelte 一并补上；data-part 是 part 的稳定锚点，样式可用 `[data-part=root]` 兜底。 | 否 |
 | 光标图像与选区颜色 | 图像走 `--animal-cursor-img` 变量，选区底色/字色走 `--animal-selection-*` 变量 | 换图只改一个变量，且不使用外部图片资源（§5.6）。raindrop 覆盖选区变量，因为自定义变量按最近的 Cursor 祖先取值，嵌套时内层自动赢，不需要 !important。 | 否 |
 
+## divider（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `iconCycle` | `animal-divider__icon-cycle` |
+| `iconGap` | `animal-divider__icon-gap` |
+| `iconLine` | `animal-divider__icon-line` |
+| `root` | `animal-divider` |
+| `wave` | `animal-divider__wave` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `animated` | `boolean = true` |
+| `className` | `string?` |
+| `icon` | `node` |
+| `iconGap` | `number = 8` |
+| `iconSize` | `number = 24` |
+| `style` | `style?` |
+| `type` | `'dashed-brown' | 'thin' | 'hairline' | 'wave-yellow' | 'squiggle' | 'ocean-wave' = 'dashed-brown'` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `icon` | `data-icon` |
+
+### keyboard
+
+- Divider 不可聚焦，不参与 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| ocean-wave 与 animated | 保留 React 独有的 ocean-wave 与 animated，四框架补齐 | 按 §4.4 规则 1 行为取并集：Vue 侧缺这两个能力，补齐而非删除。animated 只对 ocean-wave 生效，关闭后保留静态波形。 | 否 |
+| icon 模式的 DOM 与测量 | root 带 `data-icon`；循环次数由 core 的 `iconCycles(width, iconSize, iconGap)` 计算 | icon 模式不是一种视觉变体，而是「有/无 icon」的二态结构差，因此用 data-icon 表达，样式据此切到 flex 布局。测量逻辑（容器宽度 ÷ 周期，至少 1）在四框架里必须同一算式，放 core 只写一遍；各框架只负责自己的尺寸观测（ResizeObserver）。 | 否 |
+| icon 的传入方式 | 契约声明 node：React/Solid 传节点，Vue 传组件，Svelte 传 snippet | 与 Badge 的 count 同理。Vue 存量收的是组件（`<component :is="icon" />`），Svelte 的 snippet 无法用组件表达；三者最终渲染结果一致，DOM 契约不受影响。 | 否 |
+| wave 的 part 归属 | wave 是本组件的 part（`animal-divider__wave`），不单独出 `animal-wave` 类名 | 契约校验要求 part 类名以 `animal-<block>__` 开头，共享的全局类名会让 Divider 与 Progress 互相依赖对方的类名。样式层用 Less mixin 复用同一份海浪规则，各有各的类名。 | 否 |
+
+## footer（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `root` | `animal-footer` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `className` | `string?` |
+| `style` | `style?` |
+| `text` | `string = 'All Rights Reserved.'` |
+| `year` | `number?` |
+
+### state
+
+_无状态属性_
+
+### keyboard
+
+- Footer 不可聚焦，不参与 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| year 的默认值 | 不传时取 `new Date().getFullYear()`，与两版一致 | 年份只在使用方不传时由运行时钟决定，一年才变一次，不构成 SSR 水合风险（同一年内服务端与客户端结果相同）。需要确定性渲染时使用方传 year。 | 否 |
+| 根元素锚点 | root 输出 `data-part="root"` | 契约要求四框架 DOM 逐字一致（§7），Vue 存量没有 data-part，一并补上。 | 否 |
+
 ## modal（L2）
 
 ### parts
@@ -245,6 +393,294 @@ _无状态属性_
 | 关闭/确认事件命名 | onClose / onOk | §4.4 规则 3：命名以 React 为准。Vue 侧的 close / ok 事件映射为 onClose / onOk，Vue 的 update:open 保留为 v-model 糖。 | 否 |
 | variant 的 DOM 表达 | 用 animal-modal--game 修饰符，不用 data-variant | variant 是视觉变体而非状态（§5.2 修饰符 --<variant>），开关它改变的是外框形状与 clip-path；state 只承载 open（§5.3）。两版存量也都是修饰符形态（Vue --game、React 哈希）。 | 否 |
 | P0 的隐藏依赖 | Cursor 与 Typewriter 随 Modal 一并在 P0 做最小实现 | React 与 Vue 的 Modal 实现都直接内嵌 Cursor 与 Typewriter，二者不是可选装饰。若只做 Modal 会导致指针契约里引用了不存在的组件；因此 P0 实际范围是 5 个组件。 | 否 |
+
+## no-data（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `actions` | `animal-no-data__actions` |
+| `artwork` | `animal-no-data__artwork` |
+| `description` | `animal-no-data__description` |
+| `root` | `animal-no-data` |
+| `sceneIcon` | `animal-no-data__scene-icon` |
+| `symbol` | `animal-no-data__symbol` |
+| `title` | `animal-no-data__title` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `bordered` | `boolean = false` |
+| `children` | `node` |
+| `className` | `string?` |
+| `description` | `node | null | false` |
+| `extra` | `node | null | false` |
+| `icon` | `node | null | false` |
+| `size` | `'small' | 'medium' | 'large' = 'medium'` |
+| `title` | `node | null | false` |
+| `variant` | `'default' | 'search' | 'simple' = 'default'` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `bordered` | `data-bordered` |
+| `customIcon` | `data-custom-icon` |
+
+### keyboard
+
+- NoData 不可聚焦；操作区里的按钮按自身语义参与 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| `title` 与原生 title 属性重名 | 组件自己的 `title` 覆盖原生 tooltip 属性 | 两版都是如此（React 用 Omit<HTMLAttributes, "title">）。空态的标题是本组件的主内容，同名时优先于 HTML 的原生 tooltip；需要原生 tooltip 时使用方用 `data-title` 或包一层。 | 否 |
+| bordered 与自定义图标的表达 | 用 `data-bordered` / `data-custom-icon`，不再输出 `--bordered` / `__artwork--custom`（**breaking**） | PORTING-PLAN §5.3 / §5.7：布尔状态一律 data-*。这两个都是 prop 派生的布尔开关，与 Badge 的 dot / standalone 同类。Vue 存量用类名，迁移时改名。 | **是** |
+| 操作区的优先级 | `extra` 优先于 children / 默认插槽 | 两版一致：extra 是显式指定的操作区，children 是简写。两者同时给时用 extra，避免出现两个操作区。 | 否 |
+| 默认图标来自哪里 | 内置插画来自图标包，作为 peer 依赖外部化，不打进组件包 | 图标独立演进（已到 1.x），组件只用到两个图标。与 Button / Collapse 的既有做法一致（D5）。 | 否 |
+
+## progress（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `fill` | `animal-progress__fill` |
+| `info` | `animal-progress__info` |
+| `infoInside` | `animal-progress__info-inside` |
+| `root` | `animal-progress` |
+| `row` | `animal-progress__row` |
+| `track` | `animal-progress__track` |
+| `wave` | `animal-progress__wave` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `animated` | `boolean = true` |
+| `ariaLabel` | `string?` |
+| `ariaLabelledby` | `string?` |
+| `className` | `string?` |
+| `color` | `string` |
+| `duration` | `number = 0.6` |
+| `infoFormat` | `callback?` |
+| `infoPosition` | `'inside' | 'right' | 'top' = 'right'` |
+| `percent` | `number` |
+| `showInfo` | `boolean = true` |
+| `size` | `'small' | 'middle' | 'large' = 'middle'` |
+| `style` | `style?` |
+| `variant` | `'sweet-corner' | 'forest-grove' | 'starry-camp' | 'coffee-break'` |
+| `wave` | `boolean = false` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `noTransition` | `data-no-transition` |
+| `scene` | `data-scene` |
+
+### keyboard
+
+- Progress 不可聚焦；读屏依赖 role="progressbar" 与 aria-valuenow
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 场景图的交付方式 | fill 输出 `data-scene="<variant>"`，样式读 `--animal-scene-<variant>` 变量（**breaking**） | PORTING-PLAN §5.6 规定插画零资源依赖：组件包与样式包都不带图片。两版存量在组件里 new URL / import 4 张 SVG，会让组件包体积多出几百 KB。改为变量后，使用方换图只改一个 CSS 变量；未赋值时回退到默认渐变。 | **是** |
+| infoPosition 的取值 | 保留 Vue 的 inside / right / top，默认 right | 按 §4.4 行为取并集：React 固定右侧，Vue 有 inside 与 top。三种位置只是布局差异，成本低。 | 否 |
+| inside 文字的两处落点 | 进度 ≥ 18% 时文字在 fill 内随进度移动，否则退到 track 右侧 | fill 太窄时白色文字会落在沙色轨道上看不清（Vue 存量的 INSIDE_MIN_FILL 常量）。四框架沿用同一个阈值，契约只声明 part，不声明「文字在哪一层」。 | 否 |
+| 波浪动画的播放控制 | 只按 `animated && 0 < percent < 100` 设置 play-state，不做视口观察 | Wave 与 Divider 共用同一份样式 mixin。Divider 是常驻装饰，值得做 IntersectionObserver；进度条通常短暂出现、且在 0% / 100% 时本就停止，额外观察的收益小于四框架各写一套的成本。 | 否 |
+| duration=0 的表达 | `data-no-transition`（存在即真），不再输出 `--no-transition` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
+
+## scrollbar（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `root` | `animal-scrollbar` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `children` | `node` |
+| `className` | `string?` |
+| `direction` | `'vertical' | 'horizontal' | 'both' = 'vertical'` |
+| `height` | `number | string` |
+| `maxHeight` | `number | string` |
+| `maxWidth` | `number | string` |
+| `showTrack` | `boolean = false` |
+| `style` | `style?` |
+| `thumbColor` | `string` |
+| `thumbSize` | `number = 8` |
+| `width` | `number | string` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `hidden` | `data-hidden` |
+| `showTrack` | `data-show-track` |
+
+### keyboard
+
+- root 带 tabindex=0，方向键可滚动（旧版 Chrome / Safari 需要焦点才响应）
+- Tab 进入与离开滚动区，不改变内部元素的焦点顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 出现范围 | 四框架都实现（Vue 及另外两个框架补齐） | 方案附录 B 已列为缺口：「Scrollbar：React 有，Vue 无 → 其他框架补齐」。实现只是 div + CSS 变量 + 类名，没有需要共享的行为核。 | 否 |
+| showTrack / hidden 的表达 | `data-show-track` / `data-hidden`（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。`hidden` 在 Firefox 分支里还要用于 `scrollbar-width: none`，选择器改为 `[data-hidden]` 后语义不变。 | **是** |
+| thumbSize 的归一化 | 非有限数回退到 8，负数按 0 处理，写进契约 | 负值会让整条宽度声明失效、退回 15px 的系统滚动条（比默认还宽）。这条规则四框架必须一致，因此放 core 的纯函数而不是各写一遍。 | 否 |
+| 尺寸 prop 的表达 | height / width 等写进内联 style | 由使用方指定、随场景变化，属于 §5.7 允许的动态几何。 | 否 |
+
+## skeleton（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `line` | `animal-skeleton__line` |
+| `root` | `animal-skeleton` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `active` | `boolean = true` |
+| `children` | `node` |
+| `className` | `string?` |
+| `heightValue` | `number | string` |
+| `loading` | `boolean = true` |
+| `rows` | `number = 3` |
+| `rowWidths` | `(number | string)[]` |
+| `style` | `style?` |
+| `variant` | `'text' | 'circle' | 'rect' | 'paragraph' = 'text'` |
+| `width` | `number | string` |
+| `widthValue` | `number | string` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+
+### keyboard
+
+- Skeleton 不可聚焦，不参与 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 变体类名的写法 | `animal-skeleton--text/circle/rect/paragraph`（**breaking**） | Vue 存量是 `animal-skeleton--vt-text`，`vt-` 是 CSS Modules 时代的残余前缀，在 BEM 里没有语义。改为直接以变体名作修饰符，与 Button 的 `--primary` 一致。 | **是** |
+| active 的表达 | `data-active`（存在即真），不再输出 `--active` 类名（**breaking**） | PORTING-PLAN §5.3 / §5.7：动画开关是布尔状态，走 data-*。 | **是** |
+| 三个预设组件的类名 | `animal-skeleton--btn` / `--input` / `--avatar`，共用 `animal-skeleton` block | Button/Input/Avatar 骨架只是同一视觉的不同尺寸预设，视觉与动画完全相同。React 存量给 Button 加了 `skeleton-btn` 独立类，Vue 无对应；统一成 block 修饰符后四框架的类名集合可以逐字对齐。 | 否 |
+| 宽高的表达 | 内联 style 承载 width / height | 宽高由 props 直接驱动（数字或百分比字符串），属于 §5.7 允许的「动态几何」，与进度宽度同类。写成 CSS 变量再覆盖反而要拼字符串，且无法表达百分比 + 数字混用。 | 否 |
+
+## tag（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `close` | `animal-tag__close` |
+| `root` | `animal-tag` |
+| `text` | `animal-tag__text` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `children` | `node` |
+| `className` | `string?` |
+| `closable` | `boolean = false` |
+| `color` | `TagColor = default` |
+| `disabled` | `boolean = false` |
+| `messages` | `DeepPartial<Messages.tag>?` |
+| `onClick` | `callback?` |
+| `onClose` | `callback?` |
+| `size` | `'small' | 'medium' | 'large' = 'medium'` |
+| `style` | `style?` |
+| `variant` | `'solid' | 'outlined' | 'dashed' | 'soft' = 'soft'` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `disabled` | `data-disabled` |
+| `interactive` | `data-interactive` |
+
+### keyboard
+
+- onClick 存在时 root 可聚焦（tabindex=0，role=button）
+- Enter / Space 触发 onClick
+- close 按钮是原生 button，Enter / Space 关闭
+
+### messages
+
+- `tag.closeAria` → 关闭
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 颜色类名的写法 | `animal-tag--color-<name>`，去掉 `--colored` 与 `__color--x`（**breaking**） | Vue 存量用 `animal-tag--<color>` + `animal-tag--colored` 两个类名，React 用哈希。统一成 `--color-<name>`（与 Badge / Title 一致），只留一个修饰符，样式按 `&--color-x.animal-tag--solid` 组合选择。 | **是** |
+| disabled / interactive 的表达 | `data-disabled` / `data-interactive`（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。Vue 存量的 `--disabled` / `--clickable` 迁移时改名。 | **是** |
+| 关闭按钮的 aria-label | 取 messages 的 `tag.closeAria`，默认「关闭」 | 存量硬编码英文 "close"，在中文界面里读屏会中英混杂。这是 messages 的真实消费点，与 §6.6 的三层覆盖（prop → LocaleProvider → 内置默认值）一致。 | 否 |
+| onClick 与键盘 | 有 onClick 时 root 加 role="button" 与 tabindex=0，Enter / Space 触发 | 两版一致。可点击的 span 必须补齐键盘等价路径，否则不满足无障碍基线。 | 否 |
+
+## title（L0）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `layer` | `animal-title__layer` |
+| `layerFront` | `animal-title__layer-front` |
+| `ribbon` | `animal-title__ribbon` |
+| `ribbonBack` | `animal-title__ribbon-back` |
+| `ribbonFold` | `animal-title__ribbon-fold` |
+| `ribbonFront` | `animal-title__ribbon-front` |
+| `ribbonText` | `animal-title__ribbon-text` |
+| `root` | `animal-title` |
+| `tab` | `animal-title__tab` |
+| `tabText` | `animal-title__tab-text` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `children` | `node` |
+| `className` | `string?` |
+| `color` | `'default' | 'app-pink' | 'purple' | 'app-blue' | 'app-yellow' | 'app-orange' | 'app-teal' | 'app-green' | 'app-red' | 'lime-green' | 'yellow-green' | 'brown' | 'warm-peach-pink' = 'default'` |
+| `size` | `'small' | 'middle' | 'large' = 'middle'` |
+| `style` | `style?` |
+| `variant` | `'ribbon' | 'layer' | 'tab' = 'ribbon'` |
+
+### state
+
+_无状态属性_
+
+### keyboard
+
+- Title 不可聚焦，不参与 Tab 顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 颜色类名的写法 | 统一为 `animal-title--color-<name>`，落在内层 part 上（**breaking**） | Vue 存量是 `animal-title__color--<name>`，既不符合 BEM 的修饰符语法（`--` 前不该再嵌 `__`），也无法被契约校验接受。改为 `--color-<name>` 与 Badge 的 `animal-badge--color-app-red` 一致。这是迁移期的一次改名，尚未发布，对使用方无影响。 | **是** |
+| 尺寸的表达 | `animal-title--<size>` 修饰符 + 样式里的 font-size，不用内联样式 | 两版都用内联 `font-size`（14/20/28px）。§5.7 禁止内联样式承载可变状态，字号属于尺寸修饰符而非动态几何。改为类名后使用方也能覆盖，且 SSR 输出稳定。 | 否 |
+| color=default 的含义 | 不加颜色类名，保留样式里的内置绿色（`--rf: #27d039`） | 两版一致：default 不是「无色」，而是内置的绿色飘带。它之所以不叫 green，是因为 app-green 是另一套较浅的色板值，两者不能合并。 | 否 |
+| 装饰层是否参与无障碍 | ribbon 的 back / fold / front 全部 aria-hidden，只有文本节点可读 | 装饰层是纯视觉元素，重复朗读会打断标题语义。两版已如此，契约只是把它固化成断言。 | 否 |
 
 ## typewriter（L1）
 

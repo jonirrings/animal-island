@@ -1,4 +1,24 @@
-import { Badge, Button, Collapse, Cursor, Modal, Typewriter } from '@animal-island/svelte';
+import {
+  Background,
+  Badge,
+  Button,
+  Card,
+  Collapse,
+  Cursor,
+  Divider,
+  Footer,
+  Modal,
+  NoData,
+  Progress,
+  Scrollbar,
+  Skeleton,
+  SkeletonAvatar,
+  SkeletonButton,
+  SkeletonInput,
+  Tag,
+  Title,
+  Typewriter,
+} from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
 /**
@@ -31,7 +51,160 @@ async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');
   const target = document.getElementById('app')!;
 
-  if (component === 'cursor') {
+  if (component === 'scrollbar') {
+    mount(Scrollbar, {
+      target,
+      props: {
+        direction: text('direction', 'vertical') as 'vertical',
+        height: text('height', '120px'),
+        width: text('width', '200px'),
+        thumbSize: Number(text('thumbSize', '8')),
+        showTrack: flag('showTrack'),
+        thumbColor: params.has('thumbColor') ? (params.get('thumbColor') as string) : undefined,
+        children: createRawSnippet(() => ({
+          render: () => '<div style="height:400px;width:600px">可滚动内容</div>',
+        })),
+      },
+    });
+  } else if (component === 'background') {
+    mount(Background, {
+      target,
+      props: {
+        type: text('type', 'default') as 'default',
+        children: rawTextSnippet(text('label', '背景内容')),
+      },
+    });
+  } else if (component === 'card') {
+    mount(Card, {
+      target,
+      props: {
+        type: text('type', 'default') as 'default',
+        color: text('color', 'default') as 'default',
+        pattern: text('pattern', 'none') as 'none',
+        hoverable: flag('hoverable'),
+        children: rawTextSnippet(text('label', '卡片内容')),
+      },
+    });
+  } else if (component === 'tag') {
+    mount(Tag, {
+      target,
+      props: {
+        size: text('size', 'medium') as 'medium',
+        variant: text('variant', 'soft') as 'soft',
+        color: text('color', 'default') as 'default',
+        closable: flag('closable'),
+        disabled: flag('disabled'),
+        onClick: flag('clickable')
+          ? () => {
+              const w = window as unknown as { __tagClicked?: number };
+              w.__tagClicked = (w.__tagClicked ?? 0) + 1;
+            }
+          : undefined,
+        onClose: () => {
+          const w = window as unknown as { __tagClosed?: number };
+          w.__tagClosed = (w.__tagClosed ?? 0) + 1;
+        },
+        children: rawTextSnippet(text('label', '标签')),
+      },
+    });
+  } else if (component === 'progress') {
+    mount(Progress, {
+      target,
+      props: {
+        percent: Number(text('percent', '40')),
+        size: text('size', 'middle') as 'middle',
+        variant: params.has('variant') ? (params.get('variant') as 'sweet-corner') : undefined,
+        wave: flag('wave'),
+        animated: !flag('noAnimated'),
+        showInfo: !flag('noInfo'),
+        infoPosition: text('infoPosition', 'right') as 'right',
+        duration: Number(text('duration', '0.6')),
+        ariaLabel: text('ariaLabel', '进度'),
+      },
+    });
+  } else if (component === 'skeleton') {
+    const preset = text('preset', '');
+    if (preset === 'button') {
+      mount(SkeletonButton, {
+        target,
+        props: { size: text('size', 'middle') as 'middle', active: !flag('noActive') },
+      });
+    } else if (preset === 'input') {
+      mount(SkeletonInput, {
+        target,
+        props: { size: text('size', 'middle') as 'middle', active: !flag('noActive') },
+      });
+    } else if (preset === 'avatar') {
+      mount(SkeletonAvatar, {
+        target,
+        props: {
+          size: text('size', 'middle') as 'middle',
+          shape: text('shape', 'circle') as 'circle',
+          active: !flag('noActive'),
+        },
+      });
+    } else {
+      mount(Skeleton, {
+        target,
+        props: {
+          variant: text('variant', 'text') as 'text',
+          active: !flag('noActive'),
+          rows: Number(text('rows', '3')),
+          width: text('width', '120px'),
+          widthValue: text('widthValue', '60px'),
+          heightValue: text('heightValue', '40px'),
+        },
+      });
+    }
+  } else if (component === 'no-data') {
+    mount(NoData, {
+      target,
+      props: {
+        variant: text('variant', 'default') as 'default',
+        size: text('size', 'medium') as 'medium',
+        title: flag('noTitle') ? null : (params.get('title') ?? undefined),
+        description: flag('withDescription') ? text('description', '说明文字') : undefined,
+        bordered: flag('bordered'),
+        extra: flag('withExtra')
+          ? createRawSnippet(() => ({ render: () => '<button type="button">重试</button>' }))
+          : undefined,
+      },
+    });
+  } else if (component === 'title') {
+    mount(Title, {
+      target,
+      props: {
+        size: text('size', 'middle') as 'middle',
+        color: text('color', 'default') as 'default',
+        variant: text('variant', 'ribbon') as 'ribbon',
+        children: rawTextSnippet(text('label', '标题')),
+      },
+    });
+  } else if (component === 'divider') {
+    const wrap = document.createElement('div');
+    wrap.style.width = text('width', '200px');
+    target.appendChild(wrap);
+    mount(Divider, {
+      target: wrap,
+      props: {
+        type: text('type', 'dashed-brown') as 'dashed-brown',
+        animated: !flag('noAnimated'),
+        icon: flag('icon')
+          ? createRawSnippet(() => ({ render: () => '<span data-testid="icon">◆</span>' }))
+          : undefined,
+        iconSize: Number(text('iconSize', '24')),
+        iconGap: Number(text('iconGap', '8')),
+      },
+    });
+  } else if (component === 'footer') {
+    mount(Footer, {
+      target,
+      props: {
+        text: text('text', 'All Rights Reserved.'),
+        year: params.has('year') ? Number(params.get('year')) : undefined,
+      },
+    });
+  } else if (component === 'cursor') {
     mount(Cursor, {
       target,
       props: {

@@ -1,0 +1,170 @@
+@import '../mixins.less';
+
+@layer animal.components {
+    // ============================================
+    // Progress
+    //
+    // 视觉基线取自 Vue 版（Progress.vue 的 scoped 样式块），类名取自契约
+    // tools/contracts/contracts/progress.ts。
+    //
+    // 场景图不打包：fill 的 data-scene 只负责选中变量，图片由使用方赋值：
+    //   --animal-scene-sweet-corner: url(...);
+    // 未赋值时回退到默认薄荷渐变。
+    // ============================================
+
+    .animal-progress {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        font-family: var(--animal-font-family);
+        line-height: 1;
+        user-select: none;
+        vertical-align: middle;
+
+        &__row {
+            display: flex;
+            flex: 1 1 auto;
+            align-items: center;
+            gap: var(--animal-spacing-md);
+            width: 100%;
+            min-width: 0;
+
+            // 文字置于进度条上方：改成纵向排布
+            &--top {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+            }
+        }
+
+        &__info {
+            flex-shrink: 0;
+            color: #725d42;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+
+            &--right {
+                min-width: 44px;
+                text-align: right;
+            }
+
+            &--top {
+                align-self: flex-end;
+            }
+        }
+
+        // ---------- Track ----------
+        &__track {
+            position: relative;
+            box-sizing: border-box; // 高度含描边，size 的 14/24/32px 是总高
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 80px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle, rgb(196 184 158 / 10%) 1.5px, transparent 1.5px) 7px 7px / 14px 14px,
+                var(--animal-bg-color);
+            border: 2px solid #e2d6bd;
+            border-radius: 999px;
+
+            &--small {
+                height: 14px;
+            }
+
+            &--middle {
+                height: 24px;
+            }
+
+            &--large {
+                height: 32px;
+            }
+
+            &--small .animal-progress__info-inside {
+                right: 4px;
+                font-size: 10px;
+            }
+
+            &--large .animal-progress__info-inside {
+                font-size: 13px;
+            }
+        }
+
+        // ---------- Fill ----------
+        &__fill {
+            position: absolute;
+            inset: 0 auto 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 0;
+            padding-right: 4px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #3dd4c6 0%, #19c8b9 60%, #14b6a8 100%);
+            border-radius: 999px;
+            box-shadow: inset 0 2px 0 rgb(255 255 255 / 45%);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+            &[data-no-transition] {
+                transition: none;
+            }
+
+            // ---------- 场景图 ----------
+            // 只选变量，不内联图片；变量由使用方赋值。
+            &[data-scene='sweet-corner'] {
+                background-image: var(--animal-scene-sweet-corner);
+            }
+
+            &[data-scene='forest-grove'] {
+                background-image: var(--animal-scene-forest-grove);
+            }
+
+            &[data-scene='starry-camp'] {
+                background-image: var(--animal-scene-starry-camp);
+            }
+
+            &[data-scene='coffee-break'] {
+                background-image: var(--animal-scene-coffee-break);
+            }
+        }
+
+        // 100% 完成态：提亮
+        &[aria-valuenow='100'] &__fill {
+            background: linear-gradient(180deg, #7fe0d5 0%, #3dd4c6 100%);
+        }
+
+        // ---------- Wave ----------
+        &__wave {
+            .wave-layer();
+        }
+
+        // ---------- 内嵌文字 ----------
+        &__info-inside {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            z-index: 1;
+            color: #fff;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 0.02em;
+            text-shadow: 0 1px 1px rgb(0 0 0 / 15%);
+            pointer-events: none;
+            white-space: nowrap;
+            transform: translateY(-50%);
+
+            // fill 太窄时退到轨道右侧，文字落在沙色底上，需要深色
+            &--fallback {
+                color: #725d42;
+                text-shadow: none;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-progress__fill {
+            transition: none;
+        }
+    }
+}

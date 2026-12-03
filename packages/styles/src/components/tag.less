@@ -1,0 +1,279 @@
+@layer animal.components {
+    // ============================================
+    // Tag
+    //
+    // 视觉基线取自 Vue 版（Tag.vue 的 scoped 样式块），类名取自契约
+    // tools/contracts/contracts/tag.ts：
+    //   - 颜色统一为 `--color-<name>`（去掉 `--colored` 与 `__color--x`）
+    //   - disabled / interactive 走 data-*
+    // 色板与 Card / Badge 同源。
+    // ============================================
+
+    .animal-tag {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-family: var(--animal-font-family);
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        user-select: none;
+        border: 1.5px solid transparent;
+        border-radius: 999px;
+        transition: all 0.2s ease;
+
+        // ---------- Size ----------
+        &--small {
+            height: 24px;
+            padding: 0 10px;
+            font-size: var(--animal-font-size-sm);
+        }
+
+        &--medium {
+            height: 32px;
+            padding: 0 12px;
+            font-size: var(--animal-font-size-base);
+        }
+
+        &--large {
+            height: 40px;
+            padding: 0 16px;
+            font-size: var(--animal-font-size-lg);
+        }
+
+        // ---------- Variant ----------
+        &--solid {
+            background: #f7f3df;
+            color: #8f734f;
+            border-color: #d4c4a8;
+        }
+
+        &--outlined {
+            background: transparent;
+            color: #8f734f;
+            border-color: #c4b89e;
+        }
+
+        &--dashed {
+            background: transparent;
+            color: #8f734f;
+            border-style: dashed;
+            border-color: #c4b89e;
+        }
+
+        &--soft {
+            background: #f5f0e6;
+            color: #8f734f;
+            border-color: transparent;
+        }
+
+        // ---------- Color tokens ----------
+        &--color-app-pink {
+            --animal-tag-color: #f8a6b2;
+            --animal-tag-soft-bg: #fce4ec;
+            --animal-tag-soft-text: #c2185b;
+        }
+
+        &--color-purple {
+            --animal-tag-color: #b77dee;
+            --animal-tag-soft-bg: #f3e5f5;
+            --animal-tag-soft-text: #7b1fa2;
+        }
+
+        &--color-app-blue {
+            --animal-tag-color: #889df0;
+            --animal-tag-soft-bg: #e6f0ff;
+            --animal-tag-soft-text: #1565c0;
+        }
+
+        &--color-app-yellow {
+            --animal-tag-color: #f7cd67;
+            --animal-tag-soft-bg: #fff8e1;
+            --animal-tag-soft-text: #f9a825;
+        }
+
+        &--color-app-orange {
+            --animal-tag-color: #e59266;
+            --animal-tag-soft-bg: #fff3e0;
+            --animal-tag-soft-text: #e65100;
+        }
+
+        &--color-app-teal {
+            --animal-tag-color: #82d5bb;
+            --animal-tag-soft-bg: #e0f2f1;
+            --animal-tag-soft-text: #00695c;
+        }
+
+        &--color-app-green {
+            --animal-tag-color: #8ac68a;
+            --animal-tag-soft-bg: #e8f5e9;
+            --animal-tag-soft-text: #2e7d32;
+        }
+
+        &--color-app-red {
+            --animal-tag-color: #fc736d;
+            --animal-tag-soft-bg: #ffebee;
+            --animal-tag-soft-text: #c62828;
+        }
+
+        &--color-lime-green {
+            --animal-tag-color: #d1da49;
+            --animal-tag-soft-bg: #f1f8e9;
+            --animal-tag-soft-text: #558b2f;
+        }
+
+        &--color-yellow-green {
+            --animal-tag-color: #ecdf52;
+            --animal-tag-soft-bg: #f9fbe7;
+            --animal-tag-soft-text: #827717;
+        }
+
+        &--color-brown {
+            --animal-tag-color: #9a835a;
+            --animal-tag-soft-bg: #efebe9;
+            --animal-tag-soft-text: #4e342e;
+        }
+
+        &--color-warm-peach-pink {
+            --animal-tag-color: #e18c6f;
+            --animal-tag-soft-bg: #fbe9e7;
+            --animal-tag-soft-text: #bf360c;
+        }
+
+        // ---------- 颜色按变体应用 ----------
+        &--color-app-pink.animal-tag--solid,
+        &--color-purple.animal-tag--solid,
+        &--color-app-blue.animal-tag--solid,
+        &--color-app-yellow.animal-tag--solid,
+        &--color-app-orange.animal-tag--solid,
+        &--color-app-teal.animal-tag--solid,
+        &--color-app-green.animal-tag--solid,
+        &--color-app-red.animal-tag--solid,
+        &--color-lime-green.animal-tag--solid,
+        &--color-yellow-green.animal-tag--solid,
+        &--color-brown.animal-tag--solid,
+        &--color-warm-peach-pink.animal-tag--solid {
+            background: var(--animal-tag-color);
+            border-color: var(--animal-tag-color);
+            color: #fff;
+        }
+
+        &--color-app-pink.animal-tag--outlined,
+        &--color-purple.animal-tag--outlined,
+        &--color-app-blue.animal-tag--outlined,
+        &--color-app-yellow.animal-tag--outlined,
+        &--color-app-orange.animal-tag--outlined,
+        &--color-app-teal.animal-tag--outlined,
+        &--color-app-green.animal-tag--outlined,
+        &--color-app-red.animal-tag--outlined,
+        &--color-lime-green.animal-tag--outlined,
+        &--color-yellow-green.animal-tag--outlined,
+        &--color-brown.animal-tag--outlined,
+        &--color-warm-peach-pink.animal-tag--outlined {
+            background: transparent;
+            border-color: var(--animal-tag-color);
+            color: var(--animal-tag-color);
+        }
+
+        &--color-app-pink.animal-tag--dashed,
+        &--color-purple.animal-tag--dashed,
+        &--color-app-blue.animal-tag--dashed,
+        &--color-app-yellow.animal-tag--dashed,
+        &--color-app-orange.animal-tag--dashed,
+        &--color-app-teal.animal-tag--dashed,
+        &--color-app-green.animal-tag--dashed,
+        &--color-app-red.animal-tag--dashed,
+        &--color-lime-green.animal-tag--dashed,
+        &--color-yellow-green.animal-tag--dashed,
+        &--color-brown.animal-tag--dashed,
+        &--color-warm-peach-pink.animal-tag--dashed {
+            background: transparent;
+            border-color: var(--animal-tag-color);
+            color: var(--animal-tag-color);
+        }
+
+        &--color-app-pink.animal-tag--soft,
+        &--color-purple.animal-tag--soft,
+        &--color-app-blue.animal-tag--soft,
+        &--color-app-yellow.animal-tag--soft,
+        &--color-app-orange.animal-tag--soft,
+        &--color-app-teal.animal-tag--soft,
+        &--color-app-green.animal-tag--soft,
+        &--color-app-red.animal-tag--soft,
+        &--color-lime-green.animal-tag--soft,
+        &--color-yellow-green.animal-tag--soft,
+        &--color-brown.animal-tag--soft,
+        &--color-warm-peach-pink.animal-tag--soft {
+            background: var(--animal-tag-soft-bg);
+            border-color: transparent;
+            color: var(--animal-tag-soft-text);
+        }
+
+        // ---------- Text ----------
+        &__text {
+            color: inherit;
+        }
+
+        // ---------- Close ----------
+        &__close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            margin-right: -4px;
+            margin-left: 2px;
+            font-size: 14px;
+            line-height: 1;
+            color: inherit;
+            background: rgb(149 143 143 / 8%);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.15s ease;
+
+            &:hover {
+                background: rgb(0 0 0 / 18%);
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+        }
+
+        // ---------- 可点击 ----------
+        &[data-interactive] {
+            cursor: pointer;
+
+            &:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 2px 6px rgb(61 52 40 / 12%);
+            }
+
+            &:active {
+                transform: translateY(0);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--animal-warning-color);
+                outline-offset: 2px;
+            }
+        }
+
+        // ---------- 禁用 ----------
+        &[data-disabled] {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-tag {
+            transition: none;
+        }
+    }
+}
