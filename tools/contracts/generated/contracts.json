@@ -810,6 +810,244 @@
         }
       ]
     },
+    "count-up": {
+      "level": "L1",
+      "props": {
+        "start": "number = 0",
+        "end": "number",
+        "duration": "number = 2",
+        "isCounting": "boolean = false",
+        "decimalPlaces": "number",
+        "decimalSeparator": "string = '.'",
+        "thousandsSeparator": "string = ''",
+        "easing": "CountUpEasing = 'easeOutCubic'",
+        "formatter": "callback?",
+        "updateInterval": "number = 0",
+        "prefix": "node",
+        "suffix": "node",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "variant": "'default' | 'island' = 'default'",
+        "bordered": "boolean = false",
+        "celebrate": "boolean | CountUpCelebrateOptions = false",
+        "onUpdate": "callback?",
+        "onComplete": "callback?",
+        "children": "render?(state)",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "start": "起始值",
+        "end": "目标值",
+        "duration": "动画时长（秒），0 表示直接到位",
+        "isCounting": "是否开始计数；改回 false 会暂停并保留当前值，再改回 true 从暂停处继续",
+        "decimalPlaces": "小数位数，缺省取 start / end 中较大的那个",
+        "decimalSeparator": "小数点符号",
+        "thousandsSeparator": "千分位符号，默认不分组",
+        "easing": "缓动曲线名或自定义函数；未知名字回退到 easeOutCubic",
+        "formatter": "完全接管数字格式化，优先级高于三个格式化成因",
+        "updateInterval": "展示值刷新间隔（秒），0 表示每帧刷新",
+        "prefix": "数字前缀，如货币符号",
+        "suffix": "数字后缀，如单位",
+        "size": "尺寸",
+        "variant": "外观：default 白底卡片，island 米色虚线卡片",
+        "bordered": "数字块是否带边框",
+        "celebrate": "结束后的庆祝动效；传对象可再带一张贴纸文案",
+        "onUpdate": "展示值每次变化时触发",
+        "onComplete": "计数结束时触发，可返回 { shouldRepeat, delay, newStartAt } 自动重播",
+        "children": "渲染函数，收到 { value, reset }，可完全接管数字的渲染",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式"
+      },
+      "parts": {
+        "root": "animal-count-up",
+        "plateWrap": "animal-count-up__plate-wrap",
+        "plate": "animal-count-up__plate",
+        "affix": "animal-count-up__affix",
+        "number": "animal-count-up__number",
+        "effects": "animal-count-up__effects",
+        "ring": "animal-count-up__ring",
+        "sparkles": "animal-count-up__sparkles",
+        "sparkle": "animal-count-up__sparkle",
+        "badgeWrap": "animal-count-up__badge-wrap",
+        "badge": "animal-count-up__badge",
+        "srOnly": "animal-count-up__sr-only"
+      },
+      "classNames": [
+        "animal-count-up",
+        "animal-count-up__plate-wrap",
+        "animal-count-up__plate",
+        "animal-count-up__affix",
+        "animal-count-up__number",
+        "animal-count-up__effects",
+        "animal-count-up__ring",
+        "animal-count-up__sparkles",
+        "animal-count-up__sparkle",
+        "animal-count-up__badge-wrap",
+        "animal-count-up__badge",
+        "animal-count-up__sr-only"
+      ],
+      "state": {
+        "counting": [
+          "data-counting"
+        ],
+        "celebrating": [
+          "data-celebrating"
+        ],
+        "bordered": [
+          "data-bordered"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "CountUp 不可聚焦；计数过程中不播报，静止后由 role=\"status\" 播报最终值"
+      ],
+      "structure": {
+        "root": [
+          "plateWrap",
+          "srOnly"
+        ],
+        "order": "root（role=status）> plateWrap >（celebrating 时 effects：ring ×2 + sparkles + badgeWrap）+ plate >（affix? + number + affix?）；数字块 aria-hidden，读屏文本单独放在 srOnly"
+      },
+      "decisions": [
+        {
+          "topic": "计数过程中的读屏播报",
+          "verdict": "`data-counting` 期间 srOnly 文本为空，结束后再播报最终值",
+          "reason": "每帧播报一次会让读屏连续读几十个数。计数是视觉反馈，最终值才是需要传达的信息。",
+          "breaking": false
+        },
+        {
+          "topic": "渲染函数的存在形式",
+          "verdict": "保留为 `children` 的 render prop / 作用域插槽，不拆成四个框架各自的约定",
+          "reason": "四种框架都能表达「把 state 交给调用方渲染」，把它写进契约后四份实现的对外形状一致；拆成「React 用 render prop、Vue 用 slot」会让同一份用法在四个框架的文档里出现四种写法。",
+          "breaking": false
+        },
+        {
+          "topic": "重复渲染的节流",
+          "verdict": "只在格式化后的文案真正变化时才提交一次渲染",
+          "reason": "长时长动画每帧都 setState 会让整棵子树重建几十次。按文案比对后，`duration` 很长时实际渲染次数等于数字的变化次数，而不是帧数。",
+          "breaking": false
+        },
+        {
+          "topic": "状态用 data-*",
+          "verdict": "`bordered` / `celebrating` / `counting` 走 data-*（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。上游用 `.bordered` / `.celebrating` 类名。",
+          "breaking": true
+        }
+      ]
+    },
+    "countdown": {
+      "level": "L1",
+      "props": {
+        "value": "number | Date",
+        "format": "string = HH:mm:ss",
+        "prefix": "node",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "variant": "'default' | 'island' = 'default'",
+        "bordered": "boolean = false",
+        "reminder": "boolean | readonly CountdownReminderRule[] = false",
+        "shake": "boolean | number | CountdownShakeOptions = false",
+        "onChange": "callback?",
+        "onFinish": "callback?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "value": "结束时刻，时间戳或 Date",
+        "format": "输出模板，支持 DD / HH / mm / ss 与任意字面量",
+        "prefix": "倒计时前的说明内容",
+        "size": "尺寸",
+        "variant": "外观：default 白底卡片，island 米色虚线卡片",
+        "bordered": "数字块是否带边框",
+        "reminder": "提醒配色：true 用内置 60 秒橙 / 10 秒红；传数组则完全替换，多条命中取最小阈值",
+        "shake": "抖动提醒：true 用默认阈值，数字表示开始抖动的剩余秒数，对象可逐项覆盖",
+        "onChange": "剩余毫秒变化时触发（约每 250ms 一次）",
+        "onFinish": "归零时触发一次",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式"
+      },
+      "parts": {
+        "root": "animal-countdown",
+        "prefix": "animal-countdown__prefix",
+        "group": "animal-countdown__group",
+        "unit": "animal-countdown__unit",
+        "digitCell": "animal-countdown__digit-cell",
+        "digitStrip": "animal-countdown__digit-strip",
+        "digitFace": "animal-countdown__digit-face",
+        "sep": "animal-countdown__sep",
+        "colon": "animal-countdown__colon",
+        "srOnly": "animal-countdown__sr-only"
+      },
+      "classNames": [
+        "animal-countdown",
+        "animal-countdown__prefix",
+        "animal-countdown__group",
+        "animal-countdown__unit",
+        "animal-countdown__digit-cell",
+        "animal-countdown__digit-strip",
+        "animal-countdown__digit-face",
+        "animal-countdown__sep",
+        "animal-countdown__colon",
+        "animal-countdown__sr-only"
+      ],
+      "state": {
+        "reminding": [
+          "data-reminding"
+        ],
+        "shaking": [
+          "data-shaking"
+        ],
+        "urgent": [
+          "data-urgent"
+        ],
+        "bordered": [
+          "data-bordered"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Countdown 不可聚焦；剩余时间通过 role=\"timer\" 的读屏文本传达"
+      ],
+      "structure": {
+        "root": [
+          "prefix",
+          "group",
+          "srOnly"
+        ],
+        "order": "root（role=timer）> prefix? + group >（按 format 交替：unit[token] / sep|colon[字面量]）+ srOnly；unit 内每位数字是一个 digitCell > digitStrip > digitFace ×20"
+      },
+      "decisions": [
+        {
+          "topic": "首帧的确定性",
+          "verdict": "挂载前渲染与格式等宽的 `--` 占位串，挂载后再写入真实值",
+          "reason": "剩余时间由 `Date.now()` 推导，服务端与客户端必然差几百毫秒，直接输出会触发水合不一致。占位串与数字等宽，因此切换时不会引起布局跳动；`role=\"timer\"` 里的读屏文本同步切换。",
+          "breaking": false
+        },
+        {
+          "topic": "日期库",
+          "verdict": "不引入 dayjs，用 `Date#getTime()` 直接相减",
+          "reason": "上游用 dayjs 的 `diff` 处理跨时区与夏令时。但「两个绝对时间戳相减」本身就与时区无关 ——`Date` 的时间戳已经是 UTC 毫秒，`diff` 在这里只做一次减法。为一个减法给四个包各加一个运行时依赖不值得。",
+          "breaking": false
+        },
+        {
+          "topic": "多条提醒规则的优先级",
+          "verdict": "命中多条时取**阈值最小**的那条",
+          "reason": "调用方可以按任意顺序配置规则，不必自己排序。同阈值时保留数组里先出现的那条，让重复配置有确定的优先级。",
+          "breaking": false
+        },
+        {
+          "topic": "抖动的暂停条件",
+          "verdict": "元素离开视口或页面进入后台时暂停动画帧",
+          "reason": "抖动是无限循环动画。离屏或切到后台仍继续播放只是白烧 CPU。用 IntersectionObserver + visibilitychange，两者取与。不支持的旧环境退化为「一直播放」，不报错。",
+          "breaking": false
+        },
+        {
+          "topic": "状态用 data-*",
+          "verdict": "`bordered` / `reminding` / `shaking` / `urgent` 走 data-*（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。上游用 `.bordered` / `.reminding` / `.shaking` / `.urgent` 类名。`size` / `variant` 仍是修饰符类名 —— 它们是 prop 直接派生的静态变体，不随交互翻转。",
+          "breaking": true
+        }
+      ]
+    },
     "cursor": {
       "level": "L0",
       "props": {
@@ -1099,6 +1337,101 @@
           "topic": "清除后的事件派发",
           "verdict": "清除后派发真实 input 事件，走与用户输入同一条变更通道",
           "reason": "两版都这么做（Vue 用原生 setter + dispatchEvent，React 同理），因为手搓假事件会丢掉 target 与 preventDefault。四框架统一：清除 = 设值为空 + 走一次正常的变更。",
+          "breaking": false
+        }
+      ]
+    },
+    "loading": {
+      "level": "L1",
+      "props": {
+        "type": "'snow' | 'circle' = 'snow'",
+        "active": "boolean = true",
+        "showBoat": "boolean = true",
+        "tip": "node",
+        "delay": "number = 0",
+        "fadeDuration": "number = 0.6",
+        "zIndex": "number = 3000",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "type": "加载屏形态：snow 全屏落雪，circle 帆船 + 圆形扩散揭开",
+        "active": "是否显示；改回 false 时按 fadeDuration 渐变消失",
+        "showBoat": "circle 形态下是否渲染帆船，false 时只留遮罩",
+        "tip": "中央提示文字；不传时只给读屏保留「加载中」",
+        "delay": "延迟显示（毫秒），避免加载过快时闪一下；0 表示立即显示",
+        "fadeDuration": "渐变消失时长（秒）；circle 形态下同时是圆形扩散的时长",
+        "zIndex": "全屏层级，默认 3000（高于 Notification 的 2000）",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式"
+      },
+      "parts": {
+        "root": "animal-loading",
+        "snow": "animal-loading__snow",
+        "flake": "animal-loading__flake",
+        "vignette": "animal-loading__vignette",
+        "tip": "animal-loading__tip",
+        "srOnly": "animal-loading__sr-only",
+        "sailboat": "animal-loading__sailboat",
+        "boat": "animal-loading__boat",
+        "wave": "animal-loading__wave"
+      },
+      "classNames": [
+        "animal-loading",
+        "animal-loading__snow",
+        "animal-loading__flake",
+        "animal-loading__vignette",
+        "animal-loading__tip",
+        "animal-loading__sr-only",
+        "animal-loading__sailboat",
+        "animal-loading__boat",
+        "animal-loading__wave"
+      ],
+      "state": {
+        "exiting": [
+          "data-exiting"
+        ],
+        "masking": [
+          "data-masking"
+        ]
+      },
+      "messages": {},
+      "keyboard": [
+        "Loading 不接收焦点；遮挡期间由 aria-busy 与 role=\"status\" 传达状态"
+      ],
+      "structure": {
+        "root": [
+          "snow",
+          "vignette",
+          "tip",
+          "srOnly",
+          "sailboat"
+        ],
+        "order": "root（fixed 全屏，role=status）> 按形态二选一：snow 形态 snow（flake ×N）+ vignette +（tip 或 srOnly）；circle 形态 sailboat（boat + wave）+（tip 或 srOnly）"
+      },
+      "decisions": [
+        {
+          "topic": "雪花随机值的确定性",
+          "verdict": "用固定种子生成（core 的 `createSnowflakes`），不用 `Math.random()`",
+          "reason": "PORTING-PLAN §5.8 要求随机视觉值收敛。上游在渲染期直接 `Math.random()` 取 50 片雪花的尺寸/位置/时长/延迟，静态生成时写进 HTML 的是一组值、客户端 hydrate 后算出另一组，画面会跳。固定种子让两端逐位一致，首帧就有雪花，也不必在四框架里各写一份「挂载后才渲染」的分支。",
+          "breaking": false
+        },
+        {
+          "topic": "状态用 data-* 而不是类名",
+          "verdict": "`exiting` / `masking` 走 `data-exiting` / `data-masking`（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*，不为状态写 class 切换。上游用的是 `.exiting` / `.masking` 类。样式侧的选择器相应改成 `[data-exiting]` / `[data-masking]`。",
+          "breaking": true
+        },
+        {
+          "topic": "帆船插画的 id",
+          "verdict": "用嵌套 `<svg>` 裁剪波浪，不用 `<clipPath>` + `<use>`（**breaking**）",
+          "reason": "上游为每个实例生成 `useId` 派生两个 id（波浪路径引用与裁剪区）。同一页面渲染多个 Loading 时 id 必须唯一，四框架就要各写一套 id 逻辑。改成「四条 path 直接平铺，外层用嵌套 <svg viewBox> 裁剪」后整段插画零 id，确定性渲染的问题一起消失。",
+          "breaking": true
+        },
+        {
+          "topic": "首帧不透明度",
+          "verdict": "`snow` 形态带淡入，`circle` 形态不带",
+          "reason": "circle 形态的用途是「内容已在下面铺好、靠圆形扩散揭开」。若也从透明淡入，那 0.2s 会把底下的内容透出来，等于提前揭幕。",
           "breaking": false
         }
       ]

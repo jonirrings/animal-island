@@ -1434,3 +1434,98 @@ raindrop 的 `--animal-cursor-img`、`--animal-cursor-hotspot: 16 6` 也都正�
 Cursor 的单测只有 Solid 有（`packages/solid/test/cursor.test.ts`），react / vue /
 svelte 没有 `cursor.test.*`。契约矩阵的四 project spec 覆盖了这个组件的主要约束，
 所以不算漏测，但四个框架的测试分布不一致。未在本轮处理。
+
+## L1：Loading / Countdown / CountUp（2026-12-03）
+
+三个组件一起做，因为它们共享几个非平凡的行为约束：确定性首帧、随机视觉值收敛、
+计时与动画的启停。上游 React 版合计约 850 行实现 + 890 行样式。
+
+### 先补齐 core 的三个纯函数模块
+
+按 §6.2「四框架共享纯函数」的边界，把跨框架必须逐字一致的部分放进 core：
+
+| 模块 | 内容 | 为什么在 core |
+| --- | --- | --- |
+| `countdown.ts` | 格式模板解析、秒数拆分、占位串、提醒色阈值、抖动参数归一 | 同一份 `format` 在四个框架里必须切出同样的 token |
+| `count-up.ts` | 五条缓动曲线、小数位推导、千分位格式化 | 同一个 `end` 必须显示成同一个字符串 |
+| `snow.ts` | 固定种子的雪花参数生成 | 服务端与客户端必须算出同一组值 |
+
+**没有引入 dayjs。** 上游用 `dayjs(deadline).diff(dayjs())` 处理跨时区与夏令时，
+但 `Date#getTime()` 已经是 UTC 毫秒，两个绝对时间戳相减本身就与时区无关 ——
+那次 `diff` 只是一次减法。为一个减法给四个包各加一个运行时依赖不值得。
+
+### 确定性渲染：两处都踩过坑
+
+**Loading 的雪花**：上游在渲染期直接 `Math.random()` 生成 50 片雪花的尺寸/位置/时长/延迟。
+静态站点会把它写进 HTML，客户端 hydrate 后再算另一组 —— 画面会跳一下。
+改成 `createSnowflakes(50)`（mulberry32 + 固定种子）：同一次构建里两端逐位一致，
+首帧就有雪花，也不必在四框架里各写一份「挂载后才渲染」的分支。
+
+**Countdown 的首帧**：剩余时间依赖 `Date.now()`，两端必然差几百毫秒。
+挂载前渲染与格式等宽的 `--` 占位串，挂载后再写入真实值。
+占位串与数字等宽，切换时不引起布局跳动。
+
+### 帆船插画改成零 id
+
+上游为每个实例生成 `useId` 派生的两个 id（波浪路径 `<use>` 的目标与矩形裁剪区）。
+同一页面渲染多个 Loading 时 id 必须唯一，四框架就要各写一套 id 逻辑。
+
+改成「四条 path 平铺，外层用嵌套 `<svg viewBox>` 当裁剪窗口」后，整段插画零 id ——
+嵌套 `<svg>` 默认 `overflow: hidden`，`x`/`width` 与 `viewBox` 用同一套用户单位，
+等价于原来那个矩形裁剪区，但不需要任何标识符。
+
+### 状态一律 data-*
+
+上游用 `.exiting` / `.masking` / `.bordered` / `.reminding` / `.shaking` / `.urgent` /
+`.celebrating` 类名。按 §5.3 / §5.7 全部改成 data-*（**breaking**，已记入契约的裁决记录）。
+`size` / `variant` 仍是修饰符类名 —— 它们是 prop 直接派生的静态变体，不随交互翻转。
+
+### 途中修掉的缺陷
+
+| 现象 | 原因 |
+| --- | --- |
+| circle 形态退出时整个遮罩淡出，扩散动画被冲掉 | 同时挂了 `data-exiting`（`opacity: 0`）与 `data-masking`。两者互斥，已改 |
+| Countdown 的 `boat` / `wave` part 缺失（Vue） | Vue 实现只给外层帆船加了 `data-part`，船身与波浪的 `<g>` 漏了 |
+| 三个组件的子路径导入会失效 | 四个包的 `vite.config.ts` 都缺 `loading/index` 等构建入口，`dist/<slug>/index.js` 不产出 |
+| `inactive` 用例超时 | 用了 `openFixture`，而它要等一个 `animal-*` 元素出现 —— 这个用例期望什么都不渲染 |
+
+另外把 `onUpdate` 的矩阵断言改成用 `duration > 0`：`duration=0` 是「直接到位」，
+实现不走逐帧循环，因此不触发 `onUpdate`（四框架一致，上游也是）。
+
+### website 用 Loading 做页面加载态
+
+参考站是 `Suspense fallback={<Loading type="circle" active />}`。四框架照做：
+
+- React：`<Suspense fallback={<Loading type="circle" … />}>`
+- Vue：`h(Suspense, null, { default, fallback })`
+- Solid：`<SolidLoading fallback={…}>`（`solid-js` 的 `Loading` 与库里的重名，前者改名）
+- Svelte：模块尚未加载时渲染 `<Loading type="circle" … />`
+
+文档页的示例不能直接放全屏遮罩（会盖住整页），因此用 `style` 把遮罩收进一块面板 ——
+这是 `style` prop 的正常用法，组件行为不受影响。
+
+### 验证
+
+```
+pnpm test:components   → 947 passed
+                         contracts 22 / messages 8 / core 64
+                         react 225 / vue 212 / solid 223 / svelte 193
+pnpm test:contracts    → 912 passed（四 project，含三个新 spec）
+pnpm typecheck:components → 四包全过（svelte-check 0 errors）
+pnpm build:components  → 四包构建成功，12 个新子路径产物齐全
+check:contracts / :exports / :ledger、build-docs-data --check → 全部同步（29 个组件，四框架各 37 个导出）
+astro build            → 124 页（26 → 29 个组件 × 四框架）
+```
+
+浏览器实测：
+
+- 12 个新组件页（三组件 × 四框架）预览全部渲染，四块页签与 Props 表正常，无运行时报错；
+- Loading 的雪景面板与帆船面板可见，`showBoat=false` 只剩遮罩；
+- Countdown 的数字条位移落在整数面（采样 6 帧，除过渡帧外都是整值），
+  提醒档位在 45s→橙、8s→红，自定义规则（20s 紫）生效；
+- CountUp 的千分位、小数位、前后缀、formatter、渲染函数、庆祝贴纸均正确。
+
+### 遗留
+
+`Countdown` 的数字滚动有 0.35s 过渡，截图容易拍到「两个数字各露一半」的中间帧 ——
+那是滚动动画本身，不是裁剪缺陷（采样确认终态位移都是整数面）。

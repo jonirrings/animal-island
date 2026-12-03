@@ -572,6 +572,69 @@ const close = () => (open.value = false);
   </Modal>
 </template>`,
 
+  loading: `<script setup lang="ts">
+import { Loading } from '@animal-island/vue';
+
+const loading = ref(true);
+</script>
+
+<template>
+  <!-- 全屏落雪：加载结束把 active 置 false，按 fadeDuration 淡出 -->
+  <Loading :active="loading" tip="正在收拾小岛…" />
+
+  <!-- 帆船 + 圆形扩散：内容已在下面铺好，靠扩散揭开 -->
+  <Loading type="circle" :active="loading" />
+
+  <!-- 延迟显示，避免加载过快时闪一下 -->
+  <Loading :active="loading" :delay="200" :fade-duration="0.4" />
+</template>`,
+
+  countdown: `<script setup lang="ts">
+import { Countdown } from '@animal-island/vue';
+
+const deadline = Date.now() + 1000 * 60 * 5;
+</script>
+
+<template>
+  <!-- 默认 HH:mm:ss -->
+  <Countdown :value="deadline" />
+
+  <!-- 带说明与尺寸 -->
+  <Countdown :value="deadline" prefix="限时" size="large" />
+
+  <!-- 支持天与任意字面量 -->
+  <Countdown :value="deadline" format="DD 天 HH:mm:ss" />
+
+  <!-- 60 秒转橙、10 秒转红；最后 10 秒抖动 -->
+  <Countdown :value="deadline" reminder shake bordered />
+
+  <!-- 自定义提醒规则：数组完全替换默认 -->
+  <Countdown :value="deadline" :reminder="[{ seconds: 20, color: '#b77dee' }]" />
+</template>`,
+
+  'count-up': `<script setup lang="ts">
+import { CountUp } from '@animal-island/vue';
+</script>
+
+<template>
+  <!-- 0 → 1280，2 秒缓动 -->
+  <CountUp :end="1280" is-counting />
+
+  <!-- 千分位与小数位 -->
+  <CountUp :end="1234.5" :decimal-places="1" thousands-separator="," is-counting />
+
+  <!-- 前后缀与外观 -->
+  <CountUp :end="860" prefix="¥" suffix="元" variant="island" bordered is-counting />
+
+  <!-- 结束后庆祝，并带一张贴纸 -->
+  <CountUp :end="9999" :celebrate="{ text: '新纪录！' }" is-counting />
+
+  <!-- 作用域插槽：拿到 value 与 reset，完全接管数字 -->
+  <CountUp :end="42" is-counting v-slot="{ value, reset }">
+    <button type="button" @click="reset()">{{ Math.round(value) }} 分</button>
+  </CountUp>
+</template>`,
+
   progress: `<script setup lang="ts">
 import { Progress } from '@animal-island/vue';
 </script>

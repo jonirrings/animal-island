@@ -1,0 +1,184 @@
+// 圆形扩散的半径必须先注册成 <length> 才能被 transition 插值：
+// 未注册的自定义属性只能离散跳变，做不出扩散动画。
+@property --animal-loading-mask-r {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@layer animal.components {
+    // ============================================
+    // Loading
+    //
+    // 类名取自契约 tools/contracts/contracts/loading.ts：
+    //   - 形态走 root 上的 `--snow` / `--circle`
+    //   - 显隐阶段走 `data-exiting` / `data-masking`（§5.3 布尔状态用 data-*）
+    // 两种形态：全屏落雪、帆船 + 圆形扩散。
+    // ============================================
+
+    .animal-loading {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: #0b101a;
+        opacity: 1;
+        // 进入时短淡入；退出时长由内联 transition-duration（fadeDuration）覆盖
+        transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: animal-loading-fade-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+        // circle 形态不加淡入：全屏遮罩从透明淡入的那 0.2s 会把底下内容透出来，
+        // 而这个形态恰恰是「内容已铺好、靠圆形扩散揭开」用的，必须一上来就完全不透明
+        &--circle {
+            animation: none;
+        }
+
+        // 渐变消失：整体淡出并放行点击
+        &[data-exiting] {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        // 圆形扩散：从中心开出透明圆孔露出底层内容。
+        // 遮罩本身不做过渡，过渡的是半径变量
+        &[data-masking] {
+            mask-image: radial-gradient(
+                circle at center,
+                transparent var(--animal-loading-mask-r),
+                black calc(var(--animal-loading-mask-r) + 1px)
+            );
+            transition: --animal-loading-mask-r var(--animal-loading-mask-duration, 0.6s) linear;
+            pointer-events: none;
+        }
+
+        // ---------- 帆船 ----------
+        // 停在右下角，离右 20px、离下 30px
+        &__sailboat {
+            position: absolute;
+            right: 20px;
+            bottom: 30px;
+            width: 120px;
+            max-width: 40vw;
+        }
+
+        // 船身浮沉：上下轻移并微微摇曳
+        &__boat {
+            animation: animal-sailboat-bob 1s ease-in-out infinite alternate;
+        }
+
+        // 波浪层横移一个可见窗口，与起点无缝衔接；距离由组件内联下发
+        &__wave {
+            animation: animal-sailboat-wave 4s linear infinite;
+        }
+
+        // ---------- 雪花层 ----------
+        &__snow {
+            position: absolute;
+            inset: 0;
+        }
+
+        // 单片雪花：尺寸 / 水平位置 / 时长 / 负延迟由组件内联注入
+        &__flake {
+            position: absolute;
+            top: -30px;
+            background: #fff;
+            border-radius: 50%;
+            animation: animal-loading-snow 10s linear infinite;
+        }
+
+        // ---------- 暗角（把注意力收到中央） ----------
+        &__vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 55%, rgb(5 10 20 / 60%) 100%);
+        }
+
+        // ---------- 中央提示 ----------
+        &__tip {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+            color: #f8f8f0;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.04em;
+            line-height: 1.5;
+            text-align: center;
+            text-shadow: 0 2px 8px rgb(0 0 0 / 60%);
+        }
+
+        // ---------- 读屏专用文本 ----------
+        // 没有 tip 时的兜底文案：视觉上不可见，仍留在无障碍树内
+        &__sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    }
+
+    @keyframes animal-loading-fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes animal-loading-snow {
+        0% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        100% {
+            transform: translateY(calc(100vh + 60px)) rotate(360deg);
+        }
+    }
+
+    @keyframes animal-sailboat-bob {
+        from {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        to {
+            transform: translateY(-2px) rotate(1deg);
+        }
+    }
+
+    @keyframes animal-sailboat-wave {
+        from {
+            transform: translateX(0);
+        }
+
+        to {
+            transform: translateX(var(--animal-sailboat-wave-scroll, 28.74px));
+        }
+    }
+
+    // ---------- 减弱动效 ----------
+    // 雪花暂停而不是移除动画：`.animal-loading__flake` 的静止位置在视口上方
+    // top: -30px，一旦 `animation: none`，50 片雪花会全部冻在视口外，
+    // 纯落雪（无 tip）时看起来就是一块黑屏。
+    // 组件已为每片雪花注入负延迟，paused 会把它们冻结在下落途中的不同高度，
+    // 得到一张铺满视口的静态雪景。
+    @media (prefers-reduced-motion: reduce) {
+        .animal-loading__flake {
+            animation-play-state: paused;
+        }
+
+        .animal-loading {
+            animation: none;
+        }
+
+        // 帆船：波浪路径的静止位置就在画布内，去掉动画只是让水停住，画面不会塌
+        .animal-loading__boat,
+        .animal-loading__wave {
+            animation: none;
+        }
+    }
+}

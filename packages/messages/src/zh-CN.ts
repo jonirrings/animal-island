@@ -25,12 +25,15 @@ export const zhCN = {
     copyFailedAria: '代码复制失败',
   },
   collapse: {},
+  'count-up': {},
+  countdown: {},
   cursor: {},
   divider: {},
   footer: {},
   input: {
     clearAria: '清除',
   },
+  loading: {},
   modal: {
     cancel: '取消',
     confirm: '确定',

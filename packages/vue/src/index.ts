@@ -63,3 +63,24 @@ export { Rate } from './rate/index.js';
 export type { RateProps, RateSize } from './rate/index.js';
 export { BackTop } from './back-top/index.js';
 export type { BackTopEmits, BackTopProps } from './back-top/index.js';
+export { Loading } from './loading/index.js';
+export type { LoadingProps, LoadingType } from './loading/index.js';
+export { Countdown } from './countdown/index.js';
+export type {
+  CountdownProps,
+  CountdownReminderRule,
+  CountdownShakeOptions,
+  CountdownSize,
+  CountdownVariant,
+} from './countdown/index.js';
+export { CountUp } from './count-up/index.js';
+export type {
+  CountUpCelebrateOptions,
+  CountUpCompleteResult,
+  CountUpEasing,
+  CountUpEasingFunction,
+  CountUpProps,
+  CountUpRenderState,
+  CountUpSize,
+  CountUpVariant,
+} from './count-up/index.js';

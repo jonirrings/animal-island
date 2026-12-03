@@ -9,6 +9,7 @@
    * 后才出现。页面主体（说明、props 表、DOM 契约）仍是服务端直出，不受影响。
    */
   import type { Component } from 'svelte';
+  import { Loading } from '@animal-island/svelte';
 
   import { EXAMPLES, type ExampleSlug } from './registry';
 
@@ -46,5 +47,6 @@
 {:else if Dynamic}
   <Dynamic />
 {:else}
-  <div class="docs-preview__loading" aria-busy="true"></div>
+  <!-- 示例按需加载期间用库里的 Loading 做遮罩，与参考站 demo 的做法一致。 -->
+  <Loading type="circle" tip="正在铺设小岛…" />
 {/if}

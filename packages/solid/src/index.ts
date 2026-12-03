@@ -58,3 +58,23 @@ export { Radio, type RadioOption, type RadioProps, type RadioSize } from './radi
 export { Switch, type SwitchProps, type SwitchSize } from './switch/index.js';
 export { Rate, type RateProps, type RateSize } from './rate/index.js';
 export { BackTop, type BackTopProps } from './back-top/index.js';
+export { Loading, type LoadingProps, type LoadingType } from './loading/index.js';
+export {
+  Countdown,
+  type CountdownProps,
+  type CountdownReminderRule,
+  type CountdownShakeOptions,
+  type CountdownSize,
+  type CountdownVariant,
+} from './countdown/index.js';
+export {
+  CountUp,
+  type CountUpCelebrateOptions,
+  type CountUpCompleteResult,
+  type CountUpEasing,
+  type CountUpEasingFunction,
+  type CountUpProps,
+  type CountUpRenderState,
+  type CountUpSize,
+  type CountUpVariant,
+} from './count-up/index.js';

@@ -453,6 +453,129 @@ _无状态属性_
 | 内置文案 | 不声明 messages | header 内是使用方传入的 question 文本，图标为 aria-hidden，展开态用 aria-expanded 表达而不是文本。PORTING-PLAN §4.3 草案里的 expand / collapse 文案在两版实现中都不存在，不凭空新增。 | 否 |
 | 展开态类名 | 不输出 animal-collapse--expanded，状态只走 data-state | Vue 版用 animal-collapse--expanded 表达展开态，§5.3/§5.7 要求状态一律 data-*。样式包改写为 [data-state="open"] 选择器。 | **是** |
 
+## count-up（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `affix` | `animal-count-up__affix` |
+| `badge` | `animal-count-up__badge` |
+| `badgeWrap` | `animal-count-up__badge-wrap` |
+| `effects` | `animal-count-up__effects` |
+| `number` | `animal-count-up__number` |
+| `plate` | `animal-count-up__plate` |
+| `plateWrap` | `animal-count-up__plate-wrap` |
+| `ring` | `animal-count-up__ring` |
+| `root` | `animal-count-up` |
+| `sparkle` | `animal-count-up__sparkle` |
+| `sparkles` | `animal-count-up__sparkles` |
+| `srOnly` | `animal-count-up__sr-only` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `bordered` | `boolean = false` | 数字块是否带边框 |
+| `celebrate` | `boolean \| CountUpCelebrateOptions = false` | 结束后的庆祝动效；传对象可再带一张贴纸文案 |
+| `children` | `render?(state)` | 渲染函数，收到 { value, reset }，可完全接管数字的渲染 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `decimalPlaces` | `number` | 小数位数，缺省取 start / end 中较大的那个 |
+| `decimalSeparator` | `string = '.'` | 小数点符号 |
+| `duration` | `number = 2` | 动画时长（秒），0 表示直接到位 |
+| `easing` | `CountUpEasing = 'easeOutCubic'` | 缓动曲线名或自定义函数；未知名字回退到 easeOutCubic |
+| `end` | `number` | 目标值 |
+| `formatter` | `callback?` | 完全接管数字格式化，优先级高于三个格式化成因 |
+| `isCounting` | `boolean = false` | 是否开始计数；改回 false 会暂停并保留当前值，再改回 true 从暂停处继续 |
+| `onComplete` | `callback?` | 计数结束时触发，可返回 { shouldRepeat, delay, newStartAt } 自动重播 |
+| `onUpdate` | `callback?` | 展示值每次变化时触发 |
+| `prefix` | `node` | 数字前缀，如货币符号 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `start` | `number = 0` | 起始值 |
+| `style` | `style?` | 内联样式 |
+| `suffix` | `node` | 数字后缀，如单位 |
+| `thousandsSeparator` | `string = ''` | 千分位符号，默认不分组 |
+| `updateInterval` | `number = 0` | 展示值刷新间隔（秒），0 表示每帧刷新 |
+| `variant` | `'default' \| 'island' = 'default'` | 外观：default 白底卡片，island 米色虚线卡片 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `bordered` | `data-bordered` |
+| `celebrating` | `data-celebrating` |
+| `counting` | `data-counting` |
+
+### keyboard
+
+- CountUp 不可聚焦；计数过程中不播报，静止后由 role="status" 播报最终值
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 计数过程中的读屏播报 | `data-counting` 期间 srOnly 文本为空，结束后再播报最终值 | 每帧播报一次会让读屏连续读几十个数。计数是视觉反馈，最终值才是需要传达的信息。 | 否 |
+| 渲染函数的存在形式 | 保留为 `children` 的 render prop / 作用域插槽，不拆成四个框架各自的约定 | 四种框架都能表达「把 state 交给调用方渲染」，把它写进契约后四份实现的对外形状一致；拆成「React 用 render prop、Vue 用 slot」会让同一份用法在四个框架的文档里出现四种写法。 | 否 |
+| 重复渲染的节流 | 只在格式化后的文案真正变化时才提交一次渲染 | 长时长动画每帧都 setState 会让整棵子树重建几十次。按文案比对后，`duration` 很长时实际渲染次数等于数字的变化次数，而不是帧数。 | 否 |
+| 状态用 data-* | `bordered` / `celebrating` / `counting` 走 data-*（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。上游用 `.bordered` / `.celebrating` 类名。 | **是** |
+
+## countdown（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `colon` | `animal-countdown__colon` |
+| `digitCell` | `animal-countdown__digit-cell` |
+| `digitFace` | `animal-countdown__digit-face` |
+| `digitStrip` | `animal-countdown__digit-strip` |
+| `group` | `animal-countdown__group` |
+| `prefix` | `animal-countdown__prefix` |
+| `root` | `animal-countdown` |
+| `sep` | `animal-countdown__sep` |
+| `srOnly` | `animal-countdown__sr-only` |
+| `unit` | `animal-countdown__unit` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `bordered` | `boolean = false` | 数字块是否带边框 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `format` | `string = HH:mm:ss` | 输出模板，支持 DD / HH / mm / ss 与任意字面量 |
+| `onChange` | `callback?` | 剩余毫秒变化时触发（约每 250ms 一次） |
+| `onFinish` | `callback?` | 归零时触发一次 |
+| `prefix` | `node` | 倒计时前的说明内容 |
+| `reminder` | `boolean \| readonly CountdownReminderRule[] = false` | 提醒配色：true 用内置 60 秒橙 / 10 秒红；传数组则完全替换，多条命中取最小阈值 |
+| `shake` | `boolean \| number \| CountdownShakeOptions = false` | 抖动提醒：true 用默认阈值，数字表示开始抖动的剩余秒数，对象可逐项覆盖 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 尺寸 |
+| `style` | `style?` | 内联样式 |
+| `value` | `number \| Date` | 结束时刻，时间戳或 Date |
+| `variant` | `'default' \| 'island' = 'default'` | 外观：default 白底卡片，island 米色虚线卡片 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `bordered` | `data-bordered` |
+| `reminding` | `data-reminding` |
+| `shaking` | `data-shaking` |
+| `urgent` | `data-urgent` |
+
+### keyboard
+
+- Countdown 不可聚焦；剩余时间通过 role="timer" 的读屏文本传达
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 首帧的确定性 | 挂载前渲染与格式等宽的 `--` 占位串，挂载后再写入真实值 | 剩余时间由 `Date.now()` 推导，服务端与客户端必然差几百毫秒，直接输出会触发水合不一致。占位串与数字等宽，因此切换时不会引起布局跳动；`role="timer"` 里的读屏文本同步切换。 | 否 |
+| 日期库 | 不引入 dayjs，用 `Date#getTime()` 直接相减 | 上游用 dayjs 的 `diff` 处理跨时区与夏令时。但「两个绝对时间戳相减」本身就与时区无关 ——`Date` 的时间戳已经是 UTC 毫秒，`diff` 在这里只做一次减法。为一个减法给四个包各加一个运行时依赖不值得。 | 否 |
+| 多条提醒规则的优先级 | 命中多条时取**阈值最小**的那条 | 调用方可以按任意顺序配置规则，不必自己排序。同阈值时保留数组里先出现的那条，让重复配置有确定的优先级。 | 否 |
+| 抖动的暂停条件 | 元素离开视口或页面进入后台时暂停动画帧 | 抖动是无限循环动画。离屏或切到后台仍继续播放只是白烧 CPU。用 IntersectionObserver + visibilitychange，两者取与。不支持的旧环境退化为「一直播放」，不报错。 | 否 |
+| 状态用 data-* | `bordered` / `reminding` / `shaking` / `urgent` 走 data-*（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。上游用 `.bordered` / `.reminding` / `.shaking` / `.urgent` 类名。`size` / `variant` 仍是修饰符类名 —— 它们是 prop 直接派生的静态变体，不随交互翻转。 | **是** |
+
 ## cursor（L0）
 
 ### parts
@@ -625,6 +748,56 @@ _无状态属性_
 | shadow 的表达 | `data-shadow`（存在即真），不再输出 `--no-shadow` 类名（**breaking**） | React 存量用「默认加 --no-shadow 类」的反向表达，Vue 用 `--shadow` 正向表达。统一为正向 data-* 后语义与 prop 一致（shadow=true 才有阴影）。 | **是** |
 | status 的 DOM 表达 | `data-status="error\|warning"` + error 时 `aria-invalid="true"` | 状态不是可切换的布尔量，而是三态枚举，因此用带值的 data-*（与 §5.3 的 data-state 同类）。aria-invalid 只在 error 时给，warning 不是「无效」。 | 否 |
 | 清除后的事件派发 | 清除后派发真实 input 事件，走与用户输入同一条变更通道 | 两版都这么做（Vue 用原生 setter + dispatchEvent，React 同理），因为手搓假事件会丢掉 target 与 preventDefault。四框架统一：清除 = 设值为空 + 走一次正常的变更。 | 否 |
+
+## loading（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `boat` | `animal-loading__boat` |
+| `flake` | `animal-loading__flake` |
+| `root` | `animal-loading` |
+| `sailboat` | `animal-loading__sailboat` |
+| `snow` | `animal-loading__snow` |
+| `srOnly` | `animal-loading__sr-only` |
+| `tip` | `animal-loading__tip` |
+| `vignette` | `animal-loading__vignette` |
+| `wave` | `animal-loading__wave` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `active` | `boolean = true` | 是否显示；改回 false 时按 fadeDuration 渐变消失 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `delay` | `number = 0` | 延迟显示（毫秒），避免加载过快时闪一下；0 表示立即显示 |
+| `fadeDuration` | `number = 0.6` | 渐变消失时长（秒）；circle 形态下同时是圆形扩散的时长 |
+| `showBoat` | `boolean = true` | circle 形态下是否渲染帆船，false 时只留遮罩 |
+| `style` | `style?` | 内联样式 |
+| `tip` | `node` | 中央提示文字；不传时只给读屏保留「加载中」 |
+| `type` | `'snow' \| 'circle' = 'snow'` | 加载屏形态：snow 全屏落雪，circle 帆船 + 圆形扩散揭开 |
+| `zIndex` | `number = 3000` | 全屏层级，默认 3000（高于 Notification 的 2000） |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `exiting` | `data-exiting` |
+| `masking` | `data-masking` |
+
+### keyboard
+
+- Loading 不接收焦点；遮挡期间由 aria-busy 与 role="status" 传达状态
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 雪花随机值的确定性 | 用固定种子生成（core 的 `createSnowflakes`），不用 `Math.random()` | PORTING-PLAN §5.8 要求随机视觉值收敛。上游在渲染期直接 `Math.random()` 取 50 片雪花的尺寸/位置/时长/延迟，静态生成时写进 HTML 的是一组值、客户端 hydrate 后算出另一组，画面会跳。固定种子让两端逐位一致，首帧就有雪花，也不必在四框架里各写一份「挂载后才渲染」的分支。 | 否 |
+| 状态用 data-* 而不是类名 | `exiting` / `masking` 走 `data-exiting` / `data-masking`（**breaking**） | §5.3 / §5.7：布尔状态走 data-*，不为状态写 class 切换。上游用的是 `.exiting` / `.masking` 类。样式侧的选择器相应改成 `[data-exiting]` / `[data-masking]`。 | **是** |
+| 帆船插画的 id | 用嵌套 `<svg>` 裁剪波浪，不用 `<clipPath>` + `<use>`（**breaking**） | 上游为每个实例生成 `useId` 派生两个 id（波浪路径引用与裁剪区）。同一页面渲染多个 Loading 时 id 必须唯一，四框架就要各写一套 id 逻辑。改成「四条 path 直接平铺，外层用嵌套 <svg viewBox> 裁剪」后整段插画零 id，确定性渲染的问题一起消失。 | **是** |
+| 首帧不透明度 | `snow` 形态带淡入，`circle` 形态不带 | circle 形态的用途是「内容已在下面铺好、靠圆形扩散揭开」。若也从透明淡入，那 0.2s 会把底下的内容透出来，等于提前揭幕。 | 否 |
 
 ## modal（L2）
 

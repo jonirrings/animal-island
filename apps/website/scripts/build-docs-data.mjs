@@ -61,6 +61,24 @@ const META = {
   switch: { category: 'form', order: 1, title: 'Switch 开关', desc: 'role=switch 的即时开关，支持 loading 与两侧文案。' },
   rate: { category: 'form', order: 4, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
 
+  loading: {
+    category: 'feedback',
+    order: 5,
+    title: 'Loading 加载',
+    desc: '全屏落雪与帆船圆形扩散两种形态，支持延迟显示与渐变消失。',
+  },
+  countdown: {
+    category: 'data',
+    order: 7,
+    title: 'Countdown 倒计时',
+    desc: '滚动数字条、提醒配色与抖动，归零后停表。',
+  },
+  'count-up': {
+    category: 'data',
+    order: 8,
+    title: 'CountUp 数字滚动',
+    desc: '缓动插值到目标值，支持千分位、前后缀、庆祝动效与重播。',
+  },
   modal: { category: 'feedback', order: 0, title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
   progress: { category: 'feedback', order: 1, title: 'Progress 进度条', desc: '场景图进度、五种预设配色、波浪装饰与三种文字位置。' },
   skeleton: { category: 'feedback', order: 2, title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
@@ -138,6 +156,9 @@ const WITH_EXAMPLE = new Set([
   'badge',
   'cursor',
   'typewriter',
+  'loading',
+  'countdown',
+  'count-up',
 ]);
 
 const whitelist = JSON.parse(await readFile(CONTRACTS, 'utf8'));

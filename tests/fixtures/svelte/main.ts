@@ -28,6 +28,9 @@ import {
   Tag,
   Title,
   Typewriter,
+  Countdown,
+  CountUp,
+  Loading,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -230,6 +233,68 @@ async function bootstrap() {
           w.__tagClosed = (w.__tagClosed ?? 0) + 1;
         },
         children: rawTextSnippet(text('label', '标签')),
+      },
+    });
+  } else if (component === 'loading') {
+    mount(Loading, {
+      target,
+      props: {
+        type: text('type', 'snow') as 'snow',
+        active: !flag('inactive'),
+        showBoat: !flag('noBoat'),
+        tip: params.has('tip') ? text('tip', '') : undefined,
+        delay: Number(text('delay', '0')),
+        fadeDuration: Number(text('fadeDuration', '0.6')),
+        zIndex: Number(text('zIndex', '3000')),
+      },
+    });
+  } else if (component === 'countdown') {
+    mount(Countdown, {
+      target,
+      props: {
+        value: Date.now() + Number(text('remaining', '3661000')),
+        format: text('format', 'HH:mm:ss'),
+        prefix: params.has('prefix') ? text('prefix', '') : undefined,
+        size: text('size', 'middle') as 'middle',
+        variant: text('variant', 'default') as 'default',
+        bordered: flag('bordered'),
+        reminder: flag('noReminder') ? false : flag('reminder'),
+        shake: flag('noShake') ? false : flag('shake') ? Number(text('shakeSeconds', '10')) : false,
+        onChange: (remaining: number) => {
+          (window as unknown as { __countdownRemaining?: number }).__countdownRemaining = remaining;
+        },
+        onFinish: () => {
+          (window as unknown as { __countdownFinished?: number }).__countdownFinished =
+            ((window as unknown as { __countdownFinished?: number }).__countdownFinished ?? 0) + 1;
+        },
+      },
+    });
+  } else if (component === 'count-up') {
+    mount(CountUp, {
+      target,
+      props: {
+        start: Number(text('start', '0')),
+        end: Number(text('end', '1000')),
+        duration: Number(text('duration', '0')),
+        isCounting: !flag('paused'),
+        decimalPlaces: params.has('decimalPlaces') ? Number(params.get('decimalPlaces')) : undefined,
+        decimalSeparator: text('decimalSeparator', '.'),
+        thousandsSeparator: text('thousandsSeparator', ''),
+        easing: text('easing', 'easeOutCubic') as 'easeOutCubic',
+        updateInterval: Number(text('updateInterval', '0')),
+        prefix: params.has('prefix') ? text('prefix', '') : undefined,
+        suffix: params.has('suffix') ? text('suffix', '') : undefined,
+        size: text('size', 'middle') as 'middle',
+        variant: text('variant', 'default') as 'default',
+        bordered: flag('bordered'),
+        celebrate: flag('celebrate') ? { text: text('celebrateText', '完成') } : false,
+        onUpdate: (value: number) => {
+          (window as unknown as { __countupValue?: number }).__countupValue = value;
+        },
+        onComplete: () => {
+          (window as unknown as { __countupDone?: number }).__countupDone =
+            ((window as unknown as { __countupDone?: number }).__countupDone ?? 0) + 1;
+        },
       },
     });
   } else if (component === 'progress') {

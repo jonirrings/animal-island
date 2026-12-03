@@ -8,6 +8,7 @@
  * 后才出现。页面主体（说明、props 表、DOM 契约）仍是服务端直出，不受影响。
  */
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
+import { Loading } from '@animal-island/react';
 
 import { EXAMPLES, type ExampleSlug } from './registry';
 
@@ -31,8 +32,10 @@ export default function ComponentExample({ slug }: { slug: string }) {
     return <p className="docs-empty">该组件暂无实时预览。</p>;
   }
 
+  // 示例按需加载期间用库里的 Loading 做遮罩，与参考站 demo 的做法一致
+  // （那边也是 `Suspense fallback={<Loading type="circle" active />}`）。
   return (
-    <Suspense fallback={<div className="docs-preview__loading" aria-busy="true" />}>
+    <Suspense fallback={<Loading type="circle" tip="正在铺设小岛…" />}>
       <Component />
     </Suspense>
   );

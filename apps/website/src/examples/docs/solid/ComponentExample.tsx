@@ -8,7 +8,8 @@
  * 后才出现。页面主体（说明、props 表、DOM 契约）仍是服务端直出，不受影响。
  */
 import { dynamic } from '@solidjs/web';
-import { Loading, lazy, type Component } from 'solid-js';
+import { Loading as SolidLoading, lazy, type Component } from 'solid-js';
+import { Loading } from '@animal-island/solid';
 import type { JSX } from '@solidjs/web';
 
 import { EXAMPLES, type ExampleSlug } from './registry';
@@ -33,9 +34,12 @@ function EmptyExample(): JSX.Element {
 export default function ComponentExample(props: { slug: string }): JSX.Element {
   const Render = dynamic(() => resolve(props.slug) ?? EmptyExample);
 
+  // 外层的 Loading 来自 solid-js（异步边界），与库里的 Loading 重名，
+  // 因此后者不别名、前者改名为 SolidLoading。遮罩用库里的组件，
+  // 与参考站 demo 的 `Suspense fallback={<Loading type="circle" />}` 一致。
   return (
-    <Loading fallback={<div class="docs-preview__loading" aria-busy="true" />}>
+    <SolidLoading fallback={<Loading type="circle" tip="正在铺设小岛…" />}>
       <Render />
-    </Loading>
+    </SolidLoading>
   );
 }

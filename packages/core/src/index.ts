@@ -41,6 +41,34 @@ export {
 } from './highlight.js';
 
 export {
+  type CountdownFormatPart,
+  type CountdownReminderRule,
+  type CountdownShakeOptions,
+  type CountdownToken,
+  type ResolvedCountdownShake,
+  DEFAULT_COUNTDOWN_REMINDERS,
+  DEFAULT_COUNTDOWN_SHAKE,
+  countdownPlaceholder,
+  parseCountdownFormat,
+  resolveCountdownReminderColor,
+  resolveCountdownShake,
+  splitCountdownSeconds,
+} from './countdown.js';
+
+export {
+  type CountUpEasing,
+  type CountUpEasingFunction,
+  type CountUpEasingName,
+  type CountUpFormatOptions,
+  decimalCount,
+  formatCount,
+  groupThousands,
+  resolveCountUpEasing,
+} from './count-up.js';
+
+export { type Snowflake, createSnowflakes } from './snow.js';
+
+export {
   type ScrollTarget,
   type ScrollToTopOptions,
   getScrollTop,

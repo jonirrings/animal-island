@@ -26,12 +26,15 @@ export interface Messages {
     copyFailedAria: string;
   };
   collapse: Record<string, never>;
+  'count-up': Record<string, never>;
+  countdown: Record<string, never>;
   cursor: Record<string, never>;
   divider: Record<string, never>;
   footer: Record<string, never>;
   input: {
     clearAria: string;
   };
+  loading: Record<string, never>;
   modal: {
     cancel: string;
     confirm: string;

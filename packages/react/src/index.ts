@@ -51,6 +51,26 @@ export {
 } from './internal/environment.js';
 export { Modal, type ModalProps, type ModalVariant } from './modal/index.js';
 export { Typewriter, type TypewriterProps } from './typewriter/index.js';
+export { Loading, type LoadingProps, type LoadingType } from './loading/index.js';
+export {
+  Countdown,
+  type CountdownProps,
+  type CountdownReminderRule,
+  type CountdownShakeOptions,
+  type CountdownSize,
+  type CountdownVariant,
+} from './countdown/index.js';
+export {
+  CountUp,
+  type CountUpCelebrateOptions,
+  type CountUpCompleteResult,
+  type CountUpEasing,
+  type CountUpEasingFunction,
+  type CountUpProps,
+  type CountUpRenderState,
+  type CountUpSize,
+  type CountUpVariant,
+} from './count-up/index.js';
 export { CodeBlock, type CodeBlockProps } from './code-block/index.js';
 export { Checkbox, type CheckboxOption, type CheckboxProps, type CheckboxSize } from './checkbox/index.js';
 export { Radio, type RadioOption, type RadioProps, type RadioSize } from './radio/index.js';

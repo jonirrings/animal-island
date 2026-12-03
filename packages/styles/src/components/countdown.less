@@ -1,0 +1,227 @@
+@layer animal.components {
+    // ============================================
+    // Countdown
+    //
+    // 类名取自契约 tools/contracts/contracts/countdown.ts：
+    //   - 尺寸/外观走 root 上的 `--small|--middle|--large` 与 `--default|--island`
+    //   - 状态走 data-bordered / data-reminding / data-shaking / data-urgent
+    // 数字是 20 面纵向数字条，靠 translateY 滚到当前位。
+    // ============================================
+
+    .animal-countdown {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--animal-spacing-sm, 8px);
+        box-sizing: border-box;
+        width: fit-content;
+        color: var(--animal-text-color, #794f27);
+        font-family: var(--animal-font-family, 'Nunito', 'Noto Sans SC');
+        font-weight: 700;
+        border-radius: 20px;
+        transition: transform var(--animal-motion-duration-base, 0.2s)
+            var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+
+        &--default {
+            padding: 12px 18px;
+            background: var(--animal-bg-color, #fff);
+            box-shadow: var(--animal-shadow-sm, 0 2px 4px rgb(61 52 40 / 6%));
+        }
+
+        &--island {
+            padding: 13px 20px;
+            background: rgb(247 243 223);
+            border: 2px dashed #d4c4a8;
+        }
+
+        &__prefix {
+            color: var(--animal-text-color-secondary, #725d42);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        &__group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        // 数字块：与 Time 组件同款渐变底，边框由 data-bordered 控制
+        &__unit {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            box-sizing: border-box;
+            padding: 3px 8px;
+            background: linear-gradient(180deg, #fff 0%, #f8f8f0 100%);
+            border-radius: 12px;
+        }
+
+        &--island &__unit {
+            background: linear-gradient(180deg, #fffdf4 0%, #f8f8f0 100%);
+        }
+
+        &[data-bordered] &__unit {
+            border: 1.5px solid #d4c9b4;
+        }
+
+        &[data-bordered]&--island &__unit {
+            border-color: #d4c4a8;
+        }
+
+        // ---------- 滚动数字位 ----------
+        &__digit-cell {
+            display: inline-block;
+            overflow: hidden;
+            height: 1.2em;
+        }
+
+        &__digit-strip {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.35s var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+            will-change: transform;
+        }
+
+        &__digit-face {
+            display: block;
+            height: 1.2em;
+            color: #8b7355;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        &__sep {
+            color: #8b7355;
+            font-weight: 700;
+            white-space: pre;
+        }
+
+        // 时间冒号：放大加粗并轻微上移做光学居中
+        &__colon {
+            position: relative;
+            top: -0.08em;
+            color: #8b7355;
+            font-weight: 900;
+            white-space: pre;
+        }
+
+        &__digit-face,
+        &__colon,
+        &__sep {
+            transition: color 0.2s var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+        }
+
+        // ---------- 提醒配色 ----------
+        // 数字与分隔符统一换色，面板与前缀保持原样
+        &[data-reminding] &__digit-face,
+        &[data-reminding] &__colon,
+        &[data-reminding] &__sep {
+            color: var(--animal-countdown-reminder-color);
+        }
+
+        &[data-reminding][data-bordered] &__unit {
+            border-color: var(--animal-countdown-reminder-color);
+        }
+
+        // ---------- 抖动 ----------
+        // 只抖数字组，不覆盖内部数字条的纵向滚动，也不影响前缀与周围布局
+        &[data-shaking] &__group {
+            animation: animal-countdown-shake var(--countdown-shake-duration)
+                var(--countdown-shake-easing) infinite;
+        }
+
+        &[data-shaking][data-urgent] &__group {
+            --countdown-shake-distance: var(--countdown-urgent-distance);
+            --countdown-shake-angle: var(--countdown-urgent-angle);
+            animation-duration: var(--countdown-urgent-duration);
+        }
+
+        // ---------- 读屏专用文本 ----------
+        &__sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        // ---------- 尺寸 ----------
+        &--small {
+            min-height: 40px;
+            font-size: 13px;
+
+            .animal-countdown__digit-cell {
+                font-size: 20px;
+            }
+
+            .animal-countdown__colon {
+                font-size: 20px;
+            }
+        }
+
+        &--middle {
+            min-height: 48px;
+            font-size: 14px;
+
+            .animal-countdown__digit-cell {
+                font-size: 26px;
+            }
+
+            .animal-countdown__colon {
+                font-size: 26px;
+            }
+        }
+
+        &--large {
+            min-height: 56px;
+            font-size: 16px;
+
+            .animal-countdown__digit-cell {
+                font-size: 34px;
+            }
+
+            .animal-countdown__colon {
+                font-size: 34px;
+            }
+        }
+    }
+
+    @keyframes animal-countdown-shake {
+        0%,
+        30%,
+        100% {
+            transform: translateX(0) rotate(0);
+        }
+
+        6%,
+        18% {
+            transform: translateX(calc(-1 * var(--countdown-shake-distance)))
+                rotate(calc(-1 * var(--countdown-shake-angle)));
+        }
+
+        12%,
+        24% {
+            transform: translateX(var(--countdown-shake-distance)) rotate(var(--countdown-shake-angle));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .animal-countdown {
+            max-width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-countdown[data-shaking] .animal-countdown__group {
+            animation: none;
+        }
+    }
+}

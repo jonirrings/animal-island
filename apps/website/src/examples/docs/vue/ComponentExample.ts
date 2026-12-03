@@ -7,7 +7,8 @@
  * 代价：SSR 阶段异步组件尚未就绪，静态 HTML 里是 fallback，示例在客户端 hydrate
  * 后才出现。页面主体（说明、props 表、DOM 契约）仍是服务端直出，不受影响。
  */
-import { computed, defineAsyncComponent, defineComponent, h, type Component } from 'vue';
+import { Suspense, computed, defineAsyncComponent, defineComponent, h, type Component } from 'vue';
+import { Loading } from '@animal-island/vue';
 
 import { EXAMPLES, type ExampleSlug } from './registry';
 
@@ -30,9 +31,14 @@ export default defineComponent({
 
     return () => {
       const Comp = current.value;
-      return Comp
-        ? h('div', { class: 'docs-preview__loading-wrap' }, [h(Comp)])
-        : h('p', { class: 'docs-empty' }, '该组件暂无实时预览。');
+      if (!Comp) return h('p', { class: 'docs-empty' }, '该组件暂无实时预览。');
+
+      // 用 Suspense 把异步示例包起来，加载期间显示库里的 Loading 遮罩，
+      // 与参考站 demo 的 `Suspense fallback={<Loading type="circle" />}` 对齐。
+      return h(Suspense, null, {
+        default: () => h('div', { class: 'docs-preview__loading-wrap' }, [h(Comp)]),
+        fallback: () => h(Loading, { type: 'circle', tip: '正在铺设小岛…' }),
+      });
     };
   },
 });
