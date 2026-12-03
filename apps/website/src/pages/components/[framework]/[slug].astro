@@ -11,7 +11,8 @@
 import DocsLayout from '../../../layouts/DocsLayout.astro';
 import ComponentPreview from '../../../components/docs/ComponentPreview.astro';
 import UsagePreview from '../../../components/docs/UsagePreview.astro';
-import ApiTable from '../../../components/docs/ApiTable.astro';
+import LabeledCard from '../../../components/docs/LabeledCard.astro';
+import LabeledTable from '../../../components/docs/LabeledTable.astro';
 import docs from '../../../data/components.json';
 
 // 不把框架列表提成模块常量：Astro 会把 getStaticPaths 拆到独立 chunk，
@@ -95,37 +96,31 @@ const structure = component.structure as { order?: string; root?: string[] };
   <p class="docs-lead">{component.desc}</p>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">
-      实时预览
-      <span class="docs-section__hint">{FRAMEWORK_NAMES[framework]} · 客户端 hydrate</span>
-    </h2>
-    {
-      component.hasExample ? (
-        <ComponentPreview slug={component.slug} framework={framework} />
-      ) : (
-        <p class="docs-empty">该组件暂无实时预览，下方的 DOM 契约与 props 表仍然有效。</p>
-      )
-    }
+    <LabeledCard label="实时预览" hint={`${FRAMEWORK_NAMES[framework]} · 客户端 hydrate`} padded>
+      {
+        component.hasExample ? (
+          <ComponentPreview slug={component.slug} framework={framework} />
+        ) : (
+          <p class="docs-empty docs-empty--on-dark">
+            该组件暂无实时预览，下方的 DOM 契约与 Props 表仍然有效。
+          </p>
+        )
+      }
+    </LabeledCard>
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">
-      使用示例
-      <span class="docs-section__hint">完整可运行代码；更细的形态见上方预览</span>
-    </h2>
-    <UsagePreview code={component.usage[framework]} framework={framework} />
-    <p class="docs-preview__note">代码块由库里的 CodeBlock 组件渲染，可点击右上角复制。</p>
+    <LabeledCard label="使用示例" hint="完整可运行代码；更细的形态见上方预览">
+      <UsagePreview code={component.usage[framework]} framework={framework} />
+    </LabeledCard>
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">
-      Props
-      <span class="docs-section__hint">{propRows.length} 项 · 来自契约</span>
-    </h2>
     {
       propRows.length > 0 ? (
-        <ApiTable
-          label="API"
+        <LabeledTable
+          label="Props"
+          hint={`${propRows.length} 项 · 来自契约`}
           columns={[
             { key: 'name', label: '属性', tone: 'prop', mono: true, wrap: false },
             { key: 'desc', label: '说明' },
@@ -135,146 +130,123 @@ const structure = component.structure as { order?: string; root?: string[] };
           rows={propRows}
         />
       ) : (
-        <p class="docs-empty">无 props。</p>
+        <LabeledCard label="Props">
+          <p class="docs-empty docs-empty--on-dark">无 props。</p>
+        </LabeledCard>
       )
     }
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">
-      DOM 契约
-      <span class="docs-section__hint">类名一旦冻结即为公共 API</span>
-    </h2>
     {
       parts.length > 0 ? (
-        <table class="docs-table">
-          <thead>
-            <tr>
-              <th>part</th>
-              <th>类名</th>
-            </tr>
-          </thead>
-          <tbody>
-            {parts.map(([part, className]) => (
-              <tr>
-                <td>
-                  <code>{part}</code>
-                </td>
-                <td>
-                  <code>{className}</code>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <LabeledTable
+          label="DOM 契约"
+          hint={`${parts.length} 个 part · 类名一旦冻结即为公共 API`}
+          columns={[
+            { key: 'part', label: 'part', tone: 'prop', mono: true, wrap: false },
+            { key: 'className', label: '类名', tone: 'type', mono: true },
+          ]}
+          rows={parts.map(([part, className]) => ({ part, className }))}
+        />
       ) : (
-        <p class="docs-empty">无 DOM part（headless 组件）。</p>
+        <LabeledCard label="DOM 契约" hint="headless 组件无 part">
+          <p class="docs-empty docs-empty--on-dark">无 DOM part（headless 组件）。</p>
+        </LabeledCard>
       )
     }
     {structure.order && <p class="docs-preview__note">{structure.order}</p>}
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">状态</h2>
     {
       state.length > 0 ? (
-        <table class="docs-table">
-          <thead>
-            <tr>
-              <th>状态</th>
-              <th>DOM 表达</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.map(([name, expressions]) => (
-              <tr>
-                <td>
-                  <code>{name}</code>
-                </td>
-                <td>
-                  {expressions.map((expression) => (
-                    <code>{expression}</code>
-                  ))}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <LabeledTable
+          label="状态"
+          hint={`${state.length} 项 · 布尔状态存在即真`}
+          columns={[
+            { key: 'name', label: '状态', tone: 'prop', mono: true, wrap: false },
+            { key: 'expressions', label: 'DOM 表达', tone: 'type', mono: true },
+          ]}
+          rows={state.map(([name, expressions]) => ({
+            name,
+            expressions: expressions.join(' / '),
+          }))}
+        />
       ) : (
-        <p class="docs-empty">无 data-* 状态属性。</p>
+        <LabeledCard label="状态" hint="无 data-* 状态属性">
+          <p class="docs-empty docs-empty--on-dark">无 data-* 状态属性。</p>
+        </LabeledCard>
       )
     }
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">
-      文案
-      <span class="docs-section__hint">可被组件 prop 或 LocaleProvider 覆盖</span>
-    </h2>
     {
       messages.length > 0 ? (
-        <table class="docs-table">
-          <thead>
-            <tr>
-              <th>键</th>
-              <th>默认中文</th>
-            </tr>
-          </thead>
-          <tbody>
-            {messages.map(([key, value]) => (
-              <tr>
-                <td>
-                  <code>
-                    {component.slug}.{key}
-                  </code>
-                </td>
-                <td>{value}</td>
-              </tr>
+        <LabeledTable
+          label="文案"
+          hint={`${messages.length} 条 · 可被组件 prop 或 LocaleProvider 覆盖`}
+          columns={[
+            { key: 'key', label: '键', tone: 'prop', mono: true },
+            { key: 'value', label: '默认中文' },
+          ]}
+          rows={messages.map(([key, value]) => ({
+            key: `${component.slug}.${key}`,
+            value,
+          }))}
+        />
+      ) : (
+        <LabeledCard label="文案" hint="无内置文案">
+          <p class="docs-empty docs-empty--on-dark">无内置文案，全部内容由使用方传入。</p>
+        </LabeledCard>
+      )
+    }
+  </section>
+
+  <section class="docs-section">
+    <LabeledCard label="键盘" hint={`${component.keyboard.length} 条行为`}>
+      {
+        component.keyboard.length > 0 ? (
+          <ul class="docs-labeled__list">
+            {component.keyboard.map((item) => (
+              <li>{item}</li>
             ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="docs-empty">无内置文案，全部内容由使用方传入。</p>
-      )
-    }
+          </ul>
+        ) : (
+          <p class="docs-empty docs-empty--on-dark">无键盘交互。</p>
+        )
+      }
+    </LabeledCard>
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">键盘</h2>
-    {
-      component.keyboard.length > 0 ? (
-        <ul class="docs-list">
-          {component.keyboard.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-      ) : (
-        <p class="docs-empty">无键盘交互。</p>
-      )
-    }
-  </section>
-
-  <section class="docs-section">
-    <h2 class="docs-section__title">
-      裁决记录
-      <span class="docs-section__hint">与两版存量实现的差异结论</span>
-    </h2>
-    {
-      decisions.length > 0 ? (
-        decisions.map((decision) => (
-          <div class="docs-decision">
-            <div class="docs-decision__head">
-              <span>{decision.topic}</span>
-              {decision.breaking && <span class="docs-decision__breaking">BREAKING</span>}
+    <LabeledCard
+      label="裁决记录"
+      hint={
+        decisions.length > 0
+          ? `${decisions.length} 条 · 与两版存量实现的差异结论`
+          : '无裁决记录'
+      }
+      padded
+    >
+      {
+        decisions.length > 0 ? (
+          decisions.map((decision) => (
+            <div class="docs-decision docs-decision--on-dark">
+              <div class="docs-decision__head">
+                <span>{decision.topic}</span>
+                {decision.breaking && <span class="docs-decision__breaking">BREAKING</span>}
+              </div>
+              <p class="docs-decision__reason">
+                {decision.verdict}。{decision.reason}
+              </p>
             </div>
-            <p class="docs-decision__reason">
-              {decision.verdict}。{decision.reason}
-            </p>
-          </div>
-        ))
-      ) : (
-        <p class="docs-empty">无裁决记录。</p>
-      )
-    }
+          ))
+        ) : (
+          <p class="docs-empty docs-empty--on-dark">无裁决记录。</p>
+        )
+      }
+    </LabeledCard>
   </section>
 </DocsLayout>

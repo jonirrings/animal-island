@@ -312,30 +312,49 @@
   white-space: nowrap;
 }
 
-/* ---------------------------------------------------- API 表 */
+/* ---------------------------------------------------- 页签卡片 */
 /*
- * 参考站点 demo 的 ApiTable：与「使用示例」的 CodeBlock 共用深色配色，
- * 让「代码 + API」在视觉上是一组。标签贴左上角，卡片右上角保持直角。
+ * 参考站点 demo 的区块：左上角页签 + 深色卡片。
+ * 底色与 CodeBlock 相同（#2b2118），代码块铺进来时看不到接缝。
+ *
+ * 页签内是 label 与 hint 的 flex 行：hint 贴右，描述这一块内容本身
+ * （如「18 项 · 来自契约」）。
  */
 
-.docs-api {
-  margin-top: 4px;
-}
-
-.docs-api__label {
-  display: inline-block;
-  padding: 6px 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #e7e4e0;
+.docs-labeled__tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  max-width: 100%;
+  padding: 6px 14px;
   background: #3d3028;
   border-radius: 10px 10px 0 0;
 }
 
-.docs-api__card {
+.docs-labeled__label {
+  /* 是 h2，但视觉上是卡片标签：清掉标题的默认外边距与字号。 */
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #e7e4e0;
+  white-space: nowrap;
+}
+
+.docs-labeled__hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: #a09383;
+}
+
+.docs-labeled__card {
   overflow: hidden;
   background: #2b2118;
   border-radius: 0 20px 20px 20px;
+}
+
+.docs-labeled__body--padded {
+  padding: 4px 16px;
 }
 
 /*
@@ -347,71 +366,108 @@
  * 裁掉，既看不见也读不到。
  */
 @media (width <= 720px) {
-  .docs-api__card {
+  .docs-labeled__card {
     overflow-x: auto;
   }
 
-  .docs-api__table th,
-  .docs-api__table td {
+  .docs-labeled__table th,
+  .docs-labeled__table td {
     padding: 8px 12px;
   }
 }
 
-.docs-api__table {
+.docs-labeled__table {
   width: 100%;
   font-size: 13px;
   border-collapse: collapse;
 }
 
-.docs-api__table th {
+.docs-labeled__table th {
   padding: 10px 16px;
   font-weight: 600;
   color: #e8d5bc;
   text-align: left;
   white-space: nowrap;
-  /* 表头与标签同色，`thead` 不单独上背景，避免出现第三条色带。 */
+  /* 表头与页签同色，`thead` 不单独上背景，避免出现第三条色带。 */
 }
 
-.docs-api__table thead tr {
+.docs-labeled__table thead tr {
   background: #3d3028;
 }
 
-.docs-api__table td {
+.docs-labeled__table td {
   padding: 10px 16px;
   color: #c8bba8;
   vertical-align: top;
   border-top: 1px solid #3d3028;
 }
 
-.docs-api__table tr:first-child td {
+.docs-labeled__table tr:first-child td {
   border-top: none;
 }
 
-/* 四列的语义配色与 demo 一致：属性金、类型紫、默认值绿。
-   必须带上 td，否则被上面 `.docs-api__table td`（0,1,1）的默认正文色盖掉。 */
-.docs-api__table td.docs-api__cell--prop {
+/* 列配色：金＝标识符、紫＝代码、绿＝默认值。
+   必须带上 td，否则被上面 `.docs-labeled__table td`（0,1,1）的默认正文色盖掉。 */
+.docs-labeled__table td.docs-labeled__cell--prop {
   color: #e8c87a;
 }
 
-.docs-api__table td.docs-api__cell--type {
+.docs-labeled__table td.docs-labeled__cell--type {
   color: #d4a0e0;
 }
 
-.docs-api__table td.docs-api__cell--default {
+.docs-labeled__table td.docs-labeled__cell--default {
   color: #a8d4a0;
 }
 
-.docs-api__cell--mono {
+.docs-labeled__cell--mono {
   font-family: var(--docs-font-mono);
   font-size: 12px;
 }
 
-.docs-api__cell--nowrap {
+.docs-labeled__cell--nowrap {
   white-space: nowrap;
 }
 
-.docs-api__empty {
+.docs-labeled__empty {
   color: #6b5c4c;
+}
+
+/* 深色卡片里的空态与裁决记录：正文色换成浅色，分隔线换成深色。 */
+.docs-empty--on-dark {
+  padding: 12px 16px;
+  color: #a09383;
+}
+
+.docs-decision--on-dark {
+  padding: 12px 0;
+  border-top-color: #3d3028;
+}
+
+.docs-decision--on-dark:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.docs-decision--on-dark .docs-decision__head {
+  color: #e8d5bc;
+}
+
+.docs-decision--on-dark .docs-decision__reason {
+  color: #c8bba8;
+}
+
+/* 卡片里的列表（键盘行为）：白字在深底上，行距按正文读起来舒服。 */
+.docs-labeled__list {
+  margin: 0;
+  padding: 12px 16px 12px 32px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #c8bba8;
+}
+
+.docs-labeled__list li::marker {
+  color: #8a7b66;
 }
 
 /* 默认值 / 类型列不折行，避免 `'small' | 'middle' | 'large'` 被拆散。 */

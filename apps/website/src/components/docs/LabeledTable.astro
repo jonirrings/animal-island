@@ -1,0 +1,78 @@
+---
+/**
+ * 带页签的表格。
+ *
+ * 是 `LabeledCard` 的表格特化：同一个页签 + 深色卡片，内容换成 table。
+ * Props / DOM 契约 / 状态 / 文案四块都用它，列的颜色语义由调用方按
+ * 组件调色板指定（金＝标识符、紫＝代码片段、绿＝默认值、正文色＝说明）。
+ */
+import LabeledCard from './LabeledCard.astro';
+
+export interface LabeledColumn {
+  /** 从 row 里取哪个字段。 */
+  key: string;
+  /** 表头文字。 */
+  label: string;
+  /** 该列的配色。 */
+  tone?: 'prop' | 'type' | 'default' | 'plain';
+  /** 用等宽字体渲染（类型、默认值、类名这类代码片段）。 */
+  mono?: boolean;
+  /** 允许换行。类型列通常很长，默认允许；键名列默认不换行。 */
+  wrap?: boolean;
+}
+
+interface Props {
+  /** 页签文字。 */
+  label: string;
+  /** 页签右侧的弱化说明。 */
+  hint?: string;
+  columns: LabeledColumn[];
+  rows: Record<string, string | null>[];
+}
+
+const { label, hint, columns, rows } = Astro.props;
+
+const cellClass = (column: LabeledColumn) =>
+  [
+    'docs-labeled__cell',
+    column.tone ? `docs-labeled__cell--${column.tone}` : '',
+    column.mono ? 'docs-labeled__cell--mono' : '',
+    column.wrap === false ? 'docs-labeled__cell--nowrap' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<LabeledCard label={label} hint={hint}>
+  <table class="docs-labeled__table">
+    <thead>
+      <tr>
+        {
+          columns.map((column) => (
+            <th>{column.label}</th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            {columns.map((column) => {
+              const value = row[column.key];
+              return (
+                <td class={cellClass(column)}>
+                  {value === null || value === '' ? (
+                    <span class="docs-labeled__empty">—</span>
+                  ) : (
+                    value
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</LabeledCard>

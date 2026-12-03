@@ -1,0 +1,47 @@
+---
+/**
+ * 带页签的区块卡片。
+ *
+ * 参考站点 demo 的区块是「左上角页签 + 深色卡片 + 内容」。这里把它抽成外壳，
+ * 由调用方决定内容：代码块（使用示例）、表格（Props / DOM 契约 / 状态 / 文案）、
+ * 列表（键盘）都套同一个壳，整页的区块标题因此是同一套视觉。
+ *
+ * 页签右侧可以带一条 hint（如「18 项 · 来自契约」）。放在页签里而不是标题下方，
+ * 是因为它描述的是这一块内容本身；放进卡片又会被当成内容的一部分。
+ *
+ * 卡片底色 #2b2118 与 CodeBlock 相同，所以代码块直接铺进来时，它自己的 20px
+ * 圆角在卡片左上角露出的也是同色，看不到接缝。
+ */
+
+interface Props {
+  /** 页签文字。 */
+  label: string;
+  /** 页签右侧的弱化说明。 */
+  hint?: string;
+  /**
+   * 给内容区加内边距。
+   *
+   * 表格与代码块自带内边距，传 false（默认）让它们铺满整张卡片；
+   * 纯列表这类没有内边距的内容传 true。
+   */
+  padded?: boolean;
+}
+
+const { label, hint, padded = false } = Astro.props;
+---
+
+<div class="docs-labeled">
+  <div class="docs-labeled__tab">
+    <!--
+      用 h2 而不是 span：页签视觉上是小标签，但它是页面上真实的区块标题。
+      做成 div 会让整页失去标题层级，读屏用户无法按标题跳转。
+    -->
+    <h2 class="docs-labeled__label">{label}</h2>
+    {hint && <span class="docs-labeled__hint">{hint}</span>}
+  </div>
+  <div class="docs-labeled__card">
+    <div class:list={['docs-labeled__body', padded && 'docs-labeled__body--padded']}>
+      <slot />
+    </div>
+  </div>
+</div>
