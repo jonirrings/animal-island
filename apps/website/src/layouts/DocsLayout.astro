@@ -67,7 +67,13 @@ const href = (slug: string) => `/components/${framework}/${slug}`;
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
     <title>{pageTitle} · Animal Island</title>
   </head>
-  <body class="docs-shell">
+  <!--
+    Cursor 是 L0 纯 CSS 组件，契约就是这几个类名（contracts/cursor.ts）。
+    文档站外壳由 Astro 静态渲染，不属于任何一个框架，因此直接套契约类名，
+    而不为它挂四份客户端岛。效果与 demo 把整个 App 包进 <Cursor> 完全一致：
+    force 模式下所有后代都用粗描边圆角箭头，选区也换成暖黄底。
+  -->
+  <body class="docs-shell animal-cursor animal-cursor--force">
     <a class="skip" href="#docs-main">跳到主要内容</a>
 
     <aside class="docs-sidebar" aria-label="组件导航">
