@@ -37,6 +37,28 @@ export const PALETTE: [string, string][] = [
   ['warm-peach-pink', '暖桃粉'],
 ];
 
+/**
+ * 飘带正面色（与 packages/styles/src/components/title.less 的 `--rf` 逐值一致）。
+ *
+ * 用在「配色变体」的说明文字上：色名本身用该色的色值写，读者能直接对上
+ * prop 值与实际颜色。数值改自样式包，不在这里另行创造。
+ */
+export const RIBBON_COLORS: Record<string, string> = {
+  default: '#27d039',
+  'app-pink': '#f8a6b2',
+  purple: '#b77dee',
+  'app-blue': '#889df0',
+  'app-yellow': '#f7cd67',
+  'app-orange': '#e59266',
+  'app-teal': '#82d5bb',
+  'app-green': '#8ac68a',
+  'app-red': '#fc736d',
+  'lime-green': '#d1da49',
+  'yellow-green': '#ecdf52',
+  brown: '#9a835a',
+  'warm-peach-pink': '#e18c6f',
+};
+
 export const TITLE_COLORS = PALETTE.map(([value]) => value as TitleColor);
 export const CARD_COLORS = PALETTE.map(([value]) => value as CardColor);
 export const TAG_COLORS = PALETTE.map(([value]) => value as TagColor);

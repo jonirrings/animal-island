@@ -609,6 +609,130 @@
   border-radius: 6px;
 }
 
+/*
+ * 分组的彩色底块。
+ *
+ * 参考站的每个示例分组坐在一块带错位圆点纹理的浅色面板上，标题本身是透明背景，
+ * 落在米色底上会「浮」起来、分不清一组有几个。给一组一个底色，视觉上就有了边界。
+ *
+ * 配色解析成 CSS 变量，每个修饰符只改四个值；避免十几种背景各写一遍
+ * radial-gradient。四框架的示例文件只加类名，不再各自维护一份 style 工厂。
+ */
+.docs-demo__surface {
+  padding: 32px;
+  background:
+    radial-gradient(circle, var(--dot-a) 1.5px, transparent 1.5px) 0 0 / 28px 28px,
+    radial-gradient(circle, var(--dot-b) 1px, transparent 1px) 7px 7px / 14px 14px,
+    var(--surface-bg);
+  border: 1.5px solid var(--surface-border);
+  border-radius: 16px;
+}
+
+.docs-demo__surface--sky {
+  --surface-bg: #ddf0fa;
+  --dot-a: rgb(80 170 230 / 15%);
+  --dot-b: rgb(140 210 250 / 10%);
+  --surface-border: #90cce8;
+}
+
+.docs-demo__surface--sand {
+  --surface-bg: #fdf3d8;
+  --dot-a: rgb(220 180 80 / 15%);
+  --dot-b: rgb(240 210 120 / 10%);
+  --surface-border: #e8d090;
+}
+
+.docs-demo__surface--mint {
+  --surface-bg: #d8f5f0;
+  --dot-a: rgb(60 190 170 / 18%);
+  --dot-b: rgb(120 230 210 / 12%);
+  --surface-border: #88d8c8;
+}
+
+.docs-demo__surface--coral {
+  --surface-bg: #fce8e0;
+  --dot-a: rgb(240 120 90 / 15%);
+  --dot-b: rgb(250 170 140 / 10%);
+  --surface-border: #e8b0a0;
+}
+
+.docs-demo__surface--lavender {
+  --surface-bg: #ede8f8;
+  --dot-a: rgb(160 120 230 / 15%);
+  --dot-b: rgb(200 170 250 / 10%);
+  --surface-border: #c0a8e8;
+}
+
+.docs-demo__surface--green {
+  --surface-bg: #e8f5d8;
+  --dot-a: rgb(120 200 80 / 18%);
+  --dot-b: rgb(180 230 120 / 12%);
+  --surface-border: #b8d890;
+}
+
+/* 并排的几栏，每栏一个说明 + 一块底（尺寸对比用）。 */
+.docs-demo__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.docs-demo__column {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+/* 面板里的一组：自动换行，行列间距都放宽，标题之间不挤。 */
+.docs-demo__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 50px;
+}
+
+/* 单个标题 + 它下方的说明，居中对齐。 */
+.docs-demo__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/*
+ * 标题下方的说明（`variant="layer"`、`app-pink` 之类）。
+ *
+ * 放在下方而不是上方：标题是主角，说明是注脚；放上方会把每行标题越推越低。
+ * 色名那一条用内联的飘带色，可以直接看出 prop 值对应的颜色。
+ */
+.docs-demo__caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b7355;
+}
+
+/*
+ * 配色变体的色名说明：前置一个该色的圆点，文字本身用可读的深色。
+ *
+ * 参考站直接把飘带色当作文字颜色，但那 13 个色值在浅沙底上几乎全部不可读 ——
+ * 实测 12 个低于 3:1（黄绿仅 1.25、黄 1.37），最浅的几条基本看不见。
+ * 圆点保留「prop 值 ↔ 实际颜色」的对应，文字回到 #8b7355 保证可读。
+ */
+.docs-demo__caption--swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.docs-demo__caption--swatch::before {
+  content: '';
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  background: var(--swatch);
+  border-radius: 50%;
+  /* 浅色点（黄、青柠）在浅底上会糊成一片，加一圈淡描边把边界找回来。 */
+  box-shadow: inset 0 0 0 1px rgb(61 52 40 / 18%);
+}
+
 .docs-demo__label {
   margin: 12px 0 6px;
   font-size: 12px;
