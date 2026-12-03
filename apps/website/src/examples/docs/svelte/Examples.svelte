@@ -2,9 +2,8 @@
   /**
    * 文档站示例（Svelte）。
    *
-   * Svelte 的 children 是 snippet，组件直接写内容即可；需要「数组形式」的
-   * 组件（AvatarGroup 的 items、Tabs 的 items[].children）用 `{#snippet}`
-   * 声明后按名字传值。
+   * 与 React / Solid / Vue 版结构一一对应：分组标签 + 变体行。
+   * 需要 snippet 的 prop（Button 的 icon、Input 的 prefix）用 `{#snippet}` 声明。
    */
   import {
     Avatar,
@@ -22,20 +21,31 @@
     Progress,
     Scrollbar,
     Skeleton,
+    SkeletonAvatar,
+    SkeletonButton,
+    SkeletonInput,
     Tabs,
     Tag,
     Title,
     Typewriter,
   } from '@animal-island/svelte';
+  import { SearchIcon, StarIcon } from '@animal-island/svelte-icons';
 
   let { slug }: { slug: string } = $props();
 
   const chipStyle = 'display:inline-block;padding:8px 14px;background:#f5f0e6;border-radius:10px';
+  const stack = 'display:grid;gap:10px;width:100%';
+  const field = 'display:grid;gap:8px;max-width:320px';
 </script>
 
-{#snippet tabOverview()}概览面板的内容。{/snippet}
-{#snippet tabUsage()}用法面板的内容。{/snippet}
-{#snippet tabApi()}API 面板的内容。{/snippet}
+{#snippet tabOverview()}概览面板：展示组件的基本用法与默认表现。{/snippet}
+{#snippet tabUsage()}用法面板：切换标签时只渲染当前项的内容。{/snippet}
+{#snippet tabApi()}API 面板：props、事件与键盘行为都由契约定义。{/snippet}
+
+{#snippet iconSearch()}<SearchIcon size={16} />{/snippet}
+{#snippet suffixCom()}.com{/snippet}
+{#snippet iconStar()}<StarIcon size={16} />{/snippet}
+{#snippet avatarIcon()}<StarIcon size={22} />{/snippet}
 
 {#snippet memberA()}A{/snippet}
 {#snippet memberB()}B{/snippet}
@@ -43,120 +53,334 @@
 {#snippet memberD()}D{/snippet}
 {#snippet memberE()}E{/snippet}
 
+{#snippet retryBtn()}<Button size="small">重试</Button>{/snippet}
+
 {#if slug === 'title'}
+  <p class="docs-demo__label">variant 三种形态</p>
   <div class="docs-preview__row">
-    <Title>海岛标题</Title>
-    <Title variant="layer" color="app-pink">双层纸</Title>
-    <Title variant="tab" color="app-teal" size="small">折角便签</Title>
+    <Title>飘带</Title>
+    <Title variant="layer">双层纸</Title>
+    <Title variant="tab">折角便签</Title>
+  </div>
+  <p class="docs-demo__label">size 尺寸</p>
+  <div class="docs-preview__row">
+    <Title size="small">Small</Title>
+    <Title size="middle">Middle</Title>
+    <Title size="large">Large</Title>
+  </div>
+  <p class="docs-demo__label">color 配色（落在装饰层）</p>
+  <div class="docs-preview__row">
+    <Title color="app-pink" size="small">Pink</Title>
+    <Title color="app-teal" size="small">Teal</Title>
+    <Title color="app-yellow" size="small">Yellow</Title>
+    <Title color="purple" size="small">Purple</Title>
   </div>
 {:else if slug === 'button'}
+  <p class="docs-demo__label">type 类型</p>
   <div class="docs-preview__row">
-    <Button type="primary">主按钮</Button>
-    <Button>次按钮</Button>
-    <Button type="dashed">虚线</Button>
-    <Button type="text">文字</Button>
-    <Button loading>加载中</Button>
-    <Button disabled>禁用</Button>
+    <Button type="primary">Primary</Button>
+    <Button>Default</Button>
+    <Button type="dashed">Dashed</Button>
+    <Button type="text">Text</Button>
+    <Button type="link">Link</Button>
+  </div>
+  <p class="docs-demo__label">danger / ghost / loading / disabled</p>
+  <div class="docs-preview__row">
+    <Button type="primary" danger>Danger</Button>
+    <Button type="primary" ghost>Ghost</Button>
+    <Button type="primary" loading>Loading</Button>
+    <Button type="primary" disabled>Disabled</Button>
+  </div>
+  <p class="docs-demo__label">size 尺寸</p>
+  <div class="docs-preview__row">
+    <Button type="primary" size="small">Small</Button>
+    <Button type="primary" size="middle">Middle</Button>
+    <Button type="primary" size="large">Large</Button>
+  </div>
+  <p class="docs-demo__label">icon 图标</p>
+  <div class="docs-preview__row">
+    <Button type="primary" icon={iconSearch}>搜索</Button>
+    <Button icon={iconStar}>收藏</Button>
+  </div>
+  <p class="docs-demo__label">block 块级</p>
+  <div style="max-width:320px">
+    <Button type="primary" block>Block</Button>
   </div>
 {:else if slug === 'divider'}
+  <p class="docs-demo__label">六种装饰</p>
   <div style="width:100%">
     <Divider />
-    <Divider type="squiggle" />
+    <Divider type="thin" />
+    <Divider type="hairline" />
     <Divider type="wave-yellow" />
+    <Divider type="squiggle" />
+    <Divider type="ocean-wave" />
+  </div>
+  <p class="docs-demo__label">icon 图标循环</p>
+  <div style="width:100%">
+    <Divider icon={iconStar} iconSize={20} iconGap={16} />
   </div>
 {:else if slug === 'tag'}
+  <p class="docs-demo__label">variant 变体</p>
   <div class="docs-preview__row">
-    <Tag>默认</Tag>
-    <Tag variant="solid" color="app-teal">实心</Tag>
-    <Tag variant="outlined" color="app-pink" closable>可关闭</Tag>
-    <Tag variant="dashed" color="app-yellow">虚线</Tag>
+    <Tag>Soft</Tag>
+    <Tag variant="solid">Solid</Tag>
+    <Tag variant="outlined">Outlined</Tag>
+    <Tag variant="dashed">Dashed</Tag>
+  </div>
+  <p class="docs-demo__label">size 尺寸</p>
+  <div class="docs-preview__row">
+    <Tag size="small">Small</Tag>
+    <Tag size="medium">Medium</Tag>
+    <Tag size="large">Large</Tag>
+  </div>
+  <p class="docs-demo__label">color 配色</p>
+  <div class="docs-preview__row">
+    <Tag color="app-pink" variant="solid">Pink</Tag>
+    <Tag color="app-teal" variant="solid">Teal</Tag>
+    <Tag color="app-yellow" variant="solid">Yellow</Tag>
+    <Tag color="purple" variant="outlined">Purple</Tag>
+  </div>
+  <p class="docs-demo__label">closable / 可点击 / disabled</p>
+  <div class="docs-preview__row">
+    <Tag closable>可关闭</Tag>
+    <Tag onClick={() => {}}>可点击</Tag>
     <Tag disabled>禁用</Tag>
   </div>
 {:else if slug === 'scrollbar'}
-  <Scrollbar height="120px" width="260px" showTrack>
+  <p class="docs-demo__label">vertical（默认）</p>
+  <Scrollbar height="110px" width="240px" showTrack>
     <div style="padding:12px;font-size:13px;line-height:2">
-      {#each Array.from({ length: 12 }, (_, index) => index) as index (index)}
-        <div>第 {index + 1} 行内容</div>
+      {#each Array.from({ length: 10 }, (_, i) => i) as i (i)}
+        <div>第 {i + 1} 行内容</div>
+      {/each}
+    </div>
+  </Scrollbar>
+  <p class="docs-demo__label">horizontal</p>
+  <Scrollbar direction="horizontal" width="240px" height="70px" showTrack>
+    <div style="width:720px;padding:12px;font-size:13px;white-space:nowrap">
+      横向滚动的内容，总宽度远超容器，所以会出现横向滑块。
+    </div>
+  </Scrollbar>
+  <p class="docs-demo__label">thumbSize=0（隐藏滚动条，仍可滚动）</p>
+  <Scrollbar height="80px" width="240px" thumbSize={0}>
+    <div style="padding:12px;font-size:13px">
+      {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
+        <div>第 {i + 1} 行</div>
       {/each}
     </div>
   </Scrollbar>
 {:else if slug === 'background'}
-  <Background type="grid" style="padding:24px;border-radius:12px">
-    内容渲染在壁纸之上。
+  <p class="docs-demo__label">default / grid / sprinkles</p>
+  <div style={stack}>
+    <Background type="default" style="padding:18px;border-radius:12px">奶油色波点</Background>
+    <Background type="grid" style="padding:18px;border-radius:12px">24px 网格</Background>
+    <Background type="sprinkles" style="padding:18px;border-radius:12px">彩色针糖</Background>
+  </div>
+  <p class="docs-demo__label">dots-* 粉彩波点</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
+    <Background type="dots-pink" style="padding:18px;border-radius:12px">pink</Background>
+    <Background type="dots-teal" style="padding:18px;border-radius:12px">teal</Background>
+    <Background type="dots-gray" style="padding:18px;border-radius:12px">gray</Background>
+  </div>
+  <p class="docs-demo__label">场景图（data-scene + CSS 变量）</p>
+  <Background type="sweet-corner" style="padding:24px;border-radius:12px;min-height:100px">
+    场景图由 --animal-scene-sweet-corner 提供
   </Background>
 {:else if slug === 'footer'}
-  <Footer year={2026} />
+  <p class="docs-demo__label">默认文案</p>
+  <Footer />
+  <p class="docs-demo__label">自定义 text 与 year</p>
+  <Footer text="保留所有权利。" year={2024} />
 {:else if slug === 'input'}
-  <div style="display:grid;gap:10px;max-width:320px">
-    <Input placeholder="请输入" />
+  <p class="docs-demo__label">size 尺寸</p>
+  <div style={field}>
+    <Input size="small" placeholder="Small" />
+    <Input size="middle" placeholder="Middle" />
+    <Input size="large" placeholder="Large" />
+  </div>
+  <p class="docs-demo__label">allowClear</p>
+  <div style={field}>
     <Input defaultValue="可清除的内容" allowClear />
+    <Input defaultValue="禁用时不可清除" allowClear disabled />
+  </div>
+  <p class="docs-demo__label">prefix / suffix</p>
+  <div style={field}>
+    <Input placeholder="前缀图标" prefix={iconSearch} />
+    <Input placeholder="后缀文字" suffix={suffixCom} />
+  </div>
+  <p class="docs-demo__label">status 校验状态</p>
+  <div style={field}>
     <Input defaultValue="校验失败" status="error" />
+    <Input defaultValue="需要注意" status="warning" />
+  </div>
+  <p class="docs-demo__label">shadow 投影</p>
+  <div style="max-width:320px">
+    <Input placeholder="带底部投影" shadow />
   </div>
 {:else if slug === 'progress'}
-  <div style="display:grid;gap:12px;width:100%">
-    <Progress percent={60} />
-    <Progress percent={35} wave />
-    <Progress percent={100} infoPosition="inside" />
+  <p class="docs-demo__label">size 尺寸</p>
+  <div style={stack}>
+    <Progress percent={40} size="small" />
+    <Progress percent={60} size="middle" />
+    <Progress percent={80} size="large" />
+  </div>
+  <p class="docs-demo__label">wave 波浪装饰</p>
+  <Progress percent={35} wave />
+  <p class="docs-demo__label">infoPosition 文字位置</p>
+  <div style={stack}>
+    <Progress percent={50} infoPosition="right" />
+    <Progress percent={50} infoPosition="top" />
+    <Progress percent={50} infoPosition="inside" />
+  </div>
+  <p class="docs-demo__label">variant 场景图</p>
+  <Progress percent={55} variant="starry-camp" />
+  <p class="docs-demo__label">完成态 / 自定义颜色</p>
+  <div style={stack}>
+    <Progress percent={100} />
+    <Progress percent={45} color="#889df0" />
   </div>
 {:else if slug === 'skeleton'}
+  <p class="docs-demo__label">text / circle / rect</p>
+  <div class="docs-preview__row">
+    <Skeleton width="160px" />
+    <Skeleton variant="circle" widthValue={48} />
+    <Skeleton variant="rect" widthValue={120} heightValue={72} />
+  </div>
+  <p class="docs-demo__label">paragraph 段落（rows / rowWidths）</p>
   <div style="width:100%;max-width:360px">
     <Skeleton variant="paragraph" rows={4} />
   </div>
+  <p class="docs-demo__label">预设：Button / Input / Avatar</p>
+  <div class="docs-preview__row">
+    <SkeletonButton />
+    <SkeletonInput />
+    <SkeletonAvatar />
+  </div>
+  <p class="docs-demo__label">active=false 关闭流光</p>
+  <Skeleton width="200px" active={false} />
 {:else if slug === 'no-data'}
-  <NoData
-    title="暂无数据"
-    description="试试换个关键词，或稍后再来。"
-    bordered
-  >
-    {#snippet extra()}
-      <Button size="small">重试</Button>
-    {/snippet}
-  </NoData>
+  <p class="docs-demo__label">default / search / simple</p>
+  <div style={stack}>
+    <NoData />
+    <NoData variant="search" />
+    <NoData variant="simple" title="没有内容" />
+  </div>
+  <p class="docs-demo__label">description + extra 操作区</p>
+  <NoData title="暂无数据" description="试试换个关键词，或稍后再来。" extra={retryBtn} />
+  <p class="docs-demo__label">bordered 边框</p>
+  <NoData bordered title="带虚线边框" />
 {:else if slug === 'card'}
-  <div style="display:grid;gap:12px;width:100%">
+  <p class="docs-demo__label">type 形态</p>
+  <div style={stack}>
     <Card>默认卡片</Card>
-    <Card pattern="app-teal">带花纹的卡片</Card>
     <Card type="dashed">虚线卡片</Card>
   </div>
+  <p class="docs-demo__label">color 配色</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
+    <Card color="app-pink">pink</Card>
+    <Card color="app-teal">teal</Card>
+    <Card color="app-yellow">yellow</Card>
+  </div>
+  <p class="docs-demo__label">pattern 花纹</p>
+  <Card pattern="app-teal">带点阵花纹的卡片</Card>
+  <p class="docs-demo__label">hoverable</p>
+  <Card hoverable>悬停时上浮</Card>
 {:else if slug === 'collapse'}
-  <div style="width:100%;max-width:420px">
-    <Collapse question="什么是 Animal Island？" answer="一套手绘风格的四框架组件库。" />
-    <Collapse question="默认展开" answer="这条默认是展开的。" defaultExpanded />
-  </div>
+  <p class="docs-demo__label">基础用法</p>
+  <Collapse question="什么是 Animal Island？" answer="一套手绘风格的四框架组件库。" />
+  <p class="docs-demo__label">defaultExpanded</p>
+  <Collapse question="默认展开" answer="这条默认是展开的。" defaultExpanded />
+  <p class="docs-demo__label">disabled</p>
+  <Collapse question="禁用" answer="禁用时点击不切换。" disabled />
 {:else if slug === 'tabs'}
-  <div style="width:100%;max-width:460px">
-    <Tabs
-      ariaLabel="示例标签页"
-      items={[
-        { key: 'overview', label: '概览', children: tabOverview },
-        { key: 'usage', label: '用法', children: tabUsage },
-        { key: 'api', label: 'API', children: tabApi },
-      ]}
-    />
-  </div>
+  <p class="docs-demo__label">基础用法（方向键 / Home / End 导航）</p>
+  <Tabs
+    ariaLabel="示例标签页"
+    items={[
+      { key: 'overview', label: '概览', children: tabOverview },
+      { key: 'usage', label: '用法', children: tabUsage },
+      { key: 'api', label: 'API', children: tabApi },
+    ]}
+  />
+  <p class="docs-demo__label">shadow=false</p>
+  <Tabs
+    ariaLabel="无阴影"
+    shadow={false}
+    items={[
+      { key: 'overview', label: '概览', children: tabOverview },
+      { key: 'usage', label: '用法', children: tabUsage },
+      { key: 'api', label: 'API', children: tabApi },
+    ]}
+  />
 {:else if slug === 'avatar'}
+  <p class="docs-demo__label">文字头像（size / shape）</p>
   <div class="docs-preview__row">
     <Avatar size="small">小</Avatar>
-    <Avatar src="/docs/scenes/sweet-corner.svg" alt="示例图片" />
-    <Avatar size="large" shape="square">AB</Avatar>
+    <Avatar>中</Avatar>
+    <Avatar size="large">大</Avatar>
+    <Avatar shape="square">方</Avatar>
   </div>
+  <p class="docs-demo__label">数字尺寸</p>
+  <div class="docs-preview__row">
+    <Avatar size={56}>56</Avatar>
+    <Avatar size={72}>72</Avatar>
+  </div>
+  <p class="docs-demo__label">图片头像</p>
+  <div class="docs-preview__row">
+    <Avatar src="/docs/scenes/sweet-corner.svg" alt="示例图片" />
+    <Avatar src="/docs/scenes/coffee-break.svg" alt="示例图片" size="large" />
+  </div>
+  <p class="docs-demo__label">icon 头像</p>
+  <Avatar icon={avatarIcon} />
 {:else if slug === 'avatar-group'}
+  <p class="docs-demo__label">maxCount=3 折叠为 +N</p>
   <AvatarGroup maxCount={3} items={[memberA, memberB, memberC, memberD, memberE]} />
+  <p class="docs-demo__label">组级 size 下发给未指定尺寸的子项</p>
+  <AvatarGroup size="small" items={[memberA, memberB, memberC]} />
 {:else if slug === 'badge'}
+  <p class="docs-demo__label">count 数字</p>
   <div class="docs-preview__row">
     <Badge count={5}><span style={chipStyle}>消息</span></Badge>
+    <Badge count={12} size="small"><span style={chipStyle}>小号</span></Badge>
+  </div>
+  <p class="docs-demo__label">overflowCount 封顶</p>
+  <div class="docs-preview__row">
     <Badge count={100}><span style={chipStyle}>收件箱</span></Badge>
+    <Badge count={100} overflowCount={9}><span style={chipStyle}>9 封顶</span></Badge>
+  </div>
+  <p class="docs-demo__label">dot / color</p>
+  <div class="docs-preview__row">
     <Badge dot><span style={chipStyle}>通知</span></Badge>
+    <Badge count={3} color="app-teal"><span style={chipStyle}>teal</span></Badge>
+    <Badge count={3} color="purple"><span style={chipStyle}>purple</span></Badge>
+  </div>
+  <p class="docs-demo__label">独立使用</p>
+  <div class="docs-preview__row">
+    <Badge count={8} />
+    <Badge count={0} showZero />
   </div>
 {:else if slug === 'cursor'}
+  <p class="docs-demo__label">forceAll=false（交互元素保留 pointer）</p>
   <Cursor forceAll={false}>
-    <div style="padding:18px 22px;background:#fffdf7;border-radius:12px">
-      把鼠标移到这块区域上，光标会变成手绘箭头。
+    <div style="padding:16px 20px;background:#fffdf7;border-radius:12px">
+      鼠标移入会变成手绘箭头，里面的链接仍是 pointer。
     </div>
   </Cursor>
+  <p class="docs-demo__label">type=raindrop</p>
+  <Cursor type="raindrop" forceAll={false}>
+    <div style="padding:16px 20px;background:#fffdf7;border-radius:12px">蓝色雨滴光标</div>
+  </Cursor>
 {:else if slug === 'typewriter'}
+  <p class="docs-demo__label">基础用法（逐字显示，无包裹元素）</p>
   <div style="font-size:16px;line-height:1.8">
     <Typewriter speed={60}>这段文字会逐字显示，且没有任何外层包裹元素。</Typewriter>
+  </div>
+  <p class="docs-demo__label">保留元素结构</p>
+  <div style="font-size:15px;line-height:1.9">
+    <Typewriter speed={25}>
+      <p>段落里的 <strong>加粗</strong> 与 <em>斜体</em> 都会保留。</p>
+    </Typewriter>
   </div>
 {:else}
   <p class="docs-empty">该组件暂无实时预览。</p>

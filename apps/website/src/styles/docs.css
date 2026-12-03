@@ -384,6 +384,55 @@
   color: var(--docs-ink-faint);
 }
 
+/* 页面主标题：用 Title 组件的契约 DOM 渲染（ribbon / large）。
+   不挂载组件实例 —— 标题必须首屏可见，Svelte 与 Solid 的组件包只发布
+   客户端构建，挂载会让标题晚一帧出现。类名与 part 来自契约 title.ts。 */
+.docs-page-title {
+  margin: 0 0 14px;
+}
+
+.docs-page-title .animal-title__ribbon {
+  font-size: 26px;
+}
+
+/* 示例分组：小标题 + 若干带标签的样例行（对齐参考站的 section / label 结构） */
+.docs-demo + .docs-demo {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--docs-line);
+}
+
+.docs-demo__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--docs-ink);
+}
+
+.docs-demo__tag {
+  padding: 1px 7px;
+  font-family: var(--docs-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--docs-ink-faint);
+  background: rgb(114 93 66 / 8%);
+  border-radius: 6px;
+}
+
+.docs-demo__label {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--docs-ink-faint);
+}
+
+.docs-demo__label:first-child {
+  margin-top: 0;
+}
+
 /* ---------------------------------------------------- 索引页 */
 .docs-index {
   display: grid;

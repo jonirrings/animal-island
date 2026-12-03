@@ -65,10 +65,19 @@ const structure = component.structure as { order?: string; root?: string[] };
   active={component.slug}
 >
   <p class="docs-eyebrow">{component.level} · {FRAMEWORK_NAMES[framework]}</p>
-  <h1 class="docs-title">
-    {component.title}
-    <span class="docs-badge">{component.level}</span>
-  </h1>
+  <div class="docs-page-title">
+    <span class="animal-title animal-title--large animal-title--ribbon">
+      <span class="animal-title__ribbon">
+        <span class="animal-title__ribbon-back animal-title__ribbon-back--left" aria-hidden="true"></span>
+        <span class="animal-title__ribbon-back animal-title__ribbon-back--right" aria-hidden="true"></span>
+        <span class="animal-title__ribbon-fold animal-title__ribbon-fold--left" aria-hidden="true"></span>
+        <span class="animal-title__ribbon-fold animal-title__ribbon-fold--right" aria-hidden="true"></span>
+        <span class="animal-title__ribbon-front" aria-hidden="true"></span>
+        <span class="animal-title__ribbon-text">{component.title}</span>
+      </span>
+    </span>
+    <span class="docs-badge" style="vertical-align: middle; margin-left: 10px">{component.level}</span>
+  </div>
   <p class="docs-lead">{component.desc}</p>
 
   <section class="docs-section">

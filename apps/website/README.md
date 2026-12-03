@@ -81,6 +81,14 @@ apps/website/src/data/components.json
 import '@animal-island/styles/animal.css';
 ```
 
+### 示例的组织方式
+
+每个组件的示例按「props 维度」分组：每组一个 `docs-demo__label` 标签，下面一行变体。
+结构与参考站 `animal-island-ui/demo` 一致，便于对照。
+
+页面主标题不挂载 Title 组件实例，而是直接输出契约 `title.ts` 的 DOM（ribbon / large）——
+标题需要首屏可见，而 Svelte / Solid 的组件包只发布客户端构建。
+
 ### 新增一个示例
 
 1. 在 `src/examples/docs/<framework>/Examples.*` 加一个 `case` / 分支；

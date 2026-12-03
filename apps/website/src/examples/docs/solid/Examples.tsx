@@ -1,8 +1,8 @@
 /**
  * 文档站示例（Solid）。
  *
- * slug 是静态 prop，直接 switch 即可，不需要 `<Switch>` 的响应式分支。
- * Solid 用 `class` 而非 `className`，style 对象的键保持 CSS 原名。
+ * 与 React 版结构一一对应：分组标签 + 变体行。Solid 用 `class` 而非 `className`，
+ * style 对象的键保持 CSS 原名。
  */
 import {
   Avatar,
@@ -20,18 +20,25 @@ import {
   Progress,
   Scrollbar,
   Skeleton,
+  SkeletonAvatar,
+  SkeletonButton,
+  SkeletonInput,
   Tabs,
   Tag,
   Title,
   Typewriter,
 } from '@animal-island/solid';
+import { SearchIcon, StarIcon } from '@animal-island/solid-icons';
 import type { JSX } from '@solidjs/web';
 
 export interface DocsExampleProps {
   slug: string;
 }
 
-const chipStyle = {
+const label = (text: string) => <p class="docs-demo__label">{text}</p>;
+const row = (children: JSX.Element) => <div class="docs-preview__row">{children}</div>;
+
+const chip = {
   display: 'inline-block',
   padding: '8px 14px',
   background: '#f5f0e6',
@@ -39,195 +46,479 @@ const chipStyle = {
 } as const;
 
 const tabs = [
-  { key: 'overview', label: '概览', children: '概览面板的内容。' },
-  { key: 'usage', label: '用法', children: '用法面板的内容。' },
-  { key: 'api', label: 'API', children: 'API 面板的内容。' },
+  { key: 'overview', label: '概览', children: '概览面板：展示组件的基本用法与默认表现。' },
+  { key: 'usage', label: '用法', children: '用法面板：切换标签时只渲染当前项的内容。' },
+  { key: 'api', label: 'API', children: 'API 面板：props、事件与键盘行为都由契约定义。' },
 ];
 
 export default function DocsExample(props: DocsExampleProps): JSX.Element {
   switch (props.slug) {
     case 'title':
       return (
-        <div class="docs-preview__row">
-          <Title>海岛标题</Title>
-          <Title variant="layer" color="app-pink">
-            双层纸
-          </Title>
-          <Title variant="tab" color="app-teal" size="small">
-            折角便签
-          </Title>
-        </div>
+        <>
+          {label('variant 三种形态')}
+          {row(
+            <>
+              <Title>飘带</Title>
+              <Title variant="layer">双层纸</Title>
+              <Title variant="tab">折角便签</Title>
+            </>,
+          )}
+          {label('size 尺寸')}
+          {row(
+            <>
+              <Title size="small">Small</Title>
+              <Title size="middle">Middle</Title>
+              <Title size="large">Large</Title>
+            </>,
+          )}
+          {label('color 配色（落在装饰层）')}
+          {row(
+            <>
+              <Title color="app-pink" size="small">Pink</Title>
+              <Title color="app-teal" size="small">Teal</Title>
+              <Title color="app-yellow" size="small">Yellow</Title>
+              <Title color="purple" size="small">Purple</Title>
+            </>,
+          )}
+        </>
       );
 
     case 'button':
       return (
-        <div class="docs-preview__row">
-          <Button type="primary">主按钮</Button>
-          <Button>次按钮</Button>
-          <Button type="dashed">虚线</Button>
-          <Button type="text">文字</Button>
-          <Button loading>加载中</Button>
-          <Button disabled>禁用</Button>
-        </div>
+        <>
+          {label('type 类型')}
+          {row(
+            <>
+              <Button type="primary">Primary</Button>
+              <Button>Default</Button>
+              <Button type="dashed">Dashed</Button>
+              <Button type="text">Text</Button>
+              <Button type="link">Link</Button>
+            </>,
+          )}
+          {label('danger / ghost / loading / disabled')}
+          {row(
+            <>
+              <Button type="primary" danger>Danger</Button>
+              <Button type="primary" ghost>Ghost</Button>
+              <Button type="primary" loading>Loading</Button>
+              <Button type="primary" disabled>Disabled</Button>
+            </>,
+          )}
+          {label('size 尺寸')}
+          {row(
+            <>
+              <Button type="primary" size="small">Small</Button>
+              <Button type="primary" size="middle">Middle</Button>
+              <Button type="primary" size="large">Large</Button>
+            </>,
+          )}
+          {label('icon 图标')}
+          {row(
+            <>
+              <Button type="primary" icon={<SearchIcon />}>搜索</Button>
+              <Button icon={<StarIcon />}>收藏</Button>
+            </>,
+          )}
+          {label('block 块级')}
+          <div style={{ 'max-width': '320px' }}>
+            <Button type="primary" block>Block</Button>
+          </div>
+        </>
       );
 
     case 'divider':
       return (
-        <div style={{ width: '100%' }}>
-          <Divider />
-          <Divider type="squiggle" />
-          <Divider type="wave-yellow" />
-        </div>
+        <>
+          {label('六种装饰')}
+          <div style={{ width: '100%' }}>
+            <Divider />
+            <Divider type="thin" />
+            <Divider type="hairline" />
+            <Divider type="wave-yellow" />
+            <Divider type="squiggle" />
+            <Divider type="ocean-wave" />
+          </div>
+          {label('icon 图标循环')}
+          <div style={{ width: '100%' }}>
+            <Divider icon={<StarIcon size={20} />} iconSize={20} iconGap={16} />
+          </div>
+        </>
       );
 
     case 'tag':
       return (
-        <div class="docs-preview__row">
-          <Tag>默认</Tag>
-          <Tag variant="solid" color="app-teal">
-            实心
-          </Tag>
-          <Tag variant="outlined" color="app-pink" closable>
-            可关闭
-          </Tag>
-          <Tag variant="dashed" color="app-yellow">
-            虚线
-          </Tag>
-          <Tag disabled>禁用</Tag>
-        </div>
+        <>
+          {label('variant 变体')}
+          {row(
+            <>
+              <Tag>Soft</Tag>
+              <Tag variant="solid">Solid</Tag>
+              <Tag variant="outlined">Outlined</Tag>
+              <Tag variant="dashed">Dashed</Tag>
+            </>,
+          )}
+          {label('size 尺寸')}
+          {row(
+            <>
+              <Tag size="small">Small</Tag>
+              <Tag size="medium">Medium</Tag>
+              <Tag size="large">Large</Tag>
+            </>,
+          )}
+          {label('color 配色')}
+          {row(
+            <>
+              <Tag color="app-pink" variant="solid">Pink</Tag>
+              <Tag color="app-teal" variant="solid">Teal</Tag>
+              <Tag color="app-yellow" variant="solid">Yellow</Tag>
+              <Tag color="purple" variant="outlined">Purple</Tag>
+            </>,
+          )}
+          {label('closable / 可点击 / disabled')}
+          {row(
+            <>
+              <Tag closable>可关闭</Tag>
+              <Tag onClick={() => {}}>可点击</Tag>
+              <Tag disabled>禁用</Tag>
+            </>,
+          )}
+        </>
       );
 
     case 'scrollbar':
       return (
-        <Scrollbar height="120px" width="260px" showTrack>
-          <div style={{ padding: '12px', 'font-size': '13px', 'line-height': '2' }}>
-            {Array.from({ length: 12 }, (_, index) => (
-              <div>第 {index + 1} 行内容</div>
-            ))}
-          </div>
-        </Scrollbar>
+        <>
+          {label('vertical（默认）')}
+          <Scrollbar height="110px" width="240px" showTrack>
+            <div style={{ padding: '12px', 'font-size': '13px', 'line-height': '2' }}>
+              {Array.from({ length: 10 }, (_, index) => (
+                <div>第 {index + 1} 行内容</div>
+              ))}
+            </div>
+          </Scrollbar>
+          {label('horizontal')}
+          <Scrollbar direction="horizontal" width="240px" height="70px" showTrack>
+            <div style={{ width: '720px', padding: '12px', 'font-size': '13px', 'white-space': 'nowrap' }}>
+              横向滚动的内容，总宽度远超容器，所以会出现横向滑块。
+            </div>
+          </Scrollbar>
+          {label('thumbSize=0（隐藏滚动条，仍可滚动）')}
+          <Scrollbar height="80px" width="240px" thumbSize={0}>
+            <div style={{ padding: '12px', 'font-size': '13px' }}>
+              {Array.from({ length: 8 }, (_, index) => (
+                <div>第 {index + 1} 行</div>
+              ))}
+            </div>
+          </Scrollbar>
+        </>
       );
 
     case 'background':
       return (
-        <Background type="grid" style={{ padding: '24px', 'border-radius': '12px' }}>
-          内容渲染在壁纸之上。
-        </Background>
+        <>
+          {label('default / grid / sprinkles')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Background type="default" style={{ padding: '18px', 'border-radius': '12px' }}>奶油色波点</Background>
+            <Background type="grid" style={{ padding: '18px', 'border-radius': '12px' }}>24px 网格</Background>
+            <Background type="sprinkles" style={{ padding: '18px', 'border-radius': '12px' }}>彩色针糖</Background>
+          </div>
+          {label('dots-* 粉彩波点')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(3, 1fr)', gap: '10px', width: '100%' }}>
+            <Background type="dots-pink" style={{ padding: '18px', 'border-radius': '12px' }}>pink</Background>
+            <Background type="dots-teal" style={{ padding: '18px', 'border-radius': '12px' }}>teal</Background>
+            <Background type="dots-gray" style={{ padding: '18px', 'border-radius': '12px' }}>gray</Background>
+          </div>
+          {label('场景图（data-scene + CSS 变量）')}
+          <Background
+            type="sweet-corner"
+            style={{ padding: '24px', 'border-radius': '12px', 'min-height': '100px' }}
+          >
+            场景图由 --animal-scene-sweet-corner 提供
+          </Background>
+        </>
       );
 
     case 'footer':
-      return <Footer year={2026} />;
+      return (
+        <>
+          {label('默认文案')}
+          <Footer />
+          {label('自定义 text 与 year')}
+          <Footer text="保留所有权利。" year={2024} />
+        </>
+      );
 
     case 'input':
       return (
-        <div style={{ display: 'grid', gap: '10px', 'max-width': '320px' }}>
-          <Input placeholder="请输入" />
-          <Input defaultValue="可清除的内容" allowClear />
-          <Input defaultValue="校验失败" status="error" />
-        </div>
+        <>
+          {label('size 尺寸')}
+          <div style={{ display: 'grid', gap: '8px', 'max-width': '320px' }}>
+            <Input size="small" placeholder="Small" />
+            <Input size="middle" placeholder="Middle" />
+            <Input size="large" placeholder="Large" />
+          </div>
+          {label('allowClear')}
+          <div style={{ display: 'grid', gap: '8px', 'max-width': '320px' }}>
+            <Input defaultValue="可清除的内容" allowClear />
+            <Input defaultValue="禁用时不可清除" allowClear disabled />
+          </div>
+          {label('prefix / suffix')}
+          <div style={{ display: 'grid', gap: '8px', 'max-width': '320px' }}>
+            <Input placeholder="前缀图标" prefix={<SearchIcon size={16} />} />
+            <Input placeholder="后缀文字" suffix=".com" />
+          </div>
+          {label('status 校验状态')}
+          <div style={{ display: 'grid', gap: '8px', 'max-width': '320px' }}>
+            <Input defaultValue="校验失败" status="error" />
+            <Input defaultValue="需要注意" status="warning" />
+          </div>
+          {label('shadow 投影')}
+          <div style={{ 'max-width': '320px' }}>
+            <Input placeholder="带底部投影" shadow />
+          </div>
+        </>
       );
 
     case 'progress':
       return (
-        <div style={{ display: 'grid', gap: '12px', width: '100%' }}>
-          <Progress percent={60} />
+        <>
+          {label('size 尺寸')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Progress percent={40} size="small" />
+            <Progress percent={60} size="middle" />
+            <Progress percent={80} size="large" />
+          </div>
+          {label('wave 波浪装饰')}
           <Progress percent={35} wave />
-          <Progress percent={100} infoPosition="inside" />
-        </div>
+          {label('infoPosition 文字位置')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Progress percent={50} infoPosition="right" />
+            <Progress percent={50} infoPosition="top" />
+            <Progress percent={50} infoPosition="inside" />
+          </div>
+          {label('variant 场景图')}
+          <Progress percent={55} variant="starry-camp" />
+          {label('完成态 / 自定义颜色')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Progress percent={100} />
+            <Progress percent={45} color="#889df0" />
+          </div>
+        </>
       );
 
     case 'skeleton':
       return (
-        <div style={{ width: '100%', 'max-width': '360px' }}>
-          <Skeleton variant="paragraph" rows={4} />
-        </div>
+        <>
+          {label('text / circle / rect')}
+          {row(
+            <>
+              <Skeleton width="160px" />
+              <Skeleton variant="circle" widthValue={48} />
+              <Skeleton variant="rect" widthValue={120} heightValue={72} />
+            </>,
+          )}
+          {label('paragraph 段落（rows / rowWidths）')}
+          <div style={{ width: '100%', 'max-width': '360px' }}>
+            <Skeleton variant="paragraph" rows={4} />
+          </div>
+          {label('预设：Button / Input / Avatar')}
+          {row(
+            <>
+              <SkeletonButton />
+              <SkeletonInput />
+              <SkeletonAvatar />
+            </>,
+          )}
+          {label('active=false 关闭流光')}
+          <Skeleton width="200px" active={false} />
+        </>
       );
 
     case 'no-data':
       return (
-        <NoData
-          title="暂无数据"
-          description="试试换个关键词，或稍后再来。"
-          bordered
-          extra={<Button size="small">重试</Button>}
-        />
+        <>
+          {label('default / search / simple')}
+          <div style={{ display: 'grid', gap: '12px', width: '100%' }}>
+            <NoData />
+            <NoData variant="search" />
+            <NoData variant="simple" title="没有内容" />
+          </div>
+          {label('description + extra 操作区')}
+          <NoData
+            title="暂无数据"
+            description="试试换个关键词，或稍后再来。"
+            extra={<Button size="small">重试</Button>}
+          />
+          {label('bordered 边框')}
+          <NoData bordered title="带虚线边框" />
+        </>
       );
 
     case 'card':
       return (
-        <div style={{ display: 'grid', gap: '12px', width: '100%' }}>
-          <Card>默认卡片</Card>
-          <Card pattern="app-teal">带花纹的卡片</Card>
-          <Card type="dashed">虚线卡片</Card>
-        </div>
+        <>
+          {label('type 形态')}
+          <div style={{ display: 'grid', gap: '10px', width: '100%' }}>
+            <Card>默认卡片</Card>
+            <Card type="dashed">虚线卡片</Card>
+          </div>
+          {label('color 配色')}
+          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(3, 1fr)', gap: '10px', width: '100%' }}>
+            <Card color="app-pink">pink</Card>
+            <Card color="app-teal">teal</Card>
+            <Card color="app-yellow">yellow</Card>
+          </div>
+          {label('pattern 花纹')}
+          <Card pattern="app-teal">带点阵花纹的卡片</Card>
+          {label('hoverable')}
+          <Card hoverable>悬停时上浮</Card>
+        </>
       );
 
     case 'collapse':
       return (
-        <div style={{ width: '100%', 'max-width': '420px' }}>
+        <>
+          {label('基础用法')}
           <Collapse question="什么是 Animal Island？" answer="一套手绘风格的四框架组件库。" />
+          {label('defaultExpanded')}
           <Collapse question="默认展开" answer="这条默认是展开的。" defaultExpanded />
-        </div>
+          {label('disabled')}
+          <Collapse question="禁用" answer="禁用时点击不切换。" disabled />
+        </>
       );
 
     case 'tabs':
       return (
-        <div style={{ width: '100%', 'max-width': '460px' }}>
+        <>
+          {label('基础用法（方向键 / Home / End 导航）')}
           <Tabs items={tabs} ariaLabel="示例标签页" />
-        </div>
+          {label('shadow=false')}
+          <Tabs items={tabs} ariaLabel="无阴影" shadow={false} />
+        </>
       );
 
     case 'avatar':
       return (
-        <div class="docs-preview__row">
-          <Avatar size="small">小</Avatar>
-          <Avatar src="/docs/scenes/sweet-corner.svg" alt="示例图片" />
-          <Avatar size="large" shape="square">
-            AB
-          </Avatar>
-        </div>
+        <>
+          {label('文字头像（size / shape）')}
+          {row(
+            <>
+              <Avatar size="small">小</Avatar>
+              <Avatar>中</Avatar>
+              <Avatar size="large">大</Avatar>
+              <Avatar shape="square">方</Avatar>
+            </>,
+          )}
+          {label('数字尺寸')}
+          {row(
+            <>
+              <Avatar size={56}>56</Avatar>
+              <Avatar size={72}>72</Avatar>
+            </>,
+          )}
+          {label('图片头像')}
+          {row(
+            <>
+              <Avatar src="/docs/scenes/sweet-corner.svg" alt="示例图片" />
+              <Avatar src="/docs/scenes/coffee-break.svg" alt="示例图片" size="large" />
+            </>,
+          )}
+          {label('icon 头像')}
+          <Avatar icon={<StarIcon size={22} />} />
+        </>
       );
 
     case 'avatar-group':
       return (
-        <AvatarGroup maxCount={3}>
-          <Avatar>A</Avatar>
-          <Avatar>B</Avatar>
-          <Avatar>C</Avatar>
-          <Avatar>D</Avatar>
-          <Avatar>E</Avatar>
-        </AvatarGroup>
+        <>
+          {label('maxCount=3 折叠为 +N')}
+          <AvatarGroup maxCount={3}>
+            <Avatar>A</Avatar>
+            <Avatar>B</Avatar>
+            <Avatar>C</Avatar>
+            <Avatar>D</Avatar>
+            <Avatar>E</Avatar>
+          </AvatarGroup>
+          {label('组级 size 下发给未指定尺寸的子项')}
+          <AvatarGroup size="small">
+            <Avatar>A</Avatar>
+            <Avatar>B</Avatar>
+            <Avatar>C</Avatar>
+          </AvatarGroup>
+        </>
       );
 
     case 'badge':
       return (
-        <div class="docs-preview__row">
-          <Badge count={5}>
-            <span style={chipStyle}>消息</span>
-          </Badge>
-          <Badge count={100}>
-            <span style={chipStyle}>收件箱</span>
-          </Badge>
-          <Badge dot>
-            <span style={chipStyle}>通知</span>
-          </Badge>
-        </div>
+        <>
+          {label('count 数字')}
+          {row(
+            <>
+              <Badge count={5}><span style={chip}>消息</span></Badge>
+              <Badge count={12} size="small"><span style={chip}>小号</span></Badge>
+            </>,
+          )}
+          {label('overflowCount 封顶')}
+          {row(
+            <>
+              <Badge count={100}><span style={chip}>收件箱</span></Badge>
+              <Badge count={100} overflowCount={9}><span style={chip}>9 封顶</span></Badge>
+            </>,
+          )}
+          {label('dot / color')}
+          {row(
+            <>
+              <Badge dot><span style={chip}>通知</span></Badge>
+              <Badge count={3} color="app-teal"><span style={chip}>teal</span></Badge>
+              <Badge count={3} color="purple"><span style={chip}>purple</span></Badge>
+            </>,
+          )}
+          {label('独立使用')}
+          {row(
+            <>
+              <Badge count={8} />
+              <Badge count={0} showZero />
+            </>,
+          )}
+        </>
       );
 
     case 'cursor':
       return (
-        <Cursor forceAll={false}>
-          <div style={{ padding: '18px 22px', background: '#fffdf7', 'border-radius': '12px' }}>
-            把鼠标移到这块区域上，光标会变成手绘箭头。
-          </div>
-        </Cursor>
+        <>
+          {label('forceAll=false（交互元素保留 pointer）')}
+          <Cursor forceAll={false}>
+            <div style={{ padding: '16px 20px', background: '#fffdf7', 'border-radius': '12px' }}>
+              鼠标移入会变成手绘箭头，里面的链接仍是 pointer。
+            </div>
+          </Cursor>
+          {label('type=raindrop')}
+          <Cursor type="raindrop" forceAll={false}>
+            <div style={{ padding: '16px 20px', background: '#fffdf7', 'border-radius': '12px' }}>
+              蓝色雨滴光标
+            </div>
+          </Cursor>
+        </>
       );
 
     case 'typewriter':
       return (
-        <div style={{ 'font-size': '16px', 'line-height': '1.8' }}>
-          <Typewriter speed={60}>这段文字会逐字显示，且没有任何外层包裹元素。</Typewriter>
-        </div>
+        <>
+          {label('基础用法（逐字显示，无包裹元素）')}
+          <div style={{ 'font-size': '16px', 'line-height': '1.8' }}>
+            <Typewriter speed={60}>这段文字会逐字显示，且没有任何外层包裹元素。</Typewriter>
+          </div>
+          {label('保留元素结构')}
+          <div style={{ 'font-size': '15px', 'line-height': '1.9' }}>
+            <Typewriter speed={25}>
+              <p>
+                段落里的 <strong>加粗</strong> 与 <em>斜体</em> 都会保留。
+              </p>
+            </Typewriter>
+          </div>
+        </>
       );
 
     default:

@@ -639,3 +639,56 @@ pnpm check:contracts                            → 生成物已同步
 pnpm test:components                            → 407 passed
 pnpm --filter @animal-island/website build      → 88 页
 ```
+
+---
+
+## 示例对齐参考站结构（2026-12-03）
+
+原示例是「一行放几个组件」，与参考站 demo 差得较远。现在每页按参考站的结构组织：
+
+- **页面主标题**用 Title 组件的契约 DOM（ribbon / large）。不挂载组件实例 ——
+  标题必须首屏可见，而 Svelte / Solid 的包只发布客户端构建；
+  类名与 part 来自 `title.ts`，视觉效果与实际组件一致。
+- **示例分组**：每个组件按 props 维度切成若干组，每组一行 `docs-demo__label`
+  说明（如 `type 类型`、`size 尺寸`、`status 校验状态`），下面一行变体。
+
+### 覆盖范围（四框架一致）
+
+| 组件 | 分组 |
+| --- | --- |
+| Button | type / 状态 / size / icon / block |
+| Title | variant / size / color |
+| Tag | variant / size / color / 可交互 |
+| Input | size / allowClear / prefix-suffix / status / shadow |
+| Progress | size / wave / infoPosition / variant / 完成态与自定义色 |
+| Card | type / color / pattern / hoverable |
+| Divider | 六种装饰 / icon 循环 |
+| Skeleton | 三变体 / paragraph / 三个预设 / active |
+| NoData | 三变体 / 描述与操作区 / bordered |
+| Avatar | 文字（size·shape）/ 数字尺寸 / 图片 / icon |
+| AvatarGroup | maxCount / 组级 size |
+| Badge | count / 封顶 / dot 与 color / 独立使用 |
+| Scrollbar | vertical / horizontal / thumbSize=0 |
+| Background | 三种壁纸 / dots-* / 场景图变量 |
+| Tabs | 基础 / shadow=false |
+| Collapse | 基础 / defaultExpanded / disabled |
+| Cursor | forceAll=false / raindrop |
+| Typewriter | 基础 / 保留元素结构 |
+| Footer | 默认 / 自定义 |
+
+新增依赖图标包（按框架各一份）用于 Button 的 icon 与 Input 的 prefix 示例。
+
+### 途中修掉的两个运行错误
+
+| 问题 | 原因 | 处理 |
+| --- | --- | --- |
+| Vue Input 页报 `Converting circular structure to JSON` | 把 VNode 传给了 `prefix` prop；Vue 的运行时 prop 校验会字符串化它，遇到 vnode→component 循环引用即抛错 | 改用 `prefix` / `suffix` 插槽（Vue 的惯用写法） |
+| Svelte Input 页整块 hydration 失败 | `suffix=".com"` 传给声明为 `Snippet` 的 prop，`{@render suffix()}` 拿到字符串 | 改成 `{#snippet suffixCom()}.com{/snippet}` |
+
+### 验证
+
+`astro build` 88 页、typecheck 通过。浏览器逐页扫四框架 × 19 个组件：
+
+- 全部渲染出可见组件，无 console 错误；
+- Typewriter 是 headless，页面无 `animal-*` 元素属预期，文本正常逐字显示；
+- Typewriter 两个示例在四个框架都能完整显示（含元素结构保留）。
