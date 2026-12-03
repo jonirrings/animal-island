@@ -70,7 +70,19 @@ const structure = component.structure as { order?: string; root?: string[] };
   <p class="docs-eyebrow">{component.level} · {FRAMEWORK_NAMES[framework]}</p>
   <div class="docs-page-title">
     <span class="animal-title animal-title--large animal-title--ribbon">
-      <span class="animal-title__ribbon">
+      <!--
+        配色类挂在 __ribbon 而不是根节点上。
+        样式里默认绿的 --rf/--rb/--rk/--rt 就声明在 .animal-title__ribbon 上，
+        挂在根节点会被子元素自己的默认值遮住；Title 组件本体也是把 colorClass
+        传给 ribbon / layer / tab 这几个内层元素（见 packages/react/src/title/Title.tsx）。
+        default 不输出修饰类 —— 与 colorClass 的行为一致。
+      -->
+      <span
+        class:list={[
+          'animal-title__ribbon',
+          component.titleColor !== 'default' && `animal-title--color-${component.titleColor}`,
+        ]}
+      >
         <span class="animal-title__ribbon-back animal-title__ribbon-back--left" aria-hidden="true"></span>
         <span class="animal-title__ribbon-back animal-title__ribbon-back--right" aria-hidden="true"></span>
         <span class="animal-title__ribbon-fold animal-title__ribbon-fold--left" aria-hidden="true"></span>
@@ -81,7 +93,42 @@ const structure = component.structure as { order?: string; root?: string[] };
     </span>
     <span class="docs-badge" style="vertical-align: middle; margin-left: 10px">{component.level}</span>
   </div>
-  <p class="docs-lead">{component.desc}</p>
+  <!--
+    描述文字逐字显示，与参考站的 Typewriter 一致。
+    正文完整写在 HTML 里，脚本只是把「已显示的字数」从 0 推到全量：
+    没有 JS 时直接看到全文（SEO 与首屏都安全），逐字过程也不会引起重排。
+    min-height 不需要 —— 字符一开始就占好位置，只是透明度为 0。
+  -->
+  <p class="docs-lead" data-typewriter>{component.desc}</p>
+  <script is:inline>
+    // 放在元素紧后面、非 module：解析期就会执行，早于首帧绘制，
+    // 因此不会先闪一下全文再开始逐字显示。
+    (() => {
+      const element = document.querySelector('[data-typewriter]');
+      // 尊重系统的「减少动态效果」：直接显示全文。
+      if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const text = element.textContent ?? '';
+      // 必须先把原文清空：否则逐字 span 是追加在原文后面，会出现两遍文字。
+      element.textContent = '';
+      const chars = [...text].map((char) => {
+        const span = document.createElement('span');
+        span.textContent = char;
+        span.style.opacity = '0';
+        return element.appendChild(span);
+      });
+
+      let shown = 0;
+      const timer = setInterval(() => {
+        if (shown >= chars.length) {
+          clearInterval(timer);
+          return;
+        }
+        chars[shown].style.opacity = '1';
+        shown += 1;
+      }, 30);
+    })();
+  </script>
 
   <section class="docs-section">
     <h2 class="docs-section__title">

@@ -1255,3 +1255,78 @@ className 合并顺序一致）。
 
 会话期间在 `/tmp` 留下的验证脚本、截图与日志共 170 余个，已全部删除；
 只保留了不属于本会话的 `remmina_log_file.log`。
+
+## 组件页标题按组件换色，描述改为逐字显示（2026-12-03）
+
+参考站的 `ComponentPage` 有两处我们没跟：
+
+```tsx
+const TITLE_COLORS: TitleColor[] = ['lime-green', 'default', 'app-pink', 'purple',
+  'app-blue', 'app-yellow', 'app-orange', 'app-red', 'yellow-green', 'brown', 'warm-peach-pink'];
+
+const titleColor = TITLE_COLORS[
+  Math.abs(activeKey.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)) % TITLE_COLORS.length
+];
+
+<Title size="large" color={titleColor}>{info.title}</Title>
+<Typewriter key={activeKey} trigger={activeKey} speed={30}>{info.desc}</Typewriter>
+```
+
+### 标题配色
+
+算法与配色表都照抄：`abs(字符码求和) % 11`，表里顺序也保持原样（顺序参与取模，
+排序会整体换色）。结果落在 `components.json` 的 `titleColor` 字段，页面只读数据 ——
+与 `propRows` 同样的分工，不在页面里算。
+
+26 个组件用了 10 种配色，同组件四框架同色、重复访问稳定。
+
+**配色类必须挂在 `__ribbon` 上，不是根节点。** 默认绿的 `--rf/--rb/--rk/--rt`
+声明在 `.animal-title__ribbon` 里，挂在 `.animal-title` 根节点会被子元素自己的
+默认值遮住（第一版就是这样，紫色页渲染成了绿色）。Title 组件本体也是把
+`colorClass` 传给 ribbon / layer / tab 这几个内层元素。
+
+输入用本仓 slug 而非参考站的菜单 key。两者差异只在 back-top / divider / code-block
+三处，那三个组件取到的颜色与参考站不同；为这点差异维护 key 映射表不值得。
+
+### 描述打字机
+
+参考站用的是 `Typewriter` 组件。我们没有直接挂载它，而是在 Astro 外壳里做渐进增强：
+
+- 正文**完整写在 HTML 里**，脚本只是把「已显示字数」从 0 推到全量；
+- 每个字符事先占好位置（`opacity: 0`），逐字揭示**不引起重排**；
+- 脚本用 `<script is:inline>` 放在元素紧后面，解析期执行、早于首帧绘制，
+  不会出现「先闪全文再开始打字」；
+- `prefers-reduced-motion: reduce` 时完全不介入，直接显示全文。
+
+不直接挂 `Typewriter` 的原因：它 `useState(autoPlay ? 0 : total)`，SSR 输出为空，
+静态站点会失去描述的全文（SEO 与无 JS 场景都读不到），并且要为一句话额外挂一个
+框架运行时岛。这与本页标题一直坚持「静态 DOM、不挂实例」的理由相同。
+
+代价是这段逻辑与 `Typewriter` 有两份实现。行为上刻意只对齐「逐字 + 30ms + 尊重
+减少动效」，没有复制它的 trigger / onDone / 结构保留等能力 —— 描述是纯文本，
+用不到。
+
+### 途中修掉的两个 bug
+
+| 现象 | 原因 |
+| --- | --- |
+| 描述文字出现两遍 | 清空前就 `appendChild` 逐字 span，原文节点还留在元素里 |
+| 彩色标题仍是绿色 | 配色类挂在根节点，被子元素 `.animal-title__ribbon` 的默认色遮住 |
+
+### 验证
+
+```
+astro check → 0 errors（39 hints）
+tsc -p tsconfig.solid.json → 通过
+astro build → 112 页
+build-docs-data --check → 同步
+```
+
+浏览器实测：
+
+- 配色：26 个组件 10 种颜色；同组件重复访问稳定；四框架同组件同色（tag 都是 `#ecdf52`）；
+- 打字机：0ms 时可见 2/46 字，150ms 后递增，2.2s 全部显示；段落高度全程 26px 不变；
+- `reduced-motion` 下不拆分字符、直接显示全文；
+- 禁用 JS 时服务端全文仍在（`六种类型、三种尺寸…`）；
+- 26 个组件页的四块页签、Props 表、预览区样式未回归；guide 页与 Title 页布局未回归；
+- 390 / 768 / 1400 无横向溢出。

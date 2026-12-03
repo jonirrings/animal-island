@@ -159,6 +159,42 @@ if (orphan.length > 0) {
 }
 
 /**
+ * 页面标题的配色表。
+ *
+ * 取自参考站 ComponentPage 的顺序（11 色，没有 app-teal / app-green）。
+ * 顺序参与哈希取模，改动会让所有页面的标题换色，所以照抄原顺序而不是按字母排。
+ */
+const TITLE_COLORS = [
+  'lime-green',
+  'default',
+  'app-pink',
+  'purple',
+  'app-blue',
+  'app-yellow',
+  'app-orange',
+  'app-red',
+  'yellow-green',
+  'brown',
+  'warm-peach-pink',
+];
+
+/**
+ * 按 slug 稳定地取一个标题配色。
+ *
+ * 参考站用 `abs(字符码求和) % 颜色数`：同一组件每次刷新都是同一个颜色，
+ * 不同组件尽量分散。这里沿用同一算法与同一张配色表，所以稳定性和分散度一致。
+ *
+ * 输入用本仓的 slug 而不是参考站的菜单 key。两者的差异只在三处
+ * （back-top / backtop、divider / divider-comp、code-block / codeblock），
+ * 那三个组件在这里会取到与参考站不同的颜色。为这点差异维护一张 key 映射表
+ * 不值得 —— 排版要跟的是「每页一色、按页面稳定」这个行为。
+ */
+function titleColorOf(slug) {
+  const sum = [...slug].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return TITLE_COLORS[sum % TITLE_COLORS.length];
+}
+
+/**
  * 把契约里的 `'small' | 'middle' | 'large' = 'middle'` 拆成三列。
  *
  * 用 lastIndexOf 而不是 split：类型本身不会含 ` = `，但表达式默认值可能带空格。
@@ -186,6 +222,8 @@ const components = Object.keys(contracts)
       slug,
       name: toComponentName(slug),
       title: meta.title,
+      // 页面标题的飘带配色（按 slug 稳定取值，见 titleColorOf）。
+      titleColor: titleColorOf(slug),
       desc: meta.desc,
       category: meta.category,
       level: contract.level,
