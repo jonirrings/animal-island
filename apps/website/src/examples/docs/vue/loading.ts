@@ -7,7 +7,7 @@
  */
 
 import { defineComponent, h, onBeforeUnmount, ref, type VNode } from 'vue';
-import { Loading } from '@animal-island/vue';
+import { Button, Loading } from '@animal-island/vue';
 import { lbl } from './shared';
 
 /** 把全屏遮罩收进一块面板里，便于在文档页内观察。 */
@@ -49,8 +49,8 @@ export default defineComponent({
 
       lbl('active 切换：关闭时按 fadeDuration 淡出'),
       h('div', { style: { display: 'flex', gap: '8px', marginBottom: '10px' } }, [
-        h('button', { type: 'button', onClick: show }, '打开 Loading'),
-        h('button', { type: 'button', onClick: () => { open.value = false; } }, '关闭'),
+        h(Button, { size: 'small', type: 'primary', onClick: show }, () => '打开 Loading'),
+        h(Button, { size: 'small', onClick: () => { open.value = false; } }, () => '关闭'),
       ]),
       h(Loading, {
         active: open.value,

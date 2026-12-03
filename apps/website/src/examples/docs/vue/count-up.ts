@@ -6,7 +6,7 @@
  */
 
 import { defineComponent, h, ref, type VNode } from 'vue';
-import { CountUp } from '@animal-island/vue';
+import { Button, CountUp } from '@animal-island/vue';
 import { lbl, grid } from './shared';
 
 export default defineComponent({
@@ -18,7 +18,7 @@ export default defineComponent({
     return (): VNode[] => [
       lbl('基础用法（0 → 1,280，2 秒）'),
       h('div', { style: { display: 'flex', gap: '8px', marginBottom: '10px' } }, [
-        h('button', { type: 'button', onClick: () => { run.value += 1; } }, '重播'),
+        h(Button, { size: 'small', type: 'primary', onClick: () => { run.value += 1; } }, () => '全部重播'),
       ]),
       h(CountUp, { key: run.value, end: 1_280, isCounting: true, duration: 2, thousandsSeparator: ',' }),
 
@@ -69,8 +69,8 @@ export default defineComponent({
         { end: 42, isCounting: true, duration: 1.2 },
         {
           default: ({ value, reset }: { value: number; reset: (v?: number) => void }) =>
-            h('button', { type: 'button', onClick: () => reset(), title: '点数字重播' },
-              `${Math.round(value)} 分`),
+            h(Button, { size: 'small', type: 'dashed', onClick: () => reset() },
+              () => `${Math.round(value)} 分 · 点我重播`),
         },
       ),
     ];

@@ -6,7 +6,7 @@
  * 组件本身的行为（雪花、帆船、淡出、圆形扩散）不受影响。
  */
 
-import { Loading } from '@animal-island/react';
+import { Button, Loading } from '@animal-island/react';
 import { useEffect, useState } from 'react';
 import { label } from './shared';
 
@@ -42,12 +42,12 @@ export default function LoadingExample() {
 
       {label('active 切换：关闭时按 fadeDuration 淡出')}
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-        <button type="button" onClick={() => setOpen(true)}>
+        <Button size="small" type="primary" onClick={() => setOpen(true)}>
           打开 Loading
-        </button>
-        <button type="button" onClick={() => setOpen(false)}>
+        </Button>
+        <Button size="small" onClick={() => setOpen(false)}>
           关闭
-        </button>
+        </Button>
       </div>
       <Loading
         active={open}

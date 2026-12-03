@@ -1529,3 +1529,34 @@ astro build            → 124 页（26 → 29 个组件 × 四框架）
 
 `Countdown` 的数字滚动有 0.35s 过渡，截图容易拍到「两个数字各露一半」的中间帧 ——
 那是滚动动画本身，不是裁剪缺陷（采样确认终态位移都是整数面）。
+
+## 三个新组件的示例改用 Button 组件（2026-12-03）
+
+示例里的状态控制按钮原来是原生 `<button>`，与参考站不一致（那边全部用库里的
+`Button`）。四框架的 Loading / Countdown / CountUp 示例统一换成 `Button`：
+
+| 组件 | 按钮 | 说明 |
+| --- | --- | --- |
+| Loading | 打开 Loading / 关闭 | 切换 `active` 观察淡出 |
+| Countdown | 重新计时 | 把基准时间重置为当前，倒计时回到 2 小时 |
+| Countdown | 再来 10 秒 | 重置短的到期时刻，配合 `onFinish` 演示「归零后停表」 |
+| CountUp | 全部重播 | 换 key 重建全部示例 |
+| CountUp | `<value> 分 · 点我重播` | 渲染函数里用 `reset()` 重播单条 |
+
+Countdown 的两条按钮是新增的：原先示例把基准时间固定在挂载那一刻，读者只能看着
+倒计时一路走完，没法重复观察。改成可重置后，`onFinish` 那条也能反复触发。
+基准时间用 state（React `useState` / Solid `createSignal` / Vue `ref` /
+Svelte `$state`）而不是渲染期算 `Date.now()` —— 后者会让计时器每帧重启。
+
+### 验证
+
+- 12 个页面（三组件 × 四框架）的预览区里按钮全部带 `animal-btn` 类名，无原生 `<button>` 残留；
+- 点「重新计时」后首条倒计时的读屏文本从 `01:59:5x` 回到 `02:00:00`，四框架一致；
+- `typecheck:website` 0 error、`astro build` 124 页、`build-docs-data --check` 同步。
+
+### 途中修掉的两处
+
+| 问题 | 原因 |
+| --- | --- |
+| `solid/count-up.tsx` 从 `solid-js` 导入了 `JSX` | 本仓 Solid 的类型在 `@solidjs/web`；早先没被发现是因为只跑了 `tsc -p tsconfig.solid.json`（该文件当时未被覆盖到） |
+| `vue/countdown.ts` 有一处 `base + 15000` 未改成 `base.value` | 批量替换只覆盖了 `{ value: base + ` 这一种写法 |

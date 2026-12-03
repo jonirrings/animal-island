@@ -4,14 +4,14 @@
    *
    * 重播通过 `{#key}` 换实例实现，与 React 侧换 key 等价。
    */
-  import { CountUp } from '@animal-island/svelte';
+  import { Button, CountUp } from '@animal-island/svelte';
 
   let run = $state(0);
 </script>
 
 <p class="docs-demo__label">基础用法（0 → 1,280，2 秒）</p>
 <div style="display:flex;gap:8px;margin-bottom:10px">
-  <button type="button" onclick={() => (run += 1)}>重播</button>
+  <Button size="small" type="primary" onclick={() => (run += 1)}>全部重播</Button>
 </div>
 {#key run}
   <CountUp end={1_280} isCounting duration={2} thousandsSeparator="," />
@@ -58,6 +58,6 @@
 
 <p class="docs-demo__label">带参数的 snippet（可拿到 value 与 reset）</p>
 {#snippet score({ value, reset })}
-  <button type="button" onclick={() => reset()} title="点数字重播">{Math.round(value)} 分</button>
+  <Button size="small" type="dashed" onclick={() => reset()}>{Math.round(value)} 分 · 点我重播</Button>
 {/snippet}
 <CountUp end={42} isCounting duration={1.2} children={score} />

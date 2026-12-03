@@ -4,12 +4,24 @@
    *
    * 挂载时取一次基准时间：value 若每次渲染都重算，计时器会被反复重启。
    */
-  import { Countdown } from '@animal-island/svelte';
+  import { Button, Countdown } from '@animal-island/svelte';
 
-  const base = Date.now();
+  // 基准时间只在挂载与点「重新计时」时变化：value 若每次渲染都重算，
+  // 计时器会被反复重启（永远读不到真实倒数）。
+  let base = $state(Date.now());
+  let shortDeadline = $state(Date.now() + 8_000);
+  let finished = $state(false);
+
+  function restartShort() {
+    finished = false;
+    shortDeadline = Date.now() + 10_000;
+  }
 </script>
 
 <p class="docs-demo__label">基础用法（默认 HH:mm:ss）</p>
+<div style="display:flex;gap:8px;margin-bottom:10px">
+  <Button size="small" type="primary" onclick={() => (base = Date.now())}>重新计时</Button>
+</div>
 <Countdown value={base + 3_600_000 * 2} />
 
 <p class="docs-demo__label">size 尺寸</p>
@@ -39,3 +51,17 @@
 
 <p class="docs-demo__label">shake：最后 10 秒抖动，3 秒转急促</p>
 <Countdown value={base + 7_000} shake bordered />
+
+<p class="docs-demo__label">onFinish 回调（归零后停表）</p>
+<div style="display:flex;gap:8px;margin-bottom:10px">
+  <Button size="small" onclick={restartShort}>再来 10 秒</Button>
+</div>
+<Countdown
+  value={shortDeadline}
+  prefix={finished ? '已结束' : '商店关门还有'}
+  size="large"
+  reminder
+  shake
+  bordered
+  onFinish={() => (finished = true)}
+/>

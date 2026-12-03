@@ -6,7 +6,7 @@
  * 组件本身的行为（雪花、帆船、淡出、圆形扩散）不受影响。
  */
 
-import { Loading } from '@animal-island/solid';
+import { Button, Loading } from '@animal-island/solid';
 import { createSignal, onCleanup } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { label } from './shared';
@@ -47,12 +47,12 @@ export default function LoadingExample(): JSX.Element {
 
       {label('active 切换：关闭时按 fadeDuration 淡出')}
       <div style={{ display: 'flex', gap: '8px', 'margin-bottom': '10px' }}>
-        <button type="button" onClick={show}>
+        <Button size="small" type="primary" onClick={show}>
           打开 Loading
-        </button>
-        <button type="button" onClick={() => setOpen(false)}>
+        </Button>
+        <Button size="small" onClick={() => setOpen(false)}>
           关闭
-        </button>
+        </Button>
       </div>
       <Loading
         active={open()}

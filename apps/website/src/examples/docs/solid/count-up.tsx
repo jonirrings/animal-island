@@ -4,8 +4,9 @@
  * 重播靠 `Show keyed`：when 变化时整棵子树重建，效果与 React 侧换 key 一致。
  */
 
-import { CountUp } from '@animal-island/solid';
-import { createSignal, Show, type JSX } from 'solid-js';
+import { Button, CountUp } from '@animal-island/solid';
+import { createSignal, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { label } from './shared';
 
 export default function CountUpExample(): JSX.Element {
@@ -16,9 +17,9 @@ export default function CountUpExample(): JSX.Element {
     <>
       {label('基础用法（0 → 1,280，2 秒）')}
       <div style={{ display: 'flex', gap: '8px', 'margin-bottom': '10px' }}>
-        <button type="button" onClick={() => setRun((value) => value + 1)}>
-          重播
-        </button>
+        <Button size="small" type="primary" onClick={() => setRun((value) => value + 1)}>
+          全部重播
+        </Button>
       </div>
       <Show when={run()} keyed>
         <CountUp end={1_280} isCounting duration={2} thousandsSeparator="," />
@@ -66,9 +67,9 @@ export default function CountUpExample(): JSX.Element {
       {label('children 渲染函数（可拿到 value 与 reset）')}
       <CountUp end={42} isCounting duration={1.2}>
         {({ value, reset }) => (
-          <button type="button" onClick={() => reset()} title="点数字重播">
-            {Math.round(value)} 分
-          </button>
+          <Button size="small" type="dashed" onClick={() => reset()}>
+            {Math.round(value)} 分 · 点我重播
+          </Button>
         )}
       </CountUp>
     </>

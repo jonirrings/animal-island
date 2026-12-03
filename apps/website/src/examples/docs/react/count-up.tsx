@@ -4,7 +4,7 @@
  * 每条示例都可以点「重播」：`reset` 递增 runToken 让动画从头开始。
  */
 
-import { CountUp } from '@animal-island/react';
+import { Button, CountUp } from '@animal-island/react';
 import { useState } from 'react';
 import { label } from './shared';
 
@@ -15,9 +15,9 @@ export default function CountUpExample() {
     <>
       {label('基础用法（0 → 1,280，2 秒）')}
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-        <button type="button" onClick={() => setRun((value) => value + 1)}>
-          重播
-        </button>
+        <Button size="small" type="primary" onClick={() => setRun((value) => value + 1)}>
+          全部重播
+        </Button>
       </div>
       <CountUp key={run} end={1_280} isCounting duration={2} thousandsSeparator="," />
 
@@ -71,9 +71,9 @@ export default function CountUpExample() {
       {label('children 渲染函数（可拿到 value 与 reset）')}
       <CountUp key={`r${run}`} end={42} isCounting duration={1.2}>
         {({ value, reset }) => (
-          <button type="button" onClick={() => reset()} title="点数字重播">
-            {Math.round(value)} 分
-          </button>
+          <Button size="small" type="dashed" onClick={() => reset()}>
+            {Math.round(value)} 分 · 点我重播
+          </Button>
         )}
       </CountUp>
     </>
