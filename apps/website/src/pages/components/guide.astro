@@ -6,6 +6,7 @@
  * 而安装、样式引入、图片资产、SSR 是跨组件的使用约定。
  */
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import LabeledTable from '../../components/docs/LabeledTable.astro';
 ---
 
 <DocsLayout
@@ -22,38 +23,21 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   </p>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">安装</h2>
-    <table class="docs-table">
-      <thead>
-        <tr>
-          <th>框架</th>
-          <th>包名</th>
-          <th>peer 下限</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>React</td>
-          <td><code>@animal-island/react</code></td>
-          <td><code>react &gt;= 19</code></td>
-        </tr>
-        <tr>
-          <td>Vue</td>
-          <td><code>@animal-island/vue</code></td>
-          <td><code>vue &gt;= 3.5</code></td>
-        </tr>
-        <tr>
-          <td>Svelte</td>
-          <td><code>@animal-island/svelte</code></td>
-          <td><code>svelte &gt;= 5.33</code></td>
-        </tr>
-        <tr>
-          <td>Solid</td>
-          <td><code>@animal-island/solid</code></td>
-          <td><code>solid-js ^2.0.0</code></td>
-        </tr>
-      </tbody>
-    </table>
+    <LabeledTable
+      label="安装"
+      hint="4 个框架包 · 图标包另装"
+      columns={[
+        { key: 'framework', label: '框架', wrap: false },
+        { key: 'package', label: '包名', tone: 'prop', mono: true, wrap: false },
+        { key: 'peer', label: 'peer 下限', tone: 'type', mono: true, wrap: false },
+      ]}
+      rows={[
+        { framework: 'React', package: '@animal-island/react', peer: 'react >= 19' },
+        { framework: 'Vue', package: '@animal-island/vue', peer: 'vue >= 3.5' },
+        { framework: 'Svelte', package: '@animal-island/svelte', peer: 'svelte >= 5.33' },
+        { framework: 'Solid', package: '@animal-island/solid', peer: 'solid-js ^2.0.0' },
+      ]}
+    />
     <p class="docs-preview__note">
       图标包（<code>@animal-island/&lt;framework&gt;-icons</code>）是 peer 依赖，需要单独安装；
       默认文案包 <code>@animal-island/messages</code> 在构建期内联，<strong>无需安装</strong>。
@@ -61,47 +45,43 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   </section>
 
   <section class="docs-section">
-    <h2 class="docs-section__title">
-      样式
-      <span class="docs-section__hint">组件包对样式零依赖</span>
-    </h2>
     <p class="docs-empty" style="margin-bottom: 12px">
       组件包里不 <code>import</code> 任何 CSS。样式作为独立包引入：
     </p>
-    <table class="docs-table">
-      <thead>
-        <tr>
-          <th>入口</th>
-          <th>内容</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>@animal-island/styles/animal.css</code></td>
-          <td>tokens + 全部组件，不含 reset、字体与插画</td>
-        </tr>
-        <tr>
-          <td><code>@animal-island/styles/animal-full.css</code></td>
-          <td>上面一份 + reset，一体化入口</td>
-        </tr>
-        <tr>
-          <td><code>@animal-island/styles/components/*.css</code></td>
-          <td>按组件分片，例如 <code>components/button.css</code></td>
-        </tr>
-        <tr>
-          <td><code>@animal-island/styles/tokens.css</code></td>
-          <td>只有 54 个 <code>--animal-*</code> 变量</td>
-        </tr>
-        <tr>
-          <td><code>@animal-island/styles/reset.css</code></td>
-          <td>可选 reset，会改写宿主标签样式，按需引入</td>
-        </tr>
-        <tr>
-          <td><code>@animal-island/styles/fonts.css</code></td>
-          <td>可选字体，只含拉丁子集（Nunito + Noto Sans SC 拉丁，108 KB）</td>
-        </tr>
-      </tbody>
-    </table>
+    <LabeledTable
+      label="样式"
+      hint="组件包对样式零依赖"
+      columns={[
+        { key: 'entry', label: '入口', tone: 'prop', mono: true },
+        { key: 'content', label: '内容', html: true },
+      ]}
+      rows={[
+        {
+          entry: '@animal-island/styles/animal.css',
+          content: 'tokens + 全部组件，不含 reset、字体与插画',
+        },
+        {
+          entry: '@animal-island/styles/animal-full.css',
+          content: '上面一份 + reset，一体化入口',
+        },
+        {
+          entry: '@animal-island/styles/components/*.css',
+          content: '按组件分片，例如 <code>components/button.css</code>',
+        },
+        {
+          entry: '@animal-island/styles/tokens.css',
+          content: '只有 54 个 <code>--animal-*</code> 变量',
+        },
+        {
+          entry: '@animal-island/styles/reset.css',
+          content: '可选 reset，会改写宿主标签样式，按需引入',
+        },
+        {
+          entry: '@animal-island/styles/fonts.css',
+          content: '可选字体，只含拉丁子集（Nunito + Noto Sans SC 拉丁，108 KB）',
+        },
+      ]}
+    />
     <p class="docs-preview__note">
       <code>animal.css</code> 故意不含 reset 与 <code>@font-face</code>：
       引入组件样式不应该悄悄改写宿主的边距或触发字体下载。

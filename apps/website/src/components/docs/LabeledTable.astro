@@ -19,6 +19,13 @@ export interface LabeledColumn {
   mono?: boolean;
   /** 允许换行。类型列通常很长，默认允许；键名列默认不换行。 */
   wrap?: boolean;
+  /**
+   * 该列的值按 HTML 渲染，而不是转义成文本。
+   *
+   * 只给站点自己写死的常量数据用（例如 guide 页里「例：`components/button.css`」
+   * 这类夹着 `<code>` 的句子）。契约生成的数据一律走纯文本，不要打开它。
+   */
+  html?: boolean;
 }
 
 interface Props {
@@ -64,6 +71,10 @@ const cellClass = (column: LabeledColumn) =>
                 <td class={cellClass(column)}>
                   {value === null || value === '' ? (
                     <span class="docs-labeled__empty">—</span>
+                  ) : column.html ? (
+                    // set:html 只对 HTML 元素生效（不能用在导入的组件上），
+                    // 用 span 包一层即可，display 是 inline 不影响单元格排版。
+                    <span set:html={value} />
                   ) : (
                     value
                   )}

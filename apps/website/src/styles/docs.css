@@ -437,6 +437,18 @@
   font-size: 12px;
 }
 
+/*
+ * 单元格里内嵌的 <code>（guide 页「例：components/button.css」这类夹在句子里的
+ * 代码片段）。如果不写，浏览器给的是 13px 默认 monospace 并继承正文色，
+ * 与本页其它代码片段的字号和字色都不一致。
+ */
+.docs-labeled__table td code {
+  font-family: var(--docs-font-mono);
+  font-size: 12px;
+  /* #d8cbb6 在 #2b2118 上是 9.85:1，比正文色略亮，用来把代码从句子中区分出来。 */
+  color: #d8cbb6;
+}
+
 .docs-labeled__cell--nowrap {
   white-space: nowrap;
 }

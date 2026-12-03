@@ -1101,3 +1101,46 @@ MutationObserver 自然等不到变化。
 
 `astro check` 0 errors、`tsc -p tsconfig.solid.json` 通过、`astro build` 112 页、
 `build-docs-data --check` 同步。
+
+## guide 页「安装」「样式」改用页签卡片（2026-12-03）
+
+这两块原来是浅色的 `.docs-table`，现在与组件文档的 Props / DOM 契约 / 状态
+用同一套 `LabeledTable`。
+
+### 列的定义
+
+| 区块 | 列 | 配色 |
+| --- | --- | --- |
+| 安装 | 框架 / 包名（金 + mono）/ peer 下限（紫 + mono） | 包名与版本号都是代码片段 |
+| 样式 | 入口（金 + mono）/ 内容（正文色） | |
+
+hint 分别是「4 个框架包 · 图标包另装」与「组件包对样式零依赖」（后者沿用原来的
+`docs-section__hint` 文案）。表格前后的说明段落与 note 都保留。
+
+### LabeledTable 新增 `html` 列
+
+「样式」表的内容列里有夹在句子中的代码片段（`例：components/button.css`、
+`54 个 --animal-* 变量`）。列值默认按纯文本转义，这些 `<code>` 会原样显示成标签。
+
+所以给 `LabeledColumn` 加了可选的 `html: true`，该列用 `set:html` 渲染。
+只对站点自己写死的常量数据开放，契约生成的数据仍走纯文本 —— 注释里写明了这一点。
+
+第一版用 `import { Fragment } from 'astro/jsx-runtime'` 配 `set:html`，
+`astro check` 报 `ts(2604) Component 'Fragment' is not a valid component`：
+`set:html` 是 Astro 模板对 HTML 元素的指令，不能用在导入的组件上。改用 `<span>` 包裹。
+
+### 内嵌 code 的样式
+
+深色卡片里的 `<code>` 之前没有专门规则，浏览器给的是 13px 默认 monospace 并继承
+正文色，与本页其它代码片段的字号、字色都不一致。补了 `.docs-labeled__table td code`：
+mono 字体、12px、`#d8cbb6`（在 `#2b2118` 上 9.85:1，比正文的 8.35:1 略亮，
+用来把代码从句子里区分出来）。
+
+### 验证
+
+- guide 页只剩两个页签卡片，顺序为 安装 / 样式，都带 hint，卡片底色 `rgb(43,33,24)`；
+- 安装表 4 行、三列；样式表 6 行、两列，内容列保留 2 处内嵌 `<code>`；
+- 五档宽度（390 / 640 / 900 / 1500 / 2560）无页面级与页签行溢出，
+  390px 下表格 394 > 卡片 312，走横向滚动兜底；
+- 组件文档页未受影响（仍只有四块用页签卡片，`文案` 保持浅色表）；
+- `typecheck:website` 退出码 0，`astro build` 112 页。
