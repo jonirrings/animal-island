@@ -23,6 +23,8 @@ pnpm install
 pnpm contracts            # 由契约生成文案表 / 类型 / 测试白名单 / 文档
 pnpm check:contracts      # 生成物是否与契约一致
 pnpm check:exports        # 四框架运行时导出是否对齐
+pnpm ledger               # 生成两版 43 组件的 API 差异台账
+pnpm check:ledger         # 台账是否与两版源码一致
 
 # 组件库
 pnpm test:components      # 单测：contracts + messages + core + 四框架
@@ -31,6 +33,10 @@ pnpm build:components     # messages/core/styles 先行，再构建四框架包
 
 # 跨框架契约矩阵（Playwright，四 project × 每组件 spec）
 pnpm test:contracts
+
+# 视觉基线（Playwright，8 个稳定场景 × 四框架）
+pnpm test:visual
+pnpm test:visual:update   # 视觉改动确认后更新基线
 
 # 图标
 pnpm test:icons
@@ -55,6 +61,7 @@ apps/
   playground/         交互调试（骨架）
 tests/                @animal-island/tests        独立 workspace 包
   specs/              Playwright 契约测试，一份 spec 跑四框架
+  visual/             Playwright 截图基线（8 场景 × 四框架）
   fixtures/{react,vue,solid,svelte}/               各框架的挂载入口，props 由 URL 参数驱动
   icons/              图标体积基线单测
 tools/
@@ -65,6 +72,7 @@ docs/
   PORTING-PLAN.md     方案定稿（决策与依据）
   IMPLEMENTATION-LOG.md  实施记录（做了什么、验证了什么、遗留什么）
   CONTRACTS.md        由契约生成的组件 DOM/类名/props 表
+  API-DIFF-LEDGER.md  两版 43 组件的字段级 API 差异台账（生成物）
 ```
 
 ## 架构：契约优先
@@ -231,12 +239,12 @@ module augmentation 补类型。**不要**用宽松结构类型（如
 ```bash
 pnpm install
 pnpm peers check          # 应输出 No peer dependency issues found
-pnpm test:components      # 205 个（contracts/messages/core/react/vue/solid/svelte）
+pnpm test:components      # 256 个（contracts/messages/core/react/vue/solid/svelte）
 pnpm test:icons           # 图标四包 + build-icons + tests/icons
 pnpm typecheck:components
 pnpm typecheck:tests
 pnpm build:components
-pnpm test:contracts       # 116 条跨框架契约测试
+pnpm test:contracts       # 196 条跨框架契约测试
 ```
 
 ## 配置文件在哪里
@@ -265,6 +273,7 @@ pnpm test:contracts       # 116 条跨框架契约测试
 
 1. 写 `tools/contracts/contracts/<name>.ts`，用 `defineContract`；类名、`data-*`、
    keyboard 断言都在这里定。与存量不一致的地方写进 `decision`。
+   不渲染 DOM 的组件（如 Typewriter）声明 `headless: true`，`parts` 留空对象。
 2. `pnpm contracts` 生成文案表 / 类型 / 白名单 / 文档。
 3. 四份实现在 `packages/{react,vue,solid,svelte}/src/<name>/`，各自加 `index.ts`
    并在包 `src/index.ts` 导出，同时加进 `vite.config.ts` 的 entries。

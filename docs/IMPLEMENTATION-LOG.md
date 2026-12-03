@@ -45,6 +45,64 @@ pnpm peers check        → No peer dependency issues found
 
 ---
 
+## Badge：第二个 L0 组件（2026-12-03）
+
+P0 之后按附录 A 的 L0 顺序继续铺开，第一个是 `Badge`（`Background` 依赖插画变量，
+`Button` 已完成，`Cursor`/`Typewriter` 见待裁决事项 5）。
+
+### 交付物
+
+| 包 | 内容 |
+| --- | --- |
+| `tools/contracts` | `badge.ts` 契约；生成物（类型 / 文案 / 白名单 / 文档）已同步 |
+| `packages/core` | 新增 `text.ts`：`toNumeric` / `fitsSquare`，四框架共用一份文本度量 |
+| `packages/styles` | `components/badge.less` + 汇总入口 + 构建脚本 |
+| `packages/{react,vue,solid,svelte}` | 四份实现、包导出、构建 entry、单测 |
+| `tests` | 四份 fixture 的 badge 分支 + `specs/badge.spec.ts`（11 条 × 4 project） |
+
+### 契约裁决（6 条，1 条 breaking）
+
+| 主题 | 结论 |
+| --- | --- |
+| count 类型 | 契约声明 `node`；简写走 count prop，富内容走各框架插槽（Vue `#count`、Svelte snippet） |
+| dot / standalone | 改用 `data-dot` / `data-standalone`（**breaking**），不输出 `--dot` / `--standalone` |
+| circle | 仍为 `--circle` 修饰符：由内容位数派生的几何修饰，不是可开关状态 |
+| title | 是 Badge 的 prop，落在 indicator 上；缺省用未封顶的真实数值 |
+| 空内容 | `null` / `undefined` / 空白字符串都不渲染 indicator；有 count 插槽时不算空 |
+| 独立使用 | 不传 children 时 root 输出 `data-standalone`，indicator 回正常文档流 |
+
+### 验证证据
+
+```
+pnpm test:components    → 256 passed
+                          contracts 16 / messages 8 / core 34
+                          react 38 / vue 53 / solid 64 / svelte 43
+pnpm test:contracts     → 196 passed（四 project × 49 条）
+pnpm test:visual        → 32 passed（8 场景 × 四框架）
+pnpm typecheck:components → exit 0
+pnpm typecheck:tests    → exit 0
+pnpm build:components   → exit 0（svelte-check 0 errors）
+pnpm check:exports      → 四框架各 11 个运行时导出，一致
+pnpm check:contracts    → 生成物与契约同步
+pnpm check:ledger       → 台账与两版源码同步
+pnpm lint:vite-imports  → 19 个配置文件通过
+```
+
+> 这张表在 2026-12-03 的六条裁决完成后重跑，因此同时覆盖 Badge 与
+> Cursor / Typewriter 契约、视觉基线。
+
+样式包体积：`animal.css` 23.1 kB，`animal.min.css` 16.1 kB，`components/badge.css` 3.0 kB。
+
+### 途中修掉的问题
+
+| 问题 | 原因 | 处理 |
+| --- | --- | --- |
+| core 新导出的类型在另四个包里找不到 | 各包按 package.json 的 `exports` 解析到 `dist/*.d.ts`，core 未重建 | 先 `pnpm --filter @animal-island/core run build`，再跑 typecheck |
+| Vue 的封顶值没生效（100 显示 100） | 模板 fallback 直接渲染 `props.count`，绕过了 `displayCount` | 改由 `nodeRenderer(() => displayCount)` 渲染 |
+| `slots.count` / `slots.default` 报 TS4111 | `useSlots()` 的返回值是索引签名 | 改成 `slots['count']` / `slots['default']` |
+
+---
+
 ## 契约裁决（15 条，4 条 breaking）
 
 裁决只写在各契约的 `decision` 字段里，这里是摘要。**改这些等于发布 breaking change。**
@@ -135,61 +193,111 @@ pnpm peers check        → No peer dependency issues found
 
 ---
 
-## 待裁决事项
+## 六条待裁决事项的裁决（2026-12-03，全部关闭）
 
-以下问题**尚未决定**，需要在 P1 或更早处理。
+P0 留下的六条遗留项按顺序处理。结论写在这里，代码与生成物的落点在各条里注明。
 
-### 1. `@border-color` 两版取值冲突（需要设计确认）
+### 1. `@border-color` 取值 → 保持 React 的 `#dcd8d1`
 
-React `#dcd8d1`，Vue `#aaa69d`。当前按「React 是母版」取 React 值。
-这是唯一一处两版 token 取值不同的地方，会影响所有带边框的组件视觉。
+**证据**：两版 `@border-color-hover`（`#827157`）与 `@border-color-light`（`#e8e2d6`）完全一致，
+只有基础值不同（React `#dcd8d1` / Vue `#aaa69d`）。如果 Vue 是有意把边框整体调深，
+hover 与 light 也该同步调整，实际没有 —— 这更像一处漂移，而不是两套设计。
 
-**需要**：设计确认哪个是正确值。
+**裁决**：保持 `#dcd8d1`。理由有两条：① 方案 §9 P0 的验收口径是「与现有 React 版截图差异在阈值内」，
+取 React 值才与基线自洽；② 母版原则（§4.4 规则 3）在默认值冲突上也指向 React。
 
-### 2. 视觉回归基线未建立
+**落点**：`packages/styles/src/variables.less` 已是该值，无需改动。若设计确认要改成
+`#aaa69d`，那是一次独立的视觉变更：改一处 token、记 CHANGELOG、跑视觉基线更新，
+不在移植过程中二选一。本项从「待裁决」转为「设计变更候选」，不再阻塞任何阶段。
 
-方案 §9 P1 要求「以现有 React 版构建截图基线」，但 `tests/visual/` 尚不存在，
-现有 React 版也还未构建。P0 只做了 DOM 契约断言，**没有像素级验证**。
+### 2. 视觉基线 → 已建立，口径从「跨库对比」改为「新包回归 + 旧版人工复核」
 
-**影响**：P1 合并两版 Less 时无法证明视觉零回归。
+新增 `tests/visual/`：`visual.config.ts` 四框架 project，`components.spec.ts` 8 个稳定场景
+（button ×2、badge ×2、collapse ×2、modal、cursor），共 32 张基线（356 KB）。
 
-### 3. `messages.closeAria` 无消费点
+连续两次 `pnpm test:visual` 均为 32 passed，说明基线本身稳定。
 
-Modal 契约声明了这条文案，但两版都没有关闭按钮，P0 实现也没有。
-它目前是契约冗余——保留会误导（让人以为有关闭按钮），删除又怕后续要加。
+**口径修正**：原方案写的是「以现有 React 版构建截图基线」。旧版用 CSS Modules 哈希类名、
+新版是重写实现，跨库逐像素对比没有共同基准，自动比较会得到一堆无意义的差异。
+因此基线分为两层：
 
-**需要**：决定是删掉，还是保留并在契约里标注「预留给未来的关闭按钮」。
+- **本仓回归**：`pnpm test:visual` 锁定新包视觉不再漂移（已可用，进 CI）。
+- **跨库复核**：P1 合并两版 Less 时，把旧 React 版跑起来与基线截图人工并排看一次，
+  结论记入当次日志。这一步依赖设计确认 §待裁决 1 的取值。
 
-### 4. 43 组件差异台账未产出
+### 3. `messages.modal.closeAria` → 删除
 
-方案附录 B 末尾要求「P0 阶段应对 43 个组件做同样的比对，产出一份差异台账后再开工」。
-这条与 §9 的「P0 = 规范 + 骨架 + 三组件」在顺序上矛盾，当前执行的是后者。
-只有 3 个组件做了逐条裁决，其余 40 个的 API 差异未盘点。
+两版 Modal 都没有关闭按钮，P0 实现也没有，这条文案没有任何消费点。
 
-**影响**：P2 铺开时会逐个重问「以谁为准」，无法提前发现大范围 breaking。
+**裁决**：删除。§6.6 规定 messages 键一经发布就是公共 API，只能追加、不能重命名或改变含义。
+提前发布一个无人消费的键，未来真加关闭按钮时还要为它维持语义；而现在删除的成本是零。
+已从 `tools/contracts/contracts/modal.ts` 移除并重新生成，`messages` 的类型与默认表同步收缩。
+未来加关闭按钮时再追加 `closeAria`，追加不构成 breaking。
 
-### 5. Cursor 与 Typewriter 没有契约文件
+### 4. 43 组件差异台账 → 已产出 `docs/API-DIFF-LEDGER.md`
 
-它们是 Modal 的依赖，但契约目录里只有 button/collapse/modal。
-两版的 Cursor 类名与 Typewriter 行为目前只靠 React 实现与 `packages/styles` 的选择器对齐。
+新增 `tools/scripts/api-diff-ledger.mjs`（`pnpm ledger` / `pnpm check:ledger`），
+抽取两版 `XxxProps` 接口的显式字段做集合比对。
 
-**需要**：决定是否给它们补契约（它们没有 state/keyboard，契约会比其他三个薄很多）。
+结果：43 个组件，**25 个存在实质字段差异**；`children` / `className` / `style` 归为框架惯用，
+不计入差异。2 个组件未进入字段比对，原因已写在产物里：
 
-### 6. `packages/solid` 原有资源已删除
+- `vue/Scrollbar`：Vue 版没有这个组件（方案附录 B 已验证）；
+- `vue/Time`：Props 是 `type TimeProps = HTMLAttributes` 别名，无法逐字段解析。
 
-`packages/solid/src/assets` 下有 7.2 MB 字体与 34 张插画，`src/styles` 有旧 Less。
-按方案 §3.3 / §5.6（样式包不能带资源）已全部删除。若这些资源在别处没有备份，
-需要确认是否另行归档到可选资源包。
+**口径**：只比字段名，不展开 `extends`、不比对默认值与联合类型取值。台账的作用是
+「铺开时知道该看哪里」，不替代逐组件的 §4.4 裁决 —— 结论仍写进各契约的 `decision`。
+
+### 5. Cursor / Typewriter 契约 → 已补，契约 schema 新增 `headless`
+
+- `Cursor`（L0）有完整 DOM 契约：`animal-cursor` + `data-part="root"`，
+  `--force` / `--scoped` / `--raindrop` 是 prop 派生修饰符（裁决写进契约，不改成 `data-*`）。
+- `Typewriter`（L1）是唯一 headless 组件。契约新增 `headless: true`：允许 `parts: {}`、
+  `structure.root: []`，但 props / keyboard / structure 仍必填，导出对齐检查照常生效。
+  这样不会为了满足「必须有 parts.root」而逼实现加一层包裹（P0 已经踩过这个坑）。
+
+补契约时发现两处四框架行为不一致，一并裁决并修平：
+
+| 主题 | 裁决 | 改动 |
+| --- | --- | --- |
+| `autoPlay=false` 时的 `onDone` | 不触发：没有播放，就不存在「播放完成」 | React / Solid / Svelte / Vue 四处统一，补单测 |
+| headless 的判定口径 | 「无布局盒」而非「无元素节点」 | Svelte 需要文本节点宿主，允许一个无类名的 `display: contents` span |
+
+新增 `tests/specs/cursor.spec.ts`（5 条）与 `typewriter.spec.ts`（4 条），四份 fixture
+都加了对应分支。
+
+### 6. `packages/solid` 的资源 → 不建资源包，来源登记
+
+**备份确认**：`../animal-island-ui/src/assets` 完好，7.2 MB / 44 个文件
+（`fonts/` 3.5 MB、`image/` 3.8 MB、34 张场景 SVG）。旧仓未受影响。
+
+**引用确认**：`packages/*/src`、`packages/styles/src`、`apps/` 对 `assets` 的引用为 0 处。
+
+**裁决**：本仓不复制资源，也不现在建 `@animal-island/assets`。样式包保持纯文本
+（§5.6），字体只留 `--animal-font-family` 变量；插画只留 `[data-scene]` 的 CSS 变量占位。
+P4 若需要发布内置字体/插画，从旧仓同步到独立可选包，不塞进 styles。当前 styles 的
+`fonts.css` 入口尚未实现，属 P4 的工作。
 
 ---
 
-## P1 起点
+## P1 起点与推进方式
 
-下一步是样式抽包（方案 §9 P1）：
+方案的 P1（样式抽包）与 P2（L0/L1 铺开）在实际执行中合并推进：
+样式选择器必须与契约冻结的类名/`data-*` 一致，先写样式后写契约会返工。
+因此每个组件按「契约 → 生成 → 四框架实现 → 样式分片 → fixture/spec」一次走完，
+样式分片随组件落地，而不是先批量迁移 39 份存量 Less。
 
-1. 以 Vue 版 BEM 为基线，合并两版 Less 为一份组件样式，统一 `animal-` 前缀。
-2. 补 39 个组件的样式分片（当前只有 4 个）。
-3. 迁移 43 个测试文件里对哈希类名的断言（React 侧 18 个文件用 `styles[...]`）。
-4. 建立 `tests/visual/` 截图基线，先构建现有 React 版。
+已完成：Button、Collapse、Modal（含 Cursor / Typewriter）、Badge。
 
-第 4 项依赖待裁决事项 2 的决定。
+下一批候选（附录 A 的 L0 顺序）：`Divider`、`Title`、`Tag`、`Card`、`Skeleton`、`NoData`、
+`Footer`、`Progress`。其中 `Tag` 与 `Badge` 共用调色板，建议紧接着做。
+
+仍待处理：
+
+1. 迁移 43 个测试文件里对哈希类名的断言 —— 发生在旧仓 `animal-island-ui`，不属本仓范围；
+   新仓的实现与测试从一开始就用公开类名。
+2. 按 `docs/API-DIFF-LEDGER.md` 的 25 个差异组件逐条裁决（结论写进各自契约的 `decision`）。
+   这是 P2 铺开的前置工作，不再有「先产出台账」的阻塞。
+3. P4 的可选资源包（字体 / 34 张场景插画）与 `styles/fonts.css`。
+
+跨库视觉复核（旧 React 版 vs 新基线）放在 P1 合并两版 Less 时做，不再阻塞当前阶段。

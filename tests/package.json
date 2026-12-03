@@ -7,7 +7,9 @@
   "scripts": {
     "test": "playwright test",
     "test:icons": "vp test run icons",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:visual": "playwright test --config visual/visual.config.ts",
+    "test:visual:update": "playwright test --config visual/visual.config.ts --update-snapshots"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
