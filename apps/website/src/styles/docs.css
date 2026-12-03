@@ -543,13 +543,18 @@
 }
 
 /* ---------------------------------------------------- 预览 */
+/*
+ * 预览区不再自带边框、内边距与底色。
+ *
+ * 它本来就套在 `.docs-section` 里（已有一层 1.5px 边框 + 20px 内边距 + 卡片底色），
+ * 再加一层虚线框和点阵底就成了两层容器，内容被挤在中间。参考站是内容直接坐在
+ * 白色卡片上，分组只靠小标题分隔，层次更干净。
+ *
+ * 留 `display: block` 而不是删掉整条规则：下面 `__row` / `__note` 是它的子元素，
+ * 保留选择器便于将来加回局部约束。
+ */
 .docs-preview {
-  padding: 28px 22px;
-  background:
-    radial-gradient(circle, rgb(196 184 158 / 12%) 1.5px, transparent 1.5px) 0 0 / 24px 24px,
-    #fdfbf5;
-  border: 1.5px dashed var(--docs-line);
-  border-radius: 12px;
+  display: block;
 }
 
 .docs-preview__row {
@@ -680,6 +685,24 @@
 .docs-demo__column {
   flex: 1 1 200px;
   min-width: 180px;
+}
+
+/*
+ * 窄屏下改单列。
+ *
+ * 三栏并排时每栏只能分到 212px（768px 视口减去侧边栏与内边距），
+ * 而 large 的飘带标题本身要 255px，会被面板裁掉。单列后每栏占满整行，
+ * 标题有足够空间；宽屏仍是三栏对比。
+ */
+@media (width <= 1100px) {
+  .docs-demo__columns {
+    flex-direction: column;
+  }
+
+  .docs-demo__column {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 }
 
 /* 面板里的一组：自动换行，行列间距都放宽，标题之间不挤。 */

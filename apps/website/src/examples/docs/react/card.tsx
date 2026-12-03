@@ -12,12 +12,12 @@ export default function CardExample() {
     <>
       {label('type="default"（短文本 / 长文本）')}
       {box(
-        { display: 'grid', gap: 10, width: '100%' },
+        { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 12 },
         <>
-          <Card>
+          <Card style={{ width: 260 }}>
             <p>基础卡片</p>
           </Card>
-          <Card style={{ maxWidth: 560 }}>
+          <Card style={{ width: 560, maxWidth: '100%' }}>
             <p>
               长文本卡片示例：卡片组件适合展示一段介绍文字、列表内容或图文混排信息，内容过长时会自动换行并保持内边距一致。
             </p>
@@ -26,18 +26,18 @@ export default function CardExample() {
       )}
       {label('type="dashed"')}
       {box(
-        { display: 'grid', gap: 10, width: '100%' },
+        { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 12 },
         <>
-          <Card type="dashed">
+          <Card type="dashed" style={{ width: 260 }}>
             <p>虚线边框卡片</p>
           </Card>
-          <Card type="dashed" style={{ maxWidth: 360 }}>
+          <Card type="dashed" style={{ width: 360, maxWidth: '100%' }}>
             <p>欢迎来到小岛！虚线边框适合用于轻量提示或次要信息展示。</p>
           </Card>
         </>,
       )}
       {label('hoverable 启用 hover（默认关闭）')}
-      <Card hoverable style={{ maxWidth: 260 }}>
+      <Card hoverable style={{ width: 260 }}>
         <p>鼠标移上来看看</p>
       </Card>
       {label('pattern — 风格花纹（14 种全展开）')}

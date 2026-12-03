@@ -1197,3 +1197,61 @@ mono 字体、12px、`#d8cbb6`（在 `#2b2118` 上 9.85:1，比正文的 8.35:1 
 
 `astro check` 0 errors（hint 从 40 降到 39）、Solid tsc 通过、`astro build` 112 页。
 另用正确选择器复核 26 个组件页：四块页签、Props 表非空、说明列无空值，未受影响。
+
+## 预览区去掉多余的容器，示例布局对齐参考站（2026-12-03）
+
+### `.docs-preview` 的三层套娃
+
+预览区自带 padding 28/22、点阵底色、1.5px 虚线边框和 12px 圆角，而它本来就套在
+`.docs-section` 里（已有 1.5px 实线边框 + 20px 内边距 + 卡片底色）。
+两层容器之后内容被夹在中间，每个分组看起来都缩在一小块里。
+
+参考站是内容直接坐在白色卡片上，分组只靠小标题分隔。所以把 `docs-preview` 的
+padding / background / border / border-radius 全部去掉，只留 `display: block`。
+
+### 顺带修的两处
+
+**Card 示例被拉伸。** 四份示例都用 `grid` 单列排列，卡片作为块级元素撑满整行
+（1600px 视口下 1242px），与参考站「自然宽度并排」差别很大。
+改成 `flex-wrap` + 显式宽度（260 / 560 / 360 / 170 等，逐值取自参考站），
+现在四框架前五张卡片宽度都是 260 / 560 / 260 / 360 / 260。
+
+**React 的 Input 示例写法与其它三份不一致。** 「shadow 投影」「disabled 禁用」
+两行用 `style={{ maxWidth: 320 }}` 直接传给 `Input`，另外三份都是用外层容器。
+统一成外层容器。
+
+### 窄屏
+
+Title 的「尺寸」三栏在 768px 下每栏只剩 212px，而 large 的飘带标题要 255px，
+会被面板裁掉。加 `@media (width <= 1100px)` 改成单列。
+
+### 发现但未修：Input 的 `style` 没有作用到根元素
+
+探测时发现 `Input` 的 `style` prop 落在了内部 `<input>` 上，根 `<span>` 没有：
+
+```
+innerStyle: 'max-width:320px'   rootStyle: null
+```
+
+四个框架都是这样：根节点只接了 `className`，`style` 随 rest 传给了内层 input。
+契约里声明了 `style: style?`，这与 `className` 的处理不对称 —— 使用方的 maxWidth
+约束不到组件外框，正是上面那个示例被拉伸的直接原因。
+
+属于实现缺陷，但改动涉及四框架 + 契约，且会让「已把 style 用在内部 input」的用法
+发生变化，所以本轮没有动，先记在这里。修法是在根节点上合并 `style`（与 §6.7 的
+className 合并顺序一致）。
+
+### 验证
+
+- 26 个组件页：`.docs-preview` 的 computed padding 为 `0px`、border-style 为
+  `none`、背景透明，且内容高度大于 0；
+- 四框架 × 10 个页面重复上述检查，均无运行时报错；
+- Card 前五张卡片宽度四框架完全一致；
+- Title 的 390 / 768 / 1400 三档无溢出（1100px 以下尺寸栏转单列）；
+- Props 表（26 页）、guide 页、页签结构均未回归；
+- `astro check` 0 errors、Solid tsc 通过、`astro build` 112 页。
+
+### 清理
+
+会话期间在 `/tmp` 留下的验证脚本、截图与日志共 170 余个，已全部删除；
+只保留了不属于本会话的 `remmina_log_file.log`。

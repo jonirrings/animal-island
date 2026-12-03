@@ -9,21 +9,21 @@
 </script>
 
 <p class="docs-demo__label">type="default"（短文本 / 长文本）</p>
-<div style={stack}>
-  <Card><p>基础卡片</p></Card>
-  <Card style="max-width:560px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px">
+  <Card style="width:260px"><p>基础卡片</p></Card>
+  <Card style="width:560px;max-width:100%">
     <p>长文本卡片示例：卡片组件适合展示一段介绍文字、列表内容或图文混排信息，内容过长时会自动换行并保持内边距一致。</p>
   </Card>
 </div>
 <p class="docs-demo__label">type="dashed"</p>
-<div style={stack}>
-  <Card type="dashed"><p>虚线边框卡片</p></Card>
-  <Card type="dashed" style="max-width:360px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px">
+  <Card type="dashed" style="width:260px"><p>虚线边框卡片</p></Card>
+  <Card type="dashed" style="width:360px;max-width:100%">
     <p>欢迎来到小岛！虚线边框适合用于轻量提示或次要信息展示。</p>
   </Card>
 </div>
 <p class="docs-demo__label">hoverable 启用 hover（默认关闭）</p>
-<Card hoverable style="max-width:260px"><p>鼠标移上来看看</p></Card>
+<Card hoverable style="width:260px"><p>鼠标移上来看看</p></Card>
 <p class="docs-demo__label">pattern — 风格花纹（14 种全展开）</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%">
   {#each CARD_PATTERNS as pattern (pattern)}

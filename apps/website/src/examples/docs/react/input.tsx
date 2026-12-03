@@ -45,9 +45,9 @@ export default function InputExample() {
         </>,
       )}
       {label('shadow 投影')}
-      <Input placeholder="带底部投影" shadow style={{ maxWidth: 320 }} />
+      {box({ maxWidth: 320 }, <Input placeholder="带底部投影" shadow />)}
       {label('disabled 禁用')}
-      <Input defaultValue="不可编辑" disabled style={{ maxWidth: 320 }} />
+      {box({ maxWidth: 320 }, <Input defaultValue="不可编辑" disabled />)}
     </>
   );
 }
