@@ -1395,3 +1395,42 @@ raindrop 的 `--animal-cursor-img`、`--animal-cursor-hotspot: 16 6` 也都正�
 
 26 个组件页的四块页签与 Props 表未回归；cursor 页在 390 / 768 / 1400 无横向溢出；
 `astro check` 0 errors、Solid tsc 通过、`astro build` 112 页。
+
+## 补 `forceAll` 的说明（2026-12-03）
+
+上一轮修 Cursor 示例时踩到的坑，根因之一是文档把 `forceAll=false` 描述得太窄：
+
+> 是否对所有后代强制覆盖；false 时交互元素保留 pointer / text / not-allowed
+
+读起来像是「只有交互元素会回退」，实际是**所有后代都变成 `cursor: auto`**，
+只剩容器自身还带自定义光标。照着这句话写示例，很自然会在容器里垫一个铺满的 div
+当作展示面 —— 而那个 div 正好挡住了唯一带自定义光标的容器。
+
+### 改动
+
+契约的 `propDocs.forceAll`：
+
+> 是否对所有后代强制覆盖。false 时只有容器自身是自定义光标，普通后代一律
+> `cursor: auto`、交互元素保留 pointer / text / not-allowed
+
+四份实现的 JSDoc 同步补了一段，把后果写清楚：容器必须自己承担悬停面，
+里面不能再垫铺满的子元素。
+
+说明放在 `propDocs` 而不是 `decision`：`decision` 记录的是两版存量的裁决，
+这条是同一份 CSS 的语义澄清，不属于差异裁决。
+
+### 验证
+
+- 文档站 Cursor 页四框架的 Props 表都显示新文案，单元格正常换行（高 59px）、
+  无横向溢出；
+- `CONTRACTS.md` 的 props 表同步更新；
+- 契约单测 22 passed、`check:contracts` / `check:exports` / `check:ledger` 全部同步；
+- `typecheck:components` 四包通过（svelte-check 0 errors）；
+- `test:component cursor` → 单测 3 passed、契约矩阵 20 passed；
+- `astro build` 112 页。
+
+### 顺带发现
+
+Cursor 的单测只有 Solid 有（`packages/solid/test/cursor.test.ts`），react / vue /
+svelte 没有 `cursor.test.*`。契约矩阵的四 project spec 覆盖了这个组件的主要约束，
+所以不算漏测，但四个框架的测试分布不一致。未在本轮处理。

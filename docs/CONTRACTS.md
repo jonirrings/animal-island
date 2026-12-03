@@ -467,7 +467,7 @@ _无状态属性_
 | --- | --- | --- |
 | `children` | `node` | 光标生效的区域内容 |
 | `className` | `string?` | 使用方类名，追加在内置类名之后 |
-| `forceAll` | `boolean = true` | 是否对所有后代强制覆盖；false 时交互元素保留 pointer / text / not-allowed |
+| `forceAll` | `boolean = true` | 是否对所有后代强制覆盖。false 时只有容器自身是自定义光标，普通后代一律 cursor: auto、交互元素保留 pointer / text / not-allowed |
 | `style` | `style?` | 内联样式 |
 | `type` | `'default' \| 'raindrop' = 'default'` | 光标风格：default 粗描边圆角箭头，raindrop 蓝色雨滴 |
 

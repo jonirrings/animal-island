@@ -27,7 +27,13 @@ export const cursor = defineContract({
   },
   propDocs: {
     type: '光标风格：default 粗描边圆角箭头，raindrop 蓝色雨滴',
-    forceAll: '是否对所有后代强制覆盖；false 时交互元素保留 pointer / text / not-allowed',
+    // forceAll=false 容易被读成「只有交互元素回退」，实际是所有后代都变成 auto，
+    // 只剩容器自身还带自定义光标。照着旧说明写示例时，只要在容器里垫一个铺满的
+    // div，悬停面就被它挡住、永远看不到自定义光标 —— 所以把这条差异写进 prop 说明，
+    // 而不是只留在 cursor.less 的注释里。
+    forceAll:
+      '是否对所有后代强制覆盖。false 时只有容器自身是自定义光标，' +
+      '普通后代一律 cursor: auto、交互元素保留 pointer / text / not-allowed',
     children: '光标生效的区域内容',
     className: '使用方类名，追加在内置类名之后',
     style: '内联样式',
