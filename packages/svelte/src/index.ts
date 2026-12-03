@@ -1,8 +1,12 @@
 export { Button } from './button/index.js';
 export { Badge } from './badge/index.js';
 export type { BadgeColor, BadgeProps, BadgeSize } from './badge/index.js';
+export { Avatar, AvatarGroup } from './avatar/index.js';
+export type { AvatarGroupProps, AvatarProps, AvatarShape, AvatarSize } from './avatar/index.js';
 export { Footer } from './footer/index.js';
 export type { FooterProps } from './footer/index.js';
+export { Input } from './input/index.js';
+export type { InputProps, InputSize, InputStatus } from './input/index.js';
 export { Divider } from './divider/index.js';
 export type { DividerProps, DividerType } from './divider/index.js';
 export { Title } from './title/index.js';
@@ -19,6 +23,8 @@ export { Background } from './background/index.js';
 export type { BackgroundProps, BackgroundType } from './background/index.js';
 export type { CardColor, CardPattern, CardProps, CardType } from './card/index.js';
 export type { TagColor, TagProps, TagSize, TagVariant } from './tag/index.js';
+export { Tabs } from './tabs/index.js';
+export type { TabItem, TabsProps } from './tabs/index.js';
 export type {
   ProgressInfoPosition,
   ProgressProps,

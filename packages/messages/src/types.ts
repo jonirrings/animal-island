@@ -7,6 +7,8 @@
  * 只能追加，不能重命名或改变含义。
  */
 export interface Messages {
+  avatar: Record<string, never>;
+  'avatar-group': Record<string, never>;
   background: Record<string, never>;
   badge: Record<string, never>;
   button: Record<string, never>;
@@ -15,6 +17,9 @@ export interface Messages {
   cursor: Record<string, never>;
   divider: Record<string, never>;
   footer: Record<string, never>;
+  input: {
+    clearAria: string;
+  };
   modal: {
     cancel: string;
     confirm: string;
@@ -23,6 +28,7 @@ export interface Messages {
   progress: Record<string, never>;
   scrollbar: Record<string, never>;
   skeleton: Record<string, never>;
+  tabs: Record<string, never>;
   tag: {
     closeAria: string;
   };

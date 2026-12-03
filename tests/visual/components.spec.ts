@@ -30,6 +30,11 @@ const SCENARIOS: { name: string; params: Record<string, string> }[] = [
   { name: 'card-pattern', params: { c: 'card', pattern: 'app-teal' } },
   { name: 'background-grid', params: { c: 'background', type: 'grid' } },
   { name: 'scrollbar-vertical', params: { c: 'scrollbar', height: '120px' } },
+  { name: 'input-default', params: { c: 'input', allowClear: '1', defaultValue: '输入内容', prefix: '1' } },
+  { name: 'input-error', params: { c: 'input', status: 'error', defaultValue: '校验失败' } },
+  { name: 'tabs-default', params: { c: 'tabs' } },
+  { name: 'avatar-text', params: { c: 'avatar', label: 'AB' } },
+  { name: 'avatar-group', params: { c: 'avatar-group', maxCount: '2' } },
 ];
 
 for (const scenario of SCENARIOS) {

@@ -6,6 +6,92 @@
 契约是四框架唯一共享的接口（DOM 结构 + 类名 + `data-*` + 键盘行为），
 类名与 `data-*` 冻结后即为公共 API。
 
+## avatar（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `img` | `animal-avatar__img` |
+| `root` | `animal-avatar` |
+| `string` | `animal-avatar__string` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `alt` | `string` |
+| `children` | `node` |
+| `className` | `string?` |
+| `gap` | `number = 4` |
+| `icon` | `node` |
+| `onError` | `callback?` |
+| `shape` | `'circle' | 'square' = 'circle'` |
+| `size` | `'small' | 'middle' | 'large' | number = 'middle'` |
+| `src` | `string` |
+| `style` | `style?` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `placeholder` | `data-placeholder` |
+
+### keyboard
+
+- Avatar 不可聚焦；图片加载失败不改变焦点顺序
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 占位态的表达 | `data-placeholder`（存在即真），不再输出 `--placeholder` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
+| shape 的表达 | 保留修饰符 `--shape-square` | shape 是 prop 派生的形态而非运行中翻转的状态，与 Button 的 `--primary` 同类；Vue 存量已经是这个写法，保留即可。圆形是默认值，不输出修饰符。 | 否 |
+| 尺寸与字号的表达 | width / height / lineHeight / fontSize 写内联 style | size 可以是任意像素数，预设只是三个取值；字号随尺寸换算（自定义尺寸按 0.4 倍）。这属于 §5.7 允许的动态几何，写成类名会退化成 3 个固定档位。 | 否 |
+| 文字缩放的算式 | `avatarTextScale(textWidth, size, gap)` 放 core，四框架共用 | 两版都是 `textWidth > size - gap*2 ? available / textWidth : 1`。这类边界条件（available <= 0、宽度未测到）必须四份实现一致，放 core 只写一遍。 | 否 |
+| 纯图标头像的无障碍名 | 无图且无文字时 root 加 `role="img"` 与 `aria-label="avatar"` | 两版都这么做：纯装饰图标如果被读屏读成一串 path 是无意义的。有文字时文字本身就是可访问名，不再加 role。
+注意：`avatar` 这个英文名目前硬编码，与 messages 的分工是「可翻译 UI 文案进 messages，结构性默认名暂留」；后续若需要本地化，追加 `avatar.label` 键即可（追加不 breaking）。 | 否 |
+
+## avatar-group（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `more` | `animal-avatar-group__more` |
+| `root` | `animal-avatar-group` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `children` | `node` |
+| `className` | `string?` |
+| `gap` | `number = 8` |
+| `maxCount` | `number` |
+| `maxStyle` | `style?` |
+| `shape` | `'circle' | 'square'` |
+| `size` | `'small' | 'middle' | 'large' | number` |
+| `style` | `style?` |
+
+### state
+
+_无状态属性_
+
+### keyboard
+
+- AvatarGroup 不可聚焦；子头像的焦点顺序不变
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 导出的形态 | 独立导出 `AvatarGroup`；React 侧同时保留 `Avatar.Group` 静态属性 | Vue 是独立导出，React 是静态属性。四框架统一出名 `AvatarGroup`，React 额外挂一个静态属性只为兼容存量写法，不增加实现。 | 否 |
+| 组级 size / shape 的下发方式 | 契约只声明「子级未显式指定时生效」，下发机制各框架自选 | React 能用 cloneElement（但会覆盖子元素自身的 props 处理），Vue/Solid/Svelte 用 provide/inject 或 context。机制不同但可观察行为一致：子级显式 props 永远优先。 | 否 |
+| 叠放间距 | `--avatar-group-gap` 变量，由 gap prop 写入内联样式 | 间距同时用于负 margin（叠放）与 z-index 阶梯，写成一个变量后使用方也能覆盖。与 Vue 存量一致。 | 否 |
+| Svelte 的子项传法 | Svelte 用 `items: Snippet[]` 数组，其余三框架用 children | Svelte 的 snippet 不透明：组件内既数不出子节点个数，也切不了片，而「只渲染前 maxCount 个」必须在渲染前决定。显式数组是唯一能在渲染前切片的形式；DOM 与折叠行为与其余三框架一致，只是传参方式按框架惯例（§6.3 对 messages 也是这个态度）。 | 否 |
+| 折叠项的类名 | `animal-avatar-group__more` | Vue 存量已是该名；React 用的是哈希类名，迁移到公开类名。 | 否 |
+
 ## background（L0）
 
 ### parts
@@ -330,6 +416,70 @@ _无状态属性_
 | year 的默认值 | 不传时取 `new Date().getFullYear()`，与两版一致 | 年份只在使用方不传时由运行时钟决定，一年才变一次，不构成 SSR 水合风险（同一年内服务端与客户端结果相同）。需要确定性渲染时使用方传 year。 | 否 |
 | 根元素锚点 | root 输出 `data-part="root"` | 契约要求四框架 DOM 逐字一致（§7），Vue 存量没有 data-part，一并补上。 | 否 |
 
+## input（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `clear` | `animal-input__clear` |
+| `input` | `animal-input__inner` |
+| `prefix` | `animal-input__prefix` |
+| `root` | `animal-input` |
+| `suffix` | `animal-input__suffix` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `allowClear` | `boolean = false` |
+| `className` | `string?` |
+| `defaultValue` | `string = ""` |
+| `disabled` | `boolean = false` |
+| `maxLength` | `number` |
+| `messages` | `DeepPartial<Messages.input>?` |
+| `onChange` | `callback?` |
+| `onClear` | `callback?` |
+| `placeholder` | `string` |
+| `prefix` | `node` |
+| `readonly` | `boolean = false` |
+| `shadow` | `boolean = false` |
+| `size` | `'small' | 'middle' | 'large' = 'middle'` |
+| `status` | `'error' | 'warning'` |
+| `style` | `style?` |
+| `suffix` | `node` |
+| `type` | `string = "text"` |
+| `value` | `string` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `disabled` | `data-disabled` |
+| `error` | `data-status=error` |
+| `shadow` | `data-shadow` |
+| `warning` | `data-status=warning` |
+
+### keyboard
+
+- Tab 聚焦到 input；清除按钮是原生 button，可单独 Tab 到并用 Enter / Space 触发
+- 清除后 input 保持焦点，值变为空字符串
+- 禁用时 input 与清除按钮都不可聚焦
+
+### messages
+
+- `input.clearAria` → 清除
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 受控与非受控的命名 | 契约用 value + defaultValue + onChange；Vue 额外提供 v-model | §6.3 的映射表：React/Solid 用 value，Vue 用 defineModel，Svelte 用 bind:value。Vue 的 modelValue 是 v-model 的产物，不算命名冲突；四者在 core 层是同一套解析。 | 否 |
+| 清除按钮的无障碍名 | 取 messages 的 `input.clearAria`，默认「清除」 | 两版都硬编码这个字符串。抽到 messages 后使用方可以覆盖，符合 §6.6；React 的 prop 名 `clearAriaLabel` 保留为 Vue/Svelte 的兼容别名不再是必要项——统一走 messages 一层，避免「prop 与 messages 两套覆盖」并存。 | **是** |
+| shadow 的表达 | `data-shadow`（存在即真），不再输出 `--no-shadow` 类名（**breaking**） | React 存量用「默认加 --no-shadow 类」的反向表达，Vue 用 `--shadow` 正向表达。统一为正向 data-* 后语义与 prop 一致（shadow=true 才有阴影）。 | **是** |
+| status 的 DOM 表达 | `data-status="error|warning"` + error 时 `aria-invalid="true"` | 状态不是可切换的布尔量，而是三态枚举，因此用带值的 data-*（与 §5.3 的 data-state 同类）。aria-invalid 只在 error 时给，warning 不是「无效」。 | 否 |
+| 清除后的事件派发 | 清除后派发真实 input 事件，走与用户输入同一条变更通道 | 两版都这么做（Vue 用原生 setter + dispatchEvent，React 同理），因为手搓假事件会丢掉 target 与 preventDefault。四框架统一：清除 = 设值为空 + 走一次正常的变更。 | 否 |
+
 ## modal（L2）
 
 ### parts
@@ -584,6 +734,57 @@ _无状态属性_
 | active 的表达 | `data-active`（存在即真），不再输出 `--active` 类名（**breaking**） | PORTING-PLAN §5.3 / §5.7：动画开关是布尔状态，走 data-*。 | **是** |
 | 三个预设组件的类名 | `animal-skeleton--btn` / `--input` / `--avatar`，共用 `animal-skeleton` block | Button/Input/Avatar 骨架只是同一视觉的不同尺寸预设，视觉与动画完全相同。React 存量给 Button 加了 `skeleton-btn` 独立类，Vue 无对应；统一成 block 修饰符后四框架的类名集合可以逐字对齐。 | 否 |
 | 宽高的表达 | 内联 style 承载 width / height | 宽高由 props 直接驱动（数字或百分比字符串），属于 §5.7 允许的「动态几何」，与进度宽度同类。写成 CSS 变量再覆盖反而要拼字符串，且无法表达百分比 + 数字混用。 | 否 |
+
+## tabs（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `list` | `animal-tabs__list` |
+| `panel` | `animal-tabs__panel` |
+| `panelInner` | `animal-tabs__panel-inner` |
+| `root` | `animal-tabs` |
+| `tab` | `animal-tabs__tab` |
+| `tabIcon` | `animal-tabs__tab-icon` |
+| `tabLabel` | `animal-tabs__tab-label` |
+
+### props
+
+| prop | 类型 |
+| --- | --- |
+| `activeKey` | `string` |
+| `ariaLabel` | `string` |
+| `className` | `string?` |
+| `defaultActiveKey` | `string` |
+| `items` | `TabItem[]` |
+| `onChange` | `callback?` |
+| `shadow` | `boolean = true` |
+| `style` | `style?` |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `shadow` | `data-shadow` |
+
+### keyboard
+
+- ArrowRight / ArrowLeft 在标签间循环移动，并立即激活
+- Home / End 跳到第一个 / 最后一个标签，并立即激活
+- Tab 只在「当前激活的 tab」与 tabpanel 之间移动（roving tabindex）
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 受控 prop 的命名 | activeKey + onChange；Vue 额外提供 v-model（modelValue） | §4.4 规则 3：命名冲突以 React 为准。Vue 存量的 modelValue 保留为 v-model 糖，两者同时出现时 activeKey 优先（与存量一致）。 | 否 |
+| 激活态的 DOM 表达 | 只用 `aria-selected="true"`，不额外输出 data-active | 激活态本身就是 WAI-ARIA 的选中状态，已有标准属性可断言、也可用于样式选择器。再叠一层 data-* 会让「哪个是真的」需要解释。样式写 `.animal-tabs__tab[aria-selected='true']`，仍是「类 + 属性」的单层选择器。 | 否 |
+| shadow 的表达 | root 上 `data-shadow`（存在即真），去掉 `active-shadow` 类名（**breaking**） | §5.3 / §5.7：布尔开关走 data-*。React 存量把 shadow 做成激活 tab 的独立类名，Vue 没有对应实现，导致两版视觉不同。统一到 root 的 data-shadow 后，样式只需一条 `[data-shadow] .animal-tabs__tab[aria-selected='true']` 规则。 | **是** |
+| leafAnimation | 不进入契约，四框架都不接受该 prop | React 侧已标注 `@deprecated`，装饰已移除，传了也不生效。保留一个永不生效的 prop 只会让使用方以为它还有作用。 | **是** |
+| aria-label 的 prop 名 | 统一为 `ariaLabel`（React 存量的 `'aria-label'` 改名，**breaking**） | 契约的 props 用 camelCase，四框架才有一致的写法；React 允许带连字符的 prop 名，Vue/Svelte 的 props 则必须是合法标识符。改名后使用方写 `ariaLabel`。 | **是** |
+| id 的生成 | 各框架原生 useId；Vue 存量用 Math.random() 的 idBase 会被替换 | PORTING-PLAN §5.8：Math.random() 在 SSR 下服务端与客户端必然不同，aria-controls 会指向不存在的节点。React 已用 useId，Good。 | 否 |
+| items 的内容字段 | `{ key, label, children }`；四框架的 children 都承载面板内容 | Vue 存量同时支持 items[].children 与具名插槽。契约只保留字段一种形式，避免同一份数据有两条渲染路径；富内容用节点/snippet 表达即可。 | 否 |
 
 ## tag（L0）
 

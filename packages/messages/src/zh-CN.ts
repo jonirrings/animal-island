@@ -6,6 +6,8 @@ import type { Messages } from './types.js';
 
 /** 默认中文文案。组件包在构建期内联它，使用方无需单独安装（§6.6）。 */
 export const zhCN = {
+  avatar: {},
+  'avatar-group': {},
   background: {},
   badge: {},
   button: {},
@@ -14,6 +16,9 @@ export const zhCN = {
   cursor: {},
   divider: {},
   footer: {},
+  input: {
+    clearAria: '清除',
+  },
   modal: {
     cancel: '取消',
     confirm: '确定',
@@ -22,6 +27,7 @@ export const zhCN = {
   progress: {},
   scrollbar: {},
   skeleton: {},
+  tabs: {},
   tag: {
     closeAria: '关闭',
   },

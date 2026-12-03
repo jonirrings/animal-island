@@ -61,3 +61,16 @@ export function normalizeThumbSize(value: number | undefined, fallback = 8): num
   if (value === undefined) return fallback;
   return Number.isFinite(value) ? Math.max(0, value) : fallback;
 }
+
+/**
+ * 头像文字的自适应缩放比。
+ *
+ * 可用宽度 = 尺寸 - 两侧留白；文字比它宽时等比缩小到刚好放下。
+ * 边界条件（宽度未测到、留白大于尺寸）一律返回 1，避免除零与放大文字。
+ * 四框架必须用同一算式，因此放在 core。
+ */
+export function avatarTextScale(textWidth: number, size: number, gap: number): number {
+  const available = size - gap * 2;
+  if (!Number.isFinite(textWidth) || textWidth <= 0 || available <= 0) return 1;
+  return textWidth > available ? available / textWidth : 1;
+}

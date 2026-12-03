@@ -1,0 +1,117 @@
+@layer animal.components {
+    // ============================================
+    // Tabs
+    //
+    // 视觉基线取自 React 版（tabs.module.less），类名与状态取自契约
+    // tools/contracts/contracts/tabs.ts：
+    //   - 激活态用 aria-selected（标准属性，不额外叠 data-*）
+    //   - shadow 是 root 上的 data-shadow
+    // 叶子装饰已废弃，不再有 leaf 相关规则。
+    // ============================================
+
+    .animal-tabs {
+        overflow: hidden;
+        background: var(--animal-bg-color);
+        border: var(--animal-border-width) solid var(--animal-border-color-light);
+        border-radius: var(--animal-border-radius-lg);
+
+        &__list {
+            display: flex;
+            gap: var(--animal-spacing-xs);
+            padding: var(--animal-spacing-lg);
+            background: rgb(255 255 255 / 60%);
+            border-bottom: 2px solid var(--animal-border-color-light);
+        }
+
+        &__tab {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: var(--animal-spacing-sm);
+            padding: var(--animal-spacing-sm) var(--animal-spacing-lg);
+            font-family: var(--animal-font-family);
+            font-size: var(--animal-font-size-base);
+            font-weight: 500;
+            color: var(--animal-text-color);
+            background: transparent;
+            border: none;
+            border-radius: var(--animal-border-radius-lg);
+            cursor: pointer;
+            transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+
+            &:hover {
+                color: var(--animal-text-color);
+                background: rgb(25 200 185 / 10%);
+            }
+
+            &[aria-selected='true'] {
+                font-weight: 600;
+                color: #fff9e3;
+                background: #0cc0b5;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--animal-primary-color);
+                outline-offset: 2px;
+            }
+        }
+
+        // shadow 只作用在激活 tab 上
+        &[data-shadow] &__tab[aria-selected='true'] {
+            box-shadow: 0 3px 0 0 var(--animal-shadow-color-light);
+        }
+
+        &__tab-icon {
+            font-size: 10px;
+            transition: transform var(--animal-motion-duration-base) var(--animal-motion-ease);
+        }
+
+        &__tab[aria-selected='true'] &__tab-icon {
+            transform: scale(1.2);
+        }
+
+        &__tab-label {
+            position: relative;
+            color: inherit;
+        }
+
+        &__panel {
+            min-height: 60px;
+            padding: var(--animal-spacing-xl);
+            animation: animal-tabs-fade-in 0.25s ease;
+
+            &:focus-visible {
+                outline: 2px solid var(--animal-primary-color);
+                outline-offset: -2px;
+            }
+        }
+
+        &__panel-inner {
+            min-height: 40px;
+            font-size: var(--animal-font-size-base);
+            line-height: var(--animal-line-height-base);
+            color: var(--animal-text-color-secondary);
+        }
+    }
+
+    @keyframes animal-tabs-fade-in {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-tabs__tab,
+        .animal-tabs__tab-icon,
+        .animal-tabs__panel {
+            transition: none;
+            animation: none;
+        }
+    }
+}

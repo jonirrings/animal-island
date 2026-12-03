@@ -1,0 +1,81 @@
+@layer animal.components {
+    // ============================================
+    // Avatar / AvatarGroup
+    //
+    // 视觉基线取自 Vue 版（Avatar.vue 与 AvatarGroup.vue 的 scoped 样式块）。
+    // 类名与状态取自契约：shape 是修饰符，占位态走 data-placeholder。
+    // 尺寸、字号与叠放间距都由内联样式提供（动态几何，§5.7）。
+    // ============================================
+
+    .animal-avatar {
+        position: relative;
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: var(--animal-primary-color);
+        font-family: var(--animal-font-family);
+        font-weight: 600;
+        vertical-align: middle;
+        user-select: none;
+        background: var(--animal-primary-color-bg);
+        border-radius: 999px;
+
+        &--shape-square {
+            border-radius: 8px;
+        }
+
+        &__img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &__string {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: inherit;
+            white-space: nowrap;
+        }
+
+        &[data-placeholder] {
+            color: var(--animal-primary-color);
+        }
+    }
+
+    // ============================================
+    // Group —— 叠放：后一个压在前一个上，间距由 --avatar-group-gap 控制
+    // ============================================
+    .animal-avatar-group {
+        display: inline-flex;
+        align-items: center;
+
+        > .animal-avatar:not(:first-child),
+        > .animal-avatar-group__more {
+            margin-left: calc(-1 * var(--avatar-group-gap, 8px));
+        }
+
+        > .animal-avatar {
+            position: relative;
+            border: 2px solid var(--animal-bg-color);
+        }
+
+        &__more {
+            position: relative;
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            font-size: var(--animal-font-size-sm);
+            font-weight: 600;
+            color: var(--animal-text-color-secondary);
+            background: var(--animal-bg-color-secondary);
+            border: 2px solid var(--animal-bg-color);
+            border-radius: 999px;
+        }
+    }
+}

@@ -1,5 +1,8 @@
 import { render } from '@solidjs/web';
 import { flush } from 'solid-js';
+
+// 手工 dispatch 原生事件的测试需要自行冲刷更新队列，统一从 helpers 取
+export { flush };
 import type { JSX } from '@solidjs/web';
 import { afterEach } from 'vite-plus/test';
 

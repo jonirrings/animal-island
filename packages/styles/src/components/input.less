@@ -1,0 +1,151 @@
+@layer animal.components {
+    // ============================================
+    // Input
+    //
+    // 视觉基线取自 React 版（input.module.less）：奶油底 + 可选投影；
+    // 类名与状态取自契约 tools/contracts/contracts/input.ts。
+    // 尺寸是修饰符，disabled / shadow / status 走 data-*。
+    // ============================================
+
+    .animal-input {
+        --animal-input-bg: #fffdf7;
+        --animal-input-shadow: #d4c9b4;
+        --animal-input-shadow-hover: #c4b89e;
+
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        width: 100%;
+        background: var(--animal-input-bg);
+        border-radius: 50px;
+        transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+
+        // ---------- Shadow（opt-in）----------
+        &[data-shadow] {
+            box-shadow: 0 3px 0 0 var(--animal-input-shadow);
+
+            &:hover:not([data-disabled]) {
+                box-shadow: 0 3px 0 0 var(--animal-input-shadow-hover);
+            }
+        }
+
+        // ---------- Disabled ----------
+        &[data-disabled] {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #ece8dc;
+            box-shadow: none;
+
+            .animal-input__inner {
+                color: var(--animal-text-color-disabled);
+                cursor: not-allowed;
+            }
+        }
+
+        // ---------- Size ----------
+        &--small {
+            height: var(--animal-height-sm);
+            padding: 0 14px;
+            font-size: var(--animal-font-size-sm);
+            border-radius: 40px;
+
+            &[data-shadow] {
+                box-shadow: 0 2px 0 0 var(--animal-input-shadow);
+            }
+        }
+
+        &--middle {
+            height: var(--animal-height-base);
+            padding: 0 18px;
+            font-size: var(--animal-font-size-base);
+        }
+
+        &--large {
+            height: var(--animal-height-lg);
+            padding: 0 22px;
+            font-size: var(--animal-font-size-lg);
+            border-radius: 50px;
+        }
+
+        // ---------- Status ----------
+        &[data-status='error'] {
+            box-shadow: 0 0 0 2px var(--animal-error-color);
+        }
+
+        &[data-status='warning'] {
+            box-shadow: 0 0 0 2px var(--animal-warning-color);
+        }
+
+        // ---------- Parts ----------
+        &__inner {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            font-family: var(--animal-font-family);
+            font-size: inherit;
+            font-weight: 500;
+            line-height: var(--animal-line-height-base);
+            letter-spacing: 0.01em;
+            color: var(--animal-text-color);
+            background: transparent;
+            border: none;
+            outline: none;
+
+            &::placeholder {
+                color: var(--animal-text-color-disabled);
+                font-weight: 400;
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                color: var(--animal-text-color-disabled);
+            }
+        }
+
+        &__prefix,
+        &__suffix {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            color: #a0936e;
+        }
+
+        &__prefix {
+            margin-right: 6px;
+        }
+
+        &__suffix {
+            margin-left: 6px;
+        }
+
+        &__clear {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            margin-left: 4px;
+            padding: 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--animal-text-color-disabled);
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.15s var(--animal-motion-ease);
+
+            &:hover {
+                color: #725d42;
+                background: rgb(114 93 66 / 10%);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-input,
+        .animal-input__clear {
+            transition: none;
+        }
+    }
+}

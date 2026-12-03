@@ -1,6 +1,15 @@
 export { Button, type ButtonHTMLType, type ButtonProps, type ButtonSize, type ButtonType } from './button/index.js';
 export { Badge, type BadgeColor, type BadgeProps, type BadgeSize } from './badge/index.js';
+export {
+  Avatar,
+  AvatarGroup,
+  type AvatarGroupProps,
+  type AvatarProps,
+  type AvatarShape,
+  type AvatarSize,
+} from './avatar/index.js';
 export { Footer, type FooterProps } from './footer/index.js';
+export { Input, type InputProps, type InputSize, type InputStatus } from './input/index.js';
 export { Divider, type DividerProps, type DividerType } from './divider/index.js';
 export { Title, type TitleColor, type TitleProps, type TitleSize, type TitleVariant } from './title/index.js';
 export { NoData, type NoDataProps, type NoDataSize, type NoDataVariant } from './no-data/index.js';
@@ -25,6 +34,7 @@ export {
 } from './progress/index.js';
 export { Scrollbar, type ScrollbarDirection, type ScrollbarProps } from './scrollbar/index.js';
 export { Tag, type TagColor, type TagProps, type TagSize, type TagVariant } from './tag/index.js';
+export { Tabs, type TabItem, type TabsProps } from './tabs/index.js';
 export { Card, type CardColor, type CardPattern, type CardProps, type CardType } from './card/index.js';
 export { Background, type BackgroundProps, type BackgroundType } from './background/index.js';
 export { Collapse, type CollapseProps } from './collapse/index.js';

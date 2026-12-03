@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { fitsSquare, iconCycles, normalizeThumbSize, toNumeric } from '../src/text.js';
+import {
+  avatarTextScale,
+  fitsSquare,
+  iconCycles,
+  normalizeThumbSize,
+  toNumeric,
+} from '../src/text.js';
 
 describe('toNumeric', () => {
   it('数字原样返回', () => {
@@ -93,5 +99,22 @@ describe('normalizeThumbSize', () => {
     expect(normalizeThumbSize(-3)).toBe(0);
     expect(normalizeThumbSize(Number.NaN)).toBe(8);
     expect(normalizeThumbSize(Number.POSITIVE_INFINITY)).toBe(8);
+  });
+});
+
+describe('avatarTextScale', () => {
+  it('文字放得下时不缩放', () => {
+    expect(avatarTextScale(20, 40, 4)).toBe(1);
+  });
+
+  it('文字超宽时按可用宽度等比缩小', () => {
+    // 可用 40 - 8 = 32，文字 64 → 0.5
+    expect(avatarTextScale(64, 40, 4)).toBe(0.5);
+  });
+
+  it('边界条件返回 1', () => {
+    expect(avatarTextScale(0, 40, 4)).toBe(1);
+    expect(avatarTextScale(Number.NaN, 40, 4)).toBe(1);
+    expect(avatarTextScale(20, 10, 8)).toBe(1);
   });
 });

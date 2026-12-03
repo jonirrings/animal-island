@@ -1,4 +1,6 @@
 import {
+  Avatar,
+  AvatarGroup,
   Background,
   Badge,
   Button,
@@ -7,6 +9,7 @@ import {
   Cursor,
   Divider,
   Footer,
+  Input,
   Modal,
   NoData,
   Progress,
@@ -15,6 +18,7 @@ import {
   SkeletonAvatar,
   SkeletonButton,
   SkeletonInput,
+  Tabs,
   Tag,
   Title,
   Typewriter,
@@ -260,6 +264,73 @@ function ScrollbarFixture() {
   );
 }
 
+function InputFixture() {
+  const [value, setValue] = createSignal(text('defaultValue', ''));
+  return (
+    <Input
+      size={text('size', 'middle') as 'middle'}
+      defaultValue={text('defaultValue', '')}
+      value={params.has('controlled') ? value() : undefined}
+      onChange={(next: string) => {
+        setValue(next);
+        (window as unknown as { __inputValue?: string }).__inputValue = next;
+      }}
+      allowClear={flag('allowClear')}
+      disabled={flag('disabled')}
+      shadow={flag('shadow')}
+      status={params.has('status') ? (params.get('status') as 'error') : undefined}
+      placeholder={text('placeholder', '请输入')}
+      prefix={flag('prefix') ? 'P' : undefined}
+      suffix={flag('suffix') ? 'S' : undefined}
+    />
+  );
+}
+
+function TabsFixture() {
+  const items = ['one', 'two', 'three'].map((key, index) => ({
+    key,
+    label: `标签${index + 1}`,
+    children: `面板${index + 1}`,
+  }));
+  return (
+    <Tabs
+      items={items}
+      activeKey={params.has('activeKey') ? (params.get('activeKey') as string) : undefined}
+      shadow={!flag('noShadow')}
+      ariaLabel={text('ariaLabel', '示例标签页')}
+      onChange={(key) => {
+        (window as unknown as { __tabKey?: string }).__tabKey = key;
+      }}
+    />
+  );
+}
+
+function AvatarFixture() {
+  const sizeParam = text('size', 'middle');
+  const size = /^\d+$/.test(sizeParam) ? Number(sizeParam) : (sizeParam as 'middle');
+  if (component === 'avatar-group') {
+    return (
+      <AvatarGroup maxCount={Number(text('maxCount', '2'))} size={size} gap={Number(text('gap', '8'))}>
+        <Avatar>A</Avatar>
+        <Avatar>B</Avatar>
+        <Avatar>C</Avatar>
+      </AvatarGroup>
+    );
+  }
+  return (
+    <Avatar
+      shape={text('shape', 'circle') as 'circle'}
+      size={size}
+      src={params.has('src') ? (params.get('src') as string) : undefined}
+      alt={text('alt', '头像')}
+      gap={Number(text('gap', '4'))}
+      icon={flag('icon') ? <span>ICON</span> : undefined}
+    >
+      {flag('icon') || flag('noText') ? undefined : text('label', 'AB')}
+    </Avatar>
+  );
+}
+
 function ModalFixture() {
   const [open, setOpen] = createSignal(true);
   return (
@@ -282,7 +353,13 @@ function ModalFixture() {
 }
 
 const App =
-  component === 'scrollbar'
+  component === 'avatar' || component === 'avatar-group'
+    ? AvatarFixture
+    : component === 'tabs'
+    ? TabsFixture
+    : component === 'input'
+    ? InputFixture
+    : component === 'scrollbar'
     ? ScrollbarFixture
     : component === 'background'
     ? BackgroundFixture

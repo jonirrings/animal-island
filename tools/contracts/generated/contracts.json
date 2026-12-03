@@ -1,6 +1,57 @@
 {
   "generatedFrom": "tools/contracts/contracts",
   "components": {
+    "avatar": {
+      "level": "L1",
+      "parts": {
+        "root": "animal-avatar",
+        "img": "animal-avatar__img",
+        "string": "animal-avatar__string"
+      },
+      "classNames": [
+        "animal-avatar",
+        "animal-avatar__img",
+        "animal-avatar__string"
+      ],
+      "state": {
+        "placeholder": [
+          "data-placeholder"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "Avatar 不可聚焦；图片加载失败不改变焦点顺序"
+      ],
+      "structure": {
+        "root": [
+          "img",
+          "string"
+        ],
+        "order": "root 内只有一个子节点：有图是 img，无图是 string（内含图标或文字）。图片加载失败且 onError 未返回 false 时回退到 string"
+      }
+    },
+    "avatar-group": {
+      "level": "L1",
+      "parts": {
+        "root": "animal-avatar-group",
+        "more": "animal-avatar-group__more"
+      },
+      "classNames": [
+        "animal-avatar-group",
+        "animal-avatar-group__more"
+      ],
+      "state": {},
+      "messages": [],
+      "keyboard": [
+        "AvatarGroup 不可聚焦；子头像的焦点顺序不变"
+      ],
+      "structure": {
+        "root": [
+          "more"
+        ],
+        "order": "按 children 顺序渲染前 maxCount 个子头像，末尾按需追加 more（+N）"
+      }
+    },
     "background": {
       "level": "L0",
       "parts": {
@@ -227,6 +278,54 @@
         "order": "root 只包含文本：`© {year} {text}`，不插入额外元素"
       }
     },
+    "input": {
+      "level": "L1",
+      "parts": {
+        "root": "animal-input",
+        "prefix": "animal-input__prefix",
+        "input": "animal-input__inner",
+        "clear": "animal-input__clear",
+        "suffix": "animal-input__suffix"
+      },
+      "classNames": [
+        "animal-input",
+        "animal-input__prefix",
+        "animal-input__inner",
+        "animal-input__clear",
+        "animal-input__suffix"
+      ],
+      "state": {
+        "disabled": [
+          "data-disabled"
+        ],
+        "shadow": [
+          "data-shadow"
+        ],
+        "error": [
+          "data-status=error"
+        ],
+        "warning": [
+          "data-status=warning"
+        ]
+      },
+      "messages": [
+        "clearAria"
+      ],
+      "keyboard": [
+        "Tab 聚焦到 input；清除按钮是原生 button，可单独 Tab 到并用 Enter / Space 触发",
+        "清除后 input 保持焦点，值变为空字符串",
+        "禁用时 input 与清除按钮都不可聚焦"
+      ],
+      "structure": {
+        "root": [
+          "prefix",
+          "input",
+          "clear",
+          "suffix"
+        ],
+        "order": "prefix、input、clear、suffix 依次渲染；clear 仅在 allowClear 且非空且非禁用时存在"
+      }
+    },
     "modal": {
       "level": "L2",
       "parts": {
@@ -410,6 +509,45 @@
           "line"
         ],
         "order": "paragraph 变体在 root 内渲染 rows 个 line；其余变体 root 为空；loading=false 且传了 children 时整个骨架不渲染，直接输出 children"
+      }
+    },
+    "tabs": {
+      "level": "L1",
+      "parts": {
+        "root": "animal-tabs",
+        "list": "animal-tabs__list",
+        "tab": "animal-tabs__tab",
+        "tabIcon": "animal-tabs__tab-icon",
+        "tabLabel": "animal-tabs__tab-label",
+        "panel": "animal-tabs__panel",
+        "panelInner": "animal-tabs__panel-inner"
+      },
+      "classNames": [
+        "animal-tabs",
+        "animal-tabs__list",
+        "animal-tabs__tab",
+        "animal-tabs__tab-icon",
+        "animal-tabs__tab-label",
+        "animal-tabs__panel",
+        "animal-tabs__panel-inner"
+      ],
+      "state": {
+        "shadow": [
+          "data-shadow"
+        ]
+      },
+      "messages": [],
+      "keyboard": [
+        "ArrowRight / ArrowLeft 在标签间循环移动，并立即激活",
+        "Home / End 跳到第一个 / 最后一个标签，并立即激活",
+        "Tab 只在「当前激活的 tab」与 tabpanel 之间移动（roving tabindex）"
+      ],
+      "structure": {
+        "root": [
+          "list",
+          "panel"
+        ],
+        "order": "list 内按 items 顺序渲染 tab；panel 只渲染当前激活项的内容，id 与 aria-controls / aria-labelledby 双向关联"
       }
     },
     "tag": {
