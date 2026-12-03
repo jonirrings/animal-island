@@ -8,6 +8,7 @@
  *   dist/animal-full.css       reset + tokens + 全部组件
  *   dist/reset.css             独立 reset
  *   dist/tokens.css            独立 tokens
+ *   dist/fonts.css             可选：@font-face（拉丁子集）+ dist/fonts/*.woff2
  *   dist/components/*.css      按组件分片
  *   less/                      Less 源（供使用方按变量裁剪）
  *
@@ -37,6 +38,7 @@ const entries = [
   ['reset.css', 'reset.less'],
   ['animal.css', 'animal.less'],
   ['animal-full.css', 'animal-full.less'],
+  ['fonts.css', 'fonts.less'],
   ...COMPONENTS.map((name) => [`components/${name}.css`, `components/${name}.less`]),
 ];
 
@@ -46,7 +48,11 @@ async function compile(relativePath) {
     paths: [srcDir],
     filename: join(srcDir, relativePath),
   });
-  return `${LAYER_ORDER}${result.css.trimEnd()}\n`;
+
+  // fonts.css 只有 @font-face，不进任何 layer：层里的 @font-face 在少数浏览器
+  // 上会被忽略，而且它本来就不参与层叠竞争。
+  const prefix = relativePath === 'fonts.less' ? '' : LAYER_ORDER;
+  return `${prefix}${result.css.trimEnd()}\n`;
 }
 
 function minify(css) {
@@ -75,6 +81,9 @@ const animalCss = await readFile(join(distDir, 'animal.css'), 'utf8');
 const minified = minify(animalCss);
 await writeFile(join(distDir, 'animal.min.css'), `${minified}\n`, 'utf8');
 sizes.push(['animal.min.css', Buffer.byteLength(minified)]);
+
+// 字体文件随 fonts.css 发布：dist/fonts/*.woff2 与 dist/fonts.css 的相对引用对应。
+await cp(join(packageRoot, 'fonts'), join(distDir, 'fonts'), { recursive: true });
 
 // Less 源随包发布，使用方可以只 import 需要的那几片。
 await cp(srcDir, lessOutDir, { recursive: true });

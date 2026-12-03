@@ -275,8 +275,8 @@ hover 与 light 也该同步调整，实际没有 —— 这更像一处漂移�
 
 **裁决**：本仓不复制资源，也不现在建 `@animal-island/assets`。样式包保持纯文本
 （§5.6），字体只留 `--animal-font-family` 变量；插画只留 `[data-scene]` 的 CSS 变量占位。
-P4 若需要发布内置字体/插画，从旧仓同步到独立可选包，不塞进 styles。当前 styles 的
-`fonts.css` 入口尚未实现，属 P4 的工作。
+拉丁字体已作为可选入口 `styles/fonts.css` 落地（2026-12-03，见文末）；
+中文子集与 34 张场景插画仍属 P4 的独立资源包。
 
 ---
 
@@ -367,7 +367,7 @@ pnpm check:ledger       → 台账与两版源码同步
 2. **差异台账的逐条裁决**：`docs/API-DIFF-LEDGER.md` 的 25 个差异组件里，
    本轮只处理了 L0 范围内涉及的那些；L1/L2 的差异留到各自铺开时裁决。
 3. **跨库视觉人工复核**：旧 React 版与新基线的并排确认，放在 P1 收尾时做。
-4. P4 的可选资源包（字体 / 34 张场景插画）与 `styles/fonts.css`。
+4. P4 的可选资源包（中文子集 / 34 张场景插画）。拉丁字体的 `styles/fonts.css` 已完成。
 
 ---
 
@@ -537,3 +537,48 @@ pnpm lint:vite-imports                       → 通过
 - React 页预览挂载 6 个按钮、Vue 页 6 个、Solid 页 5 个 tag、Svelte 页 3 个 tab，均无 console 错误；
 - 组件样式生效（`border-radius: 50px`、teal loading 态），字体 `document.fonts.check` 为 true；
 - 页面无横向溢出（Background 的右边界在预览框内 23px）。
+
+---
+
+## 补齐 `@animal-island/styles/fonts.css`（2026-12-03）
+
+此前 `--animal-font-family` 只是字体栈变量，装了 styles 包也没有字体文件，
+使用方必然回退系统字体。现在补上可选入口：
+
+```
+packages/styles/fonts/*.woff2        6 个拉丁子集（108 KB，随包发布）
+packages/styles/src/fonts.less       @font-face 声明
+packages/styles/dist/fonts.css       构建产物（不带 @layer 前缀）
+packages/styles/dist/fonts/*.woff2   与 fonts.css 的相对 url 对应
+```
+
+- 只有拉丁子集：中文要按使用方文案裁剪，库无法预知（§5.6）。需要中文时使用方自行
+  引 `@fontsource/noto-sans-sc` 或用 CSS 变量接入。
+- `animal.css` 仍不含 `@font-face`，引入组件样式不会悄悄带字体请求。
+- 文档站改为复用这个入口：`DocsLayout` 引 `@animal-island/styles/fonts.css`，
+  `docs-fonts.css` 只留 GROBOLD 与中文子集，少维护一份拉丁声明。
+
+构建脚本对 `fonts.less` 特判不加 `@layer` 前缀 —— `@font-face` 不参与层叠，
+放进 layer 在部分浏览器上会被忽略。
+
+### 同时修的两处站点问题
+
+| 问题 | 处理 |
+| --- | --- |
+| 两个 tsconfig 的覆盖规则靠逐目录列举，新增示例容易漏 | React 侧 exclude 改为 `src/examples/**/solid/**`；Solid 侧 include 用同一通配。实测 8 个 ts/tsx 文件全覆盖、两 project 零交集、零漏网 |
+| 侧边栏品牌文案是「Animal Island UI」 | 改为「Animal Island」（桌面与抽屉两处） |
+
+### 验证
+
+```
+pnpm --filter @animal-island/styles run build   → dist/fonts.css 6 条 @font-face，6 个 woff2，url 全部可解析
+pnpm --filter @animal-island/website typecheck  → exit 0
+pnpm --filter @animal-island/website build      → 87 页
+check:exports / lint:vite-imports               → 通过
+```
+
+浏览器实拍（astro preview + Playwright）：
+
+- 8 个 woff2 全部 200：Nunito 500/700/900、Noto 拉丁 400/500、中文 400/500/700；
+- `document.fonts.check` 对 Nunito、中文字形、GROBOLD 均为 true；
+- 侧边栏文案为「Animal Island」。

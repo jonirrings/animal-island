@@ -153,18 +153,24 @@ pnpm --filter @animal-island/website typecheck
 
 站点有两套字体，分工不同、来源不同：
 
-| 用途 | 字体 | 位置 | 子集化脚本 |
+| 用途 | 字体 | 位置 | 来源 |
 | --- | --- | --- | --- |
-| landing / 图标页的手写体 | LXGW Yozai | `public/fonts/` | `scripts/subset-fonts.py` |
-| 组件文档正文与界面 | Nunito + Noto Sans SC + GROBOLD | `public/docs/fonts/` | `scripts/subset-docs-fonts.py` |
+| landing / 图标页的手写体 | LXGW Yozai | `public/fonts/` | `scripts/subset-fonts.py` 裁剪 |
+| 组件文档正文与界面 | Nunito + Noto Sans SC 中文子集 + GROBOLD | `public/docs/fonts/` | 中文与品牌字由 `scripts/subset-docs-fonts.py` 裁剪 |
+| 组件文档的拉丁子集 | Nunito + Noto Sans SC 拉丁 | `@animal-island/styles/fonts.css` | 样式包内置（108 KB） |
 
-### 组件文档字体（`public/docs/fonts/`）
+### 组件文档字体
 
-参考站用 Google Fonts 的 `text=` 参数按需裁中文，本站不走外部 CDN，改成在仓库里裁好：
+**拉丁子集来自样式包**：`DocsLayout.astro` 引 `@animal-island/styles/fonts.css`，
+它带 6 个 `@font-face`（Nunito 500/700/900 + Noto Sans SC 拉丁 400/500/700），
+使用方装了样式包就能拿到，文档站不必自己再存一份。
 
-- `nunito-latin-{500,700,900}.woff2` 与 `noto-sans-sc-latin-{400,500,700}.woff2`：上游原样拷贝，各 ~13–17 KB；
+**本站只补中文与品牌字**（`public/docs/fonts/`）：
+
 - `noto-sans-sc-cjk-{400,500,700}.woff2`：由上游 1.1 MB 的全量字体按本站文案裁剪，各 ~190 KB；
 - `grobold.ttf`：品牌名与页面主标题。
+
+中文不进样式包：它要按使用方文案裁剪，库无法预知（§5.6）。
 
 `src/styles/docs-fonts.css` 用 `unicode-range` 把拉丁与中文子集拆成同族的两个 `@font-face`，
 浏览器只下载命中的那一份。

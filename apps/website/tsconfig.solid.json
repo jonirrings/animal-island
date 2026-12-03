@@ -9,10 +9,8 @@
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
-  "include": [
-    "src/components/SolidIcons.tsx",
-    "src/examples/icon/solid/**/*",
-    "src/examples/docs/solid/**/*"
-  ],
+  // 与 tsconfig.react.json 的 exclude 一一对应：这两个集合的并集覆盖 src 下
+  // 全部 .ts/.tsx，且互不重叠。新增 Solid 示例时放在 src/examples/<x>/solid/ 即可。
+  "include": ["src/components/SolidIcons.tsx", "src/examples/**/solid/**/*"],
   "exclude": ["dist", "node_modules"]
 }

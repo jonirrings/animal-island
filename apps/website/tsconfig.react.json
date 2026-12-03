@@ -9,9 +9,9 @@
   "exclude": [
     "dist",
     "node_modules",
-    // Solid 专属文件，交给 tsconfig.solid.json
+    // Solid 专属文件：凡是路径里带 /solid/ 段的一律归 tsconfig.solid.json。
+    // 用通配段而不是逐个列目录，新增 examples/<x>/solid/ 时不必再改这里。
     "src/components/SolidIcons.tsx",
-    "src/examples/icon/solid/**",
-    "src/examples/docs/solid/**"
+    "src/examples/**/solid/**"
   ]
 }

@@ -11,6 +11,8 @@
 // 组件样式包：预览必须装上，否则示例只有浏览器默认样式。
 // 组件包本身不依赖样式（§4.1），文档站作为使用方显式引入。
 import '@animal-island/styles/animal.css';
+// 拉丁子集直接复用样式包的可选字体入口（§5.6），文档站只补中文子集与品牌字。
+import '@animal-island/styles/fonts.css';
 import '../styles/docs-fonts.css';
 import '../styles/docs.css';
 import docs from '../data/components.json';
@@ -70,7 +72,7 @@ const href = (slug: string) => `/components/${framework}/${slug}`;
     <aside class="docs-sidebar" aria-label="组件导航">
       <a class="docs-sidebar__brand" href="/">
         <img src="/docs/logo.png" alt="" width="25" height="25" />
-        Animal Island UI
+        Animal Island
       </a>
       <nav class="docs-menu">
         {
@@ -112,7 +114,7 @@ const href = (slug: string) => `/components/${framework}/${slug}`;
     <aside class="docs-drawer" id="docsDrawer" aria-label="组件导航（移动端）" hidden>
       <a class="docs-sidebar__brand" href="/">
         <img src="/docs/logo.png" alt="" width="25" height="25" />
-        Animal Island UI
+        Animal Island
       </a>
       <nav class="docs-menu">
         {
