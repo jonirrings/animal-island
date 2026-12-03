@@ -12,6 +12,10 @@
 
   let progressPercent = $state(40);
 
+  // 「进度配色与海浪」区块：独立状态，不与上面的滑块共用。
+  let appearancePercent = $state(45);
+  let waveAnimated = $state(true);
+
   let uploadPercent = $state(0);
   let uploading = $state(false);
   let expPercent = $state(72);
@@ -120,4 +124,38 @@
 <div style={stack}>
   <Progress percent={60} infoFormat={(percent) => `${percent / 10} / 10 任务`} />
   <Progress percent={72} infoFormat={(percent) => `经验 ${percent}/100`} />
+</div>
+<p class="docs-demo__label">进度配色与海浪（可控制）</p>
+<div class="docs-preview__row">
+  {#each [0, 45, 100] as value (value)}
+    <Button size="small" onclick={() => (appearancePercent = value)}>{value}%</Button>
+  {/each}
+  <Button size="small" onclick={() => (waveAnimated = !waveAnimated)}>
+    {waveAnimated ? '暂停海浪' : '播放海浪'}
+  </Button>
+</div>
+<p class="docs-demo__label">自定义颜色，完成后保持原色</p>
+<div style={stack}>
+  <Progress percent={appearancePercent} color="#e59266" ariaLabel="蜜桃色进度" />
+  <Progress percent={appearancePercent} color="#8ac68a" ariaLabel="草绿色进度" />
+  <Progress percent={appearancePercent} color="#b77dee" ariaLabel="紫色进度" />
+</div>
+<p class="docs-demo__label">海浪三档尺寸，0% / 100% 自动静止</p>
+<div style={stack}>
+  <Progress
+    percent={appearancePercent}
+    wave
+    animated={waveAnimated}
+    size="small"
+    ariaLabel="小号海浪进度"
+  />
+  <Progress percent={appearancePercent} wave animated={waveAnimated} ariaLabel="海浪进度" />
+  <Progress
+    percent={appearancePercent}
+    wave
+    animated={waveAnimated}
+    size="large"
+    color="#82d5bb"
+    ariaLabel="大号海浪进度"
+  />
 </div>

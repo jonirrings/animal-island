@@ -628,6 +628,12 @@ export default function App() {
       <Progress percent={70} tone="brown" />
       <Progress percent={70} tone="pink" />
 
+      {/* 自定义颜色 + 海浪；完成时保持原色 */}
+      <Progress percent={45} color="#82d5bb" wave ariaLabel="薄荷色海浪进度" />
+
+      {/* animated={false} 让海浪静止（0% / 100% 本就会自动静止） */}
+      <Progress percent={45} wave animated={false} ariaLabel="静态海浪进度" />
+
       {/* 关闭填充动画 / 隐藏文字 */}
       <Progress percent={60} duration={0} />
       <Progress percent={75} showInfo={false} />

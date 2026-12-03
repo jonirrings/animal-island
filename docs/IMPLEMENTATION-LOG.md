@@ -1054,3 +1054,50 @@ build-docs-data --check → 同步
 MutationObserver 自然等不到变化。
 
 用改动前的 commit 重建验证过：**基线表现相同**，不是这次改动引入的。
+
+## 补 Progress「进度配色与海浪」示例（2026-12-03）
+
+参考站新增了 `ProgressAppearanceDemo`：一组可切 0% / 45% / 100% 的按钮、
+一个暂停/播放海浪的开关，外加三色自定义进度与三档尺寸的海浪。
+
+放在预览的**末尾**，与参考站一致（那里它在 CodeBlock 之后、ApiTable 之前）。
+四框架各做一份，交互状态独立于页面上的受控 percent 滑块 —— 这个区块要验证的正是
+「起点 / 中间态 / 完成态」三态下的表现，与别的示例共用状态会互相干扰。
+
+### 内容
+
+- 三色进度：`#e59266` 蜜桃、`#8ac68a` 草绿、`#b77dee` 紫。文案强调「完成后保持原色」。
+- 三档海浪：small / middle / large，large 额外带 `color="#82d5bb"`。
+  文案强调「0% / 100% 自动静止」。
+- 控制行：0% / 45% / 100% 与暂停/播放海浪。
+
+用法代码也补进「使用示例」，与参考站那条 CodeBlock 对应：
+
+```tsx
+<Progress percent={45} color="#82d5bb" wave ariaLabel="薄荷色海浪进度" />
+<Progress percent={45} wave animated={false} ariaLabel="静态海浪进度" />
+```
+
+### 四框架写法差异
+
+同一份交互，三种表达：
+
+- React / Solid：独立子组件，`useState` / `createSignal`；
+- Vue：`defineComponent` + `ref`，在 `setup` 返回的渲染函数里读 `.value`，
+  用 `h(ProgressAppearance)` 挂进节点数组；
+- Svelte：不拆组件，两个 `$state` 变量 + `onclick` 内联。
+
+### 验证
+
+四框架逐项实测：
+
+- 三个分组标签都在，控制按钮齐备（0% / 45% / 100% / 暂停海浪）；
+- 三条自定义色的计算背景色分别是 `rgb(229,146,102)` / `rgb(138,198,138)` /
+  `rgb(183,125,238)`，与参考站色值一致；
+- 三条海浪都有 `data-part="wave"`，`--animal-wave-play-state` 为 `running`；
+- 交互：点 100% 后 `aria-valuenow=100`、蜜桃色**仍是** `rgb(229,146,102)`（不回落薄荷）、
+  海浪 `paused`；点「暂停海浪」后同样变为 `paused`；
+- 四框架均无运行时报错。
+
+`astro check` 0 errors、`tsc -p tsconfig.solid.json` 通过、`astro build` 112 页、
+`build-docs-data --check` 同步。

@@ -32,6 +32,71 @@ const startUpload = () => {
   }, 220);
 };
 
+/**
+ * 配色与海浪的独立演示，沿用参考站的结构。
+ *
+ * 自带一套 percent / animated 状态，不与上面的滑块共用 —— 这个区块要验证的是
+ * 「起点 0%、中间 45%、完成 100%」三态下自定义颜色与海浪的表现：
+ * 自定义色在完成时保持原色，海浪在 0% / 100% 自动静止。
+ */
+const ProgressAppearance = defineComponent({
+  name: 'ProgressAppearance',
+  setup() {
+    const percent = ref(45);
+    const animated = ref(true);
+
+    return () => [
+      lbl('进度配色与海浪（可控制）'),
+      h('div', { class: 'docs-preview__row' }, [
+        ...[0, 45, 100].map((value) =>
+          h(
+            Button,
+            { key: value, size: 'small', onClick: () => { percent.value = value; } },
+            () => `${value}%`,
+          ),
+        ),
+        h(
+          Button,
+          { size: 'small', onClick: () => { animated.value = !animated.value; } },
+          () => (animated.value ? '暂停海浪' : '播放海浪'),
+        ),
+      ]),
+      lbl('自定义颜色，完成后保持原色'),
+      grid(
+        { display: 'grid', gap: '14px', width: '100%', maxWidth: '720px' },
+        h(Progress, { percent: percent.value, color: '#e59266', ariaLabel: '蜜桃色进度' }),
+        h(Progress, { percent: percent.value, color: '#8ac68a', ariaLabel: '草绿色进度' }),
+        h(Progress, { percent: percent.value, color: '#b77dee', ariaLabel: '紫色进度' }),
+      ),
+      lbl('海浪三档尺寸，0% / 100% 自动静止'),
+      grid(
+        { display: 'grid', gap: '14px', width: '100%', maxWidth: '720px' },
+        h(Progress, {
+          percent: percent.value,
+          wave: true,
+          animated: animated.value,
+          size: 'small',
+          ariaLabel: '小号海浪进度',
+        }),
+        h(Progress, {
+          percent: percent.value,
+          wave: true,
+          animated: animated.value,
+          ariaLabel: '海浪进度',
+        }),
+        h(Progress, {
+          percent: percent.value,
+          wave: true,
+          animated: animated.value,
+          size: 'large',
+          color: '#82d5bb',
+          ariaLabel: '大号海浪进度',
+        }),
+      ),
+    ];
+  },
+});
+
 export default defineComponent({
   name: 'ProgressExample',
   setup() {
@@ -170,6 +235,7 @@ export default defineComponent({
           h(Progress, { percent: 60, infoFormat: (percent: number) => `${percent / 10} / 10 任务` }),
           h(Progress, { percent: 72, infoFormat: (percent: number) => `经验 ${percent}/100` }),
         ),
+        h(ProgressAppearance),
       ];
   },
 });

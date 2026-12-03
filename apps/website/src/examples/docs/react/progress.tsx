@@ -100,6 +100,7 @@ export default function ProgressExample() {
           <Progress percent={72} infoFormat={(percent) => `经验 ${percent}/100`} />
         </>,
       )}
+      <ProgressAppearance />
     </>
   );
 }
@@ -182,6 +183,61 @@ function ControlledProgress() {
         </>,
       )}
       <Progress percent={percent} />
+    </>
+  );
+}
+
+/**
+ * 配色与海浪的独立演示，沿用参考站的结构。
+ *
+ * 自带一套 percent / animated 状态，不与上面的滑块共用 —— 这个区块要验证的是
+ * 「起点 0%、中间 45%、完成 100%」三态下自定义颜色与海浪的表现：
+ * 自定义色在完成时保持原色，海浪在 0% / 100% 自动静止。
+ */
+function ProgressAppearance() {
+  const [percent, setPercent] = useState(45);
+  const [animated, setAnimated] = useState(true);
+
+  return (
+    <>
+      {label('进度配色与海浪（可控制）')}
+      {row(
+        <>
+          {[0, 45, 100].map((value) => (
+            <Button key={value} size="small" onClick={() => setPercent(value)}>
+              {value}%
+            </Button>
+          ))}
+          <Button size="small" onClick={() => setAnimated(!animated)}>
+            {animated ? '暂停海浪' : '播放海浪'}
+          </Button>
+        </>,
+      )}
+      {label('自定义颜色，完成后保持原色')}
+      {box(
+        { display: 'grid', gap: 14, width: '100%', maxWidth: 720 },
+        <>
+          <Progress percent={percent} color="#e59266" ariaLabel="蜜桃色进度" />
+          <Progress percent={percent} color="#8ac68a" ariaLabel="草绿色进度" />
+          <Progress percent={percent} color="#b77dee" ariaLabel="紫色进度" />
+        </>,
+      )}
+      {label('海浪三档尺寸，0% / 100% 自动静止')}
+      {box(
+        { display: 'grid', gap: 14, width: '100%', maxWidth: 720 },
+        <>
+          <Progress percent={percent} wave animated={animated} size="small" ariaLabel="小号海浪进度" />
+          <Progress percent={percent} wave animated={animated} ariaLabel="海浪进度" />
+          <Progress
+            percent={percent}
+            wave
+            animated={animated}
+            size="large"
+            color="#82d5bb"
+            ariaLabel="大号海浪进度"
+          />
+        </>,
+      )}
     </>
   );
 }
