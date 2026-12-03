@@ -582,3 +582,27 @@ check:exports / lint:vite-imports               → 通过
 - 8 个 woff2 全部 200：Nunito 500/700/900、Noto 拉丁 400/500、中文 400/500/700；
 - `document.fonts.check` 对 Nunito、中文字形、GROBOLD 均为 true；
 - 侧边栏文案为「Animal Island」。
+
+---
+
+## 文档站补「使用」栏目（2026-12-03）
+
+组件页左侧菜单新增最上方一组「使用」→ `/components/guide`，补上契约容纳不下的
+跨组件约定：
+
+| 小节 | 内容 |
+| --- | --- |
+| 安装 | 四个包名与 peer 下限；图标走 peer，messages 构建期内联无需安装 |
+| 样式 | 六个入口（animal / animal-full / components/* / tokens / reset / fonts）各自含什么 |
+| 图片与插画 | 四个 `--animal-scene-*` 变量、Cursor 的 `--animal-cursor-img`；未赋值回退底色 |
+| 按需引入 | `exports` 的 `./*` 子路径即 `dist` 目录结构 |
+| 覆盖样式 | `@layer animal.components`、`data-*` 状态、token 换肤、类名冻结 |
+| SSR | 四个框架的 id 来源；Svelte/Solid 只发布客户端构建 |
+| 文案 | prop → LocaleProvider → 内置默认值的三层覆盖 |
+
+顺带把菜单抽成 `src/components/docs/DocsMenu.astro`：桌面侧边栏与移动端抽屉原先各写
+一份，加一项要改两处，容易漂移。
+
+验证：`astro build` 88 页（原 87 + 指南页），typecheck 与 `docs:data --check` 通过；
+浏览器实拍确认「使用」为菜单首组、指南页自身高亮、移动端抽屉 23 个链接且含指南入口，
+无 console 错误。

@@ -16,9 +16,12 @@ src/pages/
   index.astro                          landing
   icons/index.astro                    图标 explorer
   components/index.astro               组件索引（按功能分组）
+  components/guide.astro               使用说明（手写，不来自契约）
   components/[framework]/[slug].astro  契约驱动的组件文档（四框架路由）
   components/[framework]/icon.astro    图标包的机制验证页（手写）
 src/layouts/DocsLayout.astro           组件文档布局：侧边栏 + 正文 + 移动端抽屉
+src/components/docs/DocsMenu.astro     侧边栏菜单（桌面与抽屉共用）
+src/pages/components/guide.astro       使用说明：安装 / 样式 / 图片 / 按需 / SSR / 文案
 src/data/components.json               由契约生成的文档数据（不手改）
 src/examples/docs/<framework>/         文档示例实现（一个文件按 slug 分支）
 src/components/docs/ComponentPreview.astro  按框架选预览包装
@@ -44,6 +47,10 @@ apps/website/src/data/components.json
 
 因此新增一个组件只需要：写契约 → `pnpm contracts` → 跑 `docs:data`。菜单、索引页、
 文档页的表格都会自动多出这一项，不需要改站点代码。
+
+菜单最上方另有一组「使用」，指向 `components/guide.astro`。这页讲跨组件的约定
+（安装、样式入口、图片变量、按需引入、SSR、文案覆盖），契约里的单组件字段容纳不下，
+因此是手写的；新增指南页时在 `DocsMenu.astro` 里加一行即可。
 
 站点脚本只补契约里没有的两类信息（写在 `scripts/build-docs-data.mjs`）：
 

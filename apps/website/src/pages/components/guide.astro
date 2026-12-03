@@ -1,0 +1,190 @@
+---
+/**
+ * 使用说明：`/components/guide`。
+ *
+ * 这一页不来自契约 —— 契约描述单个组件的 DOM 与 props，
+ * 而安装、样式引入、图片资产、SSR 是跨组件的使用约定。
+ */
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout
+  title="安装与样式"
+  description="Animal Island 组件库的安装、样式配置与资源接入"
+  framebar={false}
+  active="guide"
+>
+  <p class="docs-eyebrow">Getting started</p>
+  <h1 class="docs-title">安装与样式</h1>
+  <p class="docs-lead">
+    组件包只输出契约规定的 DOM、类名与 <code>data-*</code>，不带任何样式与图片。
+    样式装不装、装哪几片、覆盖成什么样，都由使用方决定。
+  </p>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">安装</h2>
+    <table class="docs-table">
+      <thead>
+        <tr>
+          <th>框架</th>
+          <th>包名</th>
+          <th>peer 下限</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>React</td>
+          <td><code>@animal-island/react</code></td>
+          <td><code>react &gt;= 19</code></td>
+        </tr>
+        <tr>
+          <td>Vue</td>
+          <td><code>@animal-island/vue</code></td>
+          <td><code>vue &gt;= 3.5</code></td>
+        </tr>
+        <tr>
+          <td>Svelte</td>
+          <td><code>@animal-island/svelte</code></td>
+          <td><code>svelte &gt;= 5.33</code></td>
+        </tr>
+        <tr>
+          <td>Solid</td>
+          <td><code>@animal-island/solid</code></td>
+          <td><code>solid-js ^2.0.0</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="docs-preview__note">
+      图标包（<code>@animal-island/&lt;framework&gt;-icons</code>）是 peer 依赖，需要单独安装；
+      默认文案包 <code>@animal-island/messages</code> 在构建期内联，<strong>无需安装</strong>。
+    </p>
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">
+      样式
+      <span class="docs-section__hint">组件包对样式零依赖</span>
+    </h2>
+    <p class="docs-empty" style="margin-bottom: 12px">
+      组件包里不 <code>import</code> 任何 CSS。样式作为独立包引入：
+    </p>
+    <table class="docs-table">
+      <thead>
+        <tr>
+          <th>入口</th>
+          <th>内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>@animal-island/styles/animal.css</code></td>
+          <td>tokens + 全部组件，不含 reset、字体与插画</td>
+        </tr>
+        <tr>
+          <td><code>@animal-island/styles/animal-full.css</code></td>
+          <td>上面一份 + reset，一体化入口</td>
+        </tr>
+        <tr>
+          <td><code>@animal-island/styles/components/*.css</code></td>
+          <td>按组件分片，例如 <code>components/button.css</code></td>
+        </tr>
+        <tr>
+          <td><code>@animal-island/styles/tokens.css</code></td>
+          <td>只有 54 个 <code>--animal-*</code> 变量</td>
+        </tr>
+        <tr>
+          <td><code>@animal-island/styles/reset.css</code></td>
+          <td>可选 reset，会改写宿主标签样式，按需引入</td>
+        </tr>
+        <tr>
+          <td><code>@animal-island/styles/fonts.css</code></td>
+          <td>可选字体，只含拉丁子集（Nunito + Noto Sans SC 拉丁，108 KB）</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="docs-preview__note">
+      <code>animal.css</code> 故意不含 reset 与 <code>@font-face</code>：
+      引入组件样式不应该悄悄改写宿主的边距或触发字体下载。
+      中文子集要按使用方文案裁剪，库不预置。
+    </p>
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">图片与插画</h2>
+    <p class="docs-empty" style="margin-bottom: 12px">
+      样式包与组件包都不含图片。需要场景图的地方只输出 <code>data-scene</code> 或
+      <code>data-*</code> 标记，图片由使用方用 CSS 变量赋值 —— 换图只改一行变量。
+    </p>
+    <ul class="docs-list">
+      <li>
+        <code>Background</code> 的 <code>sweet-corner</code> / <code>coffee-break</code>：
+        需要设置 <code>--animal-scene-sweet-corner</code> 与 <code>--animal-scene-coffee-break</code>。
+      </li>
+      <li>
+        <code>Progress</code> 的四种场景图对应
+        <code>--animal-scene-forest-grove</code> / <code>--animal-scene-starry-camp</code>。
+      </li>
+      <li>
+        <code>Cursor</code> 的光标图像走 <code>--animal-cursor-img</code>（默认内联 SVG，可换成自有图片）。
+      </li>
+      <li>其余 16 种 Background 壁纸是纯 CSS 渐变与内联 SVG，不需要任何外部资源。</li>
+    </ul>
+    <p class="docs-preview__note">
+      未赋值时回退到默认底色，不会出现破图；赋值即生效，不需要改组件代码。
+      本站的四个变量定义在 <code>docs.css</code> 的 <code>.docs-shell</code> 上，可直接参考。
+    </p>
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">按需引入</h2>
+    <p class="docs-empty">
+      四个组件包都开放子路径：<code>@animal-island/react/button</code> 对应
+      <code>dist/button/index.js</code>，样式对应 <code>components/button.css</code>。
+      构建使用 <code>preserveModules</code>，<code>dist</code> 的目录结构就是公共 API。
+    </p>
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">
+      覆盖样式
+      <span class="docs-section__hint">类名与 data-* 是公共 API</span>
+    </h2>
+    <ul class="docs-list">
+      <li>组件样式在 <code>@layer animal.components</code> 里，使用方的普通选择器天然优先。</li>
+      <li>状态一律用 <code>data-*</code>（<code>data-state</code> / <code>data-disabled</code> 等），不靠 <code>is-*</code> 类名。</li>
+      <li>
+        主题就是 CSS 变量：覆盖 <code>--animal-primary-color</code> 等 token 即可，
+        不需要重写规则。
+      </li>
+      <li>类名与 <code>data-*</code> 已冻结，改名属于 breaking change。</li>
+    </ul>
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">SSR 与确定性渲染</h2>
+    <ul class="docs-list">
+      <li>
+        ID 只来自框架原生机制（React <code>useId</code>、Vue <code>useId</code>、
+        Solid <code>createUniqueId</code>、Svelte <code>$props.id()</code>），
+        服务端与客户端一致，不会触发水合警告。
+      </li>
+      <li>
+        <code>Typewriter</code> 是 headless 组件（不渲染包裹元素）；
+        Svelte 侧有一个 <code>display: contents</code> 的宿主，不产生布局盒。
+      </li>
+      <li>
+        本站在 Svelte 与 Solid 的预览上用了 <code>client:only</code> ——
+        这两个包只发布客户端构建。做 SSR 时需要把它们放进仅客户端的边界内。
+      </li>
+    </ul>
+  </section>
+
+  <section class="docs-section">
+    <h2 class="docs-section__title">文案与本地化</h2>
+    <p class="docs-empty">
+      不传 <code>messages</code> 时使用内置中文，界面不会变空白。
+      覆盖顺序是「组件 prop → <code>LocaleProvider</code> → 内置默认值」，
+      每个组件可覆盖的键见该组件页的「文案」小节。
+    </p>
+  </section>
+</DocsLayout>

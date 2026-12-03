@@ -16,6 +16,7 @@ import '@animal-island/styles/fonts.css';
 import '../styles/docs-fonts.css';
 import '../styles/docs.css';
 import docs from '../data/components.json';
+import DocsMenu from '../components/docs/DocsMenu.astro';
 
 type Framework = 'react' | 'vue' | 'svelte' | 'solid';
 
@@ -74,34 +75,7 @@ const href = (slug: string) => `/components/${framework}/${slug}`;
         <img src="/docs/logo.png" alt="" width="25" height="25" />
         Animal Island
       </a>
-      <nav class="docs-menu">
-        {
-          menuGroups.map((group) => (
-            <div class="docs-menu__group">
-              <div class="docs-menu__label">{group.label}</div>
-              {group.items.map((item) => (
-                <a
-                  class="docs-menu__link"
-                  href={href(item.slug)}
-                  aria-current={item.slug === active ? 'page' : undefined}
-                >
-                  <span>{item.title}</span>
-                  <span class="docs-menu__level">{item.level}</span>
-                </a>
-              ))}
-            </div>
-          ))
-        }
-        <div class="docs-menu__group">
-          <div class="docs-menu__label">────</div>
-          <a class="docs-menu__link" href="/icons">
-            <span>图标库</span>
-          </a>
-          <a class="docs-menu__link" href="/">
-            <span>站点首页</span>
-          </a>
-        </div>
-      </nav>
+      <DocsMenu framework={framework} active={active} />
     </aside>
 
     <header class="docs-topbar">
@@ -116,25 +90,7 @@ const href = (slug: string) => `/components/${framework}/${slug}`;
         <img src="/docs/logo.png" alt="" width="25" height="25" />
         Animal Island
       </a>
-      <nav class="docs-menu">
-        {
-          menuGroups.map((group) => (
-            <div class="docs-menu__group">
-              <div class="docs-menu__label">{group.label}</div>
-              {group.items.map((item) => (
-                <a
-                  class="docs-menu__link"
-                  href={href(item.slug)}
-                  aria-current={item.slug === active ? 'page' : undefined}
-                >
-                  <span>{item.title}</span>
-                  <span class="docs-menu__level">{item.level}</span>
-                </a>
-              ))}
-            </div>
-          ))
-        }
-      </nav>
+      <DocsMenu framework={framework} active={active} />
     </aside>
 
     <main class="docs-main" id="docs-main">

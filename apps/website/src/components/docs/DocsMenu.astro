@@ -1,0 +1,62 @@
+---
+/**
+ * 侧边栏菜单。
+ *
+ * 桌面侧边栏与移动端抽屉共用这一份，避免两处各维护一套导致菜单不一致。
+ *
+ * 三块内容：
+ *   1. 「使用」——安装、样式、资源等跨组件的事项（手写页面，不来自契约）；
+ *   2. 按功能分组的组件列表（来自 `src/data/components.json`，由契约生成）；
+ *   3. 「────」分隔后的站内入口。
+ */
+import docs from '../../data/components.json';
+
+type Framework = 'react' | 'vue' | 'svelte' | 'solid';
+
+const { framework = 'react', active } = Astro.props as {
+  framework?: Framework;
+  active?: string;
+};
+
+const bySlug = new Map(docs.components.map((component) => [component.slug, component]));
+const groups = docs.categories.map((category) => ({
+  ...category,
+  items: category.components.map((slug) => bySlug.get(slug)!),
+}));
+
+const href = (slug: string) => `/components/${framework}/${slug}`;
+const current = (key: string) => (key === active ? 'page' : undefined);
+---
+
+<nav class="docs-menu">
+  <div class="docs-menu__group">
+    <div class="docs-menu__label">使用</div>
+    <a class="docs-menu__link" href="/components/guide" aria-current={current('guide')}>
+      <span>安装与样式</span>
+    </a>
+  </div>
+
+  {
+    groups.map((group) => (
+      <div class="docs-menu__group">
+        <div class="docs-menu__label">{group.label}</div>
+        {group.items.map((item) => (
+          <a class="docs-menu__link" href={href(item.slug)} aria-current={current(item.slug)}>
+            <span>{item.title}</span>
+            <span class="docs-menu__level">{item.level}</span>
+          </a>
+        ))}
+      </div>
+    ))
+  }
+
+  <div class="docs-menu__group">
+    <div class="docs-menu__label">────</div>
+    <a class="docs-menu__link" href="/icons">
+      <span>图标库</span>
+    </a>
+    <a class="docs-menu__link" href="/">
+      <span>站点首页</span>
+    </a>
+  </div>
+</nav>
