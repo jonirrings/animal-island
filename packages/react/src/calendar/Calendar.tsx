@@ -130,6 +130,14 @@ export function Calendar({
   const [today, setToday] = useState<Date | null>(null);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  /**
+   * 键盘移动光标后要把 DOM 焦点搬到新的 active 格子。
+   *
+   * 翻月会重建整张网格，旧格子被卸载，焦点落回 body —— 下一次按键就变成
+   * 页面滚动而不是翻月。这里用标记区分「键盘移动」与「点击 / 受控赋值」，
+   * 只在键盘移动后抢一次焦点。
+   */
+  const pendingFocusRef = useRef(false);
 
   useEffect(() => setToday(new Date()), []);
 
@@ -141,6 +149,15 @@ export function Calendar({
   const viewDate = controlledPanel
     ? (parseMonthValue(panelValue) ?? innerPanel)
     : innerPanel;
+
+  useEffect(() => {
+    if (!pendingFocusRef.current) return;
+    pendingFocusRef.current = false;
+    // preventScroll：格子就在当前视口里，focus 不该顺带把页面滚一下。
+    rootRef.current
+      ?.querySelector<HTMLElement>('[data-part="cell"][data-active]')
+      ?.focus({ preventScroll: true });
+  }, [viewDate, focusDate]);
 
   const gridStart = gridStartOf(viewDate);
   const weeks = useMemo(() => monthMatrix(viewDate), [viewDate]);
@@ -169,6 +186,7 @@ export function Calendar({
 
     if (delta !== undefined) {
       event.preventDefault();
+      pendingFocusRef.current = true;
       const next = addDays(focusDate, delta);
       setFocusDate(next);
       if (next.getMonth() !== viewDate.getMonth() || next.getFullYear() !== viewDate.getFullYear()) {
@@ -179,6 +197,7 @@ export function Calendar({
 
     if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault();
+      pendingFocusRef.current = true;
       const next = addMonths(focusDate, event.key === 'PageUp' ? -1 : 1);
       setFocusDate(next);
       changePanel(next);
@@ -187,6 +206,7 @@ export function Calendar({
 
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
+      pendingFocusRef.current = true;
       const next = addDays(focusDate, event.key === 'Home' ? -focusDate.getDay() : 6 - focusDate.getDay());
       setFocusDate(next);
       return;

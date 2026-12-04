@@ -113,6 +113,27 @@ export function Calendar(props: CalendarProps): JSX.Element {
   );
   const [drag, setDrag] = createSignal<{ anchor: Date; head: Date } | null>(null);
   const [today, setToday] = createSignal<Date | null>(null);
+  let rootEl: HTMLDivElement | undefined;
+  /**
+   * 键盘移动光标后要把 DOM 焦点搬到新的 active 格子。
+   *
+   * 翻月会重建整张网格，旧格子被卸载，焦点落回 body —— 下一次按键就变成
+   * 页面滚动而不是翻月。标记只由键盘分支置位，点击与受控赋值不抢焦点。
+   */
+  /**
+   * 键盘移动光标后把 DOM 焦点搬到新的 active 格子。
+   *
+   * 翻月会重建整张网格，旧格子被卸载，焦点落回 body —— 下一次按键就变成
+   * 页面滚动而不是翻月。翻月是两次同步写入（先移动光标，再换月份），
+   * 等下一帧两次更新都落地后再搬。
+   */
+  const scheduleFocus = () => {
+    requestAnimationFrame(() => {
+      rootEl
+        ?.querySelector<HTMLElement>('[data-part="cell"][data-active]')
+        ?.focus({ preventScroll: true });
+    });
+  };
 
   createEffect(
     () => null,
@@ -200,6 +221,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
       if (next.getMonth() !== view.getMonth() || next.getFullYear() !== view.getFullYear()) {
         changePanel(next);
       }
+      scheduleFocus();
       return;
     }
 
@@ -208,6 +230,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
       const next = addMonths(focusDate(), event.key === 'PageUp' ? -1 : 1);
       setFocusDate(next);
       changePanel(next);
+      scheduleFocus();
       return;
     }
 
@@ -216,6 +239,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
       const current = focusDate();
       const next = addDays(current, event.key === 'Home' ? -current.getDay() : 6 - current.getDay());
       setFocusDate(next);
+      scheduleFocus();
       return;
     }
 
@@ -261,6 +285,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   return (
     <div
       {...rest}
+      ref={rootEl}
       data-part="root"
       class={cls('animal-calendar', props.class)}
       role="grid"

@@ -2341,6 +2341,54 @@ checkbox → radio → rate → upload
 
 ---
 
+## 修复：Calendar 翻月后丢失焦点（2026-12-05）
+
+### 现象
+
+键盘翻月（PageDown / PageUp，以及方向键跨月）之后，第二次按键变成页面滚动。
+第一次翻月看起来正常，所以容易误判成「按键没生效」。
+
+### 原因
+
+翻月会换掉整张网格的日期，42 个格子全部重建，旧 DOM 节点被卸载 —— DOM 焦点
+随之落回 body。后续按键不再进入 root 的 keydown，浏览器就按默认行为滚动页面。
+
+母版用 `pendingFocusRef` 处理过这件事，移植时漏掉了。
+
+### 修法
+
+四个框架各加一条「键盘移动 → 搬迁焦点」的路径，标记只在键盘分支置位，点击与
+受控赋值不抢焦点；搬迁目标统一是 `[data-part="cell"][data-active]`，配
+`focus({ preventScroll: true })`。
+
+各框架的落地方式不同，因为它取决于「状态写入后 DOM 何时可用」：
+
+| 框架 | 方式 |
+| --- | --- |
+| React | `pendingFocusRef` + `useEffect([viewDate, focusDate])`（两个 setState 被批处理，effect 只跑一次） |
+| Vue | 局部标记 + `watch([viewDate, focusDate])` + `await nextTick()` |
+| Svelte | 局部标记 + `$effect`（显式读取两个依赖，effect 在 DOM 更新后运行） |
+| Solid | 每个键盘分支直接调 `scheduleFocus()`，内部 `requestAnimationFrame` |
+
+Solid 需要单独处理：它的 signal 写入是同步的，effect 在**第一次**写入后就跑，
+那时月份还没换、新网格尚未建出，`querySelector` 找不到目标。放到下一帧，
+两次写入都落地后再搬迁。这个取舍写进了代码注释。
+
+### 验证
+
+```
+test:component calendar   → 单测 9×4 + spec 56（14×4）
+新增断言                  → 连续两次 PageDown 后活动元素仍是格子，
+                            aria-label 依次为 2026-07-15 / 2026-08-15；
+                            再两次 PageUp 回到 2026-06-15
+四框架 typecheck          → 0 errors（svelte-check 0 warning）
+check:contracts           → 同步
+```
+
+契约的 keyboard 里补了一条，说明焦点跟随光标是契约行为而不是实现细节。
+
+---
+
 ## 进度快照（2026-12-04，本轮结束）
 
 | 级别 | 契约 | 状态 |

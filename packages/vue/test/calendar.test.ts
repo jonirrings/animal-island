@@ -89,6 +89,21 @@ describe('Calendar', () => {
     expect(parts('eventTime')).toHaveLength(1);
   });
 
+  it('键盘翻月后焦点留在网格内', async () => {
+    mount(Calendar, { attachTo: document.body, props: base });
+    const first = document.querySelector<HTMLElement>('[data-part="cell"][tabindex="0"]')!;
+    first.focus();
+    expect(document.activeElement).toBe(first);
+
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }));
+    await nextTick();
+    await nextTick();
+
+    expect(part('title')!.textContent).toBe('2026年7月');
+    expect(document.activeElement?.getAttribute('data-part')).toBe('cell');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('2026-07-15');
+  });
+
   it('非法日期被跳过', () => {
     mount(Calendar, {
       attachTo: document.body,

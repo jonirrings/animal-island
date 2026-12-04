@@ -164,6 +164,44 @@ test.describe('Calendar 契约', () => {
     await expect(page.locator('[data-part="title"]')).toHaveText('2026年7月');
   });
 
+  /**
+   * 翻月会重建整张网格，旧格子被卸载 —— 若组件不把 DOM 焦点搬到新的 active
+   * 格子，焦点会落回 body，第二次 PageDown 就变成页面滚动而不是翻月。
+   */
+  test('键盘：连续 PageDown 焦点留在网格内', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'calendar', value: '2026-06-15' });
+
+    await page.locator('[data-part="cell"][tabindex="0"]').focus();
+
+    await page.keyboard.press('PageDown');
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年7月');
+    await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
+      'aria-label',
+      '2026-07-15',
+    );
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-part'))).toBe(
+      'cell',
+    );
+
+    await page.keyboard.press('PageDown');
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年8月');
+    await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
+      'aria-label',
+      '2026-08-15',
+    );
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-part'))).toBe(
+      'cell',
+    );
+
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('PageUp');
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年6月');
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe(
+      '2026-06-15',
+    );
+  });
+
   test('不引样式时裸 DOM 仍可读（无样式可用性）', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar', nostyles: '1' });

@@ -332,6 +332,7 @@ _无状态属性_
 - PageUp / PageDown move a month
 - Home / End jump to the first / last day of the week
 - Enter or Space selects the focused date
+- keyboard movement moves DOM focus with the cursor: after paging the month the new active cell takes focus, so the next keypress still pages instead of scrolling the page
 
 ### messages
 

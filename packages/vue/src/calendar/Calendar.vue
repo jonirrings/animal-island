@@ -21,7 +21,7 @@ import {
   type CalendarCell,
   type CalendarEventSegment,
 } from '@animal-island/core';
-import { computed, onMounted, ref, useAttrs, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue';
 import type { ClassValue } from 'vue';
 
 import { useScopedMessages } from '../internal/environment.js';
@@ -57,6 +57,14 @@ const focusDate = ref<Date>(
 );
 const drag = ref<{ anchor: Date; head: Date } | null>(null);
 const today = ref<Date | null>(null);
+const rootRef = ref<HTMLElement | null>(null);
+/**
+ * 键盘移动光标后要把 DOM 焦点搬到新的 active 格子。
+ *
+ * 翻月会重建整张网格，旧格子被卸载，焦点落回 body —— 下一次按键就变成
+ * 页面滚动而不是翻月。标记只由键盘分支置位，点击与受控赋值不抢焦点。
+ */
+let pendingFocus = false;
 
 onMounted(() => {
   today.value = new Date();
@@ -72,6 +80,15 @@ const viewDate = computed(() =>
     ? (parseMonthValue(props.panelValue) ?? innerPanel.value)
     : innerPanel.value,
 );
+
+watch([viewDate, focusDate], async () => {
+  if (!pendingFocus) return;
+  pendingFocus = false;
+  await nextTick();
+  rootRef.value
+    ?.querySelector<HTMLElement>('[data-part="cell"][data-active]')
+    ?.focus({ preventScroll: true });
+});
 
 const gridStart = computed(() => gridStartOf(viewDate.value));
 const weeks = computed(() => monthMatrix(viewDate.value));
@@ -139,6 +156,7 @@ function handleKeyDown(event: KeyboardEvent) {
 
   if (delta !== undefined) {
     event.preventDefault();
+    pendingFocus = true;
     const next = addDays(focusDate.value, delta);
     focusDate.value = next;
     if (
@@ -152,6 +170,7 @@ function handleKeyDown(event: KeyboardEvent) {
 
   if (event.key === 'PageUp' || event.key === 'PageDown') {
     event.preventDefault();
+    pendingFocus = true;
     const next = addMonths(focusDate.value, event.key === 'PageUp' ? -1 : 1);
     focusDate.value = next;
     changePanel(next);
@@ -160,6 +179,7 @@ function handleKeyDown(event: KeyboardEvent) {
 
   if (event.key === 'Home' || event.key === 'End') {
     event.preventDefault();
+    pendingFocus = true;
     const next = addDays(
       focusDate.value,
       event.key === 'Home' ? -focusDate.value.getDay() : 6 - focusDate.value.getDay(),
@@ -235,6 +255,7 @@ const title = computed(() =>
 <template>
   <div
     v-bind="passedAttrs"
+    ref="rootRef"
     data-part="root"
     :class="rootClass"
     role="grid"

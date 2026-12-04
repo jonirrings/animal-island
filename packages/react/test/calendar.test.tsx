@@ -84,6 +84,20 @@ describe('Calendar', () => {
     expect(parts('eventTime')).toHaveLength(1);
   });
 
+  it('键盘翻月后焦点留在网格内', async () => {
+    render(<Calendar {...base} />);
+    const first = document.querySelector<HTMLElement>('[data-part="cell"][tabindex="0"]')!;
+    first.focus();
+    expect(document.activeElement).toBe(first);
+
+    fireEvent.keyDown(first, { key: 'PageDown' });
+    // 焦点搬迁在 effect 里完成，等一次微任务。
+    await Promise.resolve();
+    expect(part('title')!.textContent).toBe('2026年7月');
+    expect(document.activeElement?.getAttribute('data-part')).toBe('cell');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('2026-07-15');
+  });
+
   it('非法日期被跳过', () => {
     render(<Calendar {...base} events={[{ title: '不存在的日子', start: '2026-02-30' }]} />);
     expect(parts('event')).toHaveLength(0);

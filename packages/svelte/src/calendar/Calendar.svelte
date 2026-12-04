@@ -63,6 +63,25 @@
   // svelte-ignore state_referenced_locally
   let focusDate = $state<Date>(parseDateValue(defaultValue) ?? startOfMonth(new Date()));
   let drag = $state<{ anchor: Date; head: Date } | null>(null);
+  let rootEl = $state<HTMLElement | null>(null);
+  /**
+   * 键盘移动光标后要把 DOM 焦点搬到新的 active 格子。
+   *
+   * 翻月会重建整张网格，旧格子被卸载，焦点落回 body —— 下一次按键就变成
+   * 页面滚动而不是翻月。标记只由键盘分支置位，点击与受控赋值不抢焦点。
+   */
+  let pendingFocus = false;
+
+  $effect(() => {
+    // 显式读取两个依赖，否则 effect 不会在光标或月份变化后重跑。
+    viewDate;
+    focusDate;
+    if (!pendingFocus) return;
+    pendingFocus = false;
+    rootEl
+      ?.querySelector<HTMLElement>('[data-part="cell"][data-active]')
+      ?.focus({ preventScroll: true });
+  });
   let today = $state<Date | null>(null);
 
   $effect(() => {
@@ -140,6 +159,7 @@
 
     if (delta !== undefined) {
       event.preventDefault();
+      pendingFocus = true;
       const next = addDays(focusDate, delta);
       focusDate = next;
       if (next.getMonth() !== viewDate.getMonth() || next.getFullYear() !== viewDate.getFullYear()) {
@@ -150,6 +170,7 @@
 
     if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault();
+      pendingFocus = true;
       const next = addMonths(focusDate, event.key === 'PageUp' ? -1 : 1);
       focusDate = next;
       changePanel(next);
@@ -158,6 +179,7 @@
 
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
+      pendingFocus = true;
       const next = addDays(focusDate, event.key === 'Home' ? -focusDate.getDay() : 6 - focusDate.getDay());
       focusDate = next;
       return;
@@ -227,6 +249,7 @@
 
 <div
   {...rest}
+  bind:this={rootEl}
   data-part="root"
   class={rootClass}
   role="grid"
