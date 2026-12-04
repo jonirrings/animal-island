@@ -32,6 +32,7 @@ import {
   CountUp,
   Loading,
   Time,
+  Pagination,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -361,6 +362,33 @@ async function bootstrap() {
         extra: flag('withExtra')
           ? createRawSnippet(() => ({ render: () => '<button type="button">重试</button>' }))
           : undefined,
+      },
+    });
+  } else if (component === 'pagination') {
+    const total = Number(text('total', '100'));
+    const pageSize = Number(text('pageSize', '10'));
+    const current = Number(text('current', '1'));
+    const paginationWrap = document.createElement('div');
+    paginationWrap.style.paddingTop = '220px';
+    target.appendChild(paginationWrap);
+    mount(Pagination, {
+      target: paginationWrap,
+      props: {
+        total,
+        pageSize,
+        current: flag('controlled') ? current : undefined,
+        defaultCurrent: current,
+        showSizeChanger: flag('sizeChanger'),
+        showQuickJumper: flag('quickJumper'),
+        showTotal: flag('showTotal'),
+        disabled: flag('disabled'),
+        variant: text('variant', 'orange') as 'orange',
+        onChange: (page: number, size: number) => {
+          (window as unknown as { __pageChange?: [number, number] }).__pageChange = [page, size];
+        },
+        onShowSizeChange: (page: number, size: number) => {
+          (window as unknown as { __sizeChange?: [number, number] }).__sizeChange = [page, size];
+        },
       },
     });
   } else if (component === 'time') {

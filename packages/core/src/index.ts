@@ -69,6 +69,15 @@ export {
 export { type Snowflake, createSnowflakes } from './snow.js';
 
 export {
+  type PaginationItem,
+  clampPage,
+  digitsOnly,
+  fillTemplate,
+  paginationItems,
+  paginationPageCount,
+} from './pagination.js';
+
+export {
   type TimeFormatOptions,
   type TimeLocale,
   type TimeParts,

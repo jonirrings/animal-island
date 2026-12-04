@@ -32,6 +32,7 @@ import {
   CountUp,
   Loading,
   Time,
+  Pagination,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -172,6 +173,34 @@ const DividerFixture = defineComponent({
           iconGap: Number(text('iconGap', '8')),
         }),
       );
+  },
+});
+
+const PaginationFixture = defineComponent({
+  setup() {
+    const total = Number(text('total', '100'));
+    const pageSize = Number(text('pageSize', '10'));
+    const current = Number(text('current', '1'));
+    return () =>
+      h('div', { style: { paddingTop: '220px' } }, [
+        h(Pagination, {
+          total,
+          pageSize,
+          current: flag('controlled') ? current : undefined,
+          defaultCurrent: current,
+          showSizeChanger: flag('sizeChanger'),
+          showQuickJumper: flag('quickJumper'),
+          showTotal: flag('showTotal'),
+          disabled: flag('disabled'),
+          variant: text('variant', 'orange'),
+          onChange: (page: number, size: number) => {
+            (window as unknown as { __pageChange?: [number, number] }).__pageChange = [page, size];
+          },
+          onShowSizeChange: (page: number, size: number) => {
+            (window as unknown as { __sizeChange?: [number, number] }).__sizeChange = [page, size];
+          },
+        }),
+      ]);
   },
 });
 
@@ -637,7 +666,9 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'time'
+  component === 'pagination'
+    ? PaginationFixture
+    : component === 'time'
     ? TimeFixture
     : component === 'avatar' || component === 'avatar-group'
     ? AvatarFixture

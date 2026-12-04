@@ -32,6 +32,7 @@ import {
   CountUp,
   Loading,
   Time,
+  Pagination,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -139,6 +140,33 @@ function DividerFixture() {
         icon={flag('icon') ? <span data-testid="icon">◆</span> : undefined}
         iconSize={Number(text('iconSize', '24'))}
         iconGap={Number(text('iconGap', '8'))}
+      />
+    </div>
+  );
+}
+
+function PaginationFixture() {
+  const total = Number(text('total', '100'));
+  const pageSize = Number(text('pageSize', '10'));
+  const current = Number(text('current', '1'));
+  return (
+    <div style={{ 'padding-top': '220px' }}>
+      <Pagination
+        total={total}
+        pageSize={pageSize}
+        current={flag('controlled') ? current : undefined}
+        defaultCurrent={current}
+        showSizeChanger={flag('sizeChanger')}
+        showQuickJumper={flag('quickJumper')}
+        showTotal={flag('showTotal')}
+        disabled={flag('disabled')}
+        variant={text('variant', 'orange') as 'orange'}
+        onChange={(page: number, size: number) => {
+          (window as unknown as { __pageChange?: [number, number] }).__pageChange = [page, size];
+        }}
+        onShowSizeChange={(page: number, size: number) => {
+          (window as unknown as { __sizeChange?: [number, number] }).__sizeChange = [page, size];
+        }}
       />
     </div>
   );
@@ -567,6 +595,8 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'pagination'
+    ? PaginationFixture
     : component === 'time'
     ? TimeFixture
     : component === 'back-top'

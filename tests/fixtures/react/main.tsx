@@ -32,6 +32,7 @@ import {
   Title,
   Typewriter,
   Time,
+  Pagination,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -141,6 +142,33 @@ function DividerFixture() {
         icon={withIcon ? <span data-testid="icon">◆</span> : undefined}
         iconSize={Number(text('iconSize', '24'))}
         iconGap={Number(text('iconGap', '8'))}
+      />
+    </div>
+  );
+}
+
+function PaginationFixture() {
+  const total = Number(text('total', '100'));
+  const pageSize = Number(text('pageSize', '10'));
+  const current = Number(text('current', '1'));
+  return (
+    <div style={{ paddingTop: '220px' }}>
+      <Pagination
+        total={total}
+        pageSize={pageSize}
+        current={flag('controlled') ? current : undefined}
+        defaultCurrent={current}
+        showSizeChanger={flag('sizeChanger')}
+        showQuickJumper={flag('quickJumper')}
+        showTotal={flag('showTotal')}
+        disabled={flag('disabled')}
+        variant={text('variant', 'orange') as 'orange'}
+        onChange={(page: number, size: number) => {
+          (window as unknown as { __pageChange?: [number, number] }).__pageChange = [page, size];
+        }}
+        onShowSizeChange={(page: number, size: number) => {
+          (window as unknown as { __sizeChange?: [number, number] }).__sizeChange = [page, size];
+        }}
       />
     </div>
   );
@@ -593,6 +621,7 @@ function App() {
   if (component === 'collapse') return <CollapseFixture />;
   if (component === 'modal') return <ModalFixture />;
   if (component === 'time') return <TimeFixture />;
+  if (component === 'pagination') return <PaginationFixture />;
   return <ButtonFixture />;
 }
 

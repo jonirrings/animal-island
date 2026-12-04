@@ -911,6 +911,85 @@ _无状态属性_
 | 操作区的优先级 | `extra` 优先于 children / 默认插槽 | 两版一致：extra 是显式指定的操作区，children 是简写。两者同时给时用 extra，避免出现两个操作区。 | 否 |
 | 默认图标来自哪里 | 内置插画来自图标包，作为 peer 依赖外部化，不打进组件包 | 图标独立演进（已到 1.x），组件只用到两个图标。与 Button / Collapse 的既有做法一致（D5）。 | 否 |
 
+## pagination（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `caret` | `animal-pagination__caret` |
+| `ellipsis` | `animal-pagination__ellipsis` |
+| `item` | `animal-pagination__item` |
+| `jumper` | `animal-pagination__jumper` |
+| `jumperInput` | `animal-pagination__jumper-input` |
+| `next` | `animal-pagination__next` |
+| `prev` | `animal-pagination__prev` |
+| `root` | `animal-pagination` |
+| `sizeChanger` | `animal-pagination__size-changer` |
+| `sizeList` | `animal-pagination__size-list` |
+| `sizeOption` | `animal-pagination__size-option` |
+| `sizeTrigger` | `animal-pagination__size-trigger` |
+| `total` | `animal-pagination__total` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `current` | `number?` | 当前页（受控）；缺省时组件自己维护 |
+| `defaultCurrent` | `number = 1` | 非受控的初始页 |
+| `defaultPageSize` | `number = 10` | 非受控的初始每页条数 |
+| `disabled` | `boolean = false` | 禁用全部交互 |
+| `messages` | `DeepPartial<Messages.pagination>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onChange` | `callback?` | 页码或每页条数变化时触发 (page, pageSize) |
+| `onShowSizeChange` | `callback?` | 每页条数变化时触发 (current, size) |
+| `pageSize` | `number?` | 每页条数（受控）；缺省时组件自己维护 |
+| `pageSizeOptions` | `number[] = [10, 20, 50, 100]` | 可选的每页条数 |
+| `showQuickJumper` | `boolean = false` | 是否显示快速跳转输入框 |
+| `showSizeChanger` | `boolean = false` | 是否显示每页条数切换器 |
+| `showTotal` | `boolean = false` | 是否显示总条数文本 |
+| `style` | `style?` | 内联样式 |
+| `total` | `number` | 数据总数 |
+| `variant` | `'orange' \| 'teal' = 'orange'` | 配色：orange 琥珀 / teal 青 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+| `disabled` | `data-disabled` |
+| `open` | `data-open` |
+
+### keyboard
+
+- 页码、上一页、下一页与每页条数触发器都是原生 button：Enter 与 Space 激活
+- 每页条数列表展开后按 Escape 关闭
+- 快速跳转输入框按 Enter 或失焦跳页；非数字字符被过滤
+
+### messages
+
+- `pagination.ariaLabel` → 分页
+- `pagination.jumpPrefix` → 跳至
+- `pagination.jumpSuffix` → 页
+- `pagination.jumpTo` → 跳转到指定页
+- `pagination.next` → 下一页
+- `pagination.prev` → 上一页
+- `pagination.sizeChanger` → 每页 {size} 条，{size} 条/页
+- `pagination.sizeList` → 选择每页条数
+- `pagination.sizeOption` → {size} 条/页
+- `pagination.total` → 共 {total} 条
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 页码序列的归属 | 页数计算、收敛与序列生成全部放 `@animal-island/core` | 「当前页邻域 + 首尾页 + 省略号」是纯函数，但分支多。写四遍必然出现边界不一致（第 3 页与第 4 页的省略号位置、末页的邻域宽度）。 | 否 |
+| 布尔状态的表达 | `data-active` / `data-open` / `data-disabled`（**breaking**） | §5.3 / §5.7：随交互翻转的布尔状态走 data-*。Vue 存量用`__item--active` / `__size-trigger--open` / `--disabled` 三个修饰符类名。 | **是** |
+| 文案模板 | messages 里用 `{total}` / `{size}` 占位，组件用 core 的 `fillTemplate` 展开 | 「共 N 条」「每页 N 条」既出现在可见文本，也出现在可访问名里。契约的 messages 只能是静态字符串，占位约定让使用方能整句替换而不是拼接。 | 否 |
+| pageSize 的非正数取值 | `pageSize <= 0` 视为 1 | 上游直接用它做除数：传 0 得到 Infinity 页，页码序列变成无限循环。缺省值仍是 10，只有显式传非正数才会走到兜底。 | 否 |
+| 受控判断 | 以 `current === undefined` / `pageSize === undefined` 判定是否受控 | 两版存量的做法一致。受控时组件只回调不写内部状态，使用方不更新 prop 则高亮不动。 | 否 |
+| Vue 的 v-model | Vue 额外提供 `update:current` / `update:pageSize` 事件 | v-model 只是受控写法的语法糖，与 `onChange` 并存不改变契约。Tabs 的 `modelValue` 已有同样先例。 | 否 |
+
 ## progress（L0）
 
 ### parts

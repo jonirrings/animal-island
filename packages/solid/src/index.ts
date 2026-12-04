@@ -81,3 +81,9 @@ export {
 
 export { Time } from './time/index.js';
 export type { TimeProps, TimeVariant } from './time/index.js';
+
+export {
+  Pagination,
+  type PaginationProps,
+  type PaginationVariant,
+} from './pagination/index.js';

@@ -40,6 +40,18 @@ export interface Messages {
     confirm: string;
   };
   'no-data': Record<string, never>;
+  pagination: {
+    ariaLabel: string;
+    jumpPrefix: string;
+    jumpSuffix: string;
+    jumpTo: string;
+    next: string;
+    prev: string;
+    sizeChanger: string;
+    sizeList: string;
+    sizeOption: string;
+    total: string;
+  };
   progress: Record<string, never>;
   radio: Record<string, never>;
   rate: Record<string, never>;

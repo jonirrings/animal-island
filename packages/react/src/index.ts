@@ -78,3 +78,9 @@ export { Switch, type SwitchProps, type SwitchSize } from './switch/index.js';
 export { Rate, type RateProps, type RateSize } from './rate/index.js';export { BackTop, type BackTopProps } from './back-top/index.js';
 
 export { Time, type TimeProps, type TimeVariant } from './time/index.js';
+
+export {
+  Pagination,
+  type PaginationProps,
+  type PaginationVariant,
+} from './pagination/index.js';
