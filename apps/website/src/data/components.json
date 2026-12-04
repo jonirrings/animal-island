@@ -54,7 +54,12 @@
         "tabs",
         "typewriter",
         "countdown",
-        "count-up"
+        "count-up",
+        "time",
+        "pagination",
+        "carousel",
+        "table",
+        "image"
       ]
     }
   ],
@@ -998,6 +1003,213 @@
         "svelte": "<script lang=\"ts\">\n  import { Card } from '@animal-island/svelte';\n</script>\n\n<!-- 基础卡片 -->\n<Card style=\"width: 260px\">基础卡片</Card>\n\n<!-- 虚线卡片 -->\n<Card type=\"dashed\" style=\"width: 260px\">虚线卡片</Card>\n\n<!-- 颜色变体 -->\n<Card color=\"app-blue\">蓝色卡片</Card>\n<Card color=\"warm-peach-pink\">暖桃粉卡片</Card>\n\n<!-- 花纹 -->\n<Card pattern=\"default\">默认花纹卡片</Card>\n\n<!-- hover 需要显式开启 -->\n<Card hoverable style=\"width: 260px\">鼠标移上来看看</Card>"
       },
       "hasExample": true
+    },
+    {
+      "slug": "carousel",
+      "name": "Carousel",
+      "title": "Carousel 轮播图",
+      "titleColor": "app-blue",
+      "desc": "自动播放、首尾循环、箭头圆点与完整键盘导航。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "items": "node[]",
+        "activeIndex": "number?",
+        "defaultActiveIndex": "number = 0",
+        "autoplay": "boolean = false",
+        "interval": "number = 3000",
+        "loop": "boolean = true",
+        "showArrows": "boolean = true",
+        "showDots": "boolean = true",
+        "pauseOnHover": "boolean = true",
+        "onChange": "callback?",
+        "messages": "DeepPartial<Messages.carousel>?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "items": "轮播内容，每一项是一张",
+        "activeIndex": "当前索引（受控）；缺省时组件自己维护",
+        "defaultActiveIndex": "非受控的初始索引",
+        "autoplay": "是否自动播放",
+        "interval": "自动播放间隔（毫秒），下限 1000",
+        "loop": "是否首尾循环",
+        "showArrows": "是否显示左右箭头",
+        "showDots": "是否显示圆点指示器",
+        "pauseOnHover": "鼠标悬停时暂停；键盘焦点进入时始终暂停",
+        "onChange": "切换后触发 (index)",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式"
+      },
+      "propRows": [
+        {
+          "name": "activeIndex",
+          "desc": "当前索引（受控）；缺省时组件自己维护",
+          "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "autoplay",
+          "desc": "是否自动播放",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultActiveIndex",
+          "desc": "非受控的初始索引",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "interval",
+          "desc": "自动播放间隔（毫秒），下限 1000",
+          "type": "number",
+          "defaultValue": "3000"
+        },
+        {
+          "name": "items",
+          "desc": "轮播内容，每一项是一张",
+          "type": "node[]",
+          "defaultValue": null
+        },
+        {
+          "name": "loop",
+          "desc": "是否首尾循环",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.carousel>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "切换后触发 (index)",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "pauseOnHover",
+          "desc": "鼠标悬停时暂停；键盘焦点进入时始终暂停",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "showArrows",
+          "desc": "是否显示左右箭头",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "showDots",
+          "desc": "是否显示圆点指示器",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        }
+      ],
+      "parts": {
+        "root": "animal-carousel",
+        "rotationControl": "animal-carousel__rotation-control",
+        "viewport": "animal-carousel__viewport",
+        "slide": "animal-carousel__slide",
+        "arrow": "animal-carousel__arrow",
+        "prev": "animal-carousel__prev",
+        "next": "animal-carousel__next",
+        "dots": "animal-carousel__dots",
+        "dot": "animal-carousel__dot"
+      },
+      "state": {
+        "active": [
+          "data-active"
+        ]
+      },
+      "messages": {
+        "ariaLabel": "轮播图",
+        "slideLabel": "第 {index} 张，共 {total} 张",
+        "previous": "上一张",
+        "next": "下一张",
+        "dotsLabel": "选择轮播页",
+        "dotLabel": "转到第 {index} 张",
+        "play": "播放",
+        "pause": "暂停",
+        "pauseAutoplay": "暂停自动播放",
+        "resumeAutoplay": "继续自动播放"
+      },
+      "keyboard": [
+        "root 可聚焦：ArrowLeft / ArrowRight 切到上一张 / 下一张，Home / End 到首尾",
+        "父级在 keydown 上 preventDefault 后，组件不再处理该按键",
+        "箭头、圆点与播放控制都是原生 button：Enter 与 Space 激活"
+      ],
+      "structure": {
+        "root": [
+          "rotationControl",
+          "viewport",
+          "arrow",
+          "dots"
+        ],
+        "order": "root（section，role=region，aria-roledescription=carousel，tabindex=0）> rotationControl? + viewport（slide × n）+ prev + next + dots（dot × n）",
+        "wrapper": "每张 slide 是 role=group + aria-roledescription=slide，当前张 aria-hidden=\"false\" 且带 data-active，其余 aria-hidden=\"true\"；控制器只在多于一张时渲染"
+      },
+      "decisions": [
+        {
+          "topic": "内容的传入方式",
+          "verdict": "统一为 `items` 数组，不再使用 children / 默认插槽（**breaking**）",
+          "reason": "Svelte 的 snippet 是单个渲染函数，无法枚举其中的直接子节点；「每个子元素一张」在 React / Vue / Solid 能表达、Svelte 不能。`items` 四框架都能表达，也与 Tabs 的 props 写法一致。",
+          "breaking": true
+        },
+        {
+          "topic": "当前张的表达",
+          "verdict": "`data-active`，不再拼接 active 类名（**breaking**）",
+          "reason": "§5.3 / §5.7：随交互翻转的布尔状态走 data-*。",
+          "breaking": true
+        },
+        {
+          "topic": "索引归一",
+          "verdict": "收敛、循环取模放 `@animal-island/core` 的 `carousel.ts`",
+          "reason": "循环模式下 `-1` 是最后一张、非循环模式下是 0，空列表恒为 0。这些边界写四遍必然出现某框架首尾不衔接。",
+          "breaking": false
+        },
+        {
+          "topic": "自动播放的暂停条件",
+          "verdict": "悬停（可关）、焦点进入（始终）、播放控制显式暂停，三者取并集",
+          "reason": "键盘用户把焦点移进轮播后，内容还在自动切换会让读屏与操作错位；这一条不提供关闭开关。`pauseOnHover` 只控制鼠标悬停。",
+          "breaking": false
+        },
+        {
+          "topic": "间隔下限",
+          "verdict": "`interval` 小于 1000ms 时按 1000ms 处理",
+          "reason": "过快的自动切换既是无障碍问题，也让用户无法完成一次点击。上游同样取 `max(interval, 1000)`。",
+          "breaking": false
+        },
+        {
+          "topic": "无障碍标签的来源",
+          "verdict": "`messages.ariaLabel`，默认「轮播图」",
+          "reason": "React 存量用原生 `aria-label` prop、Vue 用 `ariaLabel`，两版名字不同。统一进 messages 后与其余组件一致，也能被 LocaleProvider 覆盖。",
+          "breaking": true
+        }
+      ],
+      "usage": {
+        "react": "import { Carousel } from '@animal-island/react';\n\nconst items = [\n  <div key=\"1\" style={{ height: 180, background: '#e0f7f4' }}>第一张</div>,\n  <div key=\"2\" style={{ height: 180, background: '#ffe8e4' }}>第二张</div>,\n  <div key=\"3\" style={{ height: 180, background: '#ece7f8' }}>第三张</div>,\n];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 自动播放，悬停暂停 */}\n      <Carousel items={items} autoplay interval={3000} />\n\n      {/* 不循环、隐藏箭头 */}\n      <Carousel items={items} loop={false} showArrows={false} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { h } from 'vue';\nimport { Carousel } from '@animal-island/vue';\n\nconst items = [\n  h('div', { style: 'height:180px;background:#e0f7f4' }, '第一张'),\n  h('div', { style: 'height:180px;background:#ffe8e4' }, '第二张'),\n  h('div', { style: 'height:180px;background:#ece7f8' }, '第三张'),\n];\n</script>\n\n<template>\n  <!-- 自动播放，悬停暂停 -->\n  <Carousel :items=\"items\" autoplay :interval=\"3000\" />\n\n  <!-- 不循环、隐藏箭头 -->\n  <Carousel :items=\"items\" :loop=\"false\" :show-arrows=\"false\" />\n</template>",
+        "solid": "import { Carousel } from '@animal-island/solid';\n\nconst items = [\n  <div style={{ height: '180px', background: '#e0f7f4' }}>第一张</div>,\n  <div style={{ height: '180px', background: '#ffe8e4' }}>第二张</div>,\n  <div style={{ height: '180px', background: '#ece7f8' }}>第三张</div>,\n];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 自动播放，悬停暂停 */}\n      <Carousel items={items} autoplay interval={3000} />\n\n      {/* 不循环、隐藏箭头 */}\n      <Carousel items={items} loop={false} showArrows={false} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Carousel } from '@animal-island/svelte';\n\n  const items = ['第一张', '第二张', '第三张'];\n</script>\n\n<!-- 自动播放，悬停暂停 -->\n<Carousel {items} autoplay interval={3000} />\n\n<!-- 不循环、隐藏箭头 -->\n<Carousel {items} loop={false} showArrows={false} />"
+      },
+      "hasExample": false
     },
     {
       "slug": "checkbox",
@@ -2158,6 +2370,213 @@
       "hasExample": true
     },
     {
+      "slug": "image",
+      "name": "Image",
+      "title": "Image 图片",
+      "titleColor": "brown",
+      "desc": "三种相框、14 种底色、懒加载与点击预览。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "src": "string",
+        "alt": "string = ''",
+        "width": "number | string?",
+        "height": "number | string?",
+        "color": "ImageColor = 'white'",
+        "variant": "'default' | 'bordered' | 'stamp' = 'default'",
+        "stampYear": "string?",
+        "lazy": "boolean = false",
+        "preview": "boolean = true",
+        "onLoad": "callback?",
+        "onError": "callback?",
+        "messages": "DeepPartial<Messages.image>?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "src": "图片地址",
+        "alt": "替代文本；留空表示装饰性图片",
+        "width": "相框宽度",
+        "height": "相框高度",
+        "color": "底色；仅 bordered 相框与错误占位生效",
+        "variant": "相框类型：default / bordered / stamp",
+        "stampYear": "stamp 相框右上角的发行年份",
+        "lazy": "原生懒加载",
+        "preview": "点击弹出大图预览",
+        "onLoad": "图片加载完成",
+        "onError": "图片加载失败",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式，作用在相框"
+      },
+      "propRows": [
+        {
+          "name": "alt",
+          "desc": "替代文本；留空表示装饰性图片",
+          "type": "string",
+          "defaultValue": "''"
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "color",
+          "desc": "底色；仅 bordered 相框与错误占位生效",
+          "type": "ImageColor",
+          "defaultValue": "'white'"
+        },
+        {
+          "name": "height",
+          "desc": "相框高度",
+          "type": "number | string?",
+          "defaultValue": null
+        },
+        {
+          "name": "lazy",
+          "desc": "原生懒加载",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.image>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onError",
+          "desc": "图片加载失败",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onLoad",
+          "desc": "图片加载完成",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "preview",
+          "desc": "点击弹出大图预览",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "src",
+          "desc": "图片地址",
+          "type": "string",
+          "defaultValue": null
+        },
+        {
+          "name": "stampYear",
+          "desc": "stamp 相框右上角的发行年份",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在相框",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "相框类型：default / bordered / stamp",
+          "type": "'default' | 'bordered' | 'stamp'",
+          "defaultValue": "'default'"
+        },
+        {
+          "name": "width",
+          "desc": "相框宽度",
+          "type": "number | string?",
+          "defaultValue": null
+        }
+      ],
+      "parts": {
+        "root": "animal-image",
+        "img": "animal-image__img",
+        "errorIcon": "animal-image__error-icon",
+        "errorText": "animal-image__error-text",
+        "stampYear": "animal-image__stamp-year",
+        "mask": "animal-image__mask",
+        "dialog": "animal-image__dialog",
+        "previewImg": "animal-image__preview-img",
+        "close": "animal-image__close",
+        "closeMark": "animal-image__close-mark"
+      },
+      "state": {
+        "loaded": [
+          "data-loaded"
+        ],
+        "error": [
+          "data-error"
+        ],
+        "previewable": [
+          "data-previewable"
+        ],
+        "open": [
+          "data-open"
+        ]
+      },
+      "messages": {
+        "errorText": "图片加载失败",
+        "previewAria": "图片预览",
+        "previewAriaAlt": "查看图片：{alt}",
+        "closeAria": "关闭预览"
+      },
+      "keyboard": [
+        "preview 开启时相框是原生 button：Enter 与 Space 打开预览",
+        "预览打开后焦点落在关闭按钮，Escape 关闭，Tab 保持在关闭按钮上",
+        "关闭后焦点回到打开预览的元素"
+      ],
+      "structure": {
+        "root": [
+          "img",
+          "errorIcon",
+          "errorText",
+          "stampYear"
+        ],
+        "order": "root（preview 时是 button，否则 span）> img（加载完成后 data-loaded）；失败时 root 换成 span[role=img] 并渲染 errorIcon + errorText；预览打开时 portal 到 body：mask > dialog（close + previewImg）",
+        "wrapper": "stamp 相框在右上角渲染 stampYear；预览遮罩点按关闭，对话框点按不冒泡"
+      },
+      "decisions": [
+        {
+          "topic": "预览的层级归属",
+          "verdict": "保留在 Image 内，复用 core 的滚动锁与内部 bodyScrollLock 单例",
+          "reason": "预览是 Image 的默认行为（`preview` 默认 true），拆成独立组件会改变上游 API。需要与 Modal 共用同一把 body 滚动锁，因此用框架包内部的单例而不是新建一份。",
+          "breaking": false
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "`data-loaded` / `data-error` / `data-previewable` / `data-open`（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。Vue 存量用 `--loaded` / `--error` 修饰符类名。",
+          "breaking": true
+        },
+        {
+          "topic": "错误占位文案",
+          "verdict": "`messages.errorText`，默认「图片加载失败」",
+          "reason": "两版都把文案硬编码在实现里；放进 messages 后才能被 LocaleProvider 覆盖。",
+          "breaking": false
+        },
+        {
+          "topic": "图标来源",
+          "verdict": "内联 SVG，不依赖图标包的 ImageIcon",
+          "reason": "错误占位是 32px 的单色图标，内联一行 path 即可；引入图标包会给组件库增加一个 peer 依赖，而此处没有可定制需求。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { Image } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 点击预览 */}\n      <Image src=\"/photo.png\" alt=\"点击预览\" width={330} height={200} preview />\n\n      {/* 三种相框 */}\n      <Image src=\"/photo.png\" alt=\"默认\" width={330} height={200} variant=\"default\" />\n      <Image src=\"/photo.png\" alt=\"边框\" width={330} height={200} variant=\"bordered\" />\n      <Image src=\"/photo.png\" alt=\"邮票\" width={210} height={154} variant=\"stamp\" stampYear=\"2026\" />\n\n      {/* 底色与懒加载 */}\n      <Image src=\"/photo.png\" alt=\"蓝色相框\" width={300} height={200} color=\"app-blue\" lazy />\n\n      {/* 加载失败 */}\n      <Image src=\"/missing.png\" alt=\"加载失败\" width={210} height={210} />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Image } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 点击预览 -->\n  <Image src=\"/photo.png\" alt=\"点击预览\" :width=\"330\" :height=\"200\" preview />\n\n  <!-- 三种相框 -->\n  <Image src=\"/photo.png\" alt=\"默认\" :width=\"330\" :height=\"200\" variant=\"default\" />\n  <Image src=\"/photo.png\" alt=\"边框\" :width=\"330\" :height=\"200\" variant=\"bordered\" />\n  <Image src=\"/photo.png\" alt=\"邮票\" :width=\"210\" :height=\"154\" variant=\"stamp\" stamp-year=\"2026\" />\n\n  <!-- 底色与懒加载 -->\n  <Image src=\"/photo.png\" alt=\"蓝色相框\" :width=\"300\" :height=\"200\" color=\"app-blue\" lazy />\n\n  <!-- 加载失败 -->\n  <Image src=\"/missing.png\" alt=\"加载失败\" :width=\"210\" :height=\"210\" />\n</template>",
+        "solid": "import { Image } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 点击预览 */}\n      <Image src=\"/photo.png\" alt=\"点击预览\" width={330} height={200} preview />\n\n      {/* 三种相框 */}\n      <Image src=\"/photo.png\" alt=\"默认\" width={330} height={200} variant=\"default\" />\n      <Image src=\"/photo.png\" alt=\"边框\" width={330} height={200} variant=\"bordered\" />\n      <Image src=\"/photo.png\" alt=\"邮票\" width={210} height={154} variant=\"stamp\" stampYear=\"2026\" />\n\n      {/* 底色与懒加载 */}\n      <Image src=\"/photo.png\" alt=\"蓝色相框\" width={300} height={200} color=\"app-blue\" lazy />\n\n      {/* 加载失败 */}\n      <Image src=\"/missing.png\" alt=\"加载失败\" width={210} height={210} />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Image } from '@animal-island/svelte';\n</script>\n\n<!-- 点击预览 -->\n<Image src=\"/photo.png\" alt=\"点击预览\" width={330} height={200} preview />\n\n<!-- 三种相框 -->\n<Image src=\"/photo.png\" alt=\"默认\" width={330} height={200} variant=\"default\" />\n<Image src=\"/photo.png\" alt=\"边框\" width={330} height={200} variant=\"bordered\" />\n<Image src=\"/photo.png\" alt=\"邮票\" width={210} height={154} variant=\"stamp\" stampYear=\"2026\" />\n\n<!-- 底色与懒加载 -->\n<Image src=\"/photo.png\" alt=\"蓝色相框\" width={300} height={200} color=\"app-blue\" lazy />\n\n<!-- 加载失败 -->\n<Image src=\"/missing.png\" alt=\"加载失败\" width={210} height={210} />"
+      },
+      "hasExample": false
+    },
+    {
       "slug": "input",
       "name": "Input",
       "title": "Input 输入框",
@@ -2917,6 +3336,250 @@
         "svelte": "<script lang=\"ts\">\n  import { Button, NoData } from '@animal-island/svelte';\n</script>\n\n{#snippet clearSearch()}\n  <Button>清除搜索</Button>\n{/snippet}\n\n<!-- 基础 -->\n<NoData />\n\n<!-- 搜索场景：自定义文案与操作区 -->\n<NoData variant=\"search\" description=\"试试其他名称，或清除条件查看全部岛屿。\" extra={clearSearch} />\n\n<!-- 大尺寸 + 边框 -->\n<NoData size=\"large\" bordered description=\"大号带边框\" />"
       },
       "hasExample": true
+    },
+    {
+      "slug": "pagination",
+      "name": "Pagination",
+      "title": "Pagination 分页",
+      "titleColor": "warm-peach-pink",
+      "desc": "受控 / 非受控、每页条数切换、快速跳转与总条数展示。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "total": "number",
+        "current": "number?",
+        "defaultCurrent": "number = 1",
+        "pageSize": "number?",
+        "defaultPageSize": "number = 10",
+        "showSizeChanger": "boolean = false",
+        "pageSizeOptions": "number[] = [10, 20, 50, 100]",
+        "showQuickJumper": "boolean = false",
+        "showTotal": "boolean = false",
+        "disabled": "boolean = false",
+        "variant": "'orange' | 'teal' = 'orange'",
+        "onChange": "callback?",
+        "onShowSizeChange": "callback?",
+        "messages": "DeepPartial<Messages.pagination>?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "total": "数据总数",
+        "current": "当前页（受控）；缺省时组件自己维护",
+        "defaultCurrent": "非受控的初始页",
+        "pageSize": "每页条数（受控）；缺省时组件自己维护",
+        "defaultPageSize": "非受控的初始每页条数",
+        "showSizeChanger": "是否显示每页条数切换器",
+        "pageSizeOptions": "可选的每页条数",
+        "showQuickJumper": "是否显示快速跳转输入框",
+        "showTotal": "是否显示总条数文本",
+        "disabled": "禁用全部交互",
+        "variant": "配色：orange 琥珀 / teal 青",
+        "onChange": "页码或每页条数变化时触发 (page, pageSize)",
+        "onShowSizeChange": "每页条数变化时触发 (current, size)",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式"
+      },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "current",
+          "desc": "当前页（受控）；缺省时组件自己维护",
+          "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultCurrent",
+          "desc": "非受控的初始页",
+          "type": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "defaultPageSize",
+          "desc": "非受控的初始每页条数",
+          "type": "number",
+          "defaultValue": "10"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用全部交互",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.pagination>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "页码或每页条数变化时触发 (page, pageSize)",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onShowSizeChange",
+          "desc": "每页条数变化时触发 (current, size)",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "pageSize",
+          "desc": "每页条数（受控）；缺省时组件自己维护",
+          "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "pageSizeOptions",
+          "desc": "可选的每页条数",
+          "type": "number[]",
+          "defaultValue": "[10, 20, 50, 100]"
+        },
+        {
+          "name": "showQuickJumper",
+          "desc": "是否显示快速跳转输入框",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showSizeChanger",
+          "desc": "是否显示每页条数切换器",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showTotal",
+          "desc": "是否显示总条数文本",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "total",
+          "desc": "数据总数",
+          "type": "number",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "配色：orange 琥珀 / teal 青",
+          "type": "'orange' | 'teal'",
+          "defaultValue": "'orange'"
+        }
+      ],
+      "parts": {
+        "root": "animal-pagination",
+        "total": "animal-pagination__total",
+        "prev": "animal-pagination__prev",
+        "next": "animal-pagination__next",
+        "item": "animal-pagination__item",
+        "ellipsis": "animal-pagination__ellipsis",
+        "sizeChanger": "animal-pagination__size-changer",
+        "sizeTrigger": "animal-pagination__size-trigger",
+        "caret": "animal-pagination__caret",
+        "sizeList": "animal-pagination__size-list",
+        "sizeOption": "animal-pagination__size-option",
+        "jumper": "animal-pagination__jumper",
+        "jumperInput": "animal-pagination__jumper-input"
+      },
+      "state": {
+        "active": [
+          "data-active"
+        ],
+        "open": [
+          "data-open"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": {
+        "ariaLabel": "分页",
+        "prev": "上一页",
+        "next": "下一页",
+        "total": "共 {total} 条",
+        "sizeChanger": "每页 {size} 条，{size} 条/页",
+        "sizeList": "选择每页条数",
+        "sizeOption": "{size} 条/页",
+        "jumpTo": "跳转到指定页",
+        "jumpPrefix": "跳至",
+        "jumpSuffix": "页"
+      },
+      "keyboard": [
+        "页码、上一页、下一页与每页条数触发器都是原生 button：Enter 与 Space 激活",
+        "每页条数列表展开后按 Escape 关闭",
+        "快速跳转输入框按 Enter 或失焦跳页；非数字字符被过滤"
+      ],
+      "structure": {
+        "root": [
+          "total",
+          "prev",
+          "item",
+          "ellipsis",
+          "next",
+          "sizeChanger",
+          "jumper"
+        ],
+        "order": "root（nav，aria-label）> total? + prev + 页码/省略号序列 + next + sizeChanger?（sizeTrigger + sizeList > sizeOption × n）+ jumper?（jumperInput）",
+        "wrapper": "root 是 nav，当前页按钮带 aria-current=\"page\" 与 data-active；省略号对读屏隐藏；每页条数列表是 role=listbox，选项是 role=option"
+      },
+      "decisions": [
+        {
+          "topic": "页码序列的归属",
+          "verdict": "页数计算、收敛与序列生成全部放 `@animal-island/core`",
+          "reason": "「当前页邻域 + 首尾页 + 省略号」是纯函数，但分支多。写四遍必然出现边界不一致（第 3 页与第 4 页的省略号位置、末页的邻域宽度）。",
+          "breaking": false
+        },
+        {
+          "topic": "布尔状态的表达",
+          "verdict": "`data-active` / `data-open` / `data-disabled`（**breaking**）",
+          "reason": "§5.3 / §5.7：随交互翻转的布尔状态走 data-*。Vue 存量用`__item--active` / `__size-trigger--open` / `--disabled` 三个修饰符类名。",
+          "breaking": true
+        },
+        {
+          "topic": "文案模板",
+          "verdict": "messages 里用 `{total}` / `{size}` 占位，组件用 core 的 `fillTemplate` 展开",
+          "reason": "「共 N 条」「每页 N 条」既出现在可见文本，也出现在可访问名里。契约的 messages 只能是静态字符串，占位约定让使用方能整句替换而不是拼接。",
+          "breaking": false
+        },
+        {
+          "topic": "pageSize 的非正数取值",
+          "verdict": "`pageSize <= 0` 视为 1",
+          "reason": "上游直接用它做除数：传 0 得到 Infinity 页，页码序列变成无限循环。缺省值仍是 10，只有显式传非正数才会走到兜底。",
+          "breaking": false
+        },
+        {
+          "topic": "受控判断",
+          "verdict": "以 `current === undefined` / `pageSize === undefined` 判定是否受控",
+          "reason": "两版存量的做法一致。受控时组件只回调不写内部状态，使用方不更新 prop 则高亮不动。",
+          "breaking": false
+        },
+        {
+          "topic": "Vue 的 v-model",
+          "verdict": "Vue 额外提供 `update:current` / `update:pageSize` 事件",
+          "reason": "v-model 只是受控写法的语法糖，与 `onChange` 并存不改变契约。Tabs 的 `modelValue` 已有同样先例。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Pagination } from '@animal-island/react';\n\nexport default function App() {\n  const [page, setPage] = useState(1);\n  const [pageSize, setPageSize] = useState(10);\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Pagination total={85} defaultCurrent={4} />\n\n      {/* 总条数 + 每页条数切换 */}\n      <Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />\n\n      {/* 受控 + 快速跳转 */}\n      <Pagination\n        total={500}\n        current={page}\n        pageSize={pageSize}\n        showTotal\n        showQuickJumper\n        onChange={(next, size) => {\n          setPage(next);\n          setPageSize(size);\n        }}\n      />\n\n      {/* 禁用 */}\n      <Pagination total={85} defaultCurrent={4} disabled />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Pagination } from '@animal-island/vue';\n\nconst page = ref(1);\nconst pageSize = ref(10);\n</script>\n\n<template>\n  <!-- 非受控 -->\n  <Pagination :total=\"85\" :default-current=\"4\" />\n\n  <!-- 总条数 + 每页条数切换 -->\n  <Pagination\n    :total=\"85\"\n    :default-current=\"3\"\n    show-total\n    show-size-changer\n    :page-size-options=\"[10, 20, 50]\"\n  />\n\n  <!-- 受控 + 快速跳转 -->\n  <Pagination\n    v-model:current=\"page\"\n    v-model:page-size=\"pageSize\"\n    :total=\"500\"\n    show-total\n    show-quick-jumper\n  />\n\n  <!-- 禁用 -->\n  <Pagination :total=\"85\" :default-current=\"4\" disabled />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Pagination } from '@animal-island/solid';\n\nexport default function App() {\n  const [page, setPage] = createSignal(1);\n  const [pageSize, setPageSize] = createSignal(10);\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Pagination total={85} defaultCurrent={4} />\n\n      {/* 总条数 + 每页条数切换 */}\n      <Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />\n\n      {/* 受控 + 快速跳转 */}\n      <Pagination\n        total={500}\n        current={page()}\n        pageSize={pageSize()}\n        showTotal\n        showQuickJumper\n        onChange={(next, size) => {\n          setPage(next);\n          setPageSize(size);\n        }}\n      />\n\n      {/* 禁用 */}\n      <Pagination total={85} defaultCurrent={4} disabled />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Pagination } from '@animal-island/svelte';\n\n  let page = $state(1);\n  let pageSize = $state(10);\n</script>\n\n<!-- 非受控 -->\n<Pagination total={85} defaultCurrent={4} />\n\n<!-- 总条数 + 每页条数切换 -->\n<Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />\n\n<!-- 受控 + 快速跳转 -->\n<Pagination\n  total={500}\n  current={page}\n  {pageSize}\n  showTotal\n  showQuickJumper\n  onChange={(next, size) => {\n    page = next;\n    pageSize = size;\n  }}\n/>\n\n<!-- 禁用 -->\n<Pagination total={85} defaultCurrent={4} disabled />"
+      },
+      "hasExample": false
     },
     {
       "slug": "progress",
@@ -3905,6 +4568,200 @@
       "hasExample": true
     },
     {
+      "slug": "table",
+      "name": "Table",
+      "title": "Table 表格",
+      "titleColor": "purple",
+      "desc": "斑马纹、加载遮罩、滚动容器与客户端分页。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "columns": "TableColumn[] = []",
+        "dataSource": "record[] = []",
+        "rowKey": "string | callback = 'key'",
+        "striped": "boolean = true",
+        "showHeader": "boolean = true",
+        "rowClassName": "string | callback?",
+        "onRow": "callback?",
+        "loading": "boolean = false",
+        "scroll": "{ x?: number | string; y?: number | string }?",
+        "pagination": "false | PaginationOptions?",
+        "messages": "DeepPartial<Messages.table>?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "columns": "列定义：title / dataIndex / render / width / align / style",
+        "dataSource": "行数据",
+        "rowKey": "行 key，字段名或取值函数",
+        "striped": "是否显示斑马纹",
+        "showHeader": "是否显示表头",
+        "rowClassName": "行类名，字符串或按行计算的函数",
+        "onRow": "返回透传到 tr 的属性",
+        "loading": "加载中：内容降透明度并盖一层遮罩",
+        "scroll": "传入即启用双向滚动容器",
+        "pagination": "分页配置；传对象开启客户端分页，false 或缺省不分页",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "className": "使用方类名，追加在 root 类名之后",
+        "style": "内联样式，作用在 root"
+      },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在 root 类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "columns",
+          "desc": "列定义：title / dataIndex / render / width / align / style",
+          "type": "TableColumn[]",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "dataSource",
+          "desc": "行数据",
+          "type": "record[]",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "loading",
+          "desc": "加载中：内容降透明度并盖一层遮罩",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.table>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onRow",
+          "desc": "返回透传到 tr 的属性",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "pagination",
+          "desc": "分页配置；传对象开启客户端分页，false 或缺省不分页",
+          "type": "false | PaginationOptions?",
+          "defaultValue": null
+        },
+        {
+          "name": "rowClassName",
+          "desc": "行类名，字符串或按行计算的函数",
+          "type": "string | callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "rowKey",
+          "desc": "行 key，字段名或取值函数",
+          "type": "string | callback",
+          "defaultValue": "'key'"
+        },
+        {
+          "name": "scroll",
+          "desc": "传入即启用双向滚动容器",
+          "type": "{ x?: number | string; y?: number | string }?",
+          "defaultValue": null
+        },
+        {
+          "name": "showHeader",
+          "desc": "是否显示表头",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "striped",
+          "desc": "是否显示斑马纹",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在 root",
+          "type": "style?",
+          "defaultValue": null
+        }
+      ],
+      "parts": {
+        "root": "animal-table",
+        "table": "animal-table__table",
+        "thead": "animal-table__thead",
+        "headerRow": "animal-table__header-row",
+        "headerCell": "animal-table__header-cell",
+        "tbody": "animal-table__tbody",
+        "row": "animal-table__row",
+        "cell": "animal-table__cell",
+        "emptyCell": "animal-table__empty-cell",
+        "emptyContent": "animal-table__empty-content",
+        "emptyIcon": "animal-table__empty-icon",
+        "pagination": "animal-table__pagination",
+        "loading": "animal-table__loading",
+        "spinner": "animal-table__spinner"
+      },
+      "state": {
+        "striped": [
+          "data-striped"
+        ],
+        "scrollable": [
+          "data-scrollable"
+        ],
+        "loading": [
+          "data-loading"
+        ]
+      },
+      "messages": {
+        "emptyText": "暂无数据"
+      },
+      "keyboard": [
+        "Table 本身不可聚焦；分页控件是原生 button 与输入框，键盘行为见 Pagination"
+      ],
+      "structure": {
+        "root": [
+          "table",
+          "pagination",
+          "loading"
+        ],
+        "order": "root（div）> table >（thead > headerRow > headerCell × n）+ tbody（row > cell × n，空数据时是 emptyCell > emptyContent > emptyIcon + 文案）；root 末尾是 pagination 与 loading",
+        "wrapper": "root 是 div；斑马纹行带 data-striped；根元素带 data-scrollable / data-loading；空状态图标对读屏隐藏"
+      },
+      "decisions": [
+        {
+          "topic": "className 的作用位置",
+          "verdict": "统一作用在 root（**breaking**）",
+          "reason": "React 存量把它追加在 `<table>` 上，Vue 存量作用在外层容器。四框架其余组件的“使用方类名”一律指 root，这里跟随统一约定；需要定制表格元素的场景用 `style` 之外的 CSS 选择器。",
+          "breaking": true
+        },
+        {
+          "topic": "斑马纹的表达",
+          "verdict": "`data-striped`，不再拼接第二个类名（**breaking**）",
+          "reason": "§5.3 / §5.7：布尔状态走 data-*。",
+          "breaking": true
+        },
+        {
+          "topic": "分页的归属",
+          "verdict": "复用各框架自己的 Pagination 组件，client 端切片",
+          "reason": "上游两版都这么做。分页控件的类名、键盘与文案已经由 Pagination 契约固定，Table 只需把 total / current / pageSize / onChange 接上。",
+          "breaking": false
+        },
+        {
+          "topic": "排序与行选择",
+          "verdict": "本轮不实现",
+          "reason": "规划清单里写着「排序/选择」，但两版存量都没有对应 props。凭空设计一套跨框架 API会把范围扩大到新的交互与样式，留到明确需求时再进契约。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { Button, Table } from '@animal-island/react';\n\nconst columns = [\n  { title: '岛民', dataIndex: 'name', width: 120 },\n  { title: '年龄', dataIndex: 'age', width: 80, align: 'center' as const },\n  { title: '岛屿', dataIndex: 'island' },\n  {\n    title: '爱好',\n    dataIndex: 'hobby',\n    render: (value: unknown) => <span style={{ color: '#129a8e' }}>{String(value)}</span>,\n  },\n];\n\nconst data = [\n  { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },\n  { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },\n  { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },\n];\n\nexport default function App() {\n  const [loading, setLoading] = useState(false);\n\n  return (\n    <div>\n      <Button\n        onClick={() => {\n          setLoading(true);\n          setTimeout(() => setLoading(false), 2000);\n        }}\n      >\n        模拟加载\n      </Button>\n\n      {/* 斑马纹 + 加载态 */}\n      <Table columns={columns} dataSource={data} loading={loading} />\n\n      {/* 客户端分页 */}\n      <Table\n        columns={columns}\n        dataSource={data}\n        pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}\n      />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { h, ref } from 'vue';\nimport { Button, Table } from '@animal-island/vue';\n\nconst columns = [\n  { title: '岛民', dataIndex: 'name', width: 120 },\n  { title: '年龄', dataIndex: 'age', width: 80, align: 'center' },\n  { title: '岛屿', dataIndex: 'island' },\n  {\n    title: '爱好',\n    dataIndex: 'hobby',\n    render: (value: unknown) => h('span', { style: 'color:#129a8e' }, String(value)),\n  },\n];\n\nconst data = [\n  { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },\n  { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },\n  { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },\n];\n\nconst loading = ref(false);\nconst simulateLoading = () => {\n  loading.value = true;\n  setTimeout(() => (loading.value = false), 2000);\n};\n</script>\n\n<template>\n  <Button @click=\"simulateLoading\">模拟加载</Button>\n\n  <!-- 斑马纹 + 加载态 -->\n  <Table :columns=\"columns\" :data-source=\"data\" :loading=\"loading\" />\n\n  <!-- 客户端分页 -->\n  <Table\n    :columns=\"columns\"\n    :data-source=\"data\"\n    :pagination=\"{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }\"\n  />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { Button, Table } from '@animal-island/solid';\n\nconst columns = [\n  { title: '岛民', dataIndex: 'name', width: 120 },\n  { title: '年龄', dataIndex: 'age', width: 80, align: 'center' as const },\n  { title: '岛屿', dataIndex: 'island' },\n  {\n    title: '爱好',\n    dataIndex: 'hobby',\n    render: (value: unknown) => <span style={{ color: '#129a8e' }}>{String(value)}</span>,\n  },\n];\n\nconst data = [\n  { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },\n  { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },\n  { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },\n];\n\nexport default function App() {\n  const [loading, setLoading] = createSignal(false);\n  const simulateLoading = () => {\n    setLoading(true);\n    setTimeout(() => setLoading(false), 2000);\n  };\n\n  return (\n    <div>\n      <Button onClick={simulateLoading}>模拟加载</Button>\n\n      {/* 斑马纹 + 加载态 */}\n      <Table columns={columns} dataSource={data} loading={loading()} />\n\n      {/* 客户端分页 */}\n      <Table\n        columns={columns}\n        dataSource={data}\n        pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}\n      />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Button, Table } from '@animal-island/svelte';\n\n  const columns = [\n    { title: '岛民', dataIndex: 'name', width: 120 },\n    { title: '年龄', dataIndex: 'age', width: 80, align: 'center' },\n    { title: '岛屿', dataIndex: 'island' },\n    { title: '爱好', dataIndex: 'hobby' },\n  ];\n\n  const data = [\n    { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },\n    { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },\n    { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },\n  ];\n\n  let loading = $state(false);\n  const simulateLoading = () => {\n    loading = true;\n    setTimeout(() => (loading = false), 2000);\n  };\n</script>\n\n<Button onclick={simulateLoading}>模拟加载</Button>\n\n<!-- 斑马纹 + 加载态 -->\n<Table {columns} {loading} dataSource={data} />\n\n<!-- 客户端分页 -->\n<Table\n  {columns}\n  dataSource={data}\n  pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}\n/>"
+      },
+      "hasExample": false
+    },
+    {
       "slug": "tabs",
       "name": "Tabs",
       "title": "Tabs 标签页",
@@ -4224,6 +5081,136 @@
         "svelte": "<script lang=\"ts\">\n  import { Tag, type TagColor } from '@animal-island/svelte';\n\n  let items = $state<{ name: string; color: TagColor }[]>([\n    { name: 'Apple', color: 'app-pink' },\n    { name: 'Blueberry', color: 'app-blue' },\n  ]);\n\n  function remove(name: string) {\n    items = items.filter((item) => item.name !== name);\n  }\n</script>\n\n<div style=\"display: flex; gap: 8px; flex-wrap: wrap\">\n  <!-- 颜色 -->\n  <Tag>default</Tag>\n  <Tag color=\"app-pink\">app-pink</Tag>\n  <Tag color=\"app-blue\">app-blue</Tag>\n  <Tag color=\"app-teal\">app-teal</Tag>\n\n  <!-- 变体 -->\n  <Tag variant=\"outlined\" color=\"purple\">outlined</Tag>\n  <Tag variant=\"dashed\" color=\"app-orange\">dashed</Tag>\n  <Tag variant=\"soft\" color=\"app-teal\">soft</Tag>\n\n  <!-- 尺寸 -->\n  <Tag size=\"small\">small</Tag>\n  <Tag size=\"medium\">medium</Tag>\n  <Tag size=\"large\">large</Tag>\n\n  <!-- 可关闭 -->\n  {#each items as item (item.name)}\n    <Tag color={item.color} closable onClose={() => remove(item.name)}>\n      {item.name}\n    </Tag>\n  {/each}\n\n  <!-- 可点击与禁用 -->\n  <Tag color=\"app-blue\" onClick={() => console.log('clicked')}>可点击</Tag>\n  <Tag disabled>disabled</Tag>\n</div>"
       },
       "hasExample": true
+    },
+    {
+      "slug": "time",
+      "name": "Time",
+      "title": "Time 时钟",
+      "titleColor": "app-pink",
+      "desc": "HUD 风格实时时钟，显示星期、月日与 HH:MM，每秒刷新。",
+      "category": "data",
+      "level": "L1",
+      "props": {
+        "variant": "'default' | 'game' = 'default'",
+        "weekdayFormat": "string = 'dddd'",
+        "dateFormat": "string?",
+        "locale": "'en' | 'zh-cn' = 'en'",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "variant": "展示变体：default 时钟卡片，game 为竖排 HUD",
+        "weekdayFormat": "星期格式，支持 dayjs 核心 token（dddd / ddd / dd / d）",
+        "dateFormat": "月日格式，支持 dayjs 核心 token；缺省按 locale 取 M月D日 或 MMM D",
+        "locale": "日期行语言，决定星期与月份的名字",
+        "className": "使用方类名，追加在内置类名之后",
+        "style": "内联样式"
+      },
+      "propRows": [
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在内置类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "dateFormat",
+          "desc": "月日格式，支持 dayjs 核心 token；缺省按 locale 取 M月D日 或 MMM D",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "locale",
+          "desc": "日期行语言，决定星期与月份的名字",
+          "type": "'en' | 'zh-cn'",
+          "defaultValue": "'en'"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "展示变体：default 时钟卡片，game 为竖排 HUD",
+          "type": "'default' | 'game'",
+          "defaultValue": "'default'"
+        },
+        {
+          "name": "weekdayFormat",
+          "desc": "星期格式，支持 dayjs 核心 token（dddd / ddd / dd / d）",
+          "type": "string",
+          "defaultValue": "'dddd'"
+        }
+      ],
+      "parts": {
+        "root": "animal-time",
+        "clock": "animal-time__clock",
+        "colon": "animal-time__colon",
+        "date": "animal-time__date",
+        "weekday": "animal-time__weekday",
+        "dot": "animal-time__dot",
+        "monthDay": "animal-time__month-day",
+        "divider": "animal-time__divider",
+        "gameDate": "animal-time__game-date",
+        "gameMonthDay": "animal-time__game-month-day",
+        "gameWeekday": "animal-time__game-weekday"
+      },
+      "state": {},
+      "messages": {},
+      "keyboard": [
+        "Time 不可聚焦，也不接收键盘输入"
+      ],
+      "structure": {
+        "root": [
+          "clock",
+          "date",
+          "divider",
+          "gameDate"
+        ],
+        "order": "default：root（role=timer，aria-live=off）> clock（HH + colon + MM）+ date（weekday + dot + monthDay）；game：root > clock + divider + gameDate（gameMonthDay + gameWeekday）",
+        "wrapper": "root 是 div，role=\"timer\" + aria-live=\"off\"，不主动播报"
+      },
+      "decisions": [
+        {
+          "topic": "日期格式化的实现",
+          "verdict": "在 core 里实现 dayjs 核心 token 的子集，不引入 dayjs",
+          "reason": "Time 只用到十来个 token，而 dayjs 会给四个包各加一个运行时依赖。token 展开必须四框架逐字一致，因此放进 `@animal-island/core` 的 `time.ts`。未识别的字符原样保留，`[literal]` 按 dayjs 约定转义。",
+          "breaking": false
+        },
+        {
+          "topic": "月份与星期名字的来源",
+          "verdict": "常量表，不使用 `Intl`",
+          "reason": "ICU 数据随运行环境版本变化，同一个 `dddd` 可能在 Node 与浏览器里得到不同文字。常量表让四框架与服务端渲染结果确定。代价是不支持 en / zh-cn 之外的语言。",
+          "breaking": false
+        },
+        {
+          "topic": "SSR 首帧",
+          "verdict": "挂载前渲染与真实值等宽的 `--:--`，日期两段为空",
+          "reason": "首帧读 `new Date()` 会让服务端与客户端渲染出不同的分钟数，触发 hydration 警告。占位串与数字等宽，切换时不引起布局跳动（与 Countdown 同一处理）。",
+          "breaking": false
+        },
+        {
+          "topic": "variant 的表达",
+          "verdict": "修饰符类名 `animal-time--game`，不是 `data-*`",
+          "reason": "§5.3：只有随交互翻转的布尔状态走 data-*。variant 是 props 直接派生的静态变体，与 CountUp 的 `animal-count-up--island` 一致。",
+          "breaking": false
+        },
+        {
+          "topic": "Vue 存量的退化",
+          "verdict": "以 React 版为准补齐 props 与 game 变体（**breaking**）",
+          "reason": "Vue 存量只有默认变体的固定英文输出，没有 variant / locale / 两个格式 prop，甚至不处理 SSR 首帧。本仓四框架必须接受同一组 props，因此 Vue 按 React 补齐。",
+          "breaking": true
+        }
+      ],
+      "usage": {
+        "react": "import { Time } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认时钟卡片 */}\n      <Time />\n\n      {/* game HUD */}\n      <Time variant=\"game\" />\n\n      {/* 中文日期 */}\n      <Time locale=\"zh-cn\" />\n\n      {/* 自定义格式 */}\n      <Time weekdayFormat=\"ddd\" dateFormat=\"YYYY/MM/DD\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Time } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 默认时钟卡片 -->\n  <Time />\n\n  <!-- game HUD -->\n  <Time variant=\"game\" />\n\n  <!-- 中文日期 -->\n  <Time locale=\"zh-cn\" />\n\n  <!-- 自定义格式 -->\n  <Time weekday-format=\"ddd\" date-format=\"YYYY/MM/DD\" />\n</template>",
+        "solid": "import { Time } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认时钟卡片 */}\n      <Time />\n\n      {/* game HUD */}\n      <Time variant=\"game\" />\n\n      {/* 中文日期 */}\n      <Time locale=\"zh-cn\" />\n\n      {/* 自定义格式 */}\n      <Time weekdayFormat=\"ddd\" dateFormat=\"YYYY/MM/DD\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Time } from '@animal-island/svelte';\n</script>\n\n<Time />\n<Time variant=\"game\" />\n<Time locale=\"zh-cn\" />\n<Time weekdayFormat=\"ddd\" dateFormat=\"YYYY/MM/DD\" />"
+      },
+      "hasExample": false
     },
     {
       "slug": "title",

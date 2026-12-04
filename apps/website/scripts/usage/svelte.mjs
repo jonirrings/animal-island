@@ -659,4 +659,107 @@ export const svelte = {
 
 <!-- 大尺寸 + 边框 -->
 <NoData size="large" bordered description="大号带边框" />`,
+
+  time: `<script lang="ts">
+  import { Time } from '@animal-island/svelte';
+</script>
+
+<Time />
+<Time variant="game" />
+<Time locale="zh-cn" />
+<Time weekdayFormat="ddd" dateFormat="YYYY/MM/DD" />`,
+
+  pagination: `<script lang="ts">
+  import { Pagination } from '@animal-island/svelte';
+
+  let page = $state(1);
+  let pageSize = $state(10);
+</script>
+
+<!-- 非受控 -->
+<Pagination total={85} defaultCurrent={4} />
+
+<!-- 总条数 + 每页条数切换 -->
+<Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />
+
+<!-- 受控 + 快速跳转 -->
+<Pagination
+  total={500}
+  current={page}
+  {pageSize}
+  showTotal
+  showQuickJumper
+  onChange={(next, size) => {
+    page = next;
+    pageSize = size;
+  }}
+/>
+
+<!-- 禁用 -->
+<Pagination total={85} defaultCurrent={4} disabled />`,
+
+  carousel: `<script lang="ts">
+  import { Carousel } from '@animal-island/svelte';
+
+  const items = ['第一张', '第二张', '第三张'];
+</script>
+
+<!-- 自动播放，悬停暂停 -->
+<Carousel {items} autoplay interval={3000} />
+
+<!-- 不循环、隐藏箭头 -->
+<Carousel {items} loop={false} showArrows={false} />`,
+
+  table: `<script lang="ts">
+  import { Button, Table } from '@animal-island/svelte';
+
+  const columns = [
+    { title: '岛民', dataIndex: 'name', width: 120 },
+    { title: '年龄', dataIndex: 'age', width: 80, align: 'center' },
+    { title: '岛屿', dataIndex: 'island' },
+    { title: '爱好', dataIndex: 'hobby' },
+  ];
+
+  const data = [
+    { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },
+    { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },
+    { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },
+  ];
+
+  let loading = $state(false);
+  const simulateLoading = () => {
+    loading = true;
+    setTimeout(() => (loading = false), 2000);
+  };
+</script>
+
+<Button onclick={simulateLoading}>模拟加载</Button>
+
+<!-- 斑马纹 + 加载态 -->
+<Table {columns} {loading} dataSource={data} />
+
+<!-- 客户端分页 -->
+<Table
+  {columns}
+  dataSource={data}
+  pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}
+/>`,
+
+  image: `<script lang="ts">
+  import { Image } from '@animal-island/svelte';
+</script>
+
+<!-- 点击预览 -->
+<Image src="/photo.png" alt="点击预览" width={330} height={200} preview />
+
+<!-- 三种相框 -->
+<Image src="/photo.png" alt="默认" width={330} height={200} variant="default" />
+<Image src="/photo.png" alt="边框" width={330} height={200} variant="bordered" />
+<Image src="/photo.png" alt="邮票" width={210} height={154} variant="stamp" stampYear="2026" />
+
+<!-- 底色与懒加载 -->
+<Image src="/photo.png" alt="蓝色相框" width={300} height={200} color="app-blue" lazy />
+
+<!-- 加载失败 -->
+<Image src="/missing.png" alt="加载失败" width={210} height={210} />`,
 };

@@ -761,4 +761,147 @@ export default function App() {
     </div>
   );
 }`,
+
+  time: `import { Time } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 默认时钟卡片 */}
+      <Time />
+
+      {/* game HUD */}
+      <Time variant="game" />
+
+      {/* 中文日期 */}
+      <Time locale="zh-cn" />
+
+      {/* 自定义格式 */}
+      <Time weekdayFormat="ddd" dateFormat="YYYY/MM/DD" />
+    </div>
+  );
+}`,
+
+  pagination: `import { useState } from 'react';
+import { Pagination } from '@animal-island/react';
+
+export default function App() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  return (
+    <div>
+      {/* 非受控 */}
+      <Pagination total={85} defaultCurrent={4} />
+
+      {/* 总条数 + 每页条数切换 */}
+      <Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />
+
+      {/* 受控 + 快速跳转 */}
+      <Pagination
+        total={500}
+        current={page}
+        pageSize={pageSize}
+        showTotal
+        showQuickJumper
+        onChange={(next, size) => {
+          setPage(next);
+          setPageSize(size);
+        }}
+      />
+
+      {/* 禁用 */}
+      <Pagination total={85} defaultCurrent={4} disabled />
+    </div>
+  );
+}`,
+
+  carousel: `import { Carousel } from '@animal-island/react';
+
+const items = [
+  <div key="1" style={{ height: 180, background: '#e0f7f4' }}>第一张</div>,
+  <div key="2" style={{ height: 180, background: '#ffe8e4' }}>第二张</div>,
+  <div key="3" style={{ height: 180, background: '#ece7f8' }}>第三张</div>,
+];
+
+export default function App() {
+  return (
+    <div>
+      {/* 自动播放，悬停暂停 */}
+      <Carousel items={items} autoplay interval={3000} />
+
+      {/* 不循环、隐藏箭头 */}
+      <Carousel items={items} loop={false} showArrows={false} />
+    </div>
+  );
+}`,
+
+  table: `import { useState } from 'react';
+import { Button, Table } from '@animal-island/react';
+
+const columns = [
+  { title: '岛民', dataIndex: 'name', width: 120 },
+  { title: '年龄', dataIndex: 'age', width: 80, align: 'center' as const },
+  { title: '岛屿', dataIndex: 'island' },
+  {
+    title: '爱好',
+    dataIndex: 'hobby',
+    render: (value: unknown) => <span style={{ color: '#129a8e' }}>{String(value)}</span>,
+  },
+];
+
+const data = [
+  { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },
+  { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },
+  { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },
+];
+
+export default function App() {
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <div>
+      <Button
+        onClick={() => {
+          setLoading(true);
+          setTimeout(() => setLoading(false), 2000);
+        }}
+      >
+        模拟加载
+      </Button>
+
+      {/* 斑马纹 + 加载态 */}
+      <Table columns={columns} dataSource={data} loading={loading} />
+
+      {/* 客户端分页 */}
+      <Table
+        columns={columns}
+        dataSource={data}
+        pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}
+      />
+    </div>
+  );
+}`,
+
+  image: `import { Image } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 点击预览 */}
+      <Image src="/photo.png" alt="点击预览" width={330} height={200} preview />
+
+      {/* 三种相框 */}
+      <Image src="/photo.png" alt="默认" width={330} height={200} variant="default" />
+      <Image src="/photo.png" alt="边框" width={330} height={200} variant="bordered" />
+      <Image src="/photo.png" alt="邮票" width={210} height={154} variant="stamp" stampYear="2026" />
+
+      {/* 底色与懒加载 */}
+      <Image src="/photo.png" alt="蓝色相框" width={300} height={200} color="app-blue" lazy />
+
+      {/* 加载失败 */}
+      <Image src="/missing.png" alt="加载失败" width={210} height={210} />
+    </div>
+  );
+}`,
 };

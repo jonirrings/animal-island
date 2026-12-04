@@ -91,6 +91,11 @@ const META = {
   'avatar-group': { category: 'data', order: 2, title: 'AvatarGroup 头像组', desc: '叠加展示，超出 maxCount 折叠为 +N。' },
   badge: { category: 'data', order: 3, title: 'Badge 徽标数', desc: '数字封顶、小圆点与独立使用。' },
   typewriter: { category: 'data', order: 6, title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
+  time: { category: 'data', order: 9, title: 'Time 时钟', desc: 'HUD 风格实时时钟，显示星期、月日与 HH:MM，每秒刷新。' },
+  pagination: { category: 'data', order: 10, title: 'Pagination 分页', desc: '受控 / 非受控、每页条数切换、快速跳转与总条数展示。' },
+  carousel: { category: 'data', order: 11, title: 'Carousel 轮播图', desc: '自动播放、首尾循环、箭头圆点与完整键盘导航。' },
+  table: { category: 'data', order: 12, title: 'Table 表格', desc: '斑马纹、加载遮罩、滚动容器与客户端分页。' },
+  image: { category: 'data', order: 13, title: 'Image 图片', desc: '三种相框、14 种底色、懒加载与点击预览。' },
 };
 
 /**

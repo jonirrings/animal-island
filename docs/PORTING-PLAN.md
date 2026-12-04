@@ -1,6 +1,6 @@
 # 多框架移植方案：React 19 / Vue 3 / Solid 2 / Svelte 5
 
-> 状态：方案定稿（v2），实施中（P0 与 L0 组件完成，L1/L2 待铺开；进度见 IMPLEMENTATION-LOG）
+> 状态：方案定稿（v2），实施中（L0 13/13、L1 19/19 已完成，L2 进行中 1/11；进度见 IMPLEMENTATION-LOG）
 > 
 > 定稿日期：2026-11-28
 > 
@@ -752,8 +752,9 @@ reset 不进入 `animal.css`（§5.1）、旧仓迁移后冻结只修 bug。
 无遗留待决项。P0 的六条遗留项已于 2026-12-03 全部裁决（见 `IMPLEMENTATION-LOG.md`）。
 
 43 组件差异台账已产出：`docs/API-DIFF-LEDGER.md`（`pnpm ledger` 生成）。
-台账里 25 个组件的字段差异仍需按 §4.4 逐条裁决，结论写进各自契约的 `decision`。
-这是 P2 铺开的前置输入，不再是「先出台账」的阻塞项。
+台账里 26 个组件存在字段差异。已落地的 19 个已按 §4.4 逐条裁决，结论在各自契约的
+`decision`；剩 7 个属于 L2（Calendar / Chart / DatePicker / Drawer / Select /
+TimePicker / Upload），随各自落地时裁决。这是 P2 铺开的前置输入，不再是「先出台账」的阻塞项。
 
 ---
 
@@ -794,7 +795,7 @@ reset 不进入 `animal.css`（§5.1）、旧仓迁移后冻结只修 bug。
 P0 阶段应对 43 个组件做同样的比对，产出一份差异台账后再开工。
 **已完成（2026-12-03）**：台账见 `docs/API-DIFF-LEDGER.md`，由
 `tools/scripts/api-diff-ledger.mjs` 从两版 `XxxProps` 自动生成（43 个组件，
-25 个存在实质字段差异；字段级比对，不含默认值与语义）。
+26 个存在实质字段差异；字段级比对，不含默认值与语义）。
 
 ---
 

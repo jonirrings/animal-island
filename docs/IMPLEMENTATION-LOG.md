@@ -1560,3 +1560,265 @@ Svelte `$state`）而不是渲染期算 `Date.now()` —— 后者会让计时�
 | --- | --- |
 | `solid/count-up.tsx` 从 `solid-js` 导入了 `JSX` | 本仓 Solid 的类型在 `@solidjs/web`；早先没被发现是因为只跑了 `tsc -p tsconfig.solid.json`（该文件当时未被覆盖到） |
 | `vue/countdown.ts` 有一处 `base + 15000` 未改成 `base.value` | 批量替换只覆盖了 `{ value: base + ` 这一种写法 |
+
+---
+
+> 以下六节是 **2026-12-04 补记**，末尾附一张进度快照。这批工作当时只提交了代码与
+> commit message，没有落进本文；补记依据是各自的 commit message、契约里的 `decision`
+> 与本次重跑的结果，没有凭印象补充当时没做的验证。
+
+## L1：BackTop（2026-12-04）
+
+### 交付物
+
+| 包 | 内容 |
+| --- | --- |
+| `packages/core` | 新增 `scroll.ts`：解析 window / 元素目标、读写 `scrollTop`、缓动曲线、减少动效判断 |
+| `packages/styles` | `components/back-top.less` 与两个入口 |
+| `packages/{react,vue,solid,svelte}` | 四份实现 + 单测 |
+| `tests` | `specs/back-top.spec.ts`、四份 fixture 分支 |
+| `tools/contracts` | `back-top.ts`（7 props，2 条 breaking） |
+
+### 契约裁决
+
+| 项 | 结论 |
+| --- | --- |
+| root 元素 | 原生 `<button type="button">`，不再是 `div` + role/tabIndex/手写 Enter 与 Space（**breaking**） |
+| 可见性 | `data-visible`，不再拼第二个类名（**breaking**） |
+| 滚动与缓动 | 全在 `@animal-island/core`，四框架只决定「何时开始滚」「何时取消」 |
+
+`scrollToTop` 返回 cancel 函数，重复点击与卸载时调用 —— 两条 rAF 循环抢同一个
+滚动位置是这里唯一现实的失败模式。
+
+### 两处上游没处理的行为
+
+- `prefers-reduced-motion: reduce` 时直接跳顶，不做动画。
+- `duration <= 0` 视为立即跳转。上游把它传给 `elapsed / duration`，得到 Infinity 或
+  NaN，进度判断失效。
+
+### 途中修掉的两个渲染问题
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| `data-visible` 已设上，元素却还有约 150ms 不可聚焦 | `visibility` 与 `opacity` 写在同一个 transition 里，中途才翻转 | 显示时 `visibility` 立即生效，隐藏时才延迟 |
+| 契约里的 icon part 消失 | 该 part 原本就是图标组件本身，Solid 图标包当前不渲染任何节点 | 改成固定尺寸的 `span` 包裹图标，契约不再依赖图标内部实现 |
+
+第二条同时影响了 NoData / Avatar / Button / Collapse，影响面记在提交信息里。
+
+### 验证
+
+- 单测 796、契约断言 788（四 project）、`check:exports` 34 个导出一致；
+- `astro build` 112 页，四个 BackTop 页各两条示例：滚动出现 `data-visible`、
+  点击回到 0。
+
+---
+
+## L1：CodeBlock 与四个表单控件（2026-12-04）
+
+CodeBlock / Checkbox / Radio / Switch / Rate 一次落地，各带契约、样式分片、
+单测与契约 spec。
+
+### 交付物
+
+| 包 | 内容 |
+| --- | --- |
+| `packages/core` | 新增 `highlight.ts`：着色规则与 token 切分（206 行 + 92 行单测） |
+| `packages/styles` | `code-block` / `checkbox` / `radio` / `switch` / `rate` 五个分片 |
+| `packages/{react,vue,solid,svelte}` | 五组件各四份实现 + 单测 |
+| `tests` | `code-block.spec.ts`、`form-controls.spec.ts`（366 行） |
+| `apps/website` | 五组件文档页数据与示例；「使用示例」区块改用真 CodeBlock |
+
+### 契约要点
+
+- CodeBlock：`data-copy-state` 三值（idle / copied / error），`data-language` 由
+  `looksLikeShell(code)` 判定；`copyable=false` 时根上仍保留 `data-copy-state=idle`。
+- Checkbox / Radio：一组选项共用一个受控值；Radio 用原生 radio group + roving tabindex，
+  方向键立即选中并触发 `onChange`。
+- Switch：`role="switch"` + `aria-checked`；loading 期间点击与按键都不切换，但节点不变灰。
+- Rate：star 是 radiogroup 里的 radio，悬停只影响视觉，键盘下限 1（不归零）。
+
+### 三个跨框架分歧（都在源头修，没有放宽 spec）
+
+| 组件 | 现象 | 处理 |
+| --- | --- | --- |
+| Switch | Space 上 `preventDefault` 在 Chromium 里取消了原生 button 激活 | React / Solid 去掉该调用（Vue / Svelte 本来就没有） |
+| Radio | roving tabindex 把「没有选项匹配」当成「没有 tab stop」，整组不可达 | 四框架统一回退到第一个可用项，与原生 radio group 一致 |
+| Rate | 契约声明了 splash part，但没有任何实现需要它（弹跳是纯 CSS） | 从契约删除，并在 `decision` 记原因，而不是给四份实现各加一个装饰节点 |
+
+### 验证
+
+- 单测 750（core / messages / contracts / 四框架）、契约断言 764（四 project）；
+- `check:exports` 33 个导出一致；`astro build` 108 页，五个新页面的预览、CodeBlock
+  使用示例与四列 props 表都正常。
+
+---
+
+## L1：Time / Pagination / Carousel / Table / Image（2026-12-04）
+
+五个组件在同一时间段落地。按当时的要求，**都没有做文档页**；本轮补上了导航与使用示例（见下节）。
+
+### Time
+
+`@animal-island/core` 新增 `time.ts`：只实现 Time 真正用到的 dayjs token 子集
+（`YYYY`/`YY`/`MMMM`/`MMM`/`MM`/`M`/`DD`/`D`/`dddd`/`ddd`/`dd`/`d`/`HH`/`H`/`hh`/`h`/
+`mm`/`m`/`ss`/`s`/`A`/`a`，外加 `[literal]` 转义）与每个 locale 的默认日期格式。
+月份与星期名用常量表而不是 `Intl`，四框架与服务端才会渲染出同一个字符串。
+首帧是与真实值等宽的 `--:--` 占位，挂载后再起秒表。
+
+Vue 存量只发过 default 变体、硬编码英文、一个 prop 都没有；以 React 为准补齐，
+契约里记为 breaking。
+
+### Pagination
+
+页数计算、收敛与「1 … 4 5 6 … 10」序列全部进 core：同一组 `total`/`pageSize`/`current`
+在四个框架里必须产出同一串页码，而邻域规则边界足够多，写四遍必然走样。
+
+文案用 `{total}` / `{size}` 占位，由 `fillTemplate` 展开 —— 「共 N 条」和每页条数切换器的
+可访问名可以整句替换，而不是拼接。状态改成 `data-active` / `data-open` / `data-disabled`
+（breaking）。Vue 保留 `update:current` / `update:pageSize`，与 Tabs 的 v-model 先例一致。
+
+fixture 给组件留了 220px 上方空间：条数选择器向上弹出，否则列表落在视口外，
+Playwright 点不到选项。
+
+顺带修了一条写错的单测期望：`paginationItems(1, 10)` 的邻域是 `current ± 1` 再夹到
+`[2, 9]`，所以首页输出 `[1, 2, 'ellipsis-right', 10]`，不是 `[1, 2, 3, …]`——
+那条断言原本是照第 3 页的输出抄的。
+
+### Carousel
+
+索引归一进 core：循环模式下 `-1` 是最后一张、非循环模式下是第一张、空列表恒为 0。
+
+内容 API 从 children / 默认插槽改为 `items` 数组（**breaking**）：Svelte 的 snippet 是
+单个渲染函数，数不出「几个直接子节点就是几张」，三框架能表达、第四个不能。`items`
+四框架都能用，也与 Tabs 一致。`data-active` 取代激活类名、可访问标签移入 messages，
+同样记为 breaking。
+
+Solid 需要一个小助手调用父组件传入的事件 prop：Solid 2 把它类型化成函数或
+`[handler, data]` 绑定元组两种形态，而 fixture 传的是普通函数。
+
+### Table
+
+只做两版**实际发过**的能力：客户端分页、空状态、加载遮罩、斑马纹、滚动容器。
+方案里列了排序与行选择，但两版都没有对应 props —— 为它们发明一套跨框架 API 会把
+范围扩到新交互与新样式，因此在有真实需求前不做，结论写在契约里。
+
+分页委托各框架自己的 Pagination（与上游一致），切片复用 core 的页数与收敛助手。
+`rowKey` 在 Solid 里是 no-op：`<For>` 按对象身份做 keying，prop 保留只为签名对齐。
+两条 breaking：`className` 现在作用在 root（不再是内层 `<table>` / 包裹层），
+斑马纹用 `data-striped` 而不是第二个类名。
+
+### Image
+
+相框、三种变体（普通卡片 / 边框 / 邮票齿孔）、14 种底色、点击预览全部保留。
+
+预览是 portal：React `createPortal`、Vue `Teleport`、Solid `Portal`；Svelte 没有内置
+portal，用一个小 action 把遮罩移到 body。打开时复用 Modal 的模块级滚动锁，焦点移到
+关闭按钮并留在那里，关闭后回到相框。Esc 与点击遮罩可关，点对话框不关。
+
+失败文案与预览标签进 messages；loaded / failed / previewable / open 改成 `data-*`。
+
+一处时序缺陷：React 的初始 effect 原先无条件清 `loaded`，遇到 data URI 这类瞬时
+加载的源，effect 可能在 load 之后才跑，相框会卡在 `opacity: 0`。现在只在 `src`
+真正变化时重置。
+
+### 验证（本轮重跑）
+
+```
+pnpm test:components → contracts 22 / messages 8 / core 93
+                       react 289 / vue 273 / solid 285 / svelte 254
+                       合计 1224 passed
+pnpm check:exports   → 四框架各 42 个运行时导出，契约组件 34 个
+pnpm check:contracts → 生成物已同步
+pnpm check:ledger    → 台账已同步
+
+pnpm test:component {time,pagination,carousel,table,image} --e2e
+                     → 28 / 48 / 28 / 36 / 32 passed，合计 172（四 project）
+```
+
+全量 `pnpm test:contracts`（34 个组件 × 四 project）本轮没有跑完——单组件耗时
+1.3–2.1 分钟，全量超过四十分钟，跑到中途取消，只补跑了上述五个组件的 spec。
+
+---
+
+## 依赖：solid 2 转正与 solid-icons 的 peer（2026-12-04）
+
+| 提交 | 内容 |
+| --- | --- |
+| `chore(deps)` | Solid 2 正式发布，组件包的 peer 从 `>=2.0.0-rc.0` 提到 `>=2.0.0`；实际安装已是 2.0.4，只有 specifier 变化 |
+| `fix(solid)` | `@animal-island/solid-icons` 版本是 1.0.0，而 solid 组件包却要求 `>=2.0.0`，工作区消费者全部 unmet peer（`pnpm peers check` 对 `apps/website` 报过）。改为与其它三个框架一致，要求 `>=1.0.0` |
+
+两条都同步了文档：`PORTING-PLAN` §7.1 的 peer 表、图标计划的包配置说明与包 README 的安装行。
+
+---
+
+## 生成物：重新生成站点字体子集（2026-12-04）
+
+`apps/website` 的 `pnpm fonts` / `pnpm fonts:docs` 重新收集站点实际用到的字符并重建子集：
+
+| 文件 | 变化 |
+| --- | --- |
+| `font-subset-chars.txt` | 1254 → 1442 |
+| `docs-font-subset-chars.txt` | 1445 → 1562 |
+| `yozai-regular.woff2` | 331 KB → 382 KB |
+| `noto-sans-sc-cjk-400.woff2` | 192 KB → 208 KB |
+
+九个二进制 + 两张字符表，全部由脚本产出，没有手改。`fonts:check` / `fonts:docs:check`
+会与这两份提交产物比对，漏重建就会在那里失败。
+
+---
+
+## 文档站：补齐五个组件的导航与使用示例（2026-12-04）
+
+### 缺口的发现方式
+
+`pnpm docs:data:check` 直接失败：
+
+```
+[docs-data] 以下组件缺少分组与说明，请补 META：carousel, image, pagination, table, time
+```
+
+契约已有 34 个组件，但 `build-docs-data.mjs` 的 `META` 只到 29 个，`scripts/usage/*.mjs`
+的示例表同样只有 29 个 slug（`checkUsageParity` 只比四框架之间是否齐平，不比与契约是否齐平，
+所以它没报错）。结果是：**五个组件在文档站里没有页面，`docs:data` 这条门禁是红的**。
+
+### 处理
+
+| 文件 | 改动 |
+| --- | --- |
+| `scripts/build-docs-data.mjs` | 补 5 条 `META`，都归到「数据展示」组，order 接在 8 之后 |
+| `scripts/usage/{react,vue,solid,svelte}.mjs` | 各补 5 段完整可运行示例（共 20 段） |
+| `src/data/components.json` | 重新生成，29 → 34 个组件 |
+
+示例只使用契约里声明过的 props，写法按各框架惯例：Vue 用 `v-model:current` /
+`v-model:page-size`，Solid 用 `createSignal` 且受控值要调用（`page()`），Svelte 用
+`$state` 与属性式事件（`onchange`），React 用 `useState`。
+
+### 未做
+
+这五个组件仍**没有实时预览**：`WITH_EXAMPLE` 集合不含它们，页面显示
+「该组件暂无实时预览，下方的 DOM 契约与 props 表仍然有效」。当时五个组件落地时明确
+按需求不做文档页，预览示例是另一批工作（每个组件 × 四框架各一段可交互示例），
+本轮只补门禁失败的那部分，没有顺手扩到预览。
+
+### 验证
+
+```
+pnpm docs:data        → 已写入 34 个组件、4 个分组
+pnpm docs:data:check  → 已同步（34 个组件）
+pnpm typecheck:website → 0 errors（107 files，38 hints）
+pnpm build（website） → 144 页
+```
+
+---
+
+## 进度快照（2026-12-04）
+
+| 级别 | 契约 | 状态 |
+| --- | --- | --- |
+| L0 | 13 | 13/13 完成 |
+| L1 | 19 + `avatar-group` | 19/19 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入） |
+| L2 | 11 | 1/11（Modal） |
+
+剩余：L2 的 Calendar、Chart、DatePicker、Drawer、Form、Notification、Select、
+TimePicker、Tooltip、Upload 共 10 个；文档站 5 个组件（time / pagination / carousel /
+table / image）缺实时预览示例。

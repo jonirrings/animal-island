@@ -707,4 +707,137 @@ import { Button, NoData } from '@animal-island/vue';
   <!-- 大尺寸 + 边框 -->
   <NoData size="large" bordered description="大号带边框" />
 </template>`,
+
+  time: `<script setup lang="ts">
+import { Time } from '@animal-island/vue';
+</script>
+
+<template>
+  <!-- 默认时钟卡片 -->
+  <Time />
+
+  <!-- game HUD -->
+  <Time variant="game" />
+
+  <!-- 中文日期 -->
+  <Time locale="zh-cn" />
+
+  <!-- 自定义格式 -->
+  <Time weekday-format="ddd" date-format="YYYY/MM/DD" />
+</template>`,
+
+  pagination: `<script setup lang="ts">
+import { ref } from 'vue';
+import { Pagination } from '@animal-island/vue';
+
+const page = ref(1);
+const pageSize = ref(10);
+</script>
+
+<template>
+  <!-- 非受控 -->
+  <Pagination :total="85" :default-current="4" />
+
+  <!-- 总条数 + 每页条数切换 -->
+  <Pagination
+    :total="85"
+    :default-current="3"
+    show-total
+    show-size-changer
+    :page-size-options="[10, 20, 50]"
+  />
+
+  <!-- 受控 + 快速跳转 -->
+  <Pagination
+    v-model:current="page"
+    v-model:page-size="pageSize"
+    :total="500"
+    show-total
+    show-quick-jumper
+  />
+
+  <!-- 禁用 -->
+  <Pagination :total="85" :default-current="4" disabled />
+</template>`,
+
+  carousel: `<script setup lang="ts">
+import { h } from 'vue';
+import { Carousel } from '@animal-island/vue';
+
+const items = [
+  h('div', { style: 'height:180px;background:#e0f7f4' }, '第一张'),
+  h('div', { style: 'height:180px;background:#ffe8e4' }, '第二张'),
+  h('div', { style: 'height:180px;background:#ece7f8' }, '第三张'),
+];
+</script>
+
+<template>
+  <!-- 自动播放，悬停暂停 -->
+  <Carousel :items="items" autoplay :interval="3000" />
+
+  <!-- 不循环、隐藏箭头 -->
+  <Carousel :items="items" :loop="false" :show-arrows="false" />
+</template>`,
+
+  table: `<script setup lang="ts">
+import { h, ref } from 'vue';
+import { Button, Table } from '@animal-island/vue';
+
+const columns = [
+  { title: '岛民', dataIndex: 'name', width: 120 },
+  { title: '年龄', dataIndex: 'age', width: 80, align: 'center' },
+  { title: '岛屿', dataIndex: 'island' },
+  {
+    title: '爱好',
+    dataIndex: 'hobby',
+    render: (value: unknown) => h('span', { style: 'color:#129a8e' }, String(value)),
+  },
+];
+
+const data = [
+  { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },
+  { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },
+  { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },
+];
+
+const loading = ref(false);
+const simulateLoading = () => {
+  loading.value = true;
+  setTimeout(() => (loading.value = false), 2000);
+};
+</script>
+
+<template>
+  <Button @click="simulateLoading">模拟加载</Button>
+
+  <!-- 斑马纹 + 加载态 -->
+  <Table :columns="columns" :data-source="data" :loading="loading" />
+
+  <!-- 客户端分页 -->
+  <Table
+    :columns="columns"
+    :data-source="data"
+    :pagination="{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }"
+  />
+</template>`,
+
+  image: `<script setup lang="ts">
+import { Image } from '@animal-island/vue';
+</script>
+
+<template>
+  <!-- 点击预览 -->
+  <Image src="/photo.png" alt="点击预览" :width="330" :height="200" preview />
+
+  <!-- 三种相框 -->
+  <Image src="/photo.png" alt="默认" :width="330" :height="200" variant="default" />
+  <Image src="/photo.png" alt="边框" :width="330" :height="200" variant="bordered" />
+  <Image src="/photo.png" alt="邮票" :width="210" :height="154" variant="stamp" stamp-year="2026" />
+
+  <!-- 底色与懒加载 -->
+  <Image src="/photo.png" alt="蓝色相框" :width="300" :height="200" color="app-blue" lazy />
+
+  <!-- 加载失败 -->
+  <Image src="/missing.png" alt="加载失败" :width="210" :height="210" />
+</template>`,
 };
