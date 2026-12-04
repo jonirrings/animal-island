@@ -1046,7 +1046,10 @@
         "title": "animal-calendar__title",
         "nav": "animal-calendar__nav",
         "prev": "animal-calendar__prev",
+        "prevYear": "animal-calendar__prev-year",
         "next": "animal-calendar__next",
+        "nextYear": "animal-calendar__next-year",
+        "today": "animal-calendar__today",
         "weekRow": "animal-calendar__week-row",
         "weekCell": "animal-calendar__week-cell",
         "grid": "animal-calendar__grid",
@@ -1083,12 +1086,18 @@
         ],
         "continuesTo": [
           "data-continues-to"
+        ],
+        "preview": [
+          "data-preview"
         ]
       },
       "messages": {
         "ariaLabel": "日历",
         "prevMonth": "上个月",
         "nextMonth": "下个月",
+        "prevYear": "上一年",
+        "nextYear": "下一年",
+        "today": "今天",
         "overflow": "还有 {count} 条"
       },
       "keyboard": [
@@ -1096,7 +1105,9 @@
         "ArrowLeft / ArrowRight move a day, ArrowUp / ArrowDown move a week",
         "PageUp / PageDown move a month",
         "Home / End jump to the first / last day of the week",
-        "Enter or Space selects the focused date"
+        "Enter or Space selects the focused date",
+        "the 今天 button selects today and moves the panel back to its month",
+        "keyboard movement moves DOM focus with the cursor: after paging the month the new active cell takes focus, so the next keypress still pages instead of scrolling the page"
       ],
       "structure": {
         "root": [
@@ -1104,8 +1115,8 @@
           "weekRow",
           "grid"
         ],
-        "order": "root（div，role=grid）> header（title + nav（prev + next））+ weekRow（weekCell × 7）+ grid（week × 6 > cell × 7 + events（event × n + overflow?））",
-        "wrapper": "每个 week 是一行，内部 7 个 cell 均分宽度、绝对定位的事项层覆盖整行；事项条以 left / width 的百分比定位，跨列由 span 决定。cell 是 button，带 data-today / data-outside / data-selected / data-active；拖拽经过的格子带 data-in-range，root 在拖拽期间带 data-dragging。"
+        "order": "root（div，role=grid）> header（nav（prevYear + prev）+ title + nav（today + next + nextYear））+ weekRow（weekCell × 7）+ grid（week × 6 > cell × 7 + events（event × n + overflow?））",
+        "wrapper": "每个 week 是一行，内部 7 个 cell 均分宽度、绝对定位的事项层覆盖整行；事项条以 left / width 的百分比定位，跨列由 span 决定。cell 是 button，带 data-today / data-outside / data-selected / data-active；拖拽经过的格子带 data-in-range，root 在拖拽期间带 data-dragging，并且按当前区间渲染一条带 data-preview 的预览事项 —— 它只是视觉反馈，不进 events、不参与布局缓存。"
       },
       "decisions": [
         {
@@ -1130,6 +1141,36 @@
           "topic": "事项时间的展示",
           "verdict": "`showEventTime` 默认 true；跨周续接段不重复展示时间",
           "reason": "与母版一致：时间只在事项的第一段出现，续接段只留标题。否则跨周事项每周都会重复一遍起始时间，看起来像多个事项。",
+          "breaking": false
+        },
+        {
+          "topic": "头部布局",
+          "verdict": "三段式：左侧上一年 / 上个月，中间年月，右侧今天 / 下个月 / 下一年",
+          "reason": "与母版一致。年月居中让「当前在看哪个月」成为视觉重心，两侧按粒度分组 （年在外、月在内）比把四个按钮排在一起更容易扫读。今天按钮回到当月并选中今天。",
+          "breaking": false
+        },
+        {
+          "topic": "选中格的视觉",
+          "verdict": "整格铺 accent 的浅色底（#e6f9f6）加 12px 圆角，日期圆同时变实心 accent",
+          "reason": "母版 cell 自带 12px 圆角、选中时铺底色。只给日期圆上色看不出「选中了整整一格」，而不带圆角的底色在 7 列网格里是个直角方块，与原版差别明显。悬停同样铺底色（#f4f0e4），所以圆角与过渡一起加在 cell 上，选中态排在最后并压住 :hover。",
+          "breaking": false
+        },
+        {
+          "topic": "事项条的配色",
+          "verdict": "五组变体与母版逐值一致：背景、1px 半透明同色系边框、同色系深色文字",
+          "reason": "母版每种颜色是一套三元组（底 / 边 / 字），只抄背景会让文字与原版对不上；浅底色离开描边还会糊在白色格子里。未传 color 的事项不写变体类、走 accent 的淡青绿基础样式 —— 与母版一致，也让「没指定颜色」和「指定 teal」保持可区分。注意母版 teal 变体实际是橙系（键名与色相错配），照搬以免出现两套色板。",
+          "breaking": false
+        },
+        {
+          "topic": "头部图标来源",
+          "verdict": "月历与四个翻页标记全部用图标包的 CalendarIcon / ChevronLeft·RightIcon",
+          "reason": "母版头部四个图标都来自 naive-icons（月历 16、年翻页 14，strokeWidth 2.4～2.6），不是内联 SVG。这里对齐同一做法：四个包都已声明 `*-icons` 为 peer，Upload 的完成 / 预览 / 删除也用它，组件内部再混入内联画法只会多一套需要单独维护的路径。图标包是 48×48 彩色画板，按 size 缩到 14/16，与 Upload 里同样缩放一致。",
+          "breaking": false
+        },
+        {
+          "topic": "拖拽的视觉反馈",
+          "verdict": "拖拽期间渲染一条 data-preview 的预览事项，与真实事项同层同尺寸",
+          "reason": "只有格子底色的高亮不足以让人看出「正在创建什么」—— 起止日期、跨了几列都不可见，会被当成拖拽没生效。预览条由当前区间合成，走同一套 layoutCalendarEvents，所以拖动时它的位置与松手后的结果完全一致。",
           "breaking": false
         },
         {
@@ -7502,6 +7543,7 @@
         "progress": "animal-upload__progress",
         "progressBar": "animal-upload__progress-bar",
         "percent": "animal-upload__percent",
+        "status": "animal-upload__status",
         "actions": "animal-upload__actions",
         "preview": "animal-upload__preview",
         "remove": "animal-upload__remove",
@@ -7557,6 +7599,7 @@
           "thumb",
           "info",
           "progress",
+          "status",
           "actions"
         ],
         "info": [
@@ -7567,7 +7610,7 @@
           "preview",
           "remove"
         ],
-        "order": "root > input（type=file，视觉隐藏）+ trigger（button，含 drag 区）+ tip? + list（ul）> item（li > thumb? + info（name + size）+ progress（progressBar + percent）+ actions（preview? + remove?））或 empty",
+        "order": "root > input（type=file，视觉隐藏）+ trigger（button，含 drag 区）+ tip? + list（ul）> item（li > thumb? + info（name）+ progress（progressBar + percent）+ size + status? + actions（preview? + remove?））或 empty",
         "wrapper": "root 是 div，带 data-dragging；item 带 data-status=uploading|done|error；listType 是 root 上的静态修饰符 `--text|--picture|--picture-card`。进度条的宽度由内联 `--upload-percent` 决定，四框架写入同一个值。"
       },
       "decisions": [
@@ -7617,6 +7660,18 @@
           "topic": "ObjectURL 的生命周期",
           "verdict": "组件在删除与卸载时释放自己创建的 ObjectURL；受控模式下 diff 列表补做清理",
           "reason": "不释放会让被删图片的 blob 一直留在内存里。受控模式下外部直接移除列表项时，组件感知不到「这次移除」，只能靠 diff 上一轮的 uid 集合补做清理。",
+          "breaking": false
+        },
+        {
+          "topic": "文件大小的位置",
+          "verdict": "独立放在行尾，不塞进 info 与文件名竖排",
+          "reason": "母版如此。大小是「扫一眼做判断」的次要信息，与文件名竖排会让每行变高、也让长文件名的截断宽度变窄。放在行尾与状态图标、操作按钮一起构成右对齐的一列。",
+          "breaking": false
+        },
+        {
+          "topic": "图标来源",
+          "verdict": "完成 / 预览 / 删除用图标包的 CheckIcon / EyeIcon / CloseIcon",
+          "reason": "四个包都已声明 `*-icons` 为 peer，Button / Avatar / NoData 等 6 个组件已在用，不新增依赖。CheckIcon 本身就是绿底白勾的圆形徽章，正好是「上传完成」该有的视觉；内联重画一个只会有细节差异。",
           "breaking": false
         },
         {
