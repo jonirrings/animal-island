@@ -22,6 +22,7 @@
     type CalendarEventSegment,
     type TimeLocale,
   } from '@animal-island/core';
+  import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@animal-island/svelte-icons';
   import { untrack } from 'svelte';
 
   import { cx } from '../internal/attrs.js';
@@ -296,7 +297,7 @@
         aria-label={text.prevYear}
         onclick={() => changePanel(addMonths(viewDate, -12))}
       >
-        «
+        <ChevronLeftIcon size={14} />
       </button>
       <button
         type="button"
@@ -305,11 +306,13 @@
         aria-label={text.prevMonth}
         onclick={() => changePanel(addMonths(viewDate, -1))}
       >
-        ‹
+        <ChevronLeftIcon size={16} />
       </button>
     </div>
 
-    <div data-part="title" class="animal-calendar__title">{title}</div>
+    <div data-part="title" class="animal-calendar__title">
+      <CalendarIcon data-part="icon" class="animal-calendar__icon" size={16} /><span>{title}</span>
+    </div>
 
     <div data-part="nav" class="animal-calendar__nav">
       <button type="button" data-part="today" class="animal-calendar__today" onclick={handleToday}>
@@ -322,7 +325,7 @@
         aria-label={text.nextMonth}
         onclick={() => changePanel(addMonths(viewDate, 1))}
       >
-        ›
+        <ChevronRightIcon size={16} />
       </button>
       <button
         type="button"
@@ -331,7 +334,7 @@
         aria-label={text.nextYear}
         onclick={() => changePanel(addMonths(viewDate, 12))}
       >
-        »
+        <ChevronRightIcon size={14} />
       </button>
     </div>
   </div>

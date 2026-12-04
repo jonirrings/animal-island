@@ -23,6 +23,7 @@ import {
   type TimeLocale,
 } from '@animal-island/core';
 import type { DeepPartial, Messages } from '@animal-island/messages';
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@animal-island/react-icons';
 import {
   useEffect,
   useMemo,
@@ -297,7 +298,7 @@ export function Calendar({
             aria-label={text.prevYear}
             onClick={() => changePanel(addMonths(viewDate, -12))}
           >
-            «
+            <ChevronLeftIcon size={14} />
           </button>
           <button
             type="button"
@@ -306,12 +307,13 @@ export function Calendar({
             aria-label={text.prevMonth}
             onClick={() => changePanel(addMonths(viewDate, -1))}
           >
-            ‹
+            <ChevronLeftIcon size={16} />
           </button>
         </div>
 
         <div data-part="title" className="animal-calendar__title">
-          {title}
+          <CalendarIcon data-part="icon" className="animal-calendar__icon" size={16} />
+          <span>{title}</span>
         </div>
 
         <div data-part="nav" className="animal-calendar__nav">
@@ -335,7 +337,7 @@ export function Calendar({
             aria-label={text.nextMonth}
             onClick={() => changePanel(addMonths(viewDate, 1))}
           >
-            ›
+            <ChevronRightIcon size={16} />
           </button>
           <button
             type="button"
@@ -344,7 +346,7 @@ export function Calendar({
             aria-label={text.nextYear}
             onClick={() => changePanel(addMonths(viewDate, 12))}
           >
-            »
+            <ChevronRightIcon size={14} />
           </button>
         </div>
       </div>

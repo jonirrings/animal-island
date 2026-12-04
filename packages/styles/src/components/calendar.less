@@ -42,11 +42,28 @@
     }
 
     .animal-calendar__title {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
         color: #725d42;
         font-weight: 700;
         font-size: 15px;
         text-align: center;
         white-space: nowrap;
+    }
+
+    // 图标来自图标包：48×48 画板按 size 缩放，彩色填充自带，不吃 color。
+    .animal-calendar__icon {
+        flex-shrink: 0;
+    }
+
+    .animal-calendar__prev svg,
+    .animal-calendar__next svg,
+    .animal-calendar__prev-year svg,
+    .animal-calendar__next-year svg {
+        display: block;
+        flex-shrink: 0;
     }
 
     .animal-calendar__nav {

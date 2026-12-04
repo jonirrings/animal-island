@@ -167,6 +167,16 @@ export const calendar = defineContract({
       breaking: false,
     },
     {
+      topic: '头部图标来源',
+      verdict: '月历与四个翻页标记全部用图标包的 CalendarIcon / ChevronLeft·RightIcon',
+      reason:
+        '母版头部四个图标都来自 naive-icons（月历 16、年翻页 14，strokeWidth 2.4～2.6），' +
+        '不是内联 SVG。这里对齐同一做法：四个包都已声明 `*-icons` 为 peer，Upload 的' +
+        '完成 / 预览 / 删除也用它，组件内部再混入内联画法只会多一套需要单独维护的路径。' +
+        '图标包是 48×48 彩色画板，按 size 缩到 14/16，与 Upload 里同样缩放一致。',
+      breaking: false,
+    },
+    {
       topic: '拖拽的视觉反馈',
       verdict: '拖拽期间渲染一条 data-preview 的预览事项，与真实事项同层同尺寸',
       reason:

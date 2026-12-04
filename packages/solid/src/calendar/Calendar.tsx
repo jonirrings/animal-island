@@ -21,6 +21,7 @@ import {
   type TimeLocale,
 } from '@animal-island/core';
 import type { DeepPartial, Messages } from '@animal-island/messages';
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@animal-island/solid-icons';
 import { For, Show, createEffect, createMemo, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
@@ -335,7 +336,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
             aria-label={text().prevYear}
             onClick={() => changePanel(addMonths(viewDate(), -12))}
           >
-            «
+            <ChevronLeftIcon size={14} />
           </button>
           <button
             type="button"
@@ -344,12 +345,13 @@ export function Calendar(props: CalendarProps): JSX.Element {
             aria-label={text().prevMonth}
             onClick={() => changePanel(addMonths(viewDate(), -1))}
           >
-            ‹
+            <ChevronLeftIcon size={16} />
           </button>
         </div>
 
         <div data-part="title" class="animal-calendar__title">
-          {title()}
+          <CalendarIcon data-part="icon" class="animal-calendar__icon" size={16} />
+          <span>{title()}</span>
         </div>
 
         <div data-part="nav" class="animal-calendar__nav">
@@ -368,7 +370,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
             aria-label={text().nextMonth}
             onClick={() => changePanel(addMonths(viewDate(), 1))}
           >
-            ›
+            <ChevronRightIcon size={16} />
           </button>
           <button
             type="button"
@@ -377,7 +379,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
             aria-label={text().nextYear}
             onClick={() => changePanel(addMonths(viewDate(), 12))}
           >
-            »
+            <ChevronRightIcon size={14} />
           </button>
         </div>
       </div>

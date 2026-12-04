@@ -57,6 +57,19 @@ describe('Calendar', () => {
     expect(part('title')!.textContent).toBe('2025年6月');
   });
 
+  it('头部图标来自图标包，不是文字字符', () => {
+    mount(() => <Calendar {...base} />);
+
+    // 标题的月历与四个翻页按钮里的标记都应是内联 SVG；
+    // 换成「‹ › « »」这类字符时 textContent 会非空，这条会红。
+    expect(part('title')!.querySelector('svg')).not.toBeNull();
+    for (const name of ['prevYear', 'prev', 'next', 'nextYear'] as const) {
+      const button = part(name)!;
+      expect(button.querySelector('svg')).not.toBeNull();
+      expect(button.textContent!.trim()).toBe('');
+    }
+  });
+
   it('网格起点是当月 1 日所在周的周日', () => {
     mount(() => <Calendar {...base} />);
     expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026-05-31');
