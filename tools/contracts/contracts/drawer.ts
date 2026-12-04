@@ -114,6 +114,18 @@ export const drawer = defineContract({
       breaking: false,
     },
     {
+      topic: '换方向时的过渡',
+      verdict: 'placement 变化的那一帧禁用过渡，并把面板直接放到新方向的场外，下一帧恢复',
+      reason:
+        '关闭位置由 placement 的 translate 决定（left 是 -100%，right 是 +100%）。既然面板常驻 ' +
+        'DOM，换方向时这两个值之间会被 transform 的 transition 动画化；新定位（right: 0）叠加 ' +
+        '旧的 -100%，面板就出现在屏幕中间再滑走 —— 看起来是「从左飞到右」。跳变本该瞬时（此时 ' +
+        '面板在屏幕外），所以那一帧写 transition: none 并直接落到新方向的场外，下一帧撤掉后 ' +
+        '过渡恢复，面板从正确的一侧滑入。四框架的落点方式不同：React/Svelte/Vue 走状态，' +
+        'Solid 必须命令式写 style（createRenderEffect 内的 signal 写入会被批处理推迟，赶不上该帧）。',
+      breaking: false,
+    },
+    {
       topic: '背景下沉的归属',
       verdict: '收进 `@animal-island/core` 的 `pushBackground`，返回恢复函数',
       reason:

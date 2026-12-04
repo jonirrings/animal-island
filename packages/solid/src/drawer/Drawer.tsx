@@ -1,6 +1,14 @@
 import { focusInto, pushBackground, trapTabKey } from '@animal-island/core';
 import type { DeepPartial, Messages } from '@animal-island/messages';
-import { createEffect, createSignal, createUniqueId, omit, onSettled, Show } from 'solid-js';
+import {
+  createEffect,
+  createRenderEffect,
+  createSignal,
+  createUniqueId,
+  omit,
+  onSettled,
+  Show,
+} from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 
@@ -125,6 +133,57 @@ export function Drawer(props: DrawerProps): JSX.Element {
 
   const panelClass = () =>
     ['animal-drawer', `animal-drawer--${placement()}`, props.class].filter(Boolean).join(' ');
+
+  /**
+   * 换方向时跳过一帧的过渡。
+   *
+   * 关闭态的位置由 placement 的 translate 决定（left 是 -100%，right 是 +100%）。
+   * placement 一变，两者之差会被 transform 的 transition 动画化，而新定位
+   * （right: 0）配合旧的 -100% 会把面板摆到屏幕中间，看起来就是「从左飞到右」。
+   * 跳变本该是瞬时的（面板在屏幕外），所以那一帧禁掉过渡并把面板直接放到新
+   * 方向的场外；下一帧撤掉后过渡恢复，就从正确的一侧滑进来。
+   *
+   * 这里直接写 DOM 而不是走 signal：createRenderEffect 内 setSignal 的写入会被
+   * 批处理推迟到本次计算之后，赶不上这一帧的样式结算（实测仍会画出一帧错误位置）。
+   * 直接赋值 el.style 是同步的，能在渲染阶段结算前落地。
+   */
+  function offscreenFor(direction: string): string {
+    switch (direction) {
+      case 'right':
+        return 'translateX(100%)';
+      case 'left':
+        return 'translateX(-100%)';
+      case 'top':
+        return 'translateY(-100%)';
+      default:
+        return 'translateY(100%)';
+    }
+  }
+
+  let lastPlacement: string | undefined;
+
+  createRenderEffect(
+    () => placement(),
+    (next) => {
+      // compute 首次运行会拿到初始值，此时没有「上一个方向」，跳过。
+      if (lastPlacement === undefined) {
+        lastPlacement = next;
+        return undefined;
+      }
+      if (next === lastPlacement) return undefined;
+      lastPlacement = next;
+
+      const element = dialog;
+      if (!element) return undefined;
+      element.style.transition = 'none';
+      element.style.transform = offscreenFor(next);
+      const frame = requestAnimationFrame(() => {
+        element.style.transition = '';
+        element.style.transform = '';
+      });
+      return () => cancelAnimationFrame(frame);
+    },
+  );
 
   const panelStyle = (): JSX.CSSProperties => {
     const size =

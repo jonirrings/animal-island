@@ -5,6 +5,7 @@ import type { DeepPartial, Messages } from '@animal-island/messages';
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -76,6 +77,17 @@ export function Drawer({
   const environment = useEnvironment();
   const text = useScopedMessages('drawer', messages);
   const [mounted, setMounted] = useState(false);
+  /**
+   * 换方向时跳过一帧的过渡。
+   *
+   * 关闭态的位置由 placement 的 translate 决定：left 是 -100%，right 是 +100%。
+   * placement 一变，这两个值之间的差异会被 transform 的 transition 动画化 ——
+   * 而新定位（right: 0）配合旧的 -100% 会把面板摆到屏幕中间，于是看起来是
+   * 「从左飞到右」。跳变本来就该是瞬时的（此时面板在屏幕外），所以这里禁掉
+   * 那一帧的过渡，下一帧立即恢复。
+   */
+  const [snapPlacement, setSnapPlacement] = useState(false);
+  const lastPlacement = useRef(placement);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
@@ -85,6 +97,19 @@ export function Drawer({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // layout effect 在 paint 前同步执行，禁过渡的这一帧不会被浏览器画出来。
+  useLayoutEffect(() => {
+    if (lastPlacement.current === placement) return;
+    lastPlacement.current = placement;
+    setSnapPlacement(true);
+  }, [placement]);
+
+  useLayoutEffect(() => {
+    if (!snapPlacement) return undefined;
+    const frame = requestAnimationFrame(() => setSnapPlacement(false));
+    return () => cancelAnimationFrame(frame);
+  }, [snapPlacement]);
 
   // 焦点进入 / 归还 + 滚动锁。
   useEffect(() => {
@@ -127,14 +152,34 @@ export function Drawer({
 
   const container = environment.container ?? document.body;
   const horizontal = placement === 'left' || placement === 'right';
+  /**
+   * 新方向对应的「屏幕外」位移。
+   *
+   * 换方向的那一帧把它作为内联 transform 写死，等于先把面板放到新方向的场外，
+   * 下一帧撤掉后由 data-state=open 的 transform: none 接手 —— 过渡恢复，
+   * 面板就从正确的一侧滑进来。否则直接跳到 none，会丢掉入场动画。
+   */
+  const offscreenTransform =
+    placement === 'right'
+      ? 'translateX(100%)'
+      : placement === 'left'
+        ? 'translateX(-100%)'
+        : placement === 'top'
+          ? 'translateY(-100%)'
+          : 'translateY(100%)';
+
   const panelStyle: CSSProperties = {
     ...(horizontal
       ? { width: typeof width === 'number' ? `${width}px` : width }
       : { height: typeof height === 'number' ? `${height}px` : height }),
     ...style,
+    // 放在 style 之后：换方向那一帧必须无过渡、且落在新方向的场外，
+    // 不允许被使用方覆盖。
+    ...(snapPlacement ? { transition: 'none', transform: offscreenTransform } : null),
   };
 
   const state = open ? 'open' : 'closed';
+
 
   const handleMaskClick = () => {
     if (maskClosable) onClose?.();

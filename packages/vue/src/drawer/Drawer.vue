@@ -61,11 +61,52 @@ const panelClass = computed<ClassValue>(() => [
   attrs['class'] as ClassValue,
 ]);
 
+/**
+ * 换方向时跳过一帧的过渡。
+ *
+ * 关闭态的位置由 placement 的 translate 决定（left 是 -100%，right 是 +100%）。
+ * placement 一变，两者之差会被 transform 的 transition 动画化，而新定位
+ * （right: 0）配合旧的 -100% 会把面板摆到屏幕中间，看起来就是「从左飞到右」。
+ * 跳变本该是瞬时的（面板在屏幕外），所以那一帧禁掉过渡，并把面板直接放到
+ * 新方向的场外；下一帧撤掉后过渡恢复，就从正确的一侧滑进来。
+ *
+ * watch 用默认的 pre flush：回调在组件 patch 前执行，同一次渲染即带上该样式。
+ */
+const snapPlacement = ref(false);
+let lastPlacement = props.placement;
+
+watch(
+  () => props.placement,
+  (next) => {
+    if (next === lastPlacement) return;
+    lastPlacement = next;
+    snapPlacement.value = true;
+    requestAnimationFrame(() => {
+      snapPlacement.value = false;
+    });
+  },
+);
+
+const offscreenTransform = computed(() => {
+  switch (props.placement) {
+    case 'right':
+      return 'translateX(100%)';
+    case 'left':
+      return 'translateX(-100%)';
+    case 'top':
+      return 'translateY(-100%)';
+    default:
+      return 'translateY(100%)';
+  }
+});
+
 const panelStyle = computed<StyleValue>(() => [
   props.placement === 'left' || props.placement === 'right'
     ? { width: typeof props.width === 'number' ? `${props.width}px` : props.width }
     : { height: typeof props.height === 'number' ? `${props.height}px` : props.height },
   attrs['style'] as StyleValue,
+  // 放在最后：换方向那一帧必须无过渡且落在新方向场外，不允许被覆盖。
+  snapPlacement.value ? { transition: 'none', transform: offscreenTransform.value } : null,
 ]);
 
 const TitleNode = nodeRenderer(() => props.title);
