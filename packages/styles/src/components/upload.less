@@ -1,0 +1,323 @@
+@layer animal.components {
+    // ============================================
+    // Upload
+    //
+    // 类名取自契约 tools/contracts/contracts/upload.ts：
+    //   - root / __input / __trigger / __drag / __tip / __list / __item
+    //   - __thumb / __info / __name / __size / __progress / __progress-bar
+    //   - __percent / __actions / __preview / __remove / __empty
+    // 变体（root 修饰符）：--text / --picture / --picture-card
+    // 状态：root 的 data-dragging / data-disabled；__item 的 data-status=uploading|done|error
+    // 进度：__progress 上内联 --upload-percent，条形与背景填充共用这个值
+    // ============================================
+
+    .animal-upload {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: var(--animal-font-family);
+    }
+
+    .animal-upload__input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        clip-path: inset(50%);
+    }
+
+    // ---------- 触发区 ----------
+    .animal-upload__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 40px;
+        padding: 10px 16px;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 13px;
+        background: #fffbe7;
+        border: 2px dashed #e8dcc8;
+        border-radius: 16px;
+        cursor: pointer;
+        transition:
+            border-color 0.15s ease,
+            background 0.15s ease;
+    }
+
+    .animal-upload__trigger:hover {
+        background: #fffdf7;
+        border-color: #d4c4a8;
+    }
+
+    .animal-upload__trigger:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 2px;
+    }
+
+    .animal-upload__trigger:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .animal-upload[data-disabled] .animal-upload__trigger:hover {
+        background: #fffbe7;
+        border-color: #e8dcc8;
+    }
+
+    .animal-upload[data-dragging] .animal-upload__trigger {
+        background: #e9fbf7;
+        border-color: #19c8b9;
+    }
+
+    .animal-upload__drag {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: center;
+        padding: 12px 0;
+    }
+
+    .animal-upload__drag-title {
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .animal-upload__drag-hint {
+        color: #a09080;
+        font-weight: 500;
+        font-size: 12px;
+    }
+
+    .animal-upload--picture-card .animal-upload__trigger {
+        width: 104px;
+        height: 104px;
+        min-height: 0;
+        padding: 0;
+        border-radius: 14px;
+    }
+
+    .animal-upload__tip {
+        color: #a09080;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    // ---------- 列表 ----------
+    .animal-upload__list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .animal-upload--picture-card .animal-upload__list {
+        flex-flow: row wrap;
+        gap: 10px;
+    }
+
+    .animal-upload__empty {
+        color: #b3a493;
+        font-size: 12px;
+    }
+
+    .animal-upload__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+        padding: 8px 12px;
+        background: #fffdf7;
+        border: 1px solid #f0e4cd;
+        border-radius: 12px;
+    }
+
+    .animal-upload--picture-card .animal-upload__item {
+        flex-direction: column;
+        width: 104px;
+        height: 104px;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 14px;
+    }
+
+    .animal-upload__item[data-status='error'] {
+        border-color: #fc736d;
+    }
+
+    // ---------- 缩略图 ----------
+    .animal-upload__thumb {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        overflow: hidden;
+        background: #f5f0e6;
+        border-radius: 8px;
+    }
+
+    .animal-upload--picture-card .animal-upload__thumb {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .animal-upload__thumb-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    // ---------- 名称与大小 ----------
+    .animal-upload__info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+    }
+
+    .animal-upload--picture-card .animal-upload__info {
+        display: none;
+    }
+
+    .animal-upload__name {
+        overflow: hidden;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .animal-upload__size {
+        color: #a09080;
+        font-size: 11px;
+    }
+
+    // ---------- 进度 ----------
+    .animal-upload__progress {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 6px;
+        width: 120px;
+    }
+
+    .animal-upload--picture-card .animal-upload__progress {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        padding: 2px 6px;
+        background: rgb(255 253 247 / 85%);
+    }
+
+    .animal-upload__progress-bar {
+        flex: 1;
+        height: 6px;
+        overflow: hidden;
+        background: #f0e4cd;
+        border-radius: 3px;
+    }
+
+    .animal-upload__progress-bar::after {
+        display: block;
+        width: var(--upload-percent, 0%);
+        height: 100%;
+        background: #19c8b9;
+        border-radius: inherit;
+        content: '';
+        transition: width 0.2s ease;
+    }
+
+    .animal-upload__progress[data-type='background'] {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .animal-upload__progress[data-type='background'] .animal-upload__progress-bar {
+        position: absolute;
+        inset: 0;
+        height: auto;
+        background: transparent;
+        border-radius: inherit;
+    }
+
+    .animal-upload__progress[data-type='background'] .animal-upload__progress-bar::after {
+        background: rgb(25 200 185 / 16%);
+    }
+
+    .animal-upload__progress[data-type='background'] .animal-upload__percent {
+        position: relative;
+        margin-left: auto;
+        padding-right: 8px;
+    }
+
+    .animal-upload__percent {
+        color: #a09080;
+        font-weight: 600;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // ---------- 操作 ----------
+    .animal-upload__actions {
+        display: flex;
+        flex-shrink: 0;
+        gap: 4px;
+    }
+
+    .animal-upload--picture-card .animal-upload__actions {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+    }
+
+    .animal-upload__preview,
+    .animal-upload__remove {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        color: #a09080;
+        font-size: 14px;
+        line-height: 1;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .animal-upload__preview:hover,
+    .animal-upload__remove:hover {
+        color: #725d42;
+        background: rgb(114 93 66 / 10%);
+    }
+
+    .animal-upload__preview:focus-visible,
+    .animal-upload__remove:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 1px;
+    }
+
+    .animal-upload__remove:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+}
