@@ -163,7 +163,7 @@ export { NAIVE_PALETTE, type PaletteColor } from './palette';
 ### 3.4 包配置
 
 - 四个图标包 `dependencies` 加 `"@animal-island/icon-core": "workspace:*"`。
-- `peerDependencies` 不变（`react >=18`、`vue >=3.3`、`solid-js >=2.0.0-rc.0`、`svelte >=5`）。
+- `peerDependencies` 不变（`react >=18`、`vue >=3.3`、`solid-js >=2.0.0`、`svelte >=5`）。
 - `exports` 的 `./icons/*` 通配符不动；文件名改 PascalCase 后自然变成
   `@animal-island/react-icons/icons/AbacusIcon`。
 - `sideEffects: false` 保持。

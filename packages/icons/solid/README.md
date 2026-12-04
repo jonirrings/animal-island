@@ -13,7 +13,7 @@ pnpm add @animal-island/solid-icons
 # 或 npm install / yarn add / bun add
 ```
 
-`solid-js >= 2.0.0-rc.0` 与 `@solidjs/web` 是 peer 依赖。Solid 1 请改用其他包。
+`solid-js >= 2.0.0` 与 `@solidjs/web` 是 peer 依赖。Solid 1 请改用其他包。
 
 ## 用法
 
