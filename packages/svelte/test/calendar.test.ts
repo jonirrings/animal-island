@@ -34,6 +34,34 @@ describe('Calendar', () => {
     expect(parts('cell')).toHaveLength(42);
   });
 
+  it('头部三段式：nav → title → nav', () => {
+    render(Calendar, { props: base });
+
+    const header = part('header')!;
+    expect([...header.children].map((c) => c.getAttribute('data-part'))).toEqual([
+      'nav',
+      'title',
+      'nav',
+    ]);
+    expect(header.querySelectorAll('[data-part="nav"]')).toHaveLength(2);
+    expect(part('prevYear')!.getAttribute('aria-label')).toBe('上一年');
+    expect(part('nextYear')!.getAttribute('aria-label')).toBe('下一年');
+    expect(part('today')!.textContent!.trim()).toBe('今天');
+  });
+
+  it('上一年 / 下一年按 12 个月翻页', async () => {
+    render(Calendar, { props: base });
+
+    await fireEvent.click(part('nextYear')!);
+    await tick();
+    expect(part('title')!.textContent).toBe('2027年6月');
+    await fireEvent.click(part('prevYear')!);
+    await tick();
+    await fireEvent.click(part('prevYear')!);
+    await tick();
+    expect(part('title')!.textContent).toBe('2025年6月');
+  });
+
   it('网格起点是当月 1 日所在周的周日', () => {
     render(Calendar, { props: base });
     expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026-05-31');

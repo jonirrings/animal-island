@@ -92,7 +92,23 @@ watch([viewDate, focusDate], async () => {
 
 const gridStart = computed(() => gridStartOf(viewDate.value));
 const weeks = computed(() => monthMatrix(viewDate.value));
-const layout = computed(() => layoutCalendarEvents(props.events, gridStart.value));
+/**
+ * 拖拽期间合成一条预览事项，与真实事项一起走同一套布局函数 ——
+ * 这样拖动时它落在哪一行、跨几列，与松手后的结果完全一致。
+ */
+const previewEvent = computed(() => {
+  if (!drag.value) return null;
+  const { start, end } = resolveDragRange(drag.value.anchor, drag.value.head);
+  if (start === end) return null;
+  return { title: '', start, end, color: 'teal' as const, preview: true };
+});
+
+const layout = computed(() =>
+  layoutCalendarEvents(
+    previewEvent.value ? [...props.events, previewEvent.value] : props.events,
+    gridStart.value,
+  ),
+);
 
 const passedAttrs = computed(() => {
   const rest = { ...attrs };
@@ -143,6 +159,13 @@ function endDrag() {
   const moved = range.start !== range.end;
   drag.value = null;
   if (moved) emit('eventCreate', range.start, range.end);
+}
+
+function handleToday() {
+  const now = today.value ?? new Date();
+  changePanel(startOfMonth(now));
+  focusDate.value = now;
+  pick(now);
 }
 
 function handleKeyDown(event: KeyboardEvent) {
@@ -239,6 +262,15 @@ const weekOverflow = computed<number[][]>(() =>
   ),
 );
 
+/** 预览事项追加在数组末尾，索引越界即预览。 */
+function isPreview(segment: { eventIndex: number }): boolean {
+  return previewEvent.value !== null && segment.eventIndex === props.events.length;
+}
+
+function segmentEvent(segment: { eventIndex: number }) {
+  return isPreview(segment) ? previewEvent.value : props.events[segment.eventIndex];
+}
+
 function eventTimeOf(start: string): string {
   const match = /[T ](\d{1,2}):(\d{2})/.exec(start);
   return match ? `${match[1]!.padStart(2, '0')}:${match[2]}` : '';
@@ -267,8 +299,16 @@ const title = computed(() =>
     @pointerleave="endDrag"
   >
     <div data-part="header" class="animal-calendar__header">
-      <div data-part="title" class="animal-calendar__title">{{ title }}</div>
       <div data-part="nav" class="animal-calendar__nav">
+        <button
+          type="button"
+          data-part="prevYear"
+          class="animal-calendar__prev-year"
+          :aria-label="text.prevYear"
+          @click="changePanel(addMonths(viewDate, -12))"
+        >
+          «
+        </button>
         <button
           type="button"
           data-part="prev"
@@ -278,6 +318,19 @@ const title = computed(() =>
         >
           ‹
         </button>
+      </div>
+
+      <div data-part="title" class="animal-calendar__title">{{ title }}</div>
+
+      <div data-part="nav" class="animal-calendar__nav">
+        <button
+          type="button"
+          data-part="today"
+          class="animal-calendar__today"
+          @click="handleToday"
+        >
+          {{ text.today }}
+        </button>
         <button
           type="button"
           data-part="next"
@@ -286,6 +339,15 @@ const title = computed(() =>
           @click="changePanel(addMonths(viewDate, 1))"
         >
           ›
+        </button>
+        <button
+          type="button"
+          data-part="nextYear"
+          class="animal-calendar__next-year"
+          :aria-label="text.nextYear"
+          @click="changePanel(addMonths(viewDate, 12))"
+        >
+          »
         </button>
       </div>
     </div>
@@ -339,9 +401,10 @@ const title = computed(() =>
             :key="`${segment.eventIndex}-${segment.firstIndex}`"
             data-part="event"
             class="animal-calendar__event"
-            :class="`animal-calendar__event--${events[segment.eventIndex]?.color ?? 'teal'}`"
+            :class="`animal-calendar__event--${segmentEvent(segment)?.color ?? 'teal'}`"
             :data-continues-from="segment.continuesFrom ? '' : undefined"
             :data-continues-to="segment.continuesTo ? '' : undefined"
+            :data-preview="isPreview(segment) ? '' : undefined"
             :style="{
               '--calendar-column': segment.column,
               '--calendar-span': segment.span,
@@ -354,14 +417,18 @@ const title = computed(() =>
             "
           >
             <span
-              v-if="showEventTime && !segment.continuesFrom"
+              v-if="!isPreview(segment) && showEventTime && !segment.continuesFrom"
               data-part="eventTime"
               class="animal-calendar__event-time"
             >
-              {{ eventTimeOf(events[segment.eventIndex]?.start ?? '') }}
+              {{ eventTimeOf(segmentEvent(segment)?.start ?? '') }}
             </span>
-            <span data-part="eventTitle" class="animal-calendar__event-title">
-              {{ events[segment.eventIndex]?.title }}
+            <span
+              v-if="!isPreview(segment)"
+              data-part="eventTitle"
+              class="animal-calendar__event-title"
+            >
+              {{ segmentEvent(segment)?.title }}
             </span>
           </div>
 

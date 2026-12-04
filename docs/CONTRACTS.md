@@ -283,10 +283,13 @@ _无状态属性_
 | `header` | `animal-calendar__header` |
 | `nav` | `animal-calendar__nav` |
 | `next` | `animal-calendar__next` |
+| `nextYear` | `animal-calendar__next-year` |
 | `overflow` | `animal-calendar__overflow` |
 | `prev` | `animal-calendar__prev` |
+| `prevYear` | `animal-calendar__prev-year` |
 | `root` | `animal-calendar` |
 | `title` | `animal-calendar__title` |
+| `today` | `animal-calendar__today` |
 | `week` | `animal-calendar__week` |
 | `weekCell` | `animal-calendar__week-cell` |
 | `weekRow` | `animal-calendar__week-row` |
@@ -322,6 +325,7 @@ _无状态属性_
 | `dragging` | `data-dragging` |
 | `inRange` | `data-in-range` |
 | `outside` | `data-outside` |
+| `preview` | `data-preview` |
 | `selected` | `data-selected` |
 | `today` | `data-today` |
 
@@ -332,14 +336,18 @@ _无状态属性_
 - PageUp / PageDown move a month
 - Home / End jump to the first / last day of the week
 - Enter or Space selects the focused date
+- the 今天 button selects today and moves the panel back to its month
 - keyboard movement moves DOM focus with the cursor: after paging the month the new active cell takes focus, so the next keypress still pages instead of scrolling the page
 
 ### messages
 
 - `calendar.ariaLabel` → 日历
 - `calendar.nextMonth` → 下个月
+- `calendar.nextYear` → 下一年
 - `calendar.overflow` → 还有 {count} 条
 - `calendar.prevMonth` → 上个月
+- `calendar.prevYear` → 上一年
+- `calendar.today` → 今天
 
 ### 裁决记录
 
@@ -349,6 +357,8 @@ _无状态属性_
 | 事项布局算法 | 跨周切段与行分配放 core 的 `layoutCalendarEvents` | 「跨天事项按周切成不超过 7 列的片段」「每段贪心找第一个空闲行」是纯函数，但分支多。四份手写会在「续接段算不算新行」「溢出怎么数」上分叉，表现为某个框架的事项条压到日期数字上。 | 否 |
 | 宽度驱动的缩放 | 不做母版那种按面板宽度线性缩放行高与字号；行高走 CSS 常量 | 母版用 ResizeObserver 量宽度、按 750px 基准算系数，再内联到行高与事项位置。四框架各写一遍测量与内联样式，SSR 首帧还有一次跳变。这里让行高与字号固定、面板宽度铺满父容器，窄容器里事项文字截断（ellipsis）。视觉上与母版接近，但不再随宽度等比放大。 | **是** |
 | 事项时间的展示 | `showEventTime` 默认 true；跨周续接段不重复展示时间 | 与母版一致：时间只在事项的第一段出现，续接段只留标题。否则跨周事项每周都会重复一遍起始时间，看起来像多个事项。 | 否 |
+| 头部布局 | 三段式：左侧上一年 / 上个月，中间年月，右侧今天 / 下个月 / 下一年 | 与母版一致。年月居中让「当前在看哪个月」成为视觉重心，两侧按粒度分组 （年在外、月在内）比把四个按钮排在一起更容易扫读。今天按钮回到当月并选中今天。 | 否 |
+| 拖拽的视觉反馈 | 拖拽期间渲染一条 data-preview 的预览事项，与真实事项同层同尺寸 | 只有格子底色的高亮不足以让人看出「正在创建什么」—— 起止日期、跨了几列都不可见，会被当成拖拽没生效。预览条由当前区间合成，走同一套 layoutCalendarEvents，所以拖动时它的位置与松手后的结果完全一致。 | 否 |
 | 拖拽创建 | 指针按下与松手所在格的闭区间；方向不限，起点晚于终点时交换 | 归一化放 core（`resolveDragRange`），四框架只负责记录起点与当前指针所在格。交互期间经过的格子标 `data-in-range`，不做事项条预览。 | 否 |
 | 状态表达 | data-selected / data-today / data-outside / data-active / data-dragging / data-in-range / data-continues-*（**breaking**） | §5.3：布尔状态一律 data-*。存量的 `cellSelected`、`eventContinues` 是第二套类名。颜色是事项的静态变体，走修饰符 `--teal` 等（§5.2）。 | **是** |
 | aria 属性命名 | 存量 `'aria-label'` / `'aria-labelledby'` 改为 ariaLabel / ariaLabelledby（**breaking**） | 与 Tabs / Avatar / Select / TimePicker / DatePicker 同一处理。 | **是** |

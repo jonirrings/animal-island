@@ -58,6 +58,36 @@ test.describe('Calendar 契约', () => {
     ).toBe('2026-06-22');
   });
 
+  test('头部三段式：两侧是导航按钮，年月居中', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'calendar' });
+
+    const header = page.locator('[data-part="header"]');
+    await expect(header.locator('[data-part="nav"]')).toHaveCount(2);
+
+    // 左侧：上一年、上个月；右侧：今天、下个月、下一年。
+    await expect(header.locator('[data-part="nav"]').first().locator('button')).toHaveCount(2);
+    await expect(header.locator('[data-part="nav"]').last().locator('button')).toHaveCount(3);
+    await expect(page.locator('[data-part="prevYear"]')).toHaveAttribute('aria-label', '上一年');
+    await expect(page.locator('[data-part="nextYear"]')).toHaveAttribute('aria-label', '下一年');
+    await expect(page.locator('[data-part="today"]')).toHaveText('今天');
+
+    // 标题夹在两个 nav 之间，且水平居中。
+    const order = await header.evaluate((el) => [...el.children].map((c) => c.getAttribute('data-part')));
+    expect(order).toEqual(['nav', 'title', 'nav']);
+  });
+
+  test('上一年 / 下一年按 12 个月翻页', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'calendar' });
+
+    await page.locator('[data-part="nextYear"]').click();
+    await expect(page.locator('[data-part="title"]')).toHaveText('2027年6月');
+    await page.locator('[data-part="prevYear"]').click();
+    await page.locator('[data-part="prevYear"]').click();
+    await expect(page.locator('[data-part="title"]')).toHaveText('2025年6月');
+  });
+
   test('翻月更新标题并回调 onPanelChange', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar' });
@@ -139,7 +169,19 @@ test.describe('Calendar 契约', () => {
     await page.mouse.down();
     await end.hover();
     await expect(page.locator('[data-part="root"]')).toHaveAttribute('data-dragging', '');
+
+    // 拖动过程中有预览条，位置与松手后的结果一致；它不参与 events 计数。
+    // 6-10（周三）到 6-14（周日）跨周，因此切成两段：4 列 + 1 列。
+    const preview = page.locator('[data-part="event"][data-preview]');
+    await expect(preview).toHaveCount(2);
+    await expect(preview.nth(0)).toHaveAttribute('style', /--calendar-span: 4/);
+    await expect(preview.nth(1)).toHaveAttribute('style', /--calendar-span: 1/);
+    // 预览条上没有标题与时间。
+    await expect(preview.locator('[data-part="eventTitle"]')).toHaveCount(0);
+    await expect(preview.locator('[data-part="eventTime"]')).toHaveCount(0);
+
     await page.mouse.up();
+    await expect(page.locator('[data-part="event"][data-preview]')).toHaveCount(0);
 
     expect(
       await page.evaluate(

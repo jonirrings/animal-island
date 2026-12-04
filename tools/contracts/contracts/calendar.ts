@@ -22,7 +22,10 @@ export const calendar = defineContract({
     title: 'animal-calendar__title',
     nav: 'animal-calendar__nav',
     prev: 'animal-calendar__prev',
+    prevYear: 'animal-calendar__prev-year',
     next: 'animal-calendar__next',
+    nextYear: 'animal-calendar__next-year',
+    today: 'animal-calendar__today',
     weekRow: 'animal-calendar__week-row',
     weekCell: 'animal-calendar__week-cell',
     grid: 'animal-calendar__grid',
@@ -45,6 +48,7 @@ export const calendar = defineContract({
     inRange: ['data-in-range'],
     continuesFrom: ['data-continues-from'],
     continuesTo: ['data-continues-to'],
+    preview: ['data-preview'],
   },
 
   props: {
@@ -88,6 +92,9 @@ export const calendar = defineContract({
     ariaLabel: '日历',
     prevMonth: '上个月',
     nextMonth: '下个月',
+    prevYear: '上一年',
+    nextYear: '下一年',
+    today: '今天',
     overflow: '还有 {count} 条',
   },
 
@@ -97,19 +104,22 @@ export const calendar = defineContract({
     'PageUp / PageDown move a month',
     'Home / End jump to the first / last day of the week',
     'Enter or Space selects the focused date',
+    'the 今天 button selects today and moves the panel back to its month',
     'keyboard movement moves DOM focus with the cursor: after paging the month the new active cell takes focus, so the next keypress still pages instead of scrolling the page',
   ],
 
   structure: {
     root: ['header', 'weekRow', 'grid'],
     order:
-      'root（div，role=grid）> header（title + nav（prev + next））+ ' +
+      'root（div，role=grid）> header（nav（prevYear + prev）+ title + nav（today + next + nextYear））+ ' +
       'weekRow（weekCell × 7）+ grid（week × 6 > cell × 7 + events（event × n + overflow?））',
     wrapper:
       '每个 week 是一行，内部 7 个 cell 均分宽度、绝对定位的事项层覆盖整行；' +
       '事项条以 left / width 的百分比定位，跨列由 span 决定。' +
       'cell 是 button，带 data-today / data-outside / data-selected / data-active；' +
-      '拖拽经过的格子带 data-in-range，root 在拖拽期间带 data-dragging。',
+      '拖拽经过的格子带 data-in-range，root 在拖拽期间带 data-dragging，' +
+      '并且按当前区间渲染一条带 data-preview 的预览事项 —— 它只是视觉反馈，' +
+      '不进 events、不参与布局缓存。',
   },
 
   decision: [
@@ -146,6 +156,23 @@ export const calendar = defineContract({
       reason:
         '与母版一致：时间只在事项的第一段出现，续接段只留标题。否则跨周事项每周都会' +
         '重复一遍起始时间，看起来像多个事项。',
+      breaking: false,
+    },
+    {
+      topic: '头部布局',
+      verdict: '三段式：左侧上一年 / 上个月，中间年月，右侧今天 / 下个月 / 下一年',
+      reason:
+        '与母版一致。年月居中让「当前在看哪个月」成为视觉重心，两侧按粒度分组 ' +
+        '（年在外、月在内）比把四个按钮排在一起更容易扫读。今天按钮回到当月并选中今天。',
+      breaking: false,
+    },
+    {
+      topic: '拖拽的视觉反馈',
+      verdict: '拖拽期间渲染一条 data-preview 的预览事项，与真实事项同层同尺寸',
+      reason:
+        '只有格子底色的高亮不足以让人看出「正在创建什么」—— 起止日期、跨了几列都不可见，' +
+        '会被当成拖拽没生效。预览条由当前区间合成，走同一套 layoutCalendarEvents，' +
+        '所以拖动时它的位置与松手后的结果完全一致。',
       breaking: false,
     },
     {

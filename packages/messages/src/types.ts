@@ -18,8 +18,11 @@ export interface Messages {
   calendar: {
     ariaLabel: string;
     nextMonth: string;
+    nextYear: string;
     overflow: string;
     prevMonth: string;
+    prevYear: string;
+    today: string;
   };
   card: Record<string, never>;
   carousel: {

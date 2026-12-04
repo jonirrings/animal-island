@@ -161,7 +161,23 @@ export function Calendar({
 
   const gridStart = gridStartOf(viewDate);
   const weeks = useMemo(() => monthMatrix(viewDate), [viewDate]);
-  const layout = useMemo(() => layoutCalendarEvents(events, gridStart), [events, gridStart]);
+  /**
+   * 拖拽期间合成一条预览事项，与真实事项一起走同一套布局函数 ——
+   * 这样拖动时它落在哪一行、跨几列，与松手后的结果完全一致。
+   */
+  const previewEvent = useMemo<CalendarEvent | null>(() => {
+    if (!drag) return null;
+    const { start, end } = resolveDragRange(drag.anchor, drag.head);
+    if (start === end) return null;
+    return { title: '', start, end, color: 'teal', preview: true } as CalendarEvent & {
+      preview: boolean;
+    };
+  }, [drag]);
+
+  const layout = useMemo(
+    () => layoutCalendarEvents(previewEvent ? [...events, previewEvent] : events, gridStart),
+    [events, gridStart, previewEvent],
+  );
 
   const changePanel = (next: Date) => {
     if (!controlledPanel) setInnerPanel(startOfMonth(next));
@@ -273,10 +289,16 @@ export function Calendar({
       onPointerLeave={endDrag}
     >
       <div data-part="header" className="animal-calendar__header">
-        <div data-part="title" className="animal-calendar__title">
-          {title}
-        </div>
         <div data-part="nav" className="animal-calendar__nav">
+          <button
+            type="button"
+            data-part="prevYear"
+            className="animal-calendar__prev-year"
+            aria-label={text.prevYear}
+            onClick={() => changePanel(addMonths(viewDate, -12))}
+          >
+            «
+          </button>
           <button
             type="button"
             data-part="prev"
@@ -286,6 +308,26 @@ export function Calendar({
           >
             ‹
           </button>
+        </div>
+
+        <div data-part="title" className="animal-calendar__title">
+          {title}
+        </div>
+
+        <div data-part="nav" className="animal-calendar__nav">
+          <button
+            type="button"
+            data-part="today"
+            className="animal-calendar__today"
+            onClick={() => {
+              const now = today ?? new Date();
+              changePanel(startOfMonth(now));
+              setFocusDate(now);
+              pick(now);
+            }}
+          >
+            {text.today}
+          </button>
           <button
             type="button"
             data-part="next"
@@ -294,6 +336,15 @@ export function Calendar({
             onClick={() => changePanel(addMonths(viewDate, 1))}
           >
             ›
+          </button>
+          <button
+            type="button"
+            data-part="nextYear"
+            className="animal-calendar__next-year"
+            aria-label={text.nextYear}
+            onClick={() => changePanel(addMonths(viewDate, 12))}
+          >
+            »
           </button>
         </div>
       </div>
@@ -345,7 +396,9 @@ export function Calendar({
 
               <div data-part="events" className="animal-calendar__events">
                 {segmentsByWeek(weekIndex).map((segment) => {
-                  const event = events[segment.eventIndex];
+                  // 预览事项追加在末尾，索引越界说明它就是预览。
+                  const isPreview = previewEvent !== null && segment.eventIndex === events.length;
+                  const event = isPreview ? previewEvent : events[segment.eventIndex];
                   if (!event) return null;
                   return (
                     <div
@@ -357,6 +410,7 @@ export function Calendar({
                       )}
                       data-continues-from={segment.continuesFrom ? '' : undefined}
                       data-continues-to={segment.continuesTo ? '' : undefined}
+                      data-preview={isPreview ? '' : undefined}
                       style={
                         {
                           '--calendar-column': segment.column,
@@ -366,14 +420,16 @@ export function Calendar({
                       }
                       title={typeof event.title === 'string' ? event.title : undefined}
                     >
-                      {showEventTime && !segment.continuesFrom && (
+                      {!isPreview && showEventTime && !segment.continuesFrom && (
                         <span data-part="eventTime" className="animal-calendar__event-time">
                           {eventTimeOf(event.start)}
                         </span>
                       )}
-                      <span data-part="eventTitle" className="animal-calendar__event-title">
-                        {event.title}
-                      </span>
+                      {!isPreview && (
+                        <span data-part="eventTitle" className="animal-calendar__event-title">
+                          {event.title}
+                        </span>
+                      )}
                     </div>
                   );
                 })}

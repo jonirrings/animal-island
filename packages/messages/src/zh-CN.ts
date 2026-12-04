@@ -17,8 +17,11 @@ export const zhCN = {
   calendar: {
     ariaLabel: '日历',
     nextMonth: '下个月',
+    nextYear: '下一年',
     overflow: '还有 {count} 条',
     prevMonth: '上个月',
+    prevYear: '上一年',
+    today: '今天',
   },
   card: {},
   carousel: {

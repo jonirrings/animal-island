@@ -154,7 +154,30 @@ export function Calendar(props: CalendarProps): JSX.Element {
 
   const gridStart = createMemo(() => gridStartOf(viewDate()));
   const weeks = createMemo(() => monthMatrix(viewDate()));
-  const layout = createMemo(() => layoutCalendarEvents(props.events ?? [], gridStart()));
+  /**
+   * 拖拽期间合成一条预览事项，与真实事项一起走同一套布局函数 ——
+   * 这样拖动时它落在哪一行、跨几列，与松手后的结果完全一致。
+   */
+  const previewEvent = createMemo(() => {
+    const current = drag();
+    if (!current) return null;
+    const { start, end } = resolveDragRange(current.anchor, current.head);
+    if (start === end) return null;
+    return { title: '', start, end, color: 'teal' as const, preview: true };
+  });
+
+  const layout = createMemo(() => {
+    const base = props.events ?? [];
+    const preview = previewEvent();
+    return layoutCalendarEvents(preview ? [...base, preview] : base, gridStart());
+  });
+
+  /** 预览事项追加在数组末尾，索引越界即预览。 */
+  const isPreview = (segment: { eventIndex: number }) =>
+    previewEvent() !== null && segment.eventIndex === (props.events ?? []).length;
+
+  const segmentEvent = (segment: { eventIndex: number }) =>
+    isPreview(segment) ? previewEvent() : props.events?.[segment.eventIndex];
 
   const changePanel = (next: Date) => {
     if (!controlledPanel()) setInnerPanel(startOfMonth(next));
@@ -202,6 +225,13 @@ export function Calendar(props: CalendarProps): JSX.Element {
     const moved = range.start !== range.end;
     setDrag(null);
     if (moved) props.onEventCreate?.(range.start, range.end);
+  };
+
+  const handleToday = () => {
+    const now = today() ?? new Date();
+    changePanel(startOfMonth(now));
+    setFocusDate(now);
+    pick(now);
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -297,10 +327,16 @@ export function Calendar(props: CalendarProps): JSX.Element {
       onPointerLeave={endDrag}
     >
       <div data-part="header" class="animal-calendar__header">
-        <div data-part="title" class="animal-calendar__title">
-          {title()}
-        </div>
         <div data-part="nav" class="animal-calendar__nav">
+          <button
+            type="button"
+            data-part="prevYear"
+            class="animal-calendar__prev-year"
+            aria-label={text().prevYear}
+            onClick={() => changePanel(addMonths(viewDate(), -12))}
+          >
+            «
+          </button>
           <button
             type="button"
             data-part="prev"
@@ -310,6 +346,21 @@ export function Calendar(props: CalendarProps): JSX.Element {
           >
             ‹
           </button>
+        </div>
+
+        <div data-part="title" class="animal-calendar__title">
+          {title()}
+        </div>
+
+        <div data-part="nav" class="animal-calendar__nav">
+          <button
+            type="button"
+            data-part="today"
+            class="animal-calendar__today"
+            onClick={handleToday}
+          >
+            {text().today}
+          </button>
           <button
             type="button"
             data-part="next"
@@ -318,6 +369,15 @@ export function Calendar(props: CalendarProps): JSX.Element {
             onClick={() => changePanel(addMonths(viewDate(), 1))}
           >
             ›
+          </button>
+          <button
+            type="button"
+            data-part="nextYear"
+            class="animal-calendar__next-year"
+            aria-label={text().nextYear}
+            onClick={() => changePanel(addMonths(viewDate(), 12))}
+          >
+            »
           </button>
         </div>
       </div>
@@ -371,7 +431,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
               <div data-part="events" class="animal-calendar__events">
                 <For each={weekSegments(weekIndex())}>
                   {(segment) => {
-                    const event = () => props.events?.[segment.eventIndex];
+                    const event = () => segmentEvent(segment);
                     return (
                       <div
                         data-part="event"
@@ -381,6 +441,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
                         )}
                         data-continues-from={segment.continuesFrom ? '' : undefined}
                         data-continues-to={segment.continuesTo ? '' : undefined}
+                        data-preview={isPreview(segment) ? '' : undefined}
                         style={{
                           '--calendar-column': segment.column,
                           '--calendar-span': segment.span,
@@ -388,14 +449,16 @@ export function Calendar(props: CalendarProps): JSX.Element {
                         }}
                         title={typeof event()?.title === 'string' ? (event()!.title as string) : undefined}
                       >
-                        {props.showEventTime !== false && !segment.continuesFrom && (
+                        {!isPreview(segment) && props.showEventTime !== false && !segment.continuesFrom && (
                           <span data-part="eventTime" class="animal-calendar__event-time">
                             {eventTimeOf(event()?.start ?? '')}
                           </span>
                         )}
-                        <span data-part="eventTitle" class="animal-calendar__event-title">
-                          {event()?.title}
-                        </span>
+                        {!isPreview(segment) && (
+                          <span data-part="eventTitle" class="animal-calendar__event-title">
+                            {event()?.title}
+                          </span>
+                        )}
                       </div>
                     );
                   }}

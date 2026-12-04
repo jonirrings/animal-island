@@ -101,7 +101,27 @@
 
   const gridStart = $derived(gridStartOf(viewDate));
   const weeks = $derived(monthMatrix(viewDate));
-  const layout = $derived(layoutCalendarEvents(events, gridStart));
+  /**
+   * 拖拽期间合成一条预览事项，与真实事项一起走同一套布局函数 ——
+   * 这样拖动时它落在哪一行、跨几列，与松手后的结果完全一致。
+   */
+  const previewEvent = $derived.by(() => {
+    if (!drag) return null;
+    const { start, end } = resolveDragRange(drag.anchor, drag.head);
+    if (start === end) return null;
+    return { title: '', start, end, color: 'teal' as const, preview: true };
+  });
+
+  const layout = $derived(
+    layoutCalendarEvents(previewEvent ? [...events, previewEvent] : events, gridStart),
+  );
+
+  /** 预览事项追加在数组末尾，索引越界即预览。 */
+  const isPreview = (segment: { eventIndex: number }) =>
+    previewEvent !== null && segment.eventIndex === events.length;
+
+  const segmentEvent = (segment: { eventIndex: number }) =>
+    isPreview(segment) ? previewEvent : events[segment.eventIndex];
 
   const rootClass = $derived(cx('animal-calendar', className, klass));
 
@@ -146,6 +166,13 @@
     const moved = range.start !== range.end;
     drag = null;
     if (moved) onEventCreate?.(range.start, range.end);
+  }
+
+  function handleToday() {
+    const now = today ?? new Date();
+    changePanel(startOfMonth(now));
+    focusDate = now;
+    pick(now);
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -261,8 +288,16 @@
   onpointerleave={endDrag}
 >
   <div data-part="header" class="animal-calendar__header">
-    <div data-part="title" class="animal-calendar__title">{title}</div>
     <div data-part="nav" class="animal-calendar__nav">
+      <button
+        type="button"
+        data-part="prevYear"
+        class="animal-calendar__prev-year"
+        aria-label={text.prevYear}
+        onclick={() => changePanel(addMonths(viewDate, -12))}
+      >
+        «
+      </button>
       <button
         type="button"
         data-part="prev"
@@ -272,6 +307,14 @@
       >
         ‹
       </button>
+    </div>
+
+    <div data-part="title" class="animal-calendar__title">{title}</div>
+
+    <div data-part="nav" class="animal-calendar__nav">
+      <button type="button" data-part="today" class="animal-calendar__today" onclick={handleToday}>
+        {text.today}
+      </button>
       <button
         type="button"
         data-part="next"
@@ -280,6 +323,15 @@
         onclick={() => changePanel(addMonths(viewDate, 1))}
       >
         ›
+      </button>
+      <button
+        type="button"
+        data-part="nextYear"
+        class="animal-calendar__next-year"
+        aria-label={text.nextYear}
+        onclick={() => changePanel(addMonths(viewDate, 12))}
+      >
+        »
       </button>
     </div>
   </div>
@@ -320,7 +372,7 @@
 
         <div data-part="events" class="animal-calendar__events">
           {#each weekSegments[weekIndex] ?? [] as segment (`${segment.eventIndex}-${segment.firstIndex}`)}
-            {@const event = events[segment.eventIndex]}
+            {@const event = segmentEvent(segment)}
             <div
               data-part="event"
               class={cx(
@@ -329,21 +381,26 @@
               )}
               data-continues-from={segment.continuesFrom ? '' : undefined}
               data-continues-to={segment.continuesTo ? '' : undefined}
+              data-preview={isPreview(segment) ? '' : undefined}
               style="--calendar-column: {segment.column}; --calendar-span: {segment.span}; --calendar-row: {segment.row}"
-              title={typeof event?.title === 'string' ? event.title : undefined}
+              title={typeof segmentEvent(segment)?.title === 'string'
+                ? (segmentEvent(segment)?.title as string)
+                : undefined}
             >
-              {#if showEventTime && !segment.continuesFrom}
+              {#if !isPreview(segment) && showEventTime && !segment.continuesFrom}
                 <span data-part="eventTime" class="animal-calendar__event-time">
-                  {eventTimeOf(event?.start ?? '')}
+                  {eventTimeOf(segmentEvent(segment)?.start ?? '')}
                 </span>
               {/if}
-              <span data-part="eventTitle" class="animal-calendar__event-title">
-                {#if typeof event?.title === 'string'}
-                  {event.title}
-                {:else if typeof event?.title === 'function'}
-                  {@render event.title()}
-                {/if}
-              </span>
+              {#if !isPreview(segment)}
+                <span data-part="eventTitle" class="animal-calendar__event-title">
+                  {#if typeof event?.title === 'string'}
+                    {event.title}
+                  {:else if typeof event?.title === 'function'}
+                    {@render event.title()}
+                  {/if}
+                </span>
+              {/if}
             </div>
           {/each}
 
