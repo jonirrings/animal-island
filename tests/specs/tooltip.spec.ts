@@ -112,7 +112,6 @@ test.describe('Tooltip 契约', () => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'tooltip', variant: 'island' });
 
-    const bubble = page.locator('[data-part="bubble"]');
     expect(await classOf(page, '[data-part="bubble"]')).toContain(
       'animal-tooltip__bubble--island',
     );
