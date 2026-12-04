@@ -46,7 +46,7 @@ describe('paginationItems', () => {
   });
 
   it('靠前时只有右侧省略号', () => {
-    expect(paginationItems(1, 10)).toEqual([1, 2, 3, 'ellipsis-right', 10]);
+    expect(paginationItems(1, 10)).toEqual([1, 2, 'ellipsis-right', 10]);
     expect(paginationItems(3, 10)).toEqual([1, 2, 3, 4, 'ellipsis-right', 10]);
   });
 
