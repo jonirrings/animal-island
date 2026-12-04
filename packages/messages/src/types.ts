@@ -15,6 +15,12 @@ export interface Messages {
   background: Record<string, never>;
   badge: Record<string, never>;
   button: Record<string, never>;
+  calendar: {
+    ariaLabel: string;
+    nextMonth: string;
+    overflow: string;
+    prevMonth: string;
+  };
   card: Record<string, never>;
   carousel: {
     ariaLabel: string;
@@ -41,6 +47,20 @@ export interface Messages {
   'count-up': Record<string, never>;
   countdown: Record<string, never>;
   cursor: Record<string, never>;
+  'date-picker': {
+    clearAria: string;
+    confirm: string;
+    nextMonth: string;
+    nextYear: string;
+    panelAria: string;
+    placeholder: string;
+    placeholderMonth: string;
+    placeholderRange: string;
+    prevMonth: string;
+    prevYear: string;
+    separator: string;
+    today: string;
+  };
   divider: Record<string, never>;
   drawer: {
     closeAria: string;
@@ -108,6 +128,16 @@ export interface Messages {
   title: Record<string, never>;
   tooltip: Record<string, never>;
   typewriter: Record<string, never>;
+  upload: {
+    done: string;
+    dragHint: string;
+    dragTitle: string;
+    failed: string;
+    previewAria: string;
+    removeAria: string;
+    uploadAria: string;
+    uploading: string;
+  };
 }
 
 /** 逐层可选的覆盖类型，供 LocaleProvider 与组件 messages prop 使用。 */

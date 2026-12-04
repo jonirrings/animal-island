@@ -267,6 +267,94 @@ _无状态属性_
 | 修饰符顺序 | type → size → state 修饰，固定顺序 | PORTING-PLAN §5.2 规定顺序固定便于断言。存量两侧顺序相反（React type→size，Vue size→type），两侧都要改，因此不存在"谁更兼容"的问题。 | **是** |
 | label 是否需要包裹元素 | children 包在 animal-btn__label 里，仅在有 children 时渲染 | React 版把 children 包在无类名的 <span> 里，Vue 版包在裸 <span> 里。契约保留包裹但给稳定类名，避免样式依赖裸标签选择器。 | 否 |
 
+## calendar（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `cell` | `animal-calendar__cell` |
+| `dayNumber` | `animal-calendar__day-number` |
+| `event` | `animal-calendar__event` |
+| `events` | `animal-calendar__events` |
+| `eventTime` | `animal-calendar__event-time` |
+| `eventTitle` | `animal-calendar__event-title` |
+| `grid` | `animal-calendar__grid` |
+| `header` | `animal-calendar__header` |
+| `nav` | `animal-calendar__nav` |
+| `next` | `animal-calendar__next` |
+| `overflow` | `animal-calendar__overflow` |
+| `prev` | `animal-calendar__prev` |
+| `root` | `animal-calendar` |
+| `title` | `animal-calendar__title` |
+| `week` | `animal-calendar__week` |
+| `weekCell` | `animal-calendar__week-cell` |
+| `weekRow` | `animal-calendar__week-row` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `ariaLabel` | `string?` | 无可见标题时的无障碍名 |
+| `ariaLabelledby` | `string?` | 关联外部可见 label 的 id |
+| `className` | `string?` | 使用方类名，追加在 root 类名之后 |
+| `defaultPanelValue` | `string?` | 非受控的初始展示月份；缺省时跟随选中值 / 今天 |
+| `defaultValue` | `string?` | 非受控的初始选中日期；不传时默认选中今天 |
+| `draggableEvents` | `boolean = false` | 允许按住日期格拖到另一格创建事项 |
+| `events` | `CalendarEvent[] = []` | 事项列表；跨天事项传 start 与 end |
+| `locale` | `TimeLocale = 'zh-cn'` | 星期表头与标题里的月份用哪种语言 |
+| `messages` | `DeepPartial<Messages.calendar>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onChange` | `callback?` | 点选单元格或「今天」时触发，参数为 `YYYY-MM-DD` |
+| `onEventCreate` | `callback?` | 拖拽结束时触发，参数为归一化后的 `[开始, 结束]` |
+| `onPanelChange` | `callback?` | 面板月份变化时触发，参数为 `YYYY-MM` |
+| `panelValue` | `string?` | 面板展示的月份 `YYYY-MM` 或 `YYYY-MM-DD`（受控）；传入后必须配合 onPanelChange 回写，否则无法翻月 |
+| `showEventTime` | `boolean = true` | 事项条上展示起始时间（HH:mm），跨周续接段不重复展示 |
+| `style` | `style?` | 内联样式，作用在 root |
+| `value` | `string?` | 选中的日期 `YYYY-MM-DD`（受控）；缺省时组件自己维护 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+| `continuesFrom` | `data-continues-from` |
+| `continuesTo` | `data-continues-to` |
+| `dragging` | `data-dragging` |
+| `inRange` | `data-in-range` |
+| `outside` | `data-outside` |
+| `selected` | `data-selected` |
+| `today` | `data-today` |
+
+### keyboard
+
+- root 不整体可聚焦；每个日期格是原生 button，按 roving tabindex 只有一个进入 Tab 序列
+- ArrowLeft / ArrowRight move a day, ArrowUp / ArrowDown move a week
+- PageUp / PageDown move a month
+- Home / End jump to the first / last day of the week
+- Enter or Space selects the focused date
+
+### messages
+
+- `calendar.ariaLabel` → 日历
+- `calendar.nextMonth` → 下个月
+- `calendar.overflow` → 还有 {count} 条
+- `calendar.prevMonth` → 上个月
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 日期数学的归属 | 与 DatePicker 共用 core 的 `calendar.ts`，不引入 dayjs | 两个组件的月网格必须逐格一致。共享后「周日起始、固定 6 行、1 日所在周的周日」只定义一次；加减用 UTC 天序号，绕开夏令时。 | 否 |
+| 事项布局算法 | 跨周切段与行分配放 core 的 `layoutCalendarEvents` | 「跨天事项按周切成不超过 7 列的片段」「每段贪心找第一个空闲行」是纯函数，但分支多。四份手写会在「续接段算不算新行」「溢出怎么数」上分叉，表现为某个框架的事项条压到日期数字上。 | 否 |
+| 宽度驱动的缩放 | 不做母版那种按面板宽度线性缩放行高与字号；行高走 CSS 常量 | 母版用 ResizeObserver 量宽度、按 750px 基准算系数，再内联到行高与事项位置。四框架各写一遍测量与内联样式，SSR 首帧还有一次跳变。这里让行高与字号固定、面板宽度铺满父容器，窄容器里事项文字截断（ellipsis）。视觉上与母版接近，但不再随宽度等比放大。 | **是** |
+| 事项时间的展示 | `showEventTime` 默认 true；跨周续接段不重复展示时间 | 与母版一致：时间只在事项的第一段出现，续接段只留标题。否则跨周事项每周都会重复一遍起始时间，看起来像多个事项。 | 否 |
+| 拖拽创建 | 指针按下与松手所在格的闭区间；方向不限，起点晚于终点时交换 | 归一化放 core（`resolveDragRange`），四框架只负责记录起点与当前指针所在格。交互期间经过的格子标 `data-in-range`，不做事项条预览。 | 否 |
+| 状态表达 | data-selected / data-today / data-outside / data-active / data-dragging / data-in-range / data-continues-*（**breaking**） | §5.3：布尔状态一律 data-*。存量的 `cellSelected`、`eventContinues` 是第二套类名。颜色是事项的静态变体，走修饰符 `--teal` 等（§5.2）。 | **是** |
+| aria 属性命名 | 存量 `'aria-label'` / `'aria-labelledby'` 改为 ariaLabel / ariaLabelledby（**breaking**） | 与 Tabs / Avatar / Select / TimePicker / DatePicker 同一处理。 | **是** |
+| 受控面板月份 | 保留 panelValue + onPanelChange，Vue 额外提供 `v-model:panelValue` | 母版两版都有受控面板。翻月必须能被外部感知（加载当月数据是常见诉求），因此回调在翻月时触发。 | 否 |
+| Vue 的 v-model | Vue 额外提供 `update:value` 与 `update:panelValue` | v-model 是语法糖，不改变契约语义。 | 否 |
+| 事项标题的类型 | 四框架统一为 node（Svelte 用 Snippet，Vue 用 slot / 字符串） | §4.4 规则 1（行为取并集）：React 接受 ReactNode，Vue 只接受字符串。统一为 node 后四个框架都能放富内容；纯文本仍是最简单的用法。 | 否 |
+
 ## card（L0）
 
 ### parts
@@ -679,6 +767,117 @@ _无状态属性_
 | force / scoped / raindrop 的类名 | 保留为修饰符：`--force` / `--scoped` / `--raindrop`，不改成 data-* | PORTING-PLAN §5.3 规定的是「可切换状态」用 data-*。这三个是 prop 直接派生的模式变体（forceAll、type），生命周期内不随交互翻转，与 Button 的 `--primary` / `--small` 同类。样式里它们参与 `::selection` 与后代光标规则的选择器，改成 data-* 只会多一层翻译。真正的状态（如禁用）不在 Cursor 上表达。 | 否 |
 | 根元素锚点 | root 输出 `data-part="root"`，四框架一致 | P0 的 React 实现带了 data-part，Vue 版没有。契约要求逐字一致（§7 硬性要求），因此 Vue/Solid/Svelte 一并补上；data-part 是 part 的稳定锚点，样式可用 `[data-part=root]` 兜底。 | 否 |
 | 光标图像与选区颜色 | 图像走 `--animal-cursor-img` 变量，选区底色/字色走 `--animal-selection-*` 变量 | 换图只改一个变量，且不使用外部图片资源（§5.6）。raindrop 覆盖选区变量，因为自定义变量按最近的 Cursor 祖先取值，嵌套时内层自动赢，不需要 !important。 | 否 |
+
+## date-picker（L2）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `bodies` | `animal-date-picker__bodies` |
+| `body` | `animal-date-picker__body` |
+| `cell` | `animal-date-picker__cell` |
+| `clear` | `animal-date-picker__clear` |
+| `confirm` | `animal-date-picker__confirm` |
+| `footer` | `animal-date-picker__footer` |
+| `grid` | `animal-date-picker__grid` |
+| `header` | `animal-date-picker__header` |
+| `icon` | `animal-date-picker__icon` |
+| `nav` | `animal-date-picker__nav` |
+| `next` | `animal-date-picker__next` |
+| `panel` | `animal-date-picker__panel` |
+| `panelCell` | `animal-date-picker__panel-cell` |
+| `prev` | `animal-date-picker__prev` |
+| `root` | `animal-date-picker` |
+| `title` | `animal-date-picker__title` |
+| `today` | `animal-date-picker__today` |
+| `trigger` | `animal-date-picker__trigger` |
+| `value` | `animal-date-picker__value` |
+| `weekCell` | `animal-date-picker__week-cell` |
+| `weekRow` | `animal-date-picker__week-row` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `allowClear` | `boolean = false` | 有值时显示清除按钮 |
+| `ariaLabel` | `string?` | 无可见 label 时的无障碍名 |
+| `ariaLabelledby` | `string?` | 关联外部可见 label 的 id |
+| `className` | `string?` | 使用方类名，追加在 root 类名之后 |
+| `defaultValue` | `string \| [string, string]?` | 非受控的初始值 |
+| `disabled` | `boolean = false` | 禁用全部交互 |
+| `disabledDate` | `callback?` | 判断某日是否禁用；返回 true 的日期不可选也不可聚焦跳过 |
+| `format` | `string?` | 展示格式，支持日期 token；缺省按 picker 取 `YYYY-MM-DD` / `YYYY-MM` |
+| `locale` | `TimeLocale = 'zh-cn'` | 表头的星期名与标题里的年月用哪种语言 |
+| `messages` | `DeepPartial<Messages.datePicker>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onChange` | `callback?` | 值变化时触发；清空收到 null，范围未凑齐两端时不触发 |
+| `onOpenChange` | `callback?` | 展开状态变化时触发 |
+| `open` | `boolean?` | 展开状态（受控）；缺省时组件自己维护 |
+| `picker` | `'date' \| 'month' = 'date'` | 选择粒度：date 选日期，month 直接打开月份面板 |
+| `placeholder` | `string?` | 未选中时的提示文案；缺省取 messages.placeholder |
+| `range` | `boolean = false` | 范围模式：双月面板，点两次选起止 |
+| `showToday` | `boolean = true` | 面板底部显示「今天」快捷按钮 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 触发区高度与字号 |
+| `status` | `'error' \| 'warning'?` | 校验状态，只影响触发区描边 |
+| `style` | `style?` | 内联样式，作用在 root |
+| `value` | `string \| [string, string] \| null?` | 当前值：日期 `YYYY-MM-DD`，月份 `YYYY-MM`，范围 `[开始, 结束]`；清空为 null。缺省时组件自己维护 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+| `cellDisabled` | `data-disabled` |
+| `closed` | `data-state=closed` |
+| `disabled` | `data-disabled` |
+| `inRange` | `data-in-range` |
+| `open` | `data-state=open` |
+| `outside` | `data-outside` |
+| `placeholder` | `data-placeholder` |
+| `rangeEnd` | `data-range-end` |
+| `rangeStart` | `data-range-start` |
+| `selected` | `data-selected` |
+| `today` | `data-today` |
+
+### keyboard
+
+- closed: Enter / Space / ArrowDown / ArrowUp open the panel
+- Escape closes the panel and returns focus to the trigger
+- date view: ArrowLeft / ArrowRight move a day, ArrowUp / ArrowDown move a week
+- PageUp / PageDown move a month; in month view a year; in year view ten years
+- Enter or Space on a date picks it; in range mode the first press sets the start, the second the end
+- Enter on the trigger confirms the pending value and closes the panel
+
+### messages
+
+- `date-picker.clearAria` → 清除日期
+- `date-picker.confirm` → 确定
+- `date-picker.nextMonth` → 下个月
+- `date-picker.nextYear` → 下一年
+- `date-picker.panelAria` → 选择日期
+- `date-picker.placeholder` → 请选择日期
+- `date-picker.placeholderMonth` → 请选择月份
+- `date-picker.placeholderRange` → 开始日期 ~ 结束日期
+- `date-picker.prevMonth` → 上个月
+- `date-picker.prevYear` → 上一年
+- `date-picker.separator` → ~
+- `date-picker.today` → 今天
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 日期数学的实现 | 在 core 的 `calendar.ts` 实现解析、序列化、月网格与加减，不引入 dayjs | 两版母版都用 dayjs（含 customParseFormat 插件做严格解析）。为日期算术给四个包各加一个运行时依赖不值得，且时空一致性要自己保证。core 用 UTC 天序号做加减，绕开夏令时导致的 23/25 小时漂移；解析用 UTC 构造后核对字段，拒绝 2026-02-30。 | 否 |
+| 与 Calendar 共享日期模块 | 同一个 `calendar.ts` 同时服务 DatePicker 与 Calendar | 两个组件的月网格必须逐格一致，否则同一日期在日历和选择器里落在不同列。共享后「周日起始、固定 6 行」只定义一次。 | 否 |
+| 提交时机 | 点选只改待选值，点「确定」或按 Enter 才触发 onChange | 与 TimePicker 一致。范围模式必须如此：第一次点击只定起点，若立刻提交会先冒出一个半截范围。受控用法下也能避免外部收到一串中间值。 | 否 |
+| 面板层级的切换 | 日 / 月 / 年三级面板内置，点击标题在层级间切换；不额外暴露 mode prop | 层级是导航手段而不是能力开关，母版也没有对应 prop。`picker="month"` 只决定打开时落在哪一层（月份面板），不限制能否再往上层走。 | 否 |
+| 状态表达 | data-state / data-disabled / data-placeholder / data-selected / data-range-* / data-outside / data-today / data-active（**breaking**） | §5.3：布尔与列表项状态一律 data-*。存量的 `dayCellSelected`、`dayCellInRange` 等是第二套类名，且每个状态一个类，组合起来类名数量爆炸。`size` / `status` / 范围模式是 props 直接派生的静态变体，仍用修饰符（§5.2）。 | **是** |
+| aria 属性命名 | 存量 `'aria-label'` / `'aria-labelledby'` 改为 ariaLabel / ariaLabelledby（**breaking**） | 与 Tabs / Avatar / Select / TimePicker 同一处理：带连字符的 prop 在 Vue / Svelte 模板里无法与原生属性区分。 | **是** |
+| 文案的来源 | 占位、清除、面板名、上/下月、今天、确定全部进 messages（**breaking**） | §6.6：组件内不出现硬编码 UI 文案。存量把「请选择日期」「今天」「确定」写在实现里，范围模式的分隔符「~」也是。 | **是** |
+| 面板方向 | 复用 core 的 `computeTimePanelPlacement`，四框架输出 data-side / data-align | 「下方放不下就向上」「右侧放不下就右对齐」是同一段纯算术，TimePicker 已经把它抽出来了。再为日期面板写一份只会多一份边界不一致。范围模式的面板宽度传双月宽度。 | 否 |
+| 退场动画 | 只有入场（CSS keyframes）；关闭时直接卸载，不做 200ms 淡出 | 与 Modal / Select / TimePicker 一致。母版的淡出需要「关闭后仍渲染 + 定时器 + 二次渲染」，四框架各写一遍是偏移高风险点，交互语义不变。 | 否 |
+| 范围模式的第二个面板 | 范围模式渲染两个 body（当月与下月），共享同一套网格函数 | 母版如此，也是范围选择最省点击的形态。两个 body 都由 `monthMatrix` 生成，第二个只是 viewDate 加一个月，没有第二套逻辑。 | 否 |
+| Vue 的 v-model | Vue 额外提供 `update:value` 与 `update:open`，其余框架只用 value + onChange | v-model 是语法糖，不改变契约语义（与 Tabs / Pagination / TimePicker 一致）。 | 否 |
 
 ## divider（L0）
 
@@ -2060,3 +2259,102 @@ _无键盘行为（组件不接收焦点）_
 | autoPlay=false 时的 onDone | 不触发 onDone | autoPlay=false 的语义是「不播放、直接全显」，不存在「播放完成」这件事。Vue/Svelte 存量即如此；React 存量的 effect 在挂载时就会因为 count >= total 触发一次，属于实现副作用，本次一并对齐到 Vue 语义。 | 否 |
 | Svelte 的 display:contents 宿主 | 允许一个无类名的 display:contents span，不视为包裹 | Svelte 的 snippet 不透明，无法像 React 那样 cloneElement 逐层裁剪文本，需要在挂载后对 DOM 文本节点操作，因此必须拿到一个宿主引用。display:contents 让宿主不生成布局盒，视觉与布局影响为零；契约的 headless 约束因此定义为「无布局盒」，而不是「无元素节点」。宿主不带任何 animal- 类名，也不会成为样式选择器的落点。 | 否 |
 | trigger 的类型 | unknown，值变化即重启 | 常见用法是递增计数或弹窗打开次数。约束成 number 会排除字符串 key；约束成特定对象会强迫使用方包一层。四框架都用「值变化」判断，比较方式按各框架惯用法（React effect 依赖、Vue watch、Solid/Svelte 响应式依赖）。 | 否 |
+
+## upload（L2）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `actions` | `animal-upload__actions` |
+| `drag` | `animal-upload__drag` |
+| `empty` | `animal-upload__empty` |
+| `info` | `animal-upload__info` |
+| `input` | `animal-upload__input` |
+| `item` | `animal-upload__item` |
+| `list` | `animal-upload__list` |
+| `name` | `animal-upload__name` |
+| `percent` | `animal-upload__percent` |
+| `preview` | `animal-upload__preview` |
+| `progress` | `animal-upload__progress` |
+| `progressBar` | `animal-upload__progress-bar` |
+| `remove` | `animal-upload__remove` |
+| `root` | `animal-upload` |
+| `size` | `animal-upload__size` |
+| `thumb` | `animal-upload__thumb` |
+| `tip` | `animal-upload__tip` |
+| `trigger` | `animal-upload__trigger` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `accept` | `string?` | 接受的文件类型，如 `image/*` 或 `.pdf,.png`；拖拽进入的文件也按它过滤 |
+| `action` | `string \| callback?` | 上传地址，或 (file) => 地址；提供时用 XHR 真实上传 |
+| `ariaLabel` | `string?` | 无可见说明时的无障碍名 |
+| `beforeUpload` | `callback?` | 上传前钩子：返回 false 跳过，返回 File 则改为上传它，可返回 Promise |
+| `className` | `string?` | 使用方类名，追加在 root 类名之后 |
+| `customRequest` | `callback?` | 自定义上传实现，优先级高于 action |
+| `data` | `Record<string, unknown> \| callback?` | 随文件提交的附加字段，或 (file) => 字段 |
+| `defaultFileList` | `UploadFile[] = []` | 非受控的初始列表 |
+| `directory` | `boolean = false` | 按目录选择（透传 webkitdirectory） |
+| `disabled` | `boolean = false` | 禁用选择、拖拽与删除 |
+| `drag` | `boolean = false` | 开启拖拽上传区域 |
+| `fileList` | `UploadFile[]?` | 文件列表（受控）；传入后列表完全由外部驱动 |
+| `headers` | `Record<string, string>?` | 请求头 |
+| `listType` | `'text' \| 'picture' \| 'picture-card' = 'text'` | 列表形态：text 文件行 / picture 带行内缩略图 / picture-card 图片卡片 |
+| `maxCount` | `number?` | 数量上限：1 表示新文件替换旧的；大于 1 保留最早的 N 个，超出的丢弃；0 或不传不限 |
+| `messages` | `DeepPartial<Messages.upload>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `method` | `'POST' \| 'PUT' \| 'PATCH' = 'POST'` | 请求方法 |
+| `multiple` | `boolean = false` | 允许多选 |
+| `name` | `string = 'file'` | 文件字段名 |
+| `onChange` | `callback?` | 列表变化回调：新增 / 进度 / 完成 / 删除都会触发 |
+| `onExceed` | `callback?` | 选中的文件超出 maxCount 被丢弃时触发（maxCount=1 的替换不触发） |
+| `onPreview` | `callback?` | 点击预览图标时触发 |
+| `onRemove` | `callback?` | 删除前钩子；返回 false 阻止删除 |
+| `progress` | `false \| { type?: 'bar' \| 'background' } = false` | 进度展示：false 只显示百分比文字，对象可切条形或背景填充 |
+| `showUploadList` | `boolean \| { showPreviewIcon?: boolean; showRemoveIcon?: boolean } = true` | 是否显示列表，或用对象分别关掉预览 / 删除图标 |
+| `style` | `style?` | 内联样式，作用在 root |
+| `tip` | `node` | 触发区下方的提示文字 |
+| `withCredentials` | `boolean = false` | XHR 是否携带跨域凭证 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `disabled` | `data-disabled` |
+| `done` | `data-status=done` |
+| `dragging` | `data-dragging` |
+| `error` | `data-status=error` |
+| `uploading` | `data-status=uploading` |
+
+### keyboard
+
+- 触发区是原生 button（或 label 包住的 input）：Enter 与 Space 打开文件选择
+- 列表项的删除与预览图标都是原生 button：Enter 与 Space 激活
+- 拖拽区域不额外拦截键盘：与触发区共用同一个按钮
+
+### messages
+
+- `upload.done` → 已完成
+- `upload.dragHint` → 或点击选择
+- `upload.dragTitle` → 拖拽文件到这里
+- `upload.failed` → 上传失败
+- `upload.previewAria` → 预览文件
+- `upload.removeAria` → 删除文件
+- `upload.uploadAria` → 上传文件
+- `upload.uploading` → 上传中
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 准入判断与 XHR 的归属 | `resolveUploadAdmission` / `matchUploadAccept` / `startXhrUpload` 全部放 `@animal-island/core` 的 `upload.ts` | maxCount 有三种语义、accept 有三条匹配规则、XHR 有进度与错误收敛 —— 这些都是「同一批文件在四个框架里必须得到同一个结果」的判断。XHR 通过 `globalThis` 取，取不到就返回 null（SSR 或测试环境），core 本身仍然不假设有 DOM。 | 否 |
+| beforeUpload 的返回语义 | false 跳过、File 替换上传对象、Promise 版本同样支持 | §4.4 规则 1：两版都支持同步与异步，行为取并集。返回值是 File 时用它上传，但列表里的 `originFileObj` 仍记录用户选中的原始文件 —— 压缩后再传是常见用法，两者都要能拿到。 | 否 |
+| 内置大图预览 | **本轮不实现**内置预览弹层，`onPreview` 照常回调（**breaking**） | 母版在未传 onPreview 时自带一个带焦点陷阱的预览弹层。它与 Modal 的职责重叠，而 Modal 已经可用。本轮只回调，由使用方决定怎么展示；这样 Upload 不必再复制一份 portal + 焦点管理。 | **是** |
+| 模拟进度 | 没有 customRequest 与 action 时用定时器模拟进度，走到 100% 置 done | 与母版一致：示例与本地开发需要「点一下就能看到完成」的路径。定时器在组件包内部，不进 core —— 它是展示行为，不参与跨框架一致性。 | 否 |
+| 状态表达 | item 的 `data-status=uploading\|done\|error`；root 的 `data-dragging` / `data-disabled`（**breaking**） | §5.3：状态一律 data-*。存量的 `itemUploading` / `dragOver` 是第二套类名。`listType` 是 props 直接派生的静态变体，仍用修饰符（§5.2）。 | **是** |
+| aria 属性命名 | 存量 `'aria-label'` 改为 ariaLabel（**breaking**） | 与 Tabs / Avatar / Select / TimePicker / DatePicker / Calendar 同一处理。 | **是** |
+| 文案的来源 | 无障碍名、拖拽标题、状态文字全部进 messages（**breaking**） | §6.6：组件内不出现硬编码 UI 文案。存量把「上传文件」「删除」「上传中」写在实现里。 | **是** |
+| ObjectURL 的生命周期 | 组件在删除与卸载时释放自己创建的 ObjectURL；受控模式下 diff 列表补做清理 | 不释放会让被删图片的 blob 一直留在内存里。受控模式下外部直接移除列表项时，组件感知不到「这次移除」，只能靠 diff 上一轮的 uid 集合补做清理。 | 否 |
+| 预览图标的显示条件 | 只有图片（MIME 是 image/*，或扩展名是常见图片）且有可预览地址时才显示 | 母版如此。`thumbUrl` 优先于 `url`：前者是本地上传生成的 ObjectURL，后者是服务端地址，缩略图应该用前者。 | 否 |

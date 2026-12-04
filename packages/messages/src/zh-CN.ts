@@ -14,6 +14,12 @@ export const zhCN = {
   background: {},
   badge: {},
   button: {},
+  calendar: {
+    ariaLabel: '日历',
+    nextMonth: '下个月',
+    overflow: '还有 {count} 条',
+    prevMonth: '上个月',
+  },
   card: {},
   carousel: {
     ariaLabel: '轮播图',
@@ -40,6 +46,20 @@ export const zhCN = {
   'count-up': {},
   countdown: {},
   cursor: {},
+  'date-picker': {
+    clearAria: '清除日期',
+    confirm: '确定',
+    nextMonth: '下个月',
+    nextYear: '下一年',
+    panelAria: '选择日期',
+    placeholder: '请选择日期',
+    placeholderMonth: '请选择月份',
+    placeholderRange: '开始日期 ~ 结束日期',
+    prevMonth: '上个月',
+    prevYear: '上一年',
+    separator: '~',
+    today: '今天',
+  },
   divider: {},
   drawer: {
     closeAria: '关闭',
@@ -107,4 +127,14 @@ export const zhCN = {
   title: {},
   tooltip: {},
   typewriter: {},
+  upload: {
+    done: '已完成',
+    dragHint: '或点击选择',
+    dragTitle: '拖拽文件到这里',
+    failed: '上传失败',
+    previewAria: '预览文件',
+    removeAria: '删除文件',
+    uploadAria: '上传文件',
+    uploading: '上传中',
+  },
 } as const satisfies Messages;
