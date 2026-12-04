@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 400" width="660" height="400" role="img" aria-label="示例插画">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfeee6" />
+      <stop offset="0.6" stop-color="#e8f7ef" />
+      <stop offset="1" stop-color="#fbf3df" />
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ac68a" />
+      <stop offset="1" stop-color="#5aa273" />
+    </linearGradient>
+  </defs>
+  <rect width="660" height="400" fill="url(#sky)" />
+  <circle cx="520" cy="96" r="46" fill="#ffd166" opacity="0.9" />
+  <path d="M0 300 Q120 210 250 268 T520 250 T660 286 V400 H0 Z" fill="url(#hill)" />
+  <path d="M0 338 Q140 300 300 330 T660 322 V400 H0 Z" fill="#3f8b63" opacity="0.7" />
+  <g fill="#fffdf4" stroke="#2f2a24" stroke-width="3" stroke-linejoin="round">
+    <path d="M132 268 h84 l-12 -46 h-60 Z" />
+    <rect x="144" y="216" width="40" height="18" rx="4" />
+  </g>
+  <g fill="#fffdf4" stroke="#2f2a24" stroke-width="3">
+    <circle cx="470" cy="300" r="16" />
+    <path d="M470 300 v-46" fill="none" />
+    <path d="M470 254 q34 -12 44 12 q-30 14 -44 -12" fill="#f8a6b2" />
+  </g>
+</svg>

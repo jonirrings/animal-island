@@ -28,7 +28,12 @@ const repoRoot = join(siteRoot, '..', '..');
 const CONTRACTS = join(repoRoot, 'tools/contracts/generated/contracts.json');
 const OUTPUT = join(siteRoot, 'src/data/components.json');
 
-/** 侧边栏分组，顺序即展示顺序。 */
+/**
+ * 侧边栏分组，顺序即展示顺序。
+ *
+ * 对齐 demo 的菜单分组（指南 / 基础 / 表单 / 反馈 / 数据展示 / 图表统计）；
+ * 指南与图表统计没有契约组件，站点不设这两组，其余四组的相对顺序与 demo 一致。
+ */
 const CATEGORIES = [
   { key: 'basic', label: '基础', note: '无内部状态，纯 props 渲染' },
   { key: 'form', label: '表单', note: '数据录入与校验' },
@@ -44,63 +49,77 @@ const CATEGORIES = [
  * 改分组不应该要求改 20 个契约文件。
  */
 const META = {
+  // ── 基础 ──
+  // 分组与组内次序都对齐 animal-island-ui/demo 的 MENU_ITEMS。
+  // `order` 只表示本仓已移植组件的相对顺序，从 0 连续编号，不照搬 demo 的菜单下标 ——
+  // demo 里 Icon（未移植）夹在 divider 与 tag 之间，直接搬下标会让 tag 变成 4 而缺号。
   title: { category: 'basic', order: 0, title: 'Title 标题', desc: '带飘带、双层纸与折角便签三种形态的装饰标题。' },
   button: { category: 'basic', order: 1, title: 'Button 按钮', desc: '六种类型、三种尺寸，支持 danger / ghost / block / loading。' },
   divider: { category: 'basic', order: 2, title: 'Divider 分割线', desc: '六种装饰分隔线，含图标循环与海浪动画。' },
   tag: { category: 'basic', order: 3, title: 'Tag 标签', desc: '四种变体与 13 种配色，可关闭、可点击。' },
   cursor: { category: 'basic', order: 4, title: 'Cursor 光标', desc: '自定义光标外壳，图像走 CSS 变量，不依赖外部图片。' },
   scrollbar: { category: 'basic', order: 5, title: 'Scrollbar 滚动条', desc: '保留原生滚动行为，只替换轨道与滑块外观。' },
+  'code-block': { category: 'basic', order: 6, title: 'CodeBlock 代码块', desc: '自带语法着色与复制按钮，shell 与 JSX 两套规则。' },
   background: { category: 'basic', order: 7, title: 'Background 背景', desc: '19 种手绘壁纸，场景图走变量而非打包图片。' },
   footer: { category: 'basic', order: 8, title: 'Footer 页脚', desc: '版权行，年份缺省取当前年。' },
 
-  'back-top': { category: 'feedback', order: 4, title: 'BackTop 回到顶部', desc: '滚动超过阈值后浮出的火箭，点击平滑回顶。' },
-  'code-block': { category: 'basic', order: 6, title: 'CodeBlock 代码块', desc: '自带语法着色与复制按钮，shell 与 JSX 两套规则。' },
+  // ── 表单 ──
+  // demo：Input → Switch → Select → DatePicker → TimePicker → Calendar →
+  // Checkbox → Radio → Rate → Form → Upload；未移植的跳过，其余原序不变。
   input: { category: 'form', order: 0, title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
-  checkbox: { category: 'form', order: 2, title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
-  radio: { category: 'form', order: 3, title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
   switch: { category: 'form', order: 1, title: 'Switch 开关', desc: 'role=switch 的即时开关，支持 loading 与两侧文案。' },
-  rate: { category: 'form', order: 4, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
+  select: { category: 'form', order: 2, title: 'Select 选择器', desc: '搜索过滤、清除、键盘导航与自动翻转的下拉。' },
+  'time-picker': { category: 'form', order: 3, title: 'TimePicker 时间选择', desc: '时 / 分 / 秒三列选择，此刻与确定、步进与自定义格式。' },
+  checkbox: { category: 'form', order: 4, title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
+  radio: { category: 'form', order: 5, title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
+  rate: { category: 'form', order: 6, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
 
+  // ── 反馈 ──
+  // demo：Notification → Modal → Drawer → Loading → Tooltip → Progress →
+  // Skeleton → NoData → BackTop。
+  notification: { category: 'feedback', order: 0, title: 'Notification 通知', desc: '命令式调用、六个位置、四种类型与自动关闭。' },
+  modal: { category: 'feedback', order: 1, title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
+  drawer: { category: 'feedback', order: 2, title: 'Drawer 抽屉', desc: '四向滑入、焦点陷阱与背景下沉景深。' },
   loading: {
     category: 'feedback',
-    order: 5,
+    order: 3,
     title: 'Loading 加载',
     desc: '全屏落雪与帆船圆形扩散两种形态，支持延迟显示与渐变消失。',
   },
+  tooltip: { category: 'feedback', order: 4, title: 'Tooltip 提示', desc: '12 个方位、三种触发方式，island 变体是有机气泡。' },
+  progress: { category: 'feedback', order: 5, title: 'Progress 进度条', desc: '场景图进度、五种预设配色、波浪装饰与三种文字位置。' },
+  skeleton: { category: 'feedback', order: 6, title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
+  'no-data': { category: 'feedback', order: 7, title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
+  'back-top': { category: 'feedback', order: 8, title: 'BackTop 回到顶部', desc: '滚动超过阈值后浮出的火箭，点击平滑回顶。' },
+
+  // ── 数据展示 ──
+  // demo：Card → Avatar → Badge → Collapse → Tabs → Table → Pagination →
+  // Typewriter → Image → Carousel → Time → Countdown → CountUp。
+  // AvatarGroup 是契约里的伴生组件（demo 没有独立菜单项），紧跟 Avatar。
+  card: { category: 'data', order: 0, title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
+  avatar: { category: 'data', order: 1, title: 'Avatar 头像', desc: '图片 → 图标 → 文字三级回退，文字超宽自动缩放。' },
+  'avatar-group': { category: 'data', order: 2, title: 'AvatarGroup 头像组', desc: '叠加展示，超出 maxCount 折叠为 +N。' },
+  badge: { category: 'data', order: 3, title: 'Badge 徽标数', desc: '数字封顶、小圆点与独立使用。' },
+  collapse: { category: 'data', order: 4, title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },
+  tabs: { category: 'data', order: 5, title: 'Tabs 标签页', desc: 'roving tabindex、方向键与 Home / End 导航。' },
+  table: { category: 'data', order: 6, title: 'Table 表格', desc: '斑马纹、加载遮罩、滚动容器与客户端分页。' },
+  pagination: { category: 'data', order: 7, title: 'Pagination 分页', desc: '受控 / 非受控、每页条数切换、快速跳转与总条数展示。' },
+  typewriter: { category: 'data', order: 8, title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
+  image: { category: 'data', order: 9, title: 'Image 图片', desc: '三种相框、14 种底色、懒加载与点击预览。' },
+  carousel: { category: 'data', order: 10, title: 'Carousel 轮播图', desc: '自动播放、首尾循环、箭头圆点与完整键盘导航。' },
+  time: { category: 'data', order: 11, title: 'Time 时钟', desc: 'HUD 风格实时时钟，显示星期、月日与 HH:MM，每秒刷新。' },
   countdown: {
     category: 'data',
-    order: 7,
+    order: 12,
     title: 'Countdown 倒计时',
     desc: '滚动数字条、提醒配色与抖动，归零后停表。',
   },
   'count-up': {
     category: 'data',
-    order: 8,
+    order: 13,
     title: 'CountUp 数字滚动',
     desc: '缓动插值到目标值，支持千分位、前后缀、庆祝动效与重播。',
   },
-  modal: { category: 'feedback', order: 0, title: 'Modal 弹窗', desc: 'portal、焦点陷阱、Esc 与遮罩关闭、滚动锁。' },
-  progress: { category: 'feedback', order: 1, title: 'Progress 进度条', desc: '场景图进度、五种预设配色、波浪装饰与三种文字位置。' },
-  skeleton: { category: 'feedback', order: 2, title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
-  'no-data': { category: 'feedback', order: 3, title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
-  tooltip: { category: 'feedback', order: 6, title: 'Tooltip 提示', desc: '12 个方位、三种触发方式，island 变体是有机气泡。' },
-  notification: { category: 'feedback', order: 8, title: 'Notification 通知', desc: '命令式调用、六个位置、四种类型与自动关闭。' },
-  drawer: { category: 'feedback', order: 7, title: 'Drawer 抽屉', desc: '四向滑入、焦点陷阱与背景下沉景深。' },
-  select: { category: 'form', order: 5, title: 'Select 选择器', desc: '搜索过滤、清除、键盘导航与自动翻转的下拉。' },
-  'time-picker': { category: 'form', order: 6, title: 'TimePicker 时间选择', desc: '时 / 分 / 秒三列选择，此刻与确定、步进与自定义格式。' },
-
-  card: { category: 'data', order: 0, title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
-  collapse: { category: 'data', order: 4, title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },
-  tabs: { category: 'data', order: 5, title: 'Tabs 标签页', desc: 'roving tabindex、方向键与 Home / End 导航。' },
-  avatar: { category: 'data', order: 1, title: 'Avatar 头像', desc: '图片 → 图标 → 文字三级回退，文字超宽自动缩放。' },
-  'avatar-group': { category: 'data', order: 2, title: 'AvatarGroup 头像组', desc: '叠加展示，超出 maxCount 折叠为 +N。' },
-  badge: { category: 'data', order: 3, title: 'Badge 徽标数', desc: '数字封顶、小圆点与独立使用。' },
-  typewriter: { category: 'data', order: 6, title: 'Typewriter 打字机', desc: '逐字显示且零包裹元素。' },
-  time: { category: 'data', order: 9, title: 'Time 时钟', desc: 'HUD 风格实时时钟，显示星期、月日与 HH:MM，每秒刷新。' },
-  pagination: { category: 'data', order: 10, title: 'Pagination 分页', desc: '受控 / 非受控、每页条数切换、快速跳转与总条数展示。' },
-  carousel: { category: 'data', order: 11, title: 'Carousel 轮播图', desc: '自动播放、首尾循环、箭头圆点与完整键盘导航。' },
-  table: { category: 'data', order: 12, title: 'Table 表格', desc: '斑马纹、加载遮罩、滚动容器与客户端分页。' },
-  image: { category: 'data', order: 13, title: 'Image 图片', desc: '三种相框、14 种底色、懒加载与点击预览。' },
 };
 
 /**
@@ -169,6 +188,16 @@ const WITH_EXAMPLE = new Set([
   'loading',
   'countdown',
   'count-up',
+  'time',
+  'pagination',
+  'carousel',
+  'image',
+  'table',
+  'tooltip',
+  'drawer',
+  'select',
+  'time-picker',
+  'notification',
 ]);
 
 const whitelist = JSON.parse(await readFile(CONTRACTS, 'utf8'));

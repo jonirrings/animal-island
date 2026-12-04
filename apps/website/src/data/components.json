@@ -23,11 +23,11 @@
       "components": [
         "input",
         "switch",
+        "select",
+        "time-picker",
         "checkbox",
         "radio",
-        "rate",
-        "select",
-        "time-picker"
+        "rate"
       ]
     },
     {
@@ -35,15 +35,15 @@
       "label": "反馈",
       "note": "浮层、状态与异步反馈",
       "components": [
+        "notification",
         "modal",
+        "drawer",
+        "loading",
+        "tooltip",
         "progress",
         "skeleton",
         "no-data",
-        "back-top",
-        "loading",
-        "tooltip",
-        "drawer",
-        "notification"
+        "back-top"
       ]
     },
     {
@@ -57,14 +57,14 @@
         "badge",
         "collapse",
         "tabs",
-        "typewriter",
-        "countdown",
-        "count-up",
-        "time",
-        "pagination",
-        "carousel",
         "table",
-        "image"
+        "pagination",
+        "typewriter",
+        "image",
+        "carousel",
+        "time",
+        "countdown",
+        "count-up"
       ]
     }
   ],
@@ -1214,7 +1214,7 @@
         "solid": "import { Carousel } from '@animal-island/solid';\n\nconst items = [\n  <div style={{ height: '180px', background: '#e0f7f4' }}>第一张</div>,\n  <div style={{ height: '180px', background: '#ffe8e4' }}>第二张</div>,\n  <div style={{ height: '180px', background: '#ece7f8' }}>第三张</div>,\n];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 自动播放，悬停暂停 */}\n      <Carousel items={items} autoplay interval={3000} />\n\n      {/* 不循环、隐藏箭头 */}\n      <Carousel items={items} loop={false} showArrows={false} />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Carousel } from '@animal-island/svelte';\n\n  const items = ['第一张', '第二张', '第三张'];\n</script>\n\n<!-- 自动播放，悬停暂停 -->\n<Carousel {items} autoplay interval={3000} />\n\n<!-- 不循环、隐藏箭头 -->\n<Carousel {items} loop={false} showArrows={false} />"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "checkbox",
@@ -2509,7 +2509,7 @@
         "solid": "import { createSignal } from 'solid-js';\nimport { Button, Drawer } from '@animal-island/solid';\n\nexport default function App() {\n  const [open, setOpen] = createSignal(false);\n\n  return (\n    <div>\n      <Button type=\"primary\" onClick={() => setOpen(true)}>\n        打开抽屉\n      </Button>\n\n      <Drawer\n        open={open()}\n        title=\"岛屿档案\"\n        placement=\"right\"\n        width={378}\n        footer={<Button type=\"primary\" onClick={() => setOpen(false)}>知道了</Button>}\n        onClose={() => setOpen(false)}\n      >\n        <p>抽屉从右侧滑入，页面主体同时缩小，形成景深。</p>\n      </Drawer>\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Button, Drawer } from '@animal-island/svelte';\n\n  let open = $state(false);\n</script>\n\n<Button type=\"primary\" onclick={() => (open = true)}>打开抽屉</Button>\n\n<Drawer\n  {open}\n  title=\"岛屿档案\"\n  placement=\"right\"\n  width={378}\n  footer=\"知道了\"\n  onClose={() => (open = false)}\n>\n  <p>抽屉从右侧滑入，页面主体同时缩小，形成景深。</p>\n</Drawer>"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "footer",
@@ -2796,7 +2796,7 @@
         "solid": "import { Image } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 点击预览 */}\n      <Image src=\"/photo.png\" alt=\"点击预览\" width={330} height={200} preview />\n\n      {/* 三种相框 */}\n      <Image src=\"/photo.png\" alt=\"默认\" width={330} height={200} variant=\"default\" />\n      <Image src=\"/photo.png\" alt=\"边框\" width={330} height={200} variant=\"bordered\" />\n      <Image src=\"/photo.png\" alt=\"邮票\" width={210} height={154} variant=\"stamp\" stampYear=\"2026\" />\n\n      {/* 底色与懒加载 */}\n      <Image src=\"/photo.png\" alt=\"蓝色相框\" width={300} height={200} color=\"app-blue\" lazy />\n\n      {/* 加载失败 */}\n      <Image src=\"/missing.png\" alt=\"加载失败\" width={210} height={210} />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Image } from '@animal-island/svelte';\n</script>\n\n<!-- 点击预览 -->\n<Image src=\"/photo.png\" alt=\"点击预览\" width={330} height={200} preview />\n\n<!-- 三种相框 -->\n<Image src=\"/photo.png\" alt=\"默认\" width={330} height={200} variant=\"default\" />\n<Image src=\"/photo.png\" alt=\"边框\" width={330} height={200} variant=\"bordered\" />\n<Image src=\"/photo.png\" alt=\"邮票\" width={210} height={154} variant=\"stamp\" stampYear=\"2026\" />\n\n<!-- 底色与懒加载 -->\n<Image src=\"/photo.png\" alt=\"蓝色相框\" width={300} height={200} color=\"app-blue\" lazy />\n\n<!-- 加载失败 -->\n<Image src=\"/missing.png\" alt=\"加载失败\" width={210} height={210} />"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "input",
@@ -3775,7 +3775,7 @@
         "solid": "import { Notification } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      <button type=\"button\" onClick={() => Notification.success({ message: '保存成功' })}>\n        成功\n      </button>\n      <button\n        type=\"button\"\n        onClick={() =>\n          Notification.error({\n            message: '上传失败',\n            description: '网络中断，请稍后重试。',\n            duration: 0,\n          })\n        }\n      >\n        失败（不自动关闭）\n      </button>\n      <button\n        type=\"button\"\n        onClick={() => Notification.warning({ message: '库存不足', position: 'bottomRight' })}\n      >\n        右下角\n      </button>\n      <button type=\"button\" onClick={() => Notification.destroy()}>\n        清空\n      </button>\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Notification } from '@animal-island/svelte';\n\n  const ok = () => Notification.success({ message: '保存成功' });\n  const fail = () =>\n    Notification.error({\n      message: '上传失败',\n      description: '网络中断，请稍后重试。',\n      duration: 0,\n    });\n  const corner = () => Notification.warning({ message: '库存不足', position: 'bottomRight' });\n</script>\n\n<button type=\"button\" onclick={ok}>成功</button>\n<button type=\"button\" onclick={fail}>失败（不自动关闭）</button>\n<button type=\"button\" onclick={corner}>右下角</button>\n<button type=\"button\" onclick={() => Notification.destroy()}>清空</button>"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "pagination",
@@ -4019,7 +4019,7 @@
         "solid": "import { createSignal } from 'solid-js';\nimport { Pagination } from '@animal-island/solid';\n\nexport default function App() {\n  const [page, setPage] = createSignal(1);\n  const [pageSize, setPageSize] = createSignal(10);\n\n  return (\n    <div>\n      {/* 非受控 */}\n      <Pagination total={85} defaultCurrent={4} />\n\n      {/* 总条数 + 每页条数切换 */}\n      <Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />\n\n      {/* 受控 + 快速跳转 */}\n      <Pagination\n        total={500}\n        current={page()}\n        pageSize={pageSize()}\n        showTotal\n        showQuickJumper\n        onChange={(next, size) => {\n          setPage(next);\n          setPageSize(size);\n        }}\n      />\n\n      {/* 禁用 */}\n      <Pagination total={85} defaultCurrent={4} disabled />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Pagination } from '@animal-island/svelte';\n\n  let page = $state(1);\n  let pageSize = $state(10);\n</script>\n\n<!-- 非受控 -->\n<Pagination total={85} defaultCurrent={4} />\n\n<!-- 总条数 + 每页条数切换 -->\n<Pagination total={85} defaultCurrent={3} showTotal showSizeChanger pageSizeOptions={[10, 20, 50]} />\n\n<!-- 受控 + 快速跳转 -->\n<Pagination\n  total={500}\n  current={page}\n  {pageSize}\n  showTotal\n  showQuickJumper\n  onChange={(next, size) => {\n    page = next;\n    pageSize = size;\n  }}\n/>\n\n<!-- 禁用 -->\n<Pagination total={85} defaultCurrent={4} disabled />"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "progress",
@@ -4952,6 +4952,12 @@
           "verdict": "Vue 额外提供 update:value，其余框架只用 value + onChange",
           "reason": "与 Tabs / Pagination 的先例一致：v-model 是语法糖，不改变契约语义。",
           "breaking": false
+        },
+        {
+          "topic": "game 变体的垂直位置",
+          "verdict": "空间充裕时面板与触发区垂直居中（data-side=center），否则上贴或下贴",
+          "reason": "两版母版都在 JS 里算位置，game 的默认分支是 `top: 50% + translateY(-50%)`，只有上下放不下时才退回贴边。本仓把这三档收敛成 data-side，四框架仍只输出属性、位置交给 CSS。早期实现只有 below / above 两档，会把面板按到触发区的一角。",
+          "breaking": false
         }
       ],
       "usage": {
@@ -4960,7 +4966,7 @@
         "solid": "import { Select } from '@animal-island/solid';\n\nconst options = [\n  { key: 'island', label: '彩虹岛' },\n  { key: 'museum', label: '博物馆岛' },\n  { key: 'music', label: '音乐岛' },\n];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 非受控 + 搜索 */}\n      <Select options={options} placeholder=\"选一座岛\" showSearch />\n\n      {/* 可清空 */}\n      <Select options={options} defaultValue=\"museum\" allowClear />\n\n      {/* game 变体：贴触发区侧边弹出 */}\n      <Select options={options} variant=\"game\" defaultValue=\"music\" />\n\n      {/* 禁用 */}\n      <Select options={options} disabled placeholder=\"不可选\" />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Select } from '@animal-island/svelte';\n\n  const options = [\n    { key: 'island', label: '彩虹岛' },\n    { key: 'museum', label: '博物馆岛' },\n    { key: 'music', label: '音乐岛' },\n  ];\n\n  let value = $state('museum');\n</script>\n\n<!-- 非受控 + 搜索 -->\n<Select {options} placeholder=\"选一座岛\" showSearch />\n\n<!-- 可清空 -->\n<Select {options} defaultValue=\"museum\" allowClear />\n\n<!-- 受控 -->\n<Select {options} {value} onChange={(key) => (value = key)} />\n\n<!-- game 变体 -->\n<Select {options} variant=\"game\" defaultValue=\"music\" />\n\n<!-- 禁用 -->\n<Select {options} disabled placeholder=\"不可选\" />"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "skeleton",
@@ -5477,7 +5483,7 @@
         "solid": "import { createSignal } from 'solid-js';\nimport { Button, Table } from '@animal-island/solid';\n\nconst columns = [\n  { title: '岛民', dataIndex: 'name', width: 120 },\n  { title: '年龄', dataIndex: 'age', width: 80, align: 'center' as const },\n  { title: '岛屿', dataIndex: 'island' },\n  {\n    title: '爱好',\n    dataIndex: 'hobby',\n    render: (value: unknown) => <span style={{ color: '#129a8e' }}>{String(value)}</span>,\n  },\n];\n\nconst data = [\n  { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },\n  { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },\n  { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },\n];\n\nexport default function App() {\n  const [loading, setLoading] = createSignal(false);\n  const simulateLoading = () => {\n    setLoading(true);\n    setTimeout(() => setLoading(false), 2000);\n  };\n\n  return (\n    <div>\n      <Button onClick={simulateLoading}>模拟加载</Button>\n\n      {/* 斑马纹 + 加载态 */}\n      <Table columns={columns} dataSource={data} loading={loading()} />\n\n      {/* 客户端分页 */}\n      <Table\n        columns={columns}\n        dataSource={data}\n        pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}\n      />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Button, Table } from '@animal-island/svelte';\n\n  const columns = [\n    { title: '岛民', dataIndex: 'name', width: 120 },\n    { title: '年龄', dataIndex: 'age', width: 80, align: 'center' },\n    { title: '岛屿', dataIndex: 'island' },\n    { title: '爱好', dataIndex: 'hobby' },\n  ];\n\n  const data = [\n    { key: '1', name: 'Mochi', age: 26, island: '彩虹岛', hobby: '音乐' },\n    { key: '2', name: 'Pudding', age: 24, island: '彩虹岛', hobby: '运动' },\n    { key: '3', name: 'Cream', age: 28, island: '好评岛', hobby: '唱歌' },\n  ];\n\n  let loading = $state(false);\n  const simulateLoading = () => {\n    loading = true;\n    setTimeout(() => (loading = false), 2000);\n  };\n</script>\n\n<Button onclick={simulateLoading}>模拟加载</Button>\n\n<!-- 斑马纹 + 加载态 -->\n<Table {columns} {loading} dataSource={data} />\n\n<!-- 客户端分页 -->\n<Table\n  {columns}\n  dataSource={data}\n  pagination={{ defaultPageSize: 3, showTotal: true, showSizeChanger: true }}\n/>"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "tabs",
@@ -5928,7 +5934,7 @@
         "solid": "import { Time } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认时钟卡片 */}\n      <Time />\n\n      {/* game HUD */}\n      <Time variant=\"game\" />\n\n      {/* 中文日期 */}\n      <Time locale=\"zh-cn\" />\n\n      {/* 自定义格式 */}\n      <Time weekdayFormat=\"ddd\" dateFormat=\"YYYY/MM/DD\" />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Time } from '@animal-island/svelte';\n</script>\n\n<Time />\n<Time variant=\"game\" />\n<Time locale=\"zh-cn\" />\n<Time weekdayFormat=\"ddd\" dateFormat=\"YYYY/MM/DD\" />"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "time-picker",
@@ -6233,7 +6239,7 @@
         "solid": "import { TimePicker } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 非受控 */}\n      <TimePicker defaultValue=\"09:30:00\" />\n\n      {/* 只有时 / 分两列 */}\n      <TimePicker format=\"HH:mm\" placeholder=\"选个时刻\" />\n\n      {/* 步进 + 可清空 */}\n      <TimePicker hourStep={6} minuteStep={15} allowClear defaultValue=\"12:00:00\" />\n\n      {/* 禁用 */}\n      <TimePicker disabled placeholder=\"不可选\" />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { TimePicker } from '@animal-island/svelte';\n\n  let time = $state('09:30:00');\n</script>\n\n<!-- 非受控 -->\n<TimePicker defaultValue=\"09:30:00\" />\n\n<!-- 只有时 / 分两列 -->\n<TimePicker format=\"HH:mm\" placeholder=\"选个时刻\" />\n\n<!-- 受控 -->\n<TimePicker value={time} onChange={(next) => (time = next ?? '')} />\n\n<!-- 步进 + 可清空 -->\n<TimePicker hourStep={6} minuteStep={15} allowClear defaultValue=\"12:00:00\" />\n\n<!-- 禁用 -->\n<TimePicker disabled placeholder=\"不可选\" />"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "title",
@@ -6509,7 +6515,7 @@
         "solid": "import { Tooltip } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 基础：悬停显示 */}\n      <Tooltip title=\"这颗星球上最会吃的岛民\">\n        <span>悬停看看</span>\n      </Tooltip>\n\n      {/* 方位 */}\n      <Tooltip title=\"底部提示\" placement=\"bottom\">\n        <span>bottom</span>\n      </Tooltip>\n      <Tooltip title=\"右上方提示\" placement=\"right-start\">\n        <span>right-start</span>\n      </Tooltip>\n\n      {/* 点击触发 */}\n      <Tooltip title=\"点一下固定住\" trigger=\"click\">\n        <span>click</span>\n      </Tooltip>\n\n      {/* island 变体 */}\n      <Tooltip title=\"海风把消息吹来了\" variant=\"island\">\n        <span>island</span>\n      </Tooltip>\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Tooltip } from '@animal-island/svelte';\n</script>\n\n<!-- 基础：悬停显示 -->\n<Tooltip title=\"这颗星球上最会吃的岛民\">\n  <span>悬停看看</span>\n</Tooltip>\n\n<!-- 方位 -->\n<Tooltip title=\"底部提示\" placement=\"bottom\">\n  <span>bottom</span>\n</Tooltip>\n<Tooltip title=\"右上方提示\" placement=\"right-start\">\n  <span>right-start</span>\n</Tooltip>\n\n<!-- 点击触发 -->\n<Tooltip title=\"点一下固定住\" trigger=\"click\">\n  <span>click</span>\n</Tooltip>\n\n<!-- island 变体 -->\n<Tooltip title=\"海风把消息吹来了\" variant=\"island\">\n  <span>island</span>\n</Tooltip>"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "typewriter",
