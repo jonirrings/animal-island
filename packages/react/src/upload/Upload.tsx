@@ -26,6 +26,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { CheckIcon, CloseIcon, EyeIcon } from '@animal-island/react-icons';
+
 import { cx } from '../internal/attrs.js';
 import { useScopedMessages } from '../internal/environment.js';
 
@@ -547,11 +549,6 @@ export function Upload({
                   <span data-part="name" className="animal-upload__name">
                     {file.name}
                   </span>
-                  {formatUploadSize(file.size) && (
-                    <span data-part="size" className="animal-upload__size">
-                      {formatUploadSize(file.size)}
-                    </span>
-                  )}
                 </div>
 
                 {progressType !== null && status === 'uploading' && (
@@ -568,6 +565,24 @@ export function Upload({
                   </div>
                 )}
 
+                {formatUploadSize(file.size) && (
+                  <span data-part="size" className="animal-upload__size">
+                    {formatUploadSize(file.size)}
+                  </span>
+                )}
+
+                {status === 'done' && (
+                  <span data-part="status" className="animal-upload__status" aria-hidden="true">
+                    <CheckIcon size={16} />
+                  </span>
+                )}
+
+                {status === 'error' && (
+                  <span data-part="status" className="animal-upload__status" aria-hidden="true">
+                    <CloseIcon size={16} />
+                  </span>
+                )}
+
                 <div data-part="actions" className="animal-upload__actions">
                   {previewable && (
                     <button
@@ -577,7 +592,7 @@ export function Upload({
                       aria-label={text.previewAria}
                       onClick={() => onPreview?.(file)}
                     >
-                      ◎
+                      <EyeIcon size={16} />
                     </button>
                   )}
                   {showRemoveIcon && (
@@ -589,7 +604,7 @@ export function Upload({
                       disabled={disabled}
                       onClick={() => void handleRemove(file)}
                     >
-                      ×
+                      <CloseIcon size={16} />
                     </button>
                   )}
                 </div>

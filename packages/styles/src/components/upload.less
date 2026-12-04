@@ -183,7 +183,6 @@
         flex: 1;
         flex-direction: column;
         min-width: 0;
-        gap: 2px;
     }
 
     .animal-upload--picture-card .animal-upload__info {
@@ -199,9 +198,27 @@
         white-space: nowrap;
     }
 
+    /* 大小放在行尾，与状态图标、操作按钮同列右对齐。 */
     .animal-upload__size {
+        flex-shrink: 0;
         color: #a09080;
         font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .animal-upload__status {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+    }
+
+    .animal-upload--picture-card .animal-upload__size,
+    .animal-upload--picture-card .animal-upload__status {
+        display: none;
     }
 
     // ---------- 进度 ----------
@@ -285,6 +302,14 @@
         position: absolute;
         top: 4px;
         right: 4px;
+    }
+
+    .animal-upload__preview svg,
+    .animal-upload__remove svg,
+    .animal-upload__status svg {
+        display: block;
+        width: 16px;
+        height: 16px;
     }
 
     .animal-upload__preview,

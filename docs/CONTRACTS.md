@@ -2292,6 +2292,7 @@ _无键盘行为（组件不接收焦点）_
 | `remove` | `animal-upload__remove` |
 | `root` | `animal-upload` |
 | `size` | `animal-upload__size` |
+| `status` | `animal-upload__status` |
 | `thumb` | `animal-upload__thumb` |
 | `tip` | `animal-upload__tip` |
 | `trigger` | `animal-upload__trigger` |
@@ -2368,4 +2369,6 @@ _无键盘行为（组件不接收焦点）_
 | aria 属性命名 | 存量 `'aria-label'` 改为 ariaLabel（**breaking**） | 与 Tabs / Avatar / Select / TimePicker / DatePicker / Calendar 同一处理。 | **是** |
 | 文案的来源 | 无障碍名、拖拽标题、状态文字全部进 messages（**breaking**） | §6.6：组件内不出现硬编码 UI 文案。存量把「上传文件」「删除」「上传中」写在实现里。 | **是** |
 | ObjectURL 的生命周期 | 组件在删除与卸载时释放自己创建的 ObjectURL；受控模式下 diff 列表补做清理 | 不释放会让被删图片的 blob 一直留在内存里。受控模式下外部直接移除列表项时，组件感知不到「这次移除」，只能靠 diff 上一轮的 uid 集合补做清理。 | 否 |
+| 文件大小的位置 | 独立放在行尾，不塞进 info 与文件名竖排 | 母版如此。大小是「扫一眼做判断」的次要信息，与文件名竖排会让每行变高、也让长文件名的截断宽度变窄。放在行尾与状态图标、操作按钮一起构成右对齐的一列。 | 否 |
+| 图标来源 | 完成 / 预览 / 删除用图标包的 CheckIcon / EyeIcon / CloseIcon | 四个包都已声明 `*-icons` 为 peer，Button / Avatar / NoData 等 6 个组件已在用，不新增依赖。CheckIcon 本身就是绿底白勾的圆形徽章，正好是「上传完成」该有的视觉；内联重画一个只会有细节差异。 | 否 |
 | 预览图标的显示条件 | 只有图片（MIME 是 image/*，或扩展名是常见图片）且有可预览地址时才显示 | 母版如此。`thumbUrl` 优先于 `url`：前者是本地上传生成的 ObjectURL，后者是服务端地址，缩略图应该用前者。 | 否 |

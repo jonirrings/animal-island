@@ -12,6 +12,8 @@
     type XhrUploadHandle,
   } from '@animal-island/core';
 
+  import { CheckIcon, CloseIcon, EyeIcon } from '@animal-island/svelte-icons';
+
   import { cx } from '../internal/attrs.js';
   import { scopedMessages, useLocale } from '../internal/environment.js';
   import type { UploadFile, UploadProps } from './types.js';
@@ -386,11 +388,6 @@
 
           <div data-part="info" class="animal-upload__info">
             <span data-part="name" class="animal-upload__name">{file.name}</span>
-            {#if formatUploadSize(file.size)}
-              <span data-part="size" class="animal-upload__size">
-                {formatUploadSize(file.size)}
-              </span>
-            {/if}
           </div>
 
           {#if progressType !== null && (file.status ?? 'uploading') === 'uploading'}
@@ -407,6 +404,24 @@
             </div>
           {/if}
 
+          {#if formatUploadSize(file.size)}
+            <span data-part="size" class="animal-upload__size">
+              {formatUploadSize(file.size)}
+            </span>
+          {/if}
+
+          {#if (file.status ?? 'uploading') === 'done'}
+            <span data-part="status" class="animal-upload__status" aria-hidden="true">
+              <CheckIcon size={16} />
+            </span>
+          {/if}
+
+          {#if (file.status ?? 'uploading') === 'error'}
+            <span data-part="status" class="animal-upload__status" aria-hidden="true">
+              <CloseIcon size={16} />
+            </span>
+          {/if}
+
           <div data-part="actions" class="animal-upload__actions">
             {#if showPreviewIcon && (file.thumbUrl ?? file.url) && isUploadImage(file)}
               <button
@@ -416,7 +431,7 @@
                 aria-label={text.previewAria}
                 onclick={() => onPreview?.(file)}
               >
-                ◎
+                <EyeIcon size={16} />
               </button>
             {/if}
             {#if showRemoveIcon}
@@ -428,7 +443,7 @@
                 {disabled}
                 onclick={() => void handleRemove(file)}
               >
-                ×
+                <CloseIcon size={16} />
               </button>
             {/if}
           </div>

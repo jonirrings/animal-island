@@ -33,6 +33,7 @@ export const upload = defineContract({
     progress: 'animal-upload__progress',
     progressBar: 'animal-upload__progress-bar',
     percent: 'animal-upload__percent',
+    status: 'animal-upload__status',
     actions: 'animal-upload__actions',
     preview: 'animal-upload__preview',
     remove: 'animal-upload__remove',
@@ -129,13 +130,13 @@ export const upload = defineContract({
     root: ['input', 'trigger', 'tip', 'list'],
     trigger: ['drag'],
     list: ['item', 'empty'],
-    item: ['thumb', 'info', 'progress', 'actions'],
+    item: ['thumb', 'info', 'progress', 'status', 'actions'],
     info: ['name', 'size'],
     actions: ['preview', 'remove'],
     order:
       'root > input（type=file，视觉隐藏）+ trigger（button，含 drag 区）+ tip? + ' +
-      'list（ul）> item（li > thumb? + info（name + size）+ progress（progressBar + percent）+ ' +
-      'actions（preview? + remove?））或 empty',
+      'list（ul）> item（li > thumb? + info（name）+ progress（progressBar + percent）+ ' +
+      'size + status? + actions（preview? + remove?））或 empty',
     wrapper:
       'root 是 div，带 data-dragging；item 带 data-status=uploading|done|error；' +
       'listType 是 root 上的静态修饰符 `--text|--picture|--picture-card`。' +
@@ -205,6 +206,23 @@ export const upload = defineContract({
       reason:
         '不释放会让被删图片的 blob 一直留在内存里。受控模式下外部直接移除列表项时，' +
         '组件感知不到「这次移除」，只能靠 diff 上一轮的 uid 集合补做清理。',
+      breaking: false,
+    },
+    {
+      topic: '文件大小的位置',
+      verdict: '独立放在行尾，不塞进 info 与文件名竖排',
+      reason:
+        '母版如此。大小是「扫一眼做判断」的次要信息，与文件名竖排会让每行变高、' +
+        '也让长文件名的截断宽度变窄。放在行尾与状态图标、操作按钮一起构成右对齐的一列。',
+      breaking: false,
+    },
+    {
+      topic: '图标来源',
+      verdict: '完成 / 预览 / 删除用图标包的 CheckIcon / EyeIcon / CloseIcon',
+      reason:
+        '四个包都已声明 `*-icons` 为 peer，Button / Avatar / NoData 等 6 个组件已在用，' +
+        '不新增依赖。CheckIcon 本身就是绿底白勾的圆形徽章，正好是「上传完成」该有的视觉；' +
+        '内联重画一个只会有细节差异。',
       breaking: false,
     },
     {

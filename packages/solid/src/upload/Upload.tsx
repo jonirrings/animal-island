@@ -16,6 +16,8 @@ import type { DeepPartial, Messages } from '@animal-island/messages';
 import { For, Show, createSignal, omit, onCleanup } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
+import { CheckIcon, CloseIcon, EyeIcon } from '@animal-island/solid-icons';
+
 import { useScopedMessages } from '../internal/environment.js';
 
 const cls = (...values: (string | false | undefined | null)[]) => values.filter(Boolean).join(' ');
@@ -489,11 +491,6 @@ export function Upload(props: UploadProps): JSX.Element {
                   <span data-part="name" class="animal-upload__name">
                     {file.name}
                   </span>
-                  <Show when={Boolean(formatUploadSize(file.size))}>
-                    <span data-part="size" class="animal-upload__size">
-                      {formatUploadSize(file.size)}
-                    </span>
-                  </Show>
                 </div>
 
                 <Show
@@ -512,6 +509,24 @@ export function Upload(props: UploadProps): JSX.Element {
                   </div>
                 </Show>
 
+                <Show when={Boolean(formatUploadSize(file.size))}>
+                  <span data-part="size" class="animal-upload__size">
+                    {formatUploadSize(file.size)}
+                  </span>
+                </Show>
+
+                {/* 状态是行数据的一部分，不是响应式来源，用静态条件即可。 */}
+                {(file.status ?? 'uploading') === 'done' && (
+                  <span data-part="status" class="animal-upload__status" aria-hidden="true">
+                    <CheckIcon size={16} />
+                  </span>
+                )}
+                {(file.status ?? 'uploading') === 'error' && (
+                  <span data-part="status" class="animal-upload__status" aria-hidden="true">
+                    <CloseIcon size={16} />
+                  </span>
+                )}
+
                 <div data-part="actions" class="animal-upload__actions">
                   <Show
                     when={Boolean(
@@ -525,7 +540,7 @@ export function Upload(props: UploadProps): JSX.Element {
                       aria-label={text().previewAria}
                       onClick={() => props.onPreview?.(file)}
                     >
-                      ◎
+                      <EyeIcon size={16} />
                     </button>
                   </Show>
                   <Show when={showRemoveIcon()}>
@@ -537,7 +552,7 @@ export function Upload(props: UploadProps): JSX.Element {
                       disabled={props.disabled}
                       onClick={() => void handleRemove(file)}
                     >
-                      ×
+                      <CloseIcon size={16} />
                     </button>
                   </Show>
                 </div>

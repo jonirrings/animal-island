@@ -11,6 +11,7 @@ import {
   startXhrUpload,
   type XhrUploadHandle,
 } from '@animal-island/core';
+import { CheckIcon, CloseIcon, EyeIcon } from '@animal-island/vue-icons';
 import { computed, onBeforeUnmount, ref, useAttrs } from 'vue';
 import type { ClassValue } from 'vue';
 
@@ -395,9 +396,6 @@ const progressType = computed(() =>
 
         <div data-part="info" class="animal-upload__info">
           <span data-part="name" class="animal-upload__name">{{ file.name }}</span>
-          <span v-if="formatUploadSize(file.size)" data-part="size" class="animal-upload__size">
-            {{ formatUploadSize(file.size) }}
-          </span>
         </div>
 
         <div
@@ -413,6 +411,28 @@ const progressType = computed(() =>
           </span>
         </div>
 
+        <span v-if="formatUploadSize(file.size)" data-part="size" class="animal-upload__size">
+          {{ formatUploadSize(file.size) }}
+        </span>
+
+        <span
+          v-if="(file.status ?? 'uploading') === 'done'"
+          data-part="status"
+          class="animal-upload__status"
+          aria-hidden="true"
+        >
+          <CheckIcon :size="16" />
+        </span>
+
+        <span
+          v-if="(file.status ?? 'uploading') === 'error'"
+          data-part="status"
+          class="animal-upload__status"
+          aria-hidden="true"
+        >
+          <CloseIcon :size="16" />
+        </span>
+
         <div data-part="actions" class="animal-upload__actions">
           <button
             v-if="
@@ -426,7 +446,7 @@ const progressType = computed(() =>
             :aria-label="text.previewAria"
             @click="emit('preview', file)"
           >
-            ◎
+            <EyeIcon :size="16" />
           </button>
           <button
             v-if="showRemoveIcon"
@@ -437,7 +457,7 @@ const progressType = computed(() =>
             :disabled="disabled"
             @click="handleRemove(file)"
           >
-            ×
+            <CloseIcon :size="16" />
           </button>
         </div>
       </li>

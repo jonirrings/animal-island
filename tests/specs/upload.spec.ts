@@ -40,6 +40,29 @@ test.describe('Upload 契约', () => {
     await expect(page.locator('[data-part="size"]').nth(0)).toHaveText('2.0 KB');
   });
 
+  test('大小在行尾、状态图标随 data-status 出现', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'upload', preset: '1' });
+
+    // 大小不再与文件名竖排：info 里只有名字，大小在行尾独立一列。
+    const item = page.locator(items).nth(0);
+    await expect(item.locator('[data-part="info"] [data-part="size"]')).toHaveCount(0);
+    await expect(item.locator('[data-part="size"]')).toHaveCount(1);
+
+    // done 与 error 各有一个状态图标；uploading 没有。
+    await expect(page.locator('[data-part="status"]')).toHaveCount(2);
+    await expect(page.locator(items).nth(0).locator('[data-part="status"]')).toHaveCount(1);
+    await expect(page.locator(items).nth(1).locator('[data-part="status"]')).toHaveCount(0);
+    await expect(page.locator('[data-part="status"]').first()).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+
+    // 删除按钮不再用「×」字符。
+    const removeHtml = await page.locator('[data-part="remove"]').first().innerHTML();
+    expect(removeHtml).not.toContain('×');
+  });
+
   test('listType=picture-card 输出修饰符并渲染缩略图位', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'upload', preset: '1', listType: 'picture-card' });
