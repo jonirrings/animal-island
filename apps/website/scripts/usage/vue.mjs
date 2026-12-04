@@ -947,4 +947,25 @@ const time = ref('09:30:00');
   <!-- 禁用 -->
   <TimePicker disabled placeholder="不可选" />
 </template>`,
+
+  notification: `<script setup lang="ts">
+import { Notification } from '@animal-island/vue';
+
+const ok = () => Notification.success({ message: '保存成功' });
+const fail = () =>
+  Notification.error({
+    message: '上传失败',
+    description: '网络中断，请稍后重试。',
+    duration: 0,
+  });
+const corner = () =>
+  Notification.warning({ message: '库存不足', position: 'bottomRight' });
+</script>
+
+<template>
+  <button type="button" @click="ok">成功</button>
+  <button type="button" @click="fail">失败（不自动关闭）</button>
+  <button type="button" @click="corner">右下角</button>
+  <button type="button" @click="Notification.destroy()">清空</button>
+</template>`,
 };

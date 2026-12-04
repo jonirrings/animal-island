@@ -994,4 +994,37 @@ export default function App() {
     </div>
   );
 }`,
+
+  notification: `import { Notification } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      <button type="button" onClick={() => Notification.success({ message: '保存成功' })}>
+        成功
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          Notification.error({
+            message: '上传失败',
+            description: '网络中断，请稍后重试。',
+            duration: 0,
+          })
+        }
+      >
+        失败（不自动关闭）
+      </button>
+      <button
+        type="button"
+        onClick={() => Notification.warning({ message: '库存不足', position: 'bottomRight' })}
+      >
+        右下角
+      </button>
+      <button type="button" onClick={() => Notification.destroy()}>
+        清空
+      </button>
+    </div>
+  );
+}`,
 };

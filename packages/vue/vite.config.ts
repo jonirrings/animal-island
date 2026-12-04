@@ -68,6 +68,7 @@ export default defineConfig({
         'drawer/index': 'src/drawer/index.ts',
         'select/index': 'src/select/index.ts',
         'time-picker/index': 'src/time-picker/index.ts',
+        'notification/index': 'src/notification/index.ts',
       },
       formats: ['es'],
     },

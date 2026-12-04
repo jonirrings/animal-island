@@ -1112,6 +1112,70 @@ _无状态属性_
 | 操作区的优先级 | `extra` 优先于 children / 默认插槽 | 两版一致：extra 是显式指定的操作区，children 是简写。两者同时给时用 extra，避免出现两个操作区。 | 否 |
 | 默认图标来自哪里 | 内置插画来自图标包，作为 peer 依赖外部化，不打进组件包 | 图标独立演进（已到 1.x），组件只用到两个图标。与 Button / Collapse 的既有做法一致（D5）。 | 否 |
 
+## notification（L2）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `actions` | `animal-notification__actions` |
+| `body` | `animal-notification__body` |
+| `close` | `animal-notification__close` |
+| `container` | `animal-notification__container` |
+| `description` | `animal-notification__description` |
+| `icon` | `animal-notification__icon` |
+| `root` | `animal-notification` |
+| `title` | `animal-notification__title` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `btn` | `node?` | 操作按钮，渲染在关闭按钮左侧 |
+| `className` | `string?` | 使用方类名，追加在通知卡片类名之后 |
+| `closeIcon` | `node?` | 自定义关闭图标 |
+| `description` | `node?` | 正文，可省略 |
+| `duration` | `number = 4.5` | 自动关闭时长（秒）；0 表示不自动关闭 |
+| `icon` | `node?` | 自定义图标，优先于 type 的默认图标 |
+| `key` | `string?` | 唯一 key；同 key 再次 open 会更新现有通知而不是新增 |
+| `message` | `node` | 标题，必填；`Notification.success("纯文本")` 等价于只传 message |
+| `onClick` | `callback?` | 点击通知本体的回调；提供时本体可聚焦，Enter / Space 等效于点击 |
+| `onClose` | `callback?` | 关闭回调；点关闭按钮、自动到期与 destroy 都会触发 |
+| `position` | `'top' \| 'topLeft' \| 'topRight' \| 'bottom' \| 'bottomLeft' \| 'bottomRight' = 'top'` | 出现位置，六个方向决定容器贴在视口的哪一角 |
+| `style` | `style?` | 使用方内联样式，作用在通知卡片 |
+| `type` | `'success' \| 'info' \| 'warning' \| 'error' = 'info'` | 类型，决定配色与默认图标 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `clickable` | `data-clickable` |
+| `leaving` | `data-leaving` |
+
+### keyboard
+
+- the close button is a native button and is reachable with Tab
+- when onClick is provided the card is focusable and Enter / Space trigger it
+- Escape does not close a notification; the close button or duration does
+
+### messages
+
+- `notification.closeAria` → 关闭
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 队列与计时的归属 | store、自动关闭计时与退场延迟全部进 `@animal-island/core` 的 `notification.ts` | 「到期 → 播 250ms 退场 → 移除 → onClose」这条时序若交给四份实现，React 的 effect、Vue 的 watch、Solid 的 createEffect、Svelte 的 $effect 各有各的清理陷阱，最终表现为某个框架少播一次动画或多留一条通知。四框架只订阅 store 并渲染。 | 否 |
+| 挂载方式 | 四个包各建一个模块级 store，首次 open 时把宿主挂到 body（幂等） | 命令式 API 必须在组件树之外渲染，四个框架各需要一个 mount 助手（createRoot / createApp / render / mount）。store 在模块级创建，因此同一包内的调用共享一个队列；不同框架包之间互不干扰。这个「包级单例」与上游的模块级 store 行为一致。 | 否 |
+| config.type 与方法默认值的优先级 | `config.type` 优先于 `Notification.success` 这类方法的默认值 | 上游 `open(config, type)` 把 `type` 参数写在 `...normalized` 之后，因此 `Notification.open({ type: "error" })` 实际渲染成 info，config 里的 type 永远无效。这是实现缺陷而不是设计，按直觉修正（**行为变更，无调用方受影响**）。 | 否 |
+| 退场的实现 | core 标 `leaving` 并延迟 250ms 移除；四框架只按状态渲染，不各自计时 | 与 Modal / Select 的「关闭即卸载」不同：通知是浮层，突然消失没有交代。上游保留 250ms 淡出，本仓沿用，但计时放在 store 里，四框架不会各写一遍。 | 否 |
+| destroy 与 onClose | `destroy()` 无论带不带 key，都同步触发每条的 onClose | 上游已有这条注释：调用方常在 onClose 里设置 dismissed / abort 之类的闭包标志位，若 destroy 路径跳过 onClose，同 key 再 open 时旧状态会「复活」。顺序也是上游的：先移除再回调，因此 onClose 里查到的 DOM 已更新。 | 否 |
+| 状态表达 | `data-leaving` / `data-clickable`；type 与 position 用修饰符（**breaking**） | §5.3：随交互翻转的布尔状态走 data-*。存量的 `.leaving`、`.clickable` 是第二套类名。type 与 position 是 props 直接派生的静态变体（§5.2），保留修饰符：`--success` 等与容器的 `--top-left` 等。 | **是** |
+| 关闭按钮的可访问名 | 硬编码的 aria-label="close" 改为 messages 的 `closeAria`（**breaking**） | §6.6：组件内不出现硬编码 UI 文案；上游写的是英文 close，中文界面下读屏会念英文。 | **是** |
+| 角色与实时播报 | 可点击时 role=button；否则 error 用 alert + assertive，其余 status + polite | 命令式插入的节点不会带来焦点变化，必须由 live region 主动播报。error 属于需要立刻知道的失败，用 assertive；其余用 polite 以免打断当前朗读。 | 否 |
+| 导出形态 | `Notification` 是命令式 API 对象（与上游同名同形），另外导出 `NotificationHost` 组件 | 保持 `Notification.success(...)` 不变，存量调用零改动。`NotificationHost` 给需要自己控制挂载点的场景（例如已有 portal 容器），默认挂载逻辑不依赖它。 | 否 |
+
 ## pagination（L1）
 
 ### parts

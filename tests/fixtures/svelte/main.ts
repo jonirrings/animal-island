@@ -43,6 +43,7 @@ import { createRawSnippet, mount } from 'svelte';
 import DrawerFixture from './DrawerFixture.svelte';
 import SelectFixture from './SelectFixture.svelte';
 import TimePickerFixture from './TimePickerFixture.svelte';
+import NotificationFixture from './NotificationFixture.svelte';
 
 /**
  * Svelte fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -628,6 +629,20 @@ async function bootstrap() {
       onExpandedChange: (expanded: boolean) => {
         (window as unknown as { __expanded?: boolean }).__expanded = expanded;
       },
+    },
+  });
+} else if (component === 'notification') {
+  mount(NotificationFixture, {
+    target,
+    props: {
+      type: text('type', 'success') as 'success',
+      message: text('message', '通知标题'),
+      description: params.has('description') ? text('description', '') : undefined,
+      duration: Number(text('duration', '0')),
+      position: text('position', 'top'),
+      key: params.get('key') ?? undefined,
+      clickable: flag('clickable'),
+      withBtn: flag('withBtn'),
     },
   });
 } else if (component === 'time-picker') {

@@ -68,6 +68,7 @@ const COMPONENTS = [
   'drawer',
   'select',
   'time-picker',
+  'notification',
 ];
 
 const entries = [

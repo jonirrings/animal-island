@@ -40,8 +40,9 @@ import {
   Drawer,
   Select,
   TimePicker,
+  Notification,
 } from '@animal-island/vue';
-import { createApp, defineComponent, h, ref } from 'vue';
+import { createApp, defineComponent, h, onMounted, ref } from 'vue';
 
 /**
  * Vue fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -219,6 +220,37 @@ const selectOptions = [
   { key: 'banana', label: 'Banana' },
   { key: 'cherry', label: '樱桃' },
 ];
+
+function fireNotification() {
+  const type = text('type', 'success') as 'success' | 'info' | 'warning' | 'error';
+  const config: Record<string, unknown> = {
+    message: text('message', '通知标题'),
+    duration: Number(text('duration', '0')),
+    position: text('position', 'top'),
+  };
+  if (params.has('description')) config.description = text('description', '');
+  if (params.has('key')) config.key = params.get('key');
+  if (flag('clickable')) {
+    config.onClick = () => {
+      (window as unknown as { __notificationClicked?: number }).__notificationClicked = 1;
+    };
+  }
+  if (flag('withBtn')) config.btn = h('button', { type: 'button' }, '撤销');
+
+  Notification[type](config as never);
+
+  (window as unknown as { __notification: unknown }).__notification = {
+    destroyAll: () => Notification.destroy(),
+    openSameKey: () => Notification.info({ message: '更新后的标题', key: 'fixed', duration: 0 }),
+  };
+}
+
+const NotificationFixture = defineComponent({
+  setup() {
+    onMounted(() => fireNotification());
+    return () => h('p', '命令式通知：内容渲染在 body 上的宿主里。');
+  },
+});
 
 const TimePickerFixture = defineComponent({
   setup() {
@@ -925,7 +957,9 @@ const App =
               ? SelectFixture
               : component === 'time-picker'
                 ? TimePickerFixture
-                : ButtonFixture;
+                : component === 'notification'
+                  ? NotificationFixture
+                  : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

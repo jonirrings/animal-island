@@ -40,8 +40,9 @@ import {
   Drawer,
   Select,
   TimePicker,
+  Notification,
 } from '@animal-island/solid';
-import { For, createSignal } from 'solid-js';
+import { For, createSignal, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
 
 /**
@@ -171,6 +172,35 @@ const selectOptions = [
   { key: 'banana', label: 'Banana' },
   { key: 'cherry', label: '樱桃' },
 ];
+
+function fireNotification() {
+  const type = text('type', 'success') as 'success' | 'info' | 'warning' | 'error';
+  const config: Record<string, unknown> = {
+    message: text('message', '通知标题'),
+    duration: Number(text('duration', '0')),
+    position: text('position', 'top'),
+  };
+  if (params.has('description')) config.description = text('description', '');
+  if (params.has('key')) config.key = params.get('key');
+  if (flag('clickable')) {
+    config.onClick = () => {
+      (window as unknown as { __notificationClicked?: number }).__notificationClicked = 1;
+    };
+  }
+  if (flag('withBtn')) config.btn = <button type="button">撤销</button>;
+
+  Notification[type](config as never);
+
+  (window as unknown as { __notification: unknown }).__notification = {
+    destroyAll: () => Notification.destroy(),
+    openSameKey: () => Notification.info({ message: '更新后的标题', key: 'fixed', duration: 0 }),
+  };
+}
+
+function NotificationFixture() {
+  onSettled(() => fireNotification());
+  return <p>命令式通知：内容渲染在 body 上的宿主里。</p>;
+}
 
 function TimePickerFixture() {
   const controlled = params.has('open');
@@ -783,6 +813,8 @@ const App =
     ? SelectFixture
     : component === 'time-picker'
     ? TimePickerFixture
+    : component === 'notification'
+    ? NotificationFixture
     : component === 'table'
     ? TableFixture
     : component === 'carousel'

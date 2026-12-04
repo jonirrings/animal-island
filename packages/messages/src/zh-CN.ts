@@ -60,6 +60,9 @@ export const zhCN = {
     confirm: '确定',
   },
   'no-data': {},
+  notification: {
+    closeAria: '关闭',
+  },
   pagination: {
     ariaLabel: '分页',
     jumpPrefix: '跳至',

@@ -1,0 +1,309 @@
+@layer animal.components {
+    // ============================================
+    // Notification
+    //
+    // 类名取自契约 tools/contracts/contracts/notification.ts：
+    //   - host 是 body 上的挂载点，不参与契约
+    //   - __container（每个 position 一个）/ root
+    //   - __icon / __body / __title / __description / __actions / __close
+    // 变体（root）：--success / --info / --warning / --error 与 --top / --bottom（出场方向）
+    // 变体（container）：--top / --top-left / … 六个位置
+    // 状态：root 的 data-leaving / data-clickable
+    //
+    // 视觉基线取自 React 存量的 notification.module.less：纸片卡片 + 类型配色的
+    // 描边、图标底色与投影，入场按 placement 方向滑入、退场反向滑出。
+    // ============================================
+
+    .animal-notification-host {
+        position: fixed;
+        inset: 0;
+        z-index: 2000; // 高于 Modal(1000) / Drawer(1001)
+        pointer-events: none;
+    }
+
+    // ---------- 六个位置 ----------
+    .animal-notification__container {
+        position: fixed;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: calc(100vw - 32px);
+        pointer-events: none;
+    }
+
+    .animal-notification__container--top {
+        top: 24px;
+        left: 50%;
+        align-items: center;
+        transform: translateX(-50%);
+    }
+
+    .animal-notification__container--top-left {
+        top: 24px;
+        left: 24px;
+        align-items: flex-start;
+    }
+
+    .animal-notification__container--top-right {
+        top: 24px;
+        right: 24px;
+        align-items: flex-end;
+    }
+
+    // 底部三组用 column-reverse：新通知出现在贴近视口边缘的一侧。
+    .animal-notification__container--bottom {
+        bottom: 24px;
+        left: 50%;
+        flex-direction: column-reverse;
+        align-items: center;
+        transform: translateX(-50%);
+    }
+
+    .animal-notification__container--bottom-left {
+        bottom: 24px;
+        left: 24px;
+        flex-direction: column-reverse;
+        align-items: flex-start;
+    }
+
+    .animal-notification__container--bottom-right {
+        right: 24px;
+        bottom: 24px;
+        flex-direction: column-reverse;
+        align-items: flex-end;
+    }
+
+    // ---------- 卡片 ----------
+    .animal-notification {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 384px;
+        max-width: calc(100vw - 48px);
+        padding: 14px 16px;
+        color: #725d42;
+        font-family: var(--animal-font-family);
+        background: rgb(247 243 223);
+        border: 2px solid #c4b89e;
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgb(61 52 40 / 14%);
+        pointer-events: auto;
+        transition:
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
+        will-change: transform, opacity;
+    }
+
+    .animal-notification[data-clickable] {
+        cursor: pointer;
+    }
+
+    .animal-notification[data-clickable]:hover {
+        box-shadow: 0 10px 26px rgb(61 52 40 / 18%);
+        transform: translateY(-1px);
+    }
+
+    .animal-notification[data-clickable]:focus-visible {
+        outline: 2px solid #fc0;
+        outline-offset: 2px;
+    }
+
+    // ---------- 四种类型 ----------
+    .animal-notification--success {
+        background: #f5fae9;
+        border-color: #6fba2c;
+        box-shadow: 0 6px 18px rgb(111 186 44 / 18%);
+    }
+
+    .animal-notification--success .animal-notification__icon {
+        color: #5a9e1e;
+        background: #d8efc1;
+    }
+
+    .animal-notification--info {
+        background: #ecf9f6;
+        border-color: #19c8b9;
+        box-shadow: 0 6px 18px rgb(25 200 185 / 18%);
+    }
+
+    .animal-notification--info .animal-notification__icon {
+        color: #11a89b;
+        background: #c2ece6;
+    }
+
+    .animal-notification--warning {
+        background: #fdf6d9;
+        border-color: #f5c31c;
+        box-shadow: 0 6px 18px rgb(245 195 28 / 20%);
+    }
+
+    .animal-notification--warning .animal-notification__icon {
+        color: #b88a06;
+        background: #fbeaa1;
+    }
+
+    .animal-notification--error {
+        background: #fde8e8;
+        border-color: #e05a5a;
+        box-shadow: 0 6px 18px rgb(224 90 90 / 18%);
+    }
+
+    .animal-notification--error .animal-notification__icon {
+        color: #c94444;
+        background: #f7c8c8;
+    }
+
+    // ---------- 图标 ----------
+    .animal-notification__icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+        line-height: 1;
+        border-radius: 50%;
+        user-select: none;
+    }
+
+    // ---------- 正文 ----------
+    .animal-notification__body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .animal-notification__title {
+        color: #794f27;
+        font-weight: 700;
+        font-size: 15px;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+        word-break: break-word;
+    }
+
+    .animal-notification__description {
+        color: #8a7b66;
+        font-weight: 500;
+        font-size: 13px;
+        line-height: 1.55;
+        letter-spacing: 0.01em;
+        word-break: break-word;
+    }
+
+    // ---------- 操作按钮 ----------
+    .animal-notification__actions {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        margin-left: 4px;
+    }
+
+    // ---------- 关闭 ----------
+    .animal-notification__close {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        margin-left: 4px;
+        padding: 0;
+        color: rgb(114 93 66 / 55%);
+        font-size: 18px;
+        line-height: 1;
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .animal-notification__close:hover {
+        color: rgb(114 93 66);
+        background: rgb(114 93 66 / 12%);
+    }
+
+    .animal-notification__close:focus-visible {
+        outline: 2px solid #fc0;
+        outline-offset: 2px;
+    }
+
+    // ---------- 入场 / 退场 ----------
+    .animal-notification--top {
+        animation: animal-notification-slide-from-top 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    .animal-notification--top[data-leaving] {
+        animation: animal-notification-slide-out-top 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    .animal-notification--bottom {
+        animation: animal-notification-rise-from-bottom 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    .animal-notification--bottom[data-leaving] {
+        animation: animal-notification-sink-out-bottom 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    @keyframes animal-notification-slide-from-top {
+        from {
+            opacity: 0;
+            transform: translateY(-16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes animal-notification-slide-out-top {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(-16px);
+        }
+    }
+
+    @keyframes animal-notification-rise-from-bottom {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes animal-notification-sink-out-bottom {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-notification--top,
+        .animal-notification--bottom,
+        .animal-notification--top[data-leaving],
+        .animal-notification--bottom[data-leaving] {
+            animation-duration: 0.01s;
+        }
+    }
+}

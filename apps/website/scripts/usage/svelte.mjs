@@ -856,4 +856,22 @@ export const svelte = {
 
 <!-- 禁用 -->
 <TimePicker disabled placeholder="不可选" />`,
+
+  notification: `<script lang="ts">
+  import { Notification } from '@animal-island/svelte';
+
+  const ok = () => Notification.success({ message: '保存成功' });
+  const fail = () =>
+    Notification.error({
+      message: '上传失败',
+      description: '网络中断，请稍后重试。',
+      duration: 0,
+    });
+  const corner = () => Notification.warning({ message: '库存不足', position: 'bottomRight' });
+</script>
+
+<button type="button" onclick={ok}>成功</button>
+<button type="button" onclick={fail}>失败（不自动关闭）</button>
+<button type="button" onclick={corner}>右下角</button>
+<button type="button" onclick={() => Notification.destroy()}>清空</button>`,
 };

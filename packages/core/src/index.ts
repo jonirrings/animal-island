@@ -140,3 +140,21 @@ export {
   timePartOptions,
   toTimeValue,
 } from './timePicker.js';
+
+export {
+  NOTIFICATION_DEFAULT_DURATION,
+  NOTIFICATION_ICONS,
+  NOTIFICATION_LEAVE_MS,
+  NOTIFICATION_POSITIONS,
+  type NotificationConfig,
+  type NotificationIconShape,
+  type NotificationItem,
+  type NotificationPlacement,
+  type NotificationPosition,
+  type NotificationStore,
+  type NotificationStoreOptions,
+  type NotificationType,
+  createNotificationStore,
+  notificationPlacement,
+  notificationPositionClass,
+} from './notification.js';

@@ -1973,17 +1973,82 @@ docs:data:check               → 38 个组件
 
 ---
 
+## L2：Notification（2026-12-04）
+
+命令式通知是四框架差异最大的一个：它没有 props，对外接口是
+`Notification.success({...})`，节点由组件自己在 body 上造根节点渲染。
+
+### 划分：core 管时序，框架只渲染
+
+`packages/core/src/notification.ts` 承担全部状态：
+
+| 内容 | 为什么在 core |
+| --- | --- |
+| 队列（增 / 改 / 删、同 key 覆盖） | 四个框架各写一遍，同 key 语义必然漂移 |
+| 自动关闭计时 | 同上 |
+| 退场延迟（250ms 后才移除） | 若交给四份 effect / watch / createEffect，各有清理陷阱 |
+| position → placement、类名片段 | 六分组的顺序与拼写只需一份 |
+| 默认图标形状 | 四个内联 SVG 各写一遍，改一处漏三处 |
+
+四框架各自做两件事：订阅 store 渲染、首次 open 时把宿主挂到 body
+（`createRoot` / `createApp` / `render` / `mount`）。store 建在模块级，
+因此通知是「包级单例」，与上游的模块级 store 一致。
+
+React 用 `useSyncExternalStore`，Vue 用 `shallowRef` + subscribe，
+Solid 用 `createSignal` + `createEffect` 订阅，Svelte 用 `$state` + subscribe 回调。
+
+### 顺序与语义上的三条裁决
+
+1. **先移除再 onClose。** 上游已经把这条写进注释：调用方常在 onClose 里设
+   dismissed / abort 标志位，若 destroy 路径跳过 onClose，同 key 再 open 会「复活」。
+2. **config.type 优先于方法默认值。** 上游把 `type` 参数写在 `...normalized` 之后，
+   `Notification.open({ type: 'error' })` 实际渲染成 info —— 这是实现缺陷，按直觉修正。
+3. **退场动画保留。** 与 Modal / Select 的「关闭即卸载」不同，通知是浮层，
+   突然消失没有交代；但计时放在 store 里，四框架不各写一遍。
+
+### Solid 的一个硬坑
+
+Solid 2 里如果在 `onSettled` / effect 中首次调用命令式 API（「挂载时弹一条提示」
+是很常见的写法），同步 `render()` 会先抛 `PRIMITIVE_IN_FORBIDDEN_SCOPE`，
+再抛 `flush() is not reentrant`，两条都会停掉整棵响应式系统。
+
+`runWithOwner(null)` 只解决第一条，第二条要靠推迟：宿主挂载包进 `queueMicrotask`，
+并用 `element.isConnected` 检查期间是否已被 reset。单测因此在每次交互后多等一个微任务。
+
+### 四条 breaking
+
+`data-leaving` / `data-clickable` 取代 `.leaving` / `.clickable`；
+硬编码的 `aria-label="close"` 改为 messages 的 `closeAria`（中文界面下原本会念英文）；
+type 与 position 保留修饰符（`--success` / `--top-left`）。
+
+### 验证
+
+```
+core notification             → 18 passed
+react / vue / solid / svelte  → 各 19 passed（共 76）
+契约 spec（四 project）        → 48 passed（12 × 4）
+check:contracts / :exports / :ledger → 同步（39 个组件、48 个运行时导出）
+docs:data:check               → 39 个组件
+四包 typecheck                → svelte-check 0 errors / 0 warnings
+```
+
+spec 里有两处放宽，都与组件行为无关：多次 `goto` 换参数的循环把超时提到 120s
+（Svelte / Solid 冷启动要现场编译），以及「自动关闭」用 3 秒而不是 0.3 秒
+（否则页面就绪时通知可能已经消失，测的是编译速度而不是计时）。
+
+---
+
 ## 进度快照（2026-12-04，本轮结束）
 
 | 级别 | 契约 | 状态 |
 | --- | --- | --- |
 | L0 | 13 | 13/13 完成 |
 | L1 | 19 + `avatar-group` | 19/19 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入） |
-| L2 | 11 | 5/11（Modal、Tooltip、Drawer、Select、TimePicker） |
+| L2 | 11 | 6/11（Modal、Tooltip、Drawer、Select、TimePicker、Notification） |
 
-剩余：L2 的 Calendar、Chart、DatePicker、Form、Notification、Upload 共 6 个。
-文档站 9 个组件（time / pagination / carousel / table / image / tooltip / drawer /
-select / time-picker）缺实时预览示例。
+剩余：L2 的 Calendar、Chart、DatePicker、Form、Upload 共 5 个。
+文档站 10 个组件（time / pagination / carousel / table / image / tooltip / drawer /
+select / time-picker / notification）缺实时预览示例。
 
-按成本排的下一个：Notification（队列与计时直白，跨度在命令式 API
-`notification.open()` 需要四个框架各写一套树外挂载）。
+按成本排的下一个：DatePicker（与 Calendar 共享日历数学，core 的月网格只写一次）。
+Calendar 紧随其后，多出事件条与拖拽创建；Upload 与 Form 的返工面更大。

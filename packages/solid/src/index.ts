@@ -128,3 +128,11 @@ export {
   type TimePickerSize,
   type TimePickerStatus,
 } from './time-picker/index.js';
+
+export {
+  Notification,
+  NotificationHost,
+  type NotificationApi,
+  type NotificationConfigValue,
+  type NotificationNode,
+} from './notification/index.js';

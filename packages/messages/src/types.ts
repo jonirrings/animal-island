@@ -61,6 +61,9 @@ export interface Messages {
     confirm: string;
   };
   'no-data': Record<string, never>;
+  notification: {
+    closeAria: string;
+  };
   pagination: {
     ariaLabel: string;
     jumpPrefix: string;
