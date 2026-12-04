@@ -305,6 +305,76 @@ _无状态属性_
 | hoverable 的表达 | `data-hoverable`（存在即真），不再输出 `--hoverable` 类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
 | pattern 与 color 同时给出 | 两者都输出，pattern 的规则写在 color 之后，视觉上以 pattern 为准 | 两版都是这个优先级（CSS 源序）。契约不改行为，只把「后写者胜」固化成 spec 断言，避免以后某个框架调整顺序导致四份实现不一致。 | 否 |
 
+## carousel（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `arrow` | `animal-carousel__arrow` |
+| `dot` | `animal-carousel__dot` |
+| `dots` | `animal-carousel__dots` |
+| `next` | `animal-carousel__next` |
+| `prev` | `animal-carousel__prev` |
+| `root` | `animal-carousel` |
+| `rotationControl` | `animal-carousel__rotation-control` |
+| `slide` | `animal-carousel__slide` |
+| `viewport` | `animal-carousel__viewport` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `activeIndex` | `number?` | 当前索引（受控）；缺省时组件自己维护 |
+| `autoplay` | `boolean = false` | 是否自动播放 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `defaultActiveIndex` | `number = 0` | 非受控的初始索引 |
+| `interval` | `number = 3000` | 自动播放间隔（毫秒），下限 1000 |
+| `items` | `node[]` | 轮播内容，每一项是一张 |
+| `loop` | `boolean = true` | 是否首尾循环 |
+| `messages` | `DeepPartial<Messages.carousel>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onChange` | `callback?` | 切换后触发 (index) |
+| `pauseOnHover` | `boolean = true` | 鼠标悬停时暂停；键盘焦点进入时始终暂停 |
+| `showArrows` | `boolean = true` | 是否显示左右箭头 |
+| `showDots` | `boolean = true` | 是否显示圆点指示器 |
+| `style` | `style?` | 内联样式 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+
+### keyboard
+
+- root 可聚焦：ArrowLeft / ArrowRight 切到上一张 / 下一张，Home / End 到首尾
+- 父级在 keydown 上 preventDefault 后，组件不再处理该按键
+- 箭头、圆点与播放控制都是原生 button：Enter 与 Space 激活
+
+### messages
+
+- `carousel.ariaLabel` → 轮播图
+- `carousel.dotLabel` → 转到第 {index} 张
+- `carousel.dotsLabel` → 选择轮播页
+- `carousel.next` → 下一张
+- `carousel.pause` → 暂停
+- `carousel.pauseAutoplay` → 暂停自动播放
+- `carousel.play` → 播放
+- `carousel.previous` → 上一张
+- `carousel.resumeAutoplay` → 继续自动播放
+- `carousel.slideLabel` → 第 {index} 张，共 {total} 张
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 内容的传入方式 | 统一为 `items` 数组，不再使用 children / 默认插槽（**breaking**） | Svelte 的 snippet 是单个渲染函数，无法枚举其中的直接子节点；「每个子元素一张」在 React / Vue / Solid 能表达、Svelte 不能。`items` 四框架都能表达，也与 Tabs 的 props 写法一致。 | **是** |
+| 当前张的表达 | `data-active`，不再拼接 active 类名（**breaking**） | §5.3 / §5.7：随交互翻转的布尔状态走 data-*。 | **是** |
+| 索引归一 | 收敛、循环取模放 `@animal-island/core` 的 `carousel.ts` | 循环模式下 `-1` 是最后一张、非循环模式下是 0，空列表恒为 0。这些边界写四遍必然出现某框架首尾不衔接。 | 否 |
+| 自动播放的暂停条件 | 悬停（可关）、焦点进入（始终）、播放控制显式暂停，三者取并集 | 键盘用户把焦点移进轮播后，内容还在自动切换会让读屏与操作错位；这一条不提供关闭开关。`pauseOnHover` 只控制鼠标悬停。 | 否 |
+| 间隔下限 | `interval` 小于 1000ms 时按 1000ms 处理 | 过快的自动切换既是无障碍问题，也让用户无法完成一次点击。上游同样取 `max(interval, 1000)`。 | 否 |
+| 无障碍标签的来源 | `messages.ariaLabel`，默认「轮播图」 | React 存量用原生 `aria-label` prop、Vue 用 `ariaLabel`，两版名字不同。统一进 messages 后与其余组件一致，也能被 LocaleProvider 覆盖。 | **是** |
+
 ## checkbox（L1）
 
 ### parts

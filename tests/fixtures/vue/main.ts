@@ -33,6 +33,7 @@ import {
   Loading,
   Time,
   Pagination,
+  Carousel,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -173,6 +174,25 @@ const DividerFixture = defineComponent({
           iconGap: Number(text('iconGap', '8')),
         }),
       );
+  },
+});
+
+const CarouselFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Carousel, {
+        items: ['第一张', '第二张', '第三张'].map((label) =>
+          h('div', { style: { padding: '24px' } }, label),
+        ),
+        autoplay: flag('autoplay'),
+        interval: Number(text('interval', '3000')),
+        loop: !flag('noLoop'),
+        showArrows: !flag('noArrows'),
+        showDots: !flag('noDots'),
+        onChange: (index: number) => {
+          (window as unknown as { __slide?: number }).__slide = index;
+        },
+      });
   },
 });
 
@@ -666,7 +686,9 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'pagination'
+  component === 'carousel'
+    ? CarouselFixture
+    : component === 'pagination'
     ? PaginationFixture
     : component === 'time'
     ? TimeFixture

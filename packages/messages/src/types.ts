@@ -16,6 +16,18 @@ export interface Messages {
   badge: Record<string, never>;
   button: Record<string, never>;
   card: Record<string, never>;
+  carousel: {
+    ariaLabel: string;
+    dotLabel: string;
+    dotsLabel: string;
+    next: string;
+    pause: string;
+    pauseAutoplay: string;
+    play: string;
+    previous: string;
+    resumeAutoplay: string;
+    slideLabel: string;
+  };
   checkbox: Record<string, never>;
   'code-block': {
     copied: string;

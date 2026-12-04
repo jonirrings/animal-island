@@ -84,3 +84,5 @@ export {
   type PaginationProps,
   type PaginationVariant,
 } from './pagination/index.js';
+
+export { Carousel, type CarouselProps } from './carousel/index.js';

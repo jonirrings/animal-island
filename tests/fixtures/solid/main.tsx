@@ -33,6 +33,7 @@ import {
   Loading,
   Time,
   Pagination,
+  Carousel,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -142,6 +143,26 @@ function DividerFixture() {
         iconGap={Number(text('iconGap', '8'))}
       />
     </div>
+  );
+}
+
+function CarouselFixture() {
+  return (
+    <Carousel
+      items={[
+        <div key="1" style={{ padding: '24px' }}>第一张</div>,
+        <div key="2" style={{ padding: '24px' }}>第二张</div>,
+        <div key="3" style={{ padding: '24px' }}>第三张</div>,
+      ]}
+      autoplay={flag('autoplay')}
+      interval={Number(text('interval', '3000'))}
+      loop={!flag('noLoop')}
+      showArrows={!flag('noArrows')}
+      showDots={!flag('noDots')}
+      onChange={(index: number) => {
+        (window as unknown as { __slide?: number }).__slide = index;
+      }}
+    />
   );
 }
 
@@ -595,6 +616,8 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'carousel'
+    ? CarouselFixture
     : component === 'pagination'
     ? PaginationFixture
     : component === 'time'

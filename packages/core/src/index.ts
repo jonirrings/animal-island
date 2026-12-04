@@ -68,6 +68,8 @@ export {
 
 export { type Snowflake, createSnowflakes } from './snow.js';
 
+export { carouselClamp, carouselNormalize } from './carousel.js';
+
 export {
   type PaginationItem,
   clampPage,

@@ -1,0 +1,215 @@
+@layer animal.components {
+    // ============================================
+    // Carousel
+    //
+    // 类名取自契约 tools/contracts/contracts/carousel.ts：
+    //   - root / __viewport / __slide / __arrow / __prev / __next
+    //   - __dots / __dot / __rotation-control
+    // 当前张与当前圆点走 data-active（不再是第二个类名）。
+    //
+    // 视觉基线取自 React 存量的 carousel.module.less。
+    // ============================================
+
+    .animal-carousel {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        font-family: var(--animal-font-family);
+        border-radius: 20px;
+        outline: none;
+    }
+
+    .animal-carousel:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+        outline-offset: 3px;
+    }
+
+    .animal-carousel__viewport {
+        position: relative;
+        overflow: hidden;
+        min-height: 180px;
+        background: rgb(247 243 223);
+        border-radius: 20px;
+    }
+
+    .animal-carousel__slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        min-height: 180px;
+        pointer-events: none;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateX(18px);
+        transition:
+            opacity var(--animal-motion-duration-slow) var(--animal-motion-ease),
+            transform var(--animal-motion-duration-slow) var(--animal-motion-ease),
+            visibility var(--animal-motion-duration-slow) var(--animal-motion-ease);
+    }
+
+    .animal-carousel__slide[data-active] {
+        position: relative;
+        pointer-events: auto;
+        visibility: visible;
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .animal-carousel__arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        color: var(--animal-text-color);
+        cursor: pointer;
+        background: rgb(255 255 255 / 92%);
+        border: 1.5px solid rgb(121 79 39 / 16%);
+        border-radius: 50%;
+        box-shadow: var(--animal-shadow-sm);
+        transform: translateY(-50%);
+        transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+    }
+
+    .animal-carousel__arrow::before {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 9px;
+        height: 9px;
+        content: '';
+        border-top: 3px solid currentcolor;
+        border-left: 3px solid currentcolor;
+    }
+
+    .animal-carousel__arrow:hover:not(:disabled) {
+        color: var(--animal-primary-color-active);
+        transform: translateY(calc(-50% - 2px));
+    }
+
+    .animal-carousel__arrow:active:not(:disabled) {
+        transform: translateY(-50%);
+    }
+
+    .animal-carousel__arrow:focus-visible,
+    .animal-carousel__dot:focus-visible,
+    .animal-carousel__rotation-control:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+        outline-offset: 2px;
+    }
+
+    .animal-carousel__arrow:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+
+    .animal-carousel__prev {
+        left: 14px;
+    }
+
+    .animal-carousel__prev::before {
+        transform: translate(-35%, -50%) rotate(-45deg);
+    }
+
+    .animal-carousel__next {
+        right: 14px;
+    }
+
+    .animal-carousel__next::before {
+        transform: translate(-65%, -50%) rotate(135deg);
+    }
+
+    .animal-carousel__dots {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        z-index: 2;
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        padding: 7px 10px;
+        background: rgb(255 255 255 / 85%);
+        border-radius: 50px;
+        transform: translateX(-50%);
+    }
+
+    .animal-carousel__dot {
+        position: relative;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 50px;
+        transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+    }
+
+    .animal-carousel__dot::before {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        content: '';
+        background: #d4c9b4;
+        border-radius: 50px;
+        transform: translate(-50%, -50%);
+        transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+    }
+
+    .animal-carousel__dot[data-active]::before {
+        width: 24px;
+        background: var(--animal-primary-color);
+    }
+
+    .animal-carousel__rotation-control {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 3;
+        min-width: 58px;
+        height: 32px;
+        padding: 0 12px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--animal-text-color);
+        cursor: pointer;
+        background: rgb(255 255 255 / 92%);
+        border: 1.5px solid rgb(121 79 39 / 16%);
+        border-radius: 50px;
+        transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+    }
+
+    .animal-carousel__rotation-control:hover {
+        color: var(--animal-primary-color-active);
+        transform: translateY(-1px);
+    }
+
+    @media (width <= 480px) {
+        .animal-carousel__arrow {
+            width: 36px;
+            height: 36px;
+        }
+
+        .animal-carousel__prev {
+            left: 8px;
+        }
+
+        .animal-carousel__next {
+            right: 8px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-carousel__slide,
+        .animal-carousel__arrow,
+        .animal-carousel__dot,
+        .animal-carousel__dot::before,
+        .animal-carousel__rotation-control {
+            transition: none;
+        }
+    }
+}

@@ -33,6 +33,7 @@ import {
   Loading,
   Time,
   Pagination,
+  Carousel,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -362,6 +363,21 @@ async function bootstrap() {
         extra: flag('withExtra')
           ? createRawSnippet(() => ({ render: () => '<button type="button">重试</button>' }))
           : undefined,
+      },
+    });
+  } else if (component === 'carousel') {
+    mount(Carousel, {
+      target,
+      props: {
+        items: ['第一张', '第二张', '第三张'],
+        autoplay: flag('autoplay'),
+        interval: Number(text('interval', '3000')),
+        loop: !flag('noLoop'),
+        showArrows: !flag('noArrows'),
+        showDots: !flag('noDots'),
+        onChange: (index: number) => {
+          (window as unknown as { __slide?: number }).__slide = index;
+        },
       },
     });
   } else if (component === 'pagination') {

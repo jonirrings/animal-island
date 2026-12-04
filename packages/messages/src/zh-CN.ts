@@ -15,6 +15,18 @@ export const zhCN = {
   badge: {},
   button: {},
   card: {},
+  carousel: {
+    ariaLabel: '轮播图',
+    dotLabel: '转到第 {index} 张',
+    dotsLabel: '选择轮播页',
+    next: '下一张',
+    pause: '暂停',
+    pauseAutoplay: '暂停自动播放',
+    play: '播放',
+    previous: '上一张',
+    resumeAutoplay: '继续自动播放',
+    slideLabel: '第 {index} 张，共 {total} 张',
+  },
   checkbox: {},
   'code-block': {
     copied: '已复制',
