@@ -929,7 +929,7 @@
         "defaultValue": "非受控的初始选中日期；不传时默认选中今天",
         "panelValue": "面板展示的月份 `YYYY-MM` 或 `YYYY-MM-DD`（受控）；传入后必须配合 onPanelChange 回写，否则无法翻月",
         "defaultPanelValue": "非受控的初始展示月份；缺省时跟随选中值 / 今天",
-        "onChange": "点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`",
+        "onChange": "点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`；点选上下月补位格时面板会跟到该月",
         "onPanelChange": "面板月份变化时触发，参数为 `YYYY-MM`",
         "events": "事项列表；跨天事项传 start 与 end",
         "showEventTime": "事项条上展示起始时间（HH:mm），跨周续接段不重复展示",
@@ -999,7 +999,7 @@
         },
         {
           "name": "onChange",
-          "desc": "点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`",
+          "desc": "点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`；点选上下月补位格时面板会跟到该月",
           "type": "callback?",
           "defaultValue": null
         },
@@ -1107,6 +1107,7 @@
         "Home / End jump to the first / last day of the week",
         "Enter or Space selects the focused date",
         "the 今天 button selects today and moves the panel back to its month",
+        "clicking a trailing/leading cell of an adjacent month selects it and moves the panel to that month",
         "keyboard movement moves DOM focus with the cursor: after paging the month the new active cell takes focus, so the next keypress still pages instead of scrolling the page"
       ],
       "structure": {
@@ -1147,6 +1148,18 @@
           "topic": "头部布局",
           "verdict": "三段式：左侧上一年 / 上个月，中间年月，右侧今天 / 下个月 / 下一年",
           "reason": "与母版一致。年月居中让「当前在看哪个月」成为视觉重心，两侧按粒度分组 （年在外、月在内）比把四个按钮排在一起更容易扫读。今天按钮回到当月并选中今天。",
+          "breaking": false
+        },
+        {
+          "topic": "点选补位格是否翻月",
+          "verdict": "选中该日期的同时把面板切到它所在的月份；拖拽创建不翻月",
+          "reason": "母版的 selectDate 在日期月份与当前视图不一致时同步换月。补位格本来就是「上/下个月的入口」，选中后不翻月会让选中的日子立刻离开视野，看上去像点击没生效。拖拽走的是另一条路径：母版 finishDrag 只调 onEventCreate，因此跨月拖拽创建事项时面板留在原月 —— 这一条照搬。",
+          "breaking": false
+        },
+        {
+          "topic": "溢出提示的位置与样式",
+          "verdict": "span 在事项区上方：横跨格子、accent 淡底、8px 圆角、文字居中的一条带",
+          "reason": "母版把「还有 N 条」放在日期数字正下方，是块级元素、撑满格子宽度、带 accent-soft 底色与圆角。照搬这套视觉，比放在事项区末尾更易读：那里既是格子底部、又只有文字宽，看起来像零散的角标。代价是事项区起点要从 44px 下移到 52px 给它让位 （母版按格动态下移，这里统一让位，换取四框架一致与实现简单）。",
           "breaking": false
         },
         {
@@ -3153,6 +3166,12 @@
           "topic": "placement 的 DOM 表达",
           "verdict": "面板上的修饰符 `animal-drawer--left|right|top|bottom`",
           "reason": "placement 是 props 直接派生的静态变体（§5.2），与 Tooltip 的 placement、Modal 的 variant 一致；不拆成 data-placement，因为样式需要它参与 transform 的初始值。",
+          "breaking": false
+        },
+        {
+          "topic": "换方向时的过渡",
+          "verdict": "placement 变化的那一帧禁用过渡，并把面板直接放到新方向的场外，下一帧恢复",
+          "reason": "关闭位置由 placement 的 translate 决定（left 是 -100%，right 是 +100%）。既然面板常驻 DOM，换方向时这两个值之间会被 transform 的 transition 动画化；新定位（right: 0）叠加 旧的 -100%，面板就出现在屏幕中间再滑走 —— 看起来是「从左飞到右」。跳变本该瞬时（此时 面板在屏幕外），所以那一帧写 transition: none 并直接落到新方向的场外，下一帧撤掉后 过渡恢复，面板从正确的一侧滑入。四框架的落点方式不同：React/Svelte/Vue 走状态，Solid 必须命令式写 style（createRenderEffect 内的 signal 写入会被批处理推迟，赶不上该帧）。",
           "breaking": false
         },
         {

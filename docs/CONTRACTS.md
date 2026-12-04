@@ -307,7 +307,7 @@ _无状态属性_
 | `events` | `CalendarEvent[] = []` | 事项列表；跨天事项传 start 与 end |
 | `locale` | `TimeLocale = 'zh-cn'` | 星期表头与标题里的月份用哪种语言 |
 | `messages` | `DeepPartial<Messages.calendar>?` | 文案覆盖（§6.6 三层合并的第一层） |
-| `onChange` | `callback?` | 点选单元格或「今天」时触发，参数为 `YYYY-MM-DD` |
+| `onChange` | `callback?` | 点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`；点选上下月补位格时面板会跟到该月 |
 | `onEventCreate` | `callback?` | 拖拽结束时触发，参数为归一化后的 `[开始, 结束]` |
 | `onPanelChange` | `callback?` | 面板月份变化时触发，参数为 `YYYY-MM` |
 | `panelValue` | `string?` | 面板展示的月份 `YYYY-MM` 或 `YYYY-MM-DD`（受控）；传入后必须配合 onPanelChange 回写，否则无法翻月 |
@@ -337,6 +337,7 @@ _无状态属性_
 - Home / End jump to the first / last day of the week
 - Enter or Space selects the focused date
 - the 今天 button selects today and moves the panel back to its month
+- clicking a trailing/leading cell of an adjacent month selects it and moves the panel to that month
 - keyboard movement moves DOM focus with the cursor: after paging the month the new active cell takes focus, so the next keypress still pages instead of scrolling the page
 
 ### messages
@@ -358,6 +359,7 @@ _无状态属性_
 | 宽度驱动的缩放 | 不做母版那种按面板宽度线性缩放行高与字号；行高走 CSS 常量 | 母版用 ResizeObserver 量宽度、按 750px 基准算系数，再内联到行高与事项位置。四框架各写一遍测量与内联样式，SSR 首帧还有一次跳变。这里让行高与字号固定、面板宽度铺满父容器，窄容器里事项文字截断（ellipsis）。视觉上与母版接近，但不再随宽度等比放大。 | **是** |
 | 事项时间的展示 | `showEventTime` 默认 true；跨周续接段不重复展示时间 | 与母版一致：时间只在事项的第一段出现，续接段只留标题。否则跨周事项每周都会重复一遍起始时间，看起来像多个事项。 | 否 |
 | 头部布局 | 三段式：左侧上一年 / 上个月，中间年月，右侧今天 / 下个月 / 下一年 | 与母版一致。年月居中让「当前在看哪个月」成为视觉重心，两侧按粒度分组 （年在外、月在内）比把四个按钮排在一起更容易扫读。今天按钮回到当月并选中今天。 | 否 |
+| 点选补位格是否翻月 | 选中该日期的同时把面板切到它所在的月份；拖拽创建不翻月 | 母版的 selectDate 在日期月份与当前视图不一致时同步换月。补位格本来就是「上/下个月的入口」，选中后不翻月会让选中的日子立刻离开视野，看上去像点击没生效。拖拽走的是另一条路径：母版 finishDrag 只调 onEventCreate，因此跨月拖拽创建事项时面板留在原月 —— 这一条照搬。 | 否 |
 | 溢出提示的位置与样式 | span 在事项区上方：横跨格子、accent 淡底、8px 圆角、文字居中的一条带 | 母版把「还有 N 条」放在日期数字正下方，是块级元素、撑满格子宽度、带 accent-soft 底色与圆角。照搬这套视觉，比放在事项区末尾更易读：那里既是格子底部、又只有文字宽，看起来像零散的角标。代价是事项区起点要从 44px 下移到 52px 给它让位 （母版按格动态下移，这里统一让位，换取四框架一致与实现简单）。 | 否 |
 | 选中格的视觉 | 整格铺 accent 的浅色底（#e6f9f6）加 12px 圆角，日期圆同时变实心 accent | 母版 cell 自带 12px 圆角、选中时铺底色。只给日期圆上色看不出「选中了整整一格」，而不带圆角的底色在 7 列网格里是个直角方块，与原版差别明显。悬停同样铺底色（#f4f0e4），所以圆角与过渡一起加在 cell 上，选中态排在最后并压住 :hover。 | 否 |
 | 事项条的配色 | 五组变体与母版逐值一致：背景、1px 半透明同色系边框、同色系深色文字 | 母版每种颜色是一套三元组（底 / 边 / 字），只抄背景会让文字与原版对不上；浅底色离开描边还会糊在白色格子里。未传 color 的事项不写变体类、走 accent 的淡青绿基础样式 —— 与母版一致，也让「没指定颜色」和「指定 teal」保持可区分。注意母版 teal 变体实际是橙系（键名与色相错配），照搬以免出现两套色板。 | 否 |

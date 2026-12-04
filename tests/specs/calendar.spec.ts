@@ -87,6 +87,77 @@ test.describe('Calendar 契约', () => {
     expect(order).toEqual(['nav', 'title', 'nav']);
   });
 
+  test('点选非本月的补位格时，面板跟随到该月', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, {
+      c: 'calendar',
+      defaultPanelValue: '2026-06-01',
+      defaultValue: '2026-06-15',
+    });
+
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年6月');
+
+    // 6 月网格的末尾几格是 7 月的补位格，带 data-outside。
+    const outside = page.locator('[data-part="cell"][data-outside]').last();
+    const label = await outside.getAttribute('aria-label');
+    await outside.click();
+
+    // 面板翻到该日期所在月份，值、选中态、onPanelChange 三者都要跟上。
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年7月');
+    await expect(page.locator('[data-part="cell"][data-selected]')).toHaveAttribute(
+      'aria-label',
+      label!,
+    );
+    expect(
+      await page.evaluate(() => (window as unknown as { __calendarValue?: string }).__calendarValue),
+    ).toBe(label);
+    expect(
+      await page.evaluate(() => (window as unknown as { __panelMonth?: string }).__panelMonth),
+    ).toBe(label!.slice(0, 7));
+  });
+
+  test('点选本月日期不翻月', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, {
+      c: 'calendar',
+      defaultPanelValue: '2026-06-01',
+      defaultValue: '2026-06-15',
+    });
+
+    await page.locator('[data-part="cell"][aria-label="2026-06-22"]').click();
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年6月');
+  });
+
+  test('拖拽创建事项不翻月，即使跨到补位格', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, {
+      c: 'calendar',
+      defaultPanelValue: '2026-06-01',
+      defaultValue: '2026-06-15',
+      draggable: '1',
+    });
+
+    const start = page.locator('[data-part="cell"][aria-label="2026-06-30"]');
+    const end = page.locator('[data-part="cell"][aria-label="2026-07-02"]');
+    await start.scrollIntoViewIfNeeded();
+    const a = (await start.boundingBox())!;
+    const c = (await end.boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(a.x + a.width, a.y + 30, { steps: 5 });
+    await page.mouse.move(c.x + c.width / 2, c.y + 30, { steps: 8 });
+    await page.mouse.up();
+
+    // 拖拽只创建事项（母版同样如此），不应顺带选中或翻月。
+    expect(
+      await page.evaluate(() => (window as unknown as { __eventRange?: string[] }).__eventRange),
+    ).toEqual(['2026-06-30', '2026-07-02']);
+    await expect(page.locator('[data-part="title"]')).toHaveText('2026年6月');
+    expect(
+      await page.evaluate(() => (window as unknown as { __calendarValue?: string }).__calendarValue),
+    ).toBeUndefined();
+  });
+
   test('上一年 / 下一年按 12 个月翻页', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar' });

@@ -13,6 +13,7 @@
   parseMonthValue,
     resolveDragRange,
     sameDay,
+    sameMonth,
     startOfMonth,
     toDayValue,
     toMonthValue,
@@ -134,6 +135,8 @@
     const next = toDayValue(date);
     if (!controlled) innerValue = next;
     onChange?.(next);
+    // 点选上下月补位格时，面板跟着到该日期所在月份。
+    if (!sameMonth(date, viewDate)) changePanel(date);
   }
 
   // 受控值变化时把光标同步过去。

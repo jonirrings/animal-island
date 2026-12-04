@@ -13,6 +13,7 @@ import {
   parseDateValue,
   parseMonthValue,
   resolveDragRange,
+  sameMonth,
   sameDay,
   startOfMonth,
   toDayValue,
@@ -188,6 +189,9 @@ export function Calendar({
     const next = toDayValue(date);
     if (!controlled) setInnerValue(next);
     onChange?.(next);
+    // 点选上下月补位格时，面板跟着到该日期所在月份 —— 否则选中的日子
+    // 不在视野里，看起来像没响应。
+    if (!sameMonth(date, viewDate)) changePanel(date);
   };
 
   // 受控值变化时把光标同步过去。

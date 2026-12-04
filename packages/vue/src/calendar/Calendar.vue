@@ -13,6 +13,7 @@ import {
   parseMonthValue,
   resolveDragRange,
   sameDay,
+  sameMonth,
   startOfMonth,
   toDayValue,
   toMonthValue,
@@ -129,6 +130,8 @@ function pick(date: Date) {
   if (!controlled.value) innerValue.value = next;
   emit('update:value', next);
   emit('change', next);
+  // 点选上下月补位格时，面板跟着到该日期所在月份。
+  if (!sameMonth(date, viewDate.value)) changePanel(date);
 }
 
 watch(selectedValue, (next) => {
