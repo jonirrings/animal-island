@@ -92,6 +92,16 @@ export interface Messages {
     closeAria: string;
   };
   time: Record<string, never>;
+  'time-picker': {
+    clearAria: string;
+    confirm: string;
+    hourUnit: string;
+    minuteUnit: string;
+    now: string;
+    panelAria: string;
+    placeholder: string;
+    secondUnit: string;
+  };
   title: Record<string, never>;
   tooltip: Record<string, never>;
   typewriter: Record<string, never>;

@@ -1913,16 +1913,77 @@ footer 不做 Modal 的三态（Drawer 两版都没有默认按钮）；关闭�
 
 ---
 
+## L2：TimePicker（2026-12-04）
+
+清单位置上排第三轻，实际做下来成本主要不在交互，而在两处严格性。
+
+### 核心判断
+
+它看着像滚轮，其实是「时 / 分 / 秒三列可点列表 + 打开时把选中项滚到中央」——
+没有拖拽、没有吸附手势、没有惯性。真正的复杂度是：
+
+| 问题 | 处理 |
+| --- | --- |
+| 严格解析 | 上游用 `dayjs(..., formats, true)` 拒绝 `24:00` / `09:60`。不引入 dayjs，core 里用正则 + 范围校验 |
+| 格式 token | 复用 Time 组件的 `formatTime`，同一个 `format` 在两处必须输出同一串 |
+| 秒列开关 | `format` 含未转义 `ss` 时三列，否则两列（`[ss]` 是字面量，不算） |
+| 面板方向 | core 的 `computeTimePanelPlacement`，输出 `data-side` / `data-align` |
+| 滚动居中 | core 的 `timeListScrollTop`，用列项高度常量而不是写死数字 |
+
+新增 `packages/core/src/timePicker.ts`（17 个导出）与 21 个单测。
+
+### 两条与存量不同的决定
+
+**不做退场动画。** 存量的 `closePanel` 会先播 200ms 淡出、定时器到点再卸载，
+四框架各要一套「关闭后仍渲染 + 定时器 + 二次渲染」。仓里 Modal 与 Select 已经确立
+「直接卸载 + keyframes 入场」，这里跟随后者，只少了 200ms 淡出，交互语义不变。
+
+**向 core 收口面板方向，而不是复用 Select 的 `computeDropdownGeometry`。**
+那个下拉与触发区同宽、恒贴左；这个面板是固定宽度（248 / 172）、可能右对齐。
+对齐语义不同，分成两个函数比加一堆开关清楚。
+
+### 四条 breaking
+
+`data-state` / `data-selected` 取代 `trigger-open` / `optionSelected`；
+「此刻 / 确定 / 清除时间」与三个列标题移入 messages；
+`'aria-label'` / `'aria-labelledby'` 改为 `ariaLabel` / `ariaLabelledby`；
+`status` 与列数从类名改为修饰符（`--error` / `--warning` / `--two-columns`）。
+
+### 途中修掉的四处
+
+| 现象 | 原因 |
+| --- | --- |
+| Vue 模板里列标题与列 ref 挤在一个内联数组里，类型推不出来 | 抽成 `columnDefs` computed + `setListRef(key, el)` |
+| Svelte 的 `bind:this` 接不了回调 | 列节点改用 `use:listRef={column.key}` action |
+| Svelte 的静态分析说 trigger 有 click 无键盘处理 | 键盘统一在 root 的 `keydown` 处理；行内 `svelte-ignore` + 一句理由 |
+| React 的「点外部关闭」用例点到了面板里的按钮 | 按文本取外面那个节点，而不是 `querySelector('button')` |
+
+### 验证
+
+```
+core  timePicker 21 passed
+react / vue / solid / svelte 各 20 passed（共 80）
+契约 spec（四 project）        → 60 passed（15 × 4）
+check:contracts / :exports / :ledger → 同步（38 个组件、46 个运行时导出）
+docs:data:check               → 38 个组件
+四包 typecheck                → svelte-check 0 errors / 0 warnings
+```
+
+按约定只跑了受影响组件，未跑全量 `test:components` / `test:contracts` / `test:visual`。
+
+---
+
 ## 进度快照（2026-12-04，本轮结束）
 
 | 级别 | 契约 | 状态 |
 | --- | --- | --- |
 | L0 | 13 | 13/13 完成 |
 | L1 | 19 + `avatar-group` | 19/19 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入） |
-| L2 | 11 | 4/11（Modal、Tooltip、Drawer、Select） |
+| L2 | 11 | 5/11（Modal、Tooltip、Drawer、Select、TimePicker） |
 
-剩余：L2 的 Calendar、Chart、DatePicker、Form、Notification、TimePicker、Upload 共 7 个。
-文档站 8 个组件（time / pagination / carousel / table / image / tooltip / drawer / select）
-缺实时预览示例。
+剩余：L2 的 Calendar、Chart、DatePicker、Form、Notification、Upload 共 6 个。
+文档站 9 个组件（time / pagination / carousel / table / image / tooltip / drawer /
+select / time-picker）缺实时预览示例。
 
-按成本排的下一个：TimePicker（三个可点列表 + `scrollTop`，无自定义手势）。
+按成本排的下一个：Notification（队列与计时直白，跨度在命令式 API
+`notification.open()` 需要四个框架各写一套树外挂载）。

@@ -48,6 +48,7 @@ export default defineConfig({
         'tooltip/index': 'src/tooltip/index.ts',
         'drawer/index': 'src/drawer/index.ts',
         'select/index': 'src/select/index.ts',
+        'time-picker/index': 'src/time-picker/index.ts',
       },
       formats: ['es'],
     },

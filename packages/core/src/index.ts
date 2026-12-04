@@ -119,3 +119,24 @@ export {
   moveSelectActive,
   resolveSelectActive,
 } from './select.js';
+
+export {
+  TIME_PICKER_ITEM_HEIGHT,
+  TIME_PICKER_PANEL_HEIGHT,
+  TIME_PICKER_PANEL_WIDTH,
+  TIME_PICKER_PANEL_WIDTH_NO_SECONDS,
+  type TimePanelAlign,
+  type TimePanelPlacement,
+  type TimePanelPlacementInput,
+  type TimePanelRect,
+  type TimePanelSide,
+  type TimePart,
+  type TimeStepOptions,
+  computeTimePanelPlacement,
+  formatTimeValue,
+  hasSecondsToken,
+  parseTimeValue,
+  timeListScrollTop,
+  timePartOptions,
+  toTimeValue,
+} from './timePicker.js';

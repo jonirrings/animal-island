@@ -42,6 +42,7 @@ import { createRawSnippet, mount } from 'svelte';
 
 import DrawerFixture from './DrawerFixture.svelte';
 import SelectFixture from './SelectFixture.svelte';
+import TimePickerFixture from './TimePickerFixture.svelte';
 
 /**
  * Svelte fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -627,6 +628,26 @@ async function bootstrap() {
       onExpandedChange: (expanded: boolean) => {
         (window as unknown as { __expanded?: boolean }).__expanded = expanded;
       },
+    },
+  });
+} else if (component === 'time-picker') {
+  mount(TimePickerFixture, {
+    target,
+    props: {
+      value: params.get('value') ?? undefined,
+      defaultValue: params.get('defaultValue') ?? undefined,
+      placeholder: params.get('placeholder') ?? undefined,
+      disabled: flag('disabled'),
+      allowClear: flag('allowClear'),
+      size: text('size', 'middle') as 'middle',
+      status: (params.get('status') as 'error' | undefined) ?? undefined,
+      format: text('format', 'HH:mm:ss'),
+      hourStep: Number(text('hourStep', '1')),
+      minuteStep: Number(text('minuteStep', '1')),
+      secondStep: Number(text('secondStep', '1')),
+      controlled: params.has('open'),
+      open: flag('open'),
+      ariaLabel: text('ariaLabel', '选择时间'),
     },
   });
 } else if (component === 'select') {

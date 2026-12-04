@@ -1,0 +1,285 @@
+@layer animal.components {
+    // ============================================
+    // TimePicker
+    //
+    // 类名取自契约 tools/contracts/contracts/time-picker.ts：
+    //   - root / __trigger / __value / __clear / __icon
+    //   - __panel / __columns / __column / __column-title / __list / __option
+    //   - __footer / __now / __confirm
+    // 变体（root 修饰符）：--small / --middle / --large、--error / --warning、--two-columns
+    // 状态：root 的 data-state=open|closed、data-disabled、__value 的 data-placeholder、
+    //       __option 的 data-selected
+    // 方向：panel 的 data-side=below|above 与 data-align=start|end（来自 core）
+    //
+    // 视觉基线取自 React 存量的 time-picker.module.less：奶油色胶囊触发区 + 暖白纸面面板。
+    // ============================================
+
+    .animal-time-picker {
+        position: relative;
+        display: inline-block;
+        font-family: var(--animal-font-family);
+        vertical-align: middle;
+        user-select: none;
+    }
+
+    // ---------- 触发区 ----------
+    .animal-time-picker__trigger {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        background: #fffbe7;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .animal-time-picker--small .animal-time-picker__trigger {
+        height: 32px;
+        padding: 0 14px;
+        font-size: 12px;
+    }
+
+    .animal-time-picker--middle .animal-time-picker__trigger {
+        height: 40px;
+        padding: 0 18px;
+        font-size: 14px;
+    }
+
+    .animal-time-picker--large .animal-time-picker__trigger {
+        height: 48px;
+        padding: 0 22px;
+        font-size: 16px;
+    }
+
+    .animal-time-picker__trigger:hover {
+        box-shadow: 0 3px 0 0 #c4b89e;
+    }
+
+    .animal-time-picker[data-state='open'] .animal-time-picker__trigger {
+        box-shadow:
+            0 3px 0 0 #e0b800,
+            0 0 0 3px rgb(255 204 0 / 15%);
+    }
+
+    .animal-time-picker--error .animal-time-picker__trigger {
+        box-shadow: 0 3px 0 0 #c94444;
+    }
+
+    .animal-time-picker--warning .animal-time-picker__trigger {
+        box-shadow: 0 3px 0 0 #dba90e;
+    }
+
+    .animal-time-picker__value {
+        flex: 1;
+        color: #8a7b66;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+    }
+
+    .animal-time-picker__value[data-placeholder] {
+        color: #c4b89e;
+        font-weight: 400;
+    }
+
+    .animal-time-picker__icon {
+        display: flex;
+        align-items: center;
+        color: #a0936e;
+    }
+
+    .animal-time-picker__clear {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin-left: 4px;
+        padding: 0;
+        color: #c4b89e;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .animal-time-picker__clear:hover {
+        color: #725d42;
+        background: rgb(114 93 66 / 10%);
+    }
+
+    .animal-time-picker[data-disabled] {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .animal-time-picker[data-disabled] .animal-time-picker__trigger {
+        background: #ece8dc;
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+
+    .animal-time-picker[data-disabled] .animal-time-picker__value {
+        color: #c4b89e;
+    }
+
+    // ---------- 面板 ----------
+    .animal-time-picker__panel {
+        position: absolute;
+        z-index: 1000;
+        box-sizing: border-box;
+        width: 248px;
+        padding: 14px;
+        background: #fffdf7;
+        border: 1.5px solid #e8dcc8;
+        border-radius: 20px;
+        box-shadow: 0 6px 18px rgb(61 52 40 / 12%);
+        animation: animal-time-picker-panel-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    // 挂载即播放：与 Modal / Select 一致，关闭时直接卸载，不做退场。
+    @keyframes animal-time-picker-panel-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animal-time-picker--two-columns .animal-time-picker__panel {
+        width: 172px;
+    }
+
+    .animal-time-picker__panel[data-side='below'] {
+        top: calc(100% + 6px);
+        bottom: auto;
+    }
+
+    .animal-time-picker__panel[data-side='above'] {
+        top: auto;
+        bottom: calc(100% + 6px);
+    }
+
+    .animal-time-picker__panel[data-align='start'] {
+        right: auto;
+        left: 0;
+    }
+
+    .animal-time-picker__panel[data-align='end'] {
+        right: 0;
+        left: auto;
+    }
+
+    // ---------- 三列 ----------
+    .animal-time-picker__columns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .animal-time-picker__column {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .animal-time-picker__column-title {
+        margin-bottom: 6px;
+        color: #a09080;
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-align: center;
+    }
+
+    .animal-time-picker__list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-height: 232px;
+        padding: 2px;
+        overflow-y: auto;
+    }
+
+    .animal-time-picker__option {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        padding: 0;
+        color: #725d42;
+        font-family: inherit;
+        font-weight: 500;
+        font-size: 13px;
+        background: transparent;
+        border: none;
+        border-radius: 16px;
+        appearance: none;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .animal-time-picker__option:hover {
+        color: #725d42;
+        background: #ffd54f;
+    }
+
+    .animal-time-picker__option[data-selected],
+    .animal-time-picker__option[data-selected]:hover {
+        color: #fff;
+        font-weight: 700;
+        background: #ffb400;
+    }
+
+    .animal-time-picker__option:focus-visible {
+        outline: 2px solid #e0b800;
+        outline-offset: -2px;
+    }
+
+    // ---------- 底部 ----------
+    .animal-time-picker__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #f0e8d8;
+    }
+
+    .animal-time-picker__now,
+    .animal-time-picker__confirm {
+        padding: 6px 14px;
+        color: #8a7b66;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 12px;
+        background: transparent;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .animal-time-picker__now:hover {
+        color: #725d42;
+        background: rgb(114 93 66 / 10%);
+    }
+
+    .animal-time-picker__confirm {
+        padding: 6px 16px;
+        background: rgb(114 93 66 / 10%);
+        border-radius: 12px;
+    }
+
+    .animal-time-picker__confirm:hover {
+        color: #fff;
+        background: #8a7b66;
+    }
+}

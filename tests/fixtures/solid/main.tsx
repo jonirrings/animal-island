@@ -39,6 +39,7 @@ import {
   Tooltip,
   Drawer,
   Select,
+  TimePicker,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -170,6 +171,34 @@ const selectOptions = [
   { key: 'banana', label: 'Banana' },
   { key: 'cherry', label: '樱桃' },
 ];
+
+function TimePickerFixture() {
+  const controlled = params.has('open');
+  const [open, setOpen] = createSignal(flag('open'));
+  return (
+    <div style={{ padding: '60px' }}>
+      <TimePicker
+        value={params.get('value') ?? undefined}
+        defaultValue={params.get('defaultValue') ?? undefined}
+        placeholder={params.get('placeholder') ?? undefined}
+        disabled={flag('disabled')}
+        allowClear={flag('allowClear')}
+        size={text('size', 'middle') as 'middle'}
+        status={(params.get('status') as 'error' | undefined) ?? undefined}
+        format={text('format', 'HH:mm:ss')}
+        hourStep={Number(text('hourStep', '1'))}
+        minuteStep={Number(text('minuteStep', '1'))}
+        secondStep={Number(text('secondStep', '1'))}
+        open={controlled ? open() : undefined}
+        onOpenChange={controlled ? setOpen : undefined}
+        ariaLabel={text('ariaLabel', '选择时间')}
+        onChange={(value) => {
+          (window as unknown as { __timeValue?: string | null }).__timeValue = value;
+        }}
+      />
+    </div>
+  );
+}
 
 function SelectFixture() {
   return (
@@ -752,6 +781,8 @@ const App =
     ? DrawerFixture
     : component === 'select'
     ? SelectFixture
+    : component === 'time-picker'
+    ? TimePickerFixture
     : component === 'table'
     ? TableFixture
     : component === 'carousel'

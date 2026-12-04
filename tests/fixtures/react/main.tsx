@@ -39,6 +39,7 @@ import {
   Tooltip,
   Drawer,
   Select,
+  TimePicker,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -172,6 +173,34 @@ const selectOptions = [
   { key: 'banana', label: 'Banana' },
   { key: 'cherry', label: '樱桃' },
 ];
+
+function TimePickerFixture() {
+  const controlled = params.has('open');
+  const [open, setOpen] = useState(flag('open'));
+  return (
+    <div style={{ padding: 60 }}>
+      <TimePicker
+        value={params.get('value') ?? undefined}
+        defaultValue={params.get('defaultValue') ?? undefined}
+        placeholder={params.get('placeholder') ?? undefined}
+        disabled={flag('disabled')}
+        allowClear={flag('allowClear')}
+        size={text('size', 'middle') as 'middle'}
+        status={(params.get('status') as 'error' | undefined) ?? undefined}
+        format={text('format', 'HH:mm:ss')}
+        hourStep={Number(text('hourStep', '1'))}
+        minuteStep={Number(text('minuteStep', '1'))}
+        secondStep={Number(text('secondStep', '1'))}
+        open={controlled ? open : undefined}
+        onOpenChange={controlled ? setOpen : undefined}
+        ariaLabel={text('ariaLabel', '选择时间')}
+        onChange={(value) => {
+          (window as unknown as { __timeValue?: string | null }).__timeValue = value;
+        }}
+      />
+    </div>
+  );
+}
 
 function SelectFixture() {
   return (
@@ -777,6 +806,7 @@ function App() {
   if (component === 'tooltip') return <TooltipFixture />;
   if (component === 'drawer') return <DrawerFixture />;
   if (component === 'select') return <SelectFixture />;
+  if (component === 'time-picker') return <TimePickerFixture />;
   return <ButtonFixture />;
 }
 

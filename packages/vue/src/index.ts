@@ -123,3 +123,11 @@ export {
   type SelectProps,
   type SelectVariant,
 } from './select/index.js';
+
+export {
+  TimePicker,
+  type TimePickerEmits,
+  type TimePickerProps,
+  type TimePickerSize,
+  type TimePickerStatus,
+} from './time-picker/index.js';

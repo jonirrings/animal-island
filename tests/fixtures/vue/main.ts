@@ -39,6 +39,7 @@ import {
   Tooltip,
   Drawer,
   Select,
+  TimePicker,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -218,6 +219,37 @@ const selectOptions = [
   { key: 'banana', label: 'Banana' },
   { key: 'cherry', label: '樱桃' },
 ];
+
+const TimePickerFixture = defineComponent({
+  setup() {
+    const controlled = params.has('open');
+    const open = ref(flag('open'));
+    return () =>
+      h(
+        'div',
+        { style: { padding: '60px' } },
+        h(TimePicker, {
+          value: params.get('value') ?? undefined,
+          defaultValue: params.get('defaultValue') ?? undefined,
+          placeholder: params.get('placeholder') ?? undefined,
+          disabled: flag('disabled'),
+          allowClear: flag('allowClear'),
+          size: text('size', 'middle'),
+          status: params.get('status') ?? undefined,
+          format: text('format', 'HH:mm:ss'),
+          hourStep: Number(text('hourStep', '1')),
+          minuteStep: Number(text('minuteStep', '1')),
+          secondStep: Number(text('secondStep', '1')),
+          open: controlled ? open.value : undefined,
+          onOpenChange: controlled ? (value: boolean) => (open.value = value) : undefined,
+          ariaLabel: text('ariaLabel', '选择时间'),
+          onChange: (value: string | null) => {
+            (window as unknown as { __timeValue?: string | null }).__timeValue = value;
+          },
+        }),
+      );
+  },
+});
 
 const SelectFixture = defineComponent({
   setup() {
@@ -891,7 +923,9 @@ const App =
             ? DrawerFixture
             : component === 'select'
               ? SelectFixture
-              : ButtonFixture;
+              : component === 'time-picker'
+                ? TimePickerFixture
+                : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

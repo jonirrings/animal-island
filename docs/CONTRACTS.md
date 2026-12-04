@@ -1777,6 +1777,96 @@ _无状态属性_
 | variant 的表达 | 修饰符类名 `animal-time--game`，不是 `data-*` | §5.3：只有随交互翻转的布尔状态走 data-*。variant 是 props 直接派生的静态变体，与 CountUp 的 `animal-count-up--island` 一致。 | 否 |
 | Vue 存量的退化 | 以 React 版为准补齐 props 与 game 变体（**breaking**） | Vue 存量只有默认变体的固定英文输出，没有 variant / locale / 两个格式 prop，甚至不处理 SSR 首帧。本仓四框架必须接受同一组 props，因此 Vue 按 React 补齐。 | **是** |
 
+## time-picker（L2）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `clear` | `animal-time-picker__clear` |
+| `column` | `animal-time-picker__column` |
+| `columns` | `animal-time-picker__columns` |
+| `columnTitle` | `animal-time-picker__column-title` |
+| `confirm` | `animal-time-picker__confirm` |
+| `footer` | `animal-time-picker__footer` |
+| `icon` | `animal-time-picker__icon` |
+| `list` | `animal-time-picker__list` |
+| `now` | `animal-time-picker__now` |
+| `option` | `animal-time-picker__option` |
+| `panel` | `animal-time-picker__panel` |
+| `root` | `animal-time-picker` |
+| `trigger` | `animal-time-picker__trigger` |
+| `value` | `animal-time-picker__value` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `allowClear` | `boolean = false` | 有值时显示清除按钮 |
+| `ariaLabel` | `string?` | 无可见 label 时的无障碍名 |
+| `ariaLabelledby` | `string?` | 关联外部可见 label 的 id |
+| `className` | `string?` | 使用方类名，追加在 root 类名之后 |
+| `defaultValue` | `string?` | 非受控的初始时间 |
+| `disabled` | `boolean = false` | 禁用全部交互 |
+| `format` | `string = 'HH:mm:ss'` | 展示格式，支持时间 token（HH / H / hh / h / mm / m / ss / s / A / a）；含裸 ss 时显示秒列 |
+| `hourStep` | `number = 1` | 小时列步进 |
+| `messages` | `DeepPartial<Messages.timePicker>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `minuteStep` | `number = 1` | 分钟列步进 |
+| `onChange` | `callback?` | 值变化时触发；清空时收到 null，点确定时才提交 |
+| `onOpenChange` | `callback?` | 展开状态变化时触发 |
+| `open` | `boolean?` | 展开状态（受控）；缺省时组件自己维护 |
+| `placeholder` | `string?` | 未选中时的提示文案；缺省取 messages.placeholder |
+| `secondStep` | `number = 1` | 秒列步进 |
+| `size` | `'small' \| 'middle' \| 'large' = 'middle'` | 触发区高度与字号 |
+| `status` | `'error' \| 'warning'?` | 校验状态，只影响触发区描边 |
+| `style` | `style?` | 内联样式，作用在 root |
+| `value` | `string \| null?` | 当前时间，`HH:mm:ss`；清空态传 null。缺省时组件自己维护 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `closed` | `data-state=closed` |
+| `disabled` | `data-disabled` |
+| `open` | `data-state=open` |
+| `placeholder` | `data-placeholder` |
+| `selected` | `data-selected` |
+
+### keyboard
+
+- closed: Enter / Space / ArrowDown / ArrowUp open the panel
+- Escape closes the panel and returns focus to the trigger
+- Enter on the trigger confirms the pending time and closes the panel
+- each column option is a button; Enter / Space selects it, which updates the pending value only
+- focus moving out of the root closes the panel
+
+### messages
+
+- `time-picker.clearAria` → 清除时间
+- `time-picker.confirm` → 确定
+- `time-picker.hourUnit` → 时
+- `time-picker.minuteUnit` → 分
+- `time-picker.now` → 此刻
+- `time-picker.panelAria` → 选择时间
+- `time-picker.placeholder` → 请选择时间
+- `time-picker.secondUnit` → 秒
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 值的形态 | `HH:mm:ss` 字符串；清空态 null（两版一致，不改） | §4.4：两版一致的不动。改成 Date 或对象会破坏存量调用方，也会把时区问题引入一个本来没有日期的组件。 | 否 |
+| 解析的严格性 | 在 core 里实现严格解析，不引入 dayjs（**行为澄清**） | 上游用 `dayjs(..., formats, true)` 严格解析，拒绝 24:00 / 09:60 这类越界值。为这一个用法给四个包各加 dayjs 不值得；core 的正则同时校验字段范围。接受 1–2 位字段、秒可省略，与存量宽松度一致。 | 否 |
+| format 的 token 展开 | 复用 Time 组件的 `formatTime`（同一套 token 表） | 同一个 `format` 在 Time 与 TimePicker 里必须输出同一串，否则两个组件的格式说明会互相矛盾。`[literal]` 转义、12 小时制与 AM/PM 都已在那份实现里。 | 否 |
+| 秒列的开关 | `format` 含未转义的 `ss` 时显示秒列，否则两列 | 与存量的 `hasSeconds` 一致：`[ss]` 是字面量不算，单个 `s` 只影响格式串不影响列数。两列面板宽度收窄，因此这同时决定了 `data-columns` 与面板宽度。 | 否 |
+| 面板方向 | core 的 `computeTimePanelPlacement`；四框架输出 data-side / data-align | 「下方放不下就向上」「右侧放不下就右对齐」是纯算术。与 Select 的`computeDropdownGeometry` 分开：那个下拉与触发区同宽、恒贴左；这个面板固定宽度、可能右对齐。 | 否 |
+| 状态表达 | data-state / data-disabled / data-placeholder / data-selected（**breaking**） | §5.3：布尔与列表选中状态一律 data-*。存量的 `trigger-open`、`optionSelected` 是第二套类名。`size`、`status` 与「两列 / 三列」是 props 直接派生的静态变体，仍用修饰符（§5.2）：`--small\|--middle\|--large`、`--error\|--warning`、`--two-columns`。 | **是** |
+| 文案的来源 | 「此刻 / 确定 / 清除时间」与三个列标题移入 messages（**breaking** 于 aria-label） | §6.6：组件内不出现硬编码 UI 文案。存量把「清除时间」「选择时间」写死在 JSX 里，列标题「时 / 分 / 秒」也是。 | **是** |
+| aria 属性命名 | 存量 `'aria-label'` / `'aria-labelledby'` 改为 ariaLabel / ariaLabelledby（**breaking**） | 与 Tabs / Avatar / Select 同一处理：带连字符的 prop 在 Vue / Svelte 模板里无法与原生属性区分。 | **是** |
+| 受控展开状态 | 保留 `open` + `onOpenChange`，Vue 额外提供 `v-model:open` | §4.4 规则 1（行为取并集）：React 有受控展开，Vue 没有。补齐到四框架，Vue 的 v-model 作为额外语法糖（与 Tabs / Pagination / Drawer 一致）。 | 否 |
+| 入场 / 退场动画 | 只有入场（CSS keyframes）；关闭时直接卸载，不做退场 | 退场需要「关闭后仍渲染 + 200ms 定时器 + 二次渲染」，四框架各写一遍是偏移高风险点，而 Modal 与 Select 在仓里已经确立了「直接卸载 + keyframes 入场」的先例。与存量的差别只是少了 200ms 淡出，交互语义不变。 | 否 |
+| 提交时机 | 点击列项只改待选值，点「确定」或按 Enter 才触发 onChange | 与存量一致：触发区在展开时显示待选值，让用户先看效果。若每次点击都提交，受控用法下外部会收到一串中间值。 | 否 |
+
 ## title（L0）
 
 ### parts

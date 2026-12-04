@@ -8,8 +8,8 @@ Animal Island 是一套手绘风格组件库，正在从「两套独立实现」
 
 - 上游母版：`../animal-island-ui`（React 4.0.1）与 `../animal-island-vue`（Vue 2.0.0）
 - 本仓：`animal-island/`，产出 `@animal-island/{react,vue,solid,svelte}` 四个包
-- 图标已完成（`packages/icons/*`）；组件库 L0 13/13、L1 19/19 完成，L2 4/11
-  （Modal / Tooltip / Drawer / Select）；契约组件共 37 个（含伴生的 `avatar-group`）
+- 图标已完成（`packages/icons/*`）；组件库 L0 13/13、L1 19/19 完成，L2 5/11
+  （Modal / Tooltip / Drawer / Select / TimePicker）；契约组件共 38 个（含伴生的 `avatar-group`）
 
 完整方案见 `docs/PORTING-PLAN.md`，实施进度见 `docs/IMPLEMENTATION-LOG.md`。
 

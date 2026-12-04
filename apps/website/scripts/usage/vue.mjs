@@ -923,4 +923,28 @@ const value = ref('museum');
   <!-- 禁用 -->
   <Select :options="options" disabled placeholder="不可选" />
 </template>`,
+
+  'time-picker': `<script setup lang="ts">
+import { ref } from 'vue';
+import { TimePicker } from '@animal-island/vue';
+
+const time = ref('09:30:00');
+</script>
+
+<template>
+  <!-- 非受控 -->
+  <TimePicker default-value="09:30:00" />
+
+  <!-- 只有时 / 分两列 -->
+  <TimePicker format="HH:mm" placeholder="选个时刻" />
+
+  <!-- 受控 -->
+  <TimePicker v-model:value="time" />
+
+  <!-- 步进 + 可清空 -->
+  <TimePicker :hour-step="6" :minute-step="15" allow-clear default-value="12:00:00" />
+
+  <!-- 禁用 -->
+  <TimePicker disabled placeholder="不可选" />
+</template>`,
 };

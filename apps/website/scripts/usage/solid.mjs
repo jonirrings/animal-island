@@ -974,4 +974,24 @@ export default function App() {
     </div>
   );
 }`,
+
+  'time-picker': `import { TimePicker } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      {/* 非受控 */}
+      <TimePicker defaultValue="09:30:00" />
+
+      {/* 只有时 / 分两列 */}
+      <TimePicker format="HH:mm" placeholder="选个时刻" />
+
+      {/* 步进 + 可清空 */}
+      <TimePicker hourStep={6} minuteStep={15} allowClear defaultValue="12:00:00" />
+
+      {/* 禁用 */}
+      <TimePicker disabled placeholder="不可选" />
+    </div>
+  );
+}`,
 };

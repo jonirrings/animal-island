@@ -67,6 +67,7 @@ const COMPONENTS = [
   'tooltip',
   'drawer',
   'select',
+  'time-picker',
 ];
 
 const entries = [
