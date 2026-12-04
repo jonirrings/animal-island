@@ -1811,14 +1811,118 @@ pnpm build（website） → 144 页
 
 ---
 
-## 进度快照（2026-12-04）
+## L2 起步：Tooltip / Drawer / Select（2026-12-04）
+
+按单组件成本由低到高推进 L2 的前三个。顺序不是方案 §9 P3 的原顺序（那是按行为依赖排的），
+而是按「谁先把浮层契约立起来」：Tooltip 不做测量，Drawer 复用 Modal 的三件套，
+Select 才第一次需要定位。
+
+### Tooltip
+
+全 L2 里唯一**不做任何测量**的组件：位置完全由 placement 修饰符 + CSS 绝对定位决定。
+
+| 契约要点 | 结论 |
+| --- | --- |
+| 子元素注入 | 四框架统一在触发元素外包一层 `__trigger` span（**breaking**） |
+| 可见性 | `data-state=open/closed`（**breaking**） |
+| 定位 | 只出类名，不做碰撞翻转 |
+| 箭头 | CSS 伪元素，不产出节点 |
+
+包一层 span 是不得已：React 用 `cloneElement` 注入事件与 `aria-describedby`，
+而 Svelte 的 snippet 是不透明渲染函数，拿不到可修改的 props。三框架能表达、第四个不能，
+就只能改 DOM 契约。代价是多一层节点，且不再合并子元素自身的 `onMouseEnter`。
+
+island 变体的 clipPath id 改用各框架原生 id API（`useId` / `createUniqueId` / `$props.id`），
+不用 Vue 存量的 `Math.random()` —— 同一页多个 Tooltip 需要不同的 clip 路径。
+
+途中修掉两处：
+
+| 现象 | 原因 |
+| --- | --- |
+| jsdom 里 `clip-path` 断言失败 | 它把 `url(#id)` 序列化成 `url("#id")`，断言改为「包含自己的 id」 |
+| Solid 的 `aria-hidden={!open()}` 渲染成空串 | Solid 2 对布尔 aria 属性的序列化规则不同，显式写 `'false'` / `'true'` |
+
+验证：单测 47（React 13 / Vue 13 / Solid 11 / Svelte 10），契约断言 40（四 project）。
+
+### Drawer
+
+portal、焦点陷阱、Esc、滚动锁全部复用 Modal 已验证的实现，真正新增的只有两件事。
+
+**背景下沉进 core。** `pushBackground` 遍历 body 直接子元素、跳过 script/style/noscript
+与 fixed 定位、记录并恢复内联样式、用 rAF 错开 transition 与 transform 的写入。
+之所以不放四份实现里：谁被跳过、恢复顺序、快速重开时未完成的 rAF 要不要取消 ——
+这些差异在视觉上表现为「第一次打开卡一下」或「关掉后背景还缩着」。
+
+**面板始终留在 DOM 里。** 关闭态由 placement 的 translate 定义，打开时覆盖为 none，
+退场动画因此能反向播放。这与 Modal（`!open` 直接返回 null）相反，契约里记为 breaking。
+关闭态用 `aria-hidden` + `inert` 排除，不进 Tab 顺序。
+
+顺带定了三件小事：placement 用修饰符而不是 `data-placement`（样式需要它参与 transform 初值）；
+footer 不做 Modal 的三态（Drawer 两版都没有默认按钮）；关闭按钮的可访问名进 messages。
+
+途中修掉的四处：
+
+| 现象 | 原因 |
+| --- | --- |
+| fixture 里点遮罩关不掉 | 样式包没重建，`.animal-drawer__mask` 没有 fixed 定位，点击落在 body 上 |
+| Solid 的 `createEffect` 类型报错 | Solid 2 是 `(compute, effect)` 两参形式，不是 React 风格的单回调 |
+| Svelte 的 `inert` 类型冲突 | `inert` 接受布尔，写成 `''` 会报错；改用 `{...(!open ? { inert: true } : {})}` |
+| Svelte 的 `pushBackground` 被同名 prop 遮蔽 | 解构时改名为 `shouldPush` |
+
+验证：单测 49（含 core 的 7 个 `pushBackground`），契约断言 40（四 project）。
+
+### Select
+
+第一个需要定位的组件，也是第一次把「下拉该往哪边开」写进 core。
+
+| core 模块 | 内容 |
+| --- | --- |
+| `select.ts` | 过滤、方向键循环移动、展开时高亮落点 |
+| `dropdown.ts` | `computeDropdownGeometry`：向上/向下、game 变体的左/右侧弹 |
+
+`computeDropdownGeometry` 只输出方向（`data-side` / `data-align`），位置仍由 CSS 决定。
+这样四框架读到同一个结果，而不是各自写一遍 `spaceBelow < height && spaceAbove > spaceBelow`
+的变体。
+
+四条 breaking：default 变体改为与触发区同宽贴左（不再按内容宽度居中 + 挂载后二次测量）、
+状态改用 `data-*`、`clearAriaLabel` 并入 `messages.clearAria`、
+`'aria-label'` 这类带连字符的 prop 改为 `ariaLabel`。
+
+途中修掉的三处：
+
+| 现象 | 原因 |
+| --- | --- |
+| Solid 编译报错 | Solid 2 移除了 `attr:` 命名空间，`data-*` 直接写成属性 |
+| Svelte 的 `$props.id()` 报 placement 错误 | 必须作为变量声明的初始化器；改用 `const rawId = $props.id()` |
+| Svelte 的 a11y 警告说选项缺键盘处理 | listbox 模式下焦点在 trigger 上、由 `aria-activedescendant` 指向选项；给选项补了 Enter 处理，其余用 `svelte-ignore` + 理由 |
+
+验证：core 单测 17（select 9 + dropdown 8），四框架单测 69
+（React 18 / Vue 17 / Solid 17 / Svelte 17），契约断言 48（12 × 4）。
+
+### 三个新组件的文档站
+
+三者都补了 META、四份使用示例与 `components.json`，`docs:data:check` 从 34 起
+依次到 35 / 36 / 37 个组件。它们的实时预览（`WITH_EXAMPLE`）仍然没做 ——
+与之前五个组件同一批工作，不在这三个的范围内。
+
+### 本轮没有跑的东西
+
+按用户要求只跑受影响组件的测试（`pnpm test:component <slug>`），未跑全量
+`test:components` / `test:contracts` / `test:visual`。门禁 `check:contracts` /
+`:exports` / `:ledger` 与四包 `typecheck` 都跑了。
+
+---
+
+## 进度快照（2026-12-04，本轮结束）
 
 | 级别 | 契约 | 状态 |
 | --- | --- | --- |
 | L0 | 13 | 13/13 完成 |
 | L1 | 19 + `avatar-group` | 19/19 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入） |
-| L2 | 11 | 1/11（Modal） |
+| L2 | 11 | 4/11（Modal、Tooltip、Drawer、Select） |
 
-剩余：L2 的 Calendar、Chart、DatePicker、Drawer、Form、Notification、Select、
-TimePicker、Tooltip、Upload 共 10 个；文档站 5 个组件（time / pagination / carousel /
-table / image）缺实时预览示例。
+剩余：L2 的 Calendar、Chart、DatePicker、Form、Notification、TimePicker、Upload 共 7 个。
+文档站 8 个组件（time / pagination / carousel / table / image / tooltip / drawer / select）
+缺实时预览示例。
+
+按成本排的下一个：TimePicker（三个可点列表 + `scrollTop`，无自定义手势）。
