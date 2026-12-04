@@ -1,0 +1,397 @@
+'use client';
+
+import {
+  CALENDAR_MAX_EVENT_ROWS,
+  addDays,
+  addMonths,
+  formatDateValue,
+  gridStartOf,
+  isBetweenDay,
+  isControlled,
+  layoutCalendarEvents,
+  monthMatrix,
+  normalizeRange,
+  parseDateValue,
+  parseMonthValue,
+  resolveDragRange,
+  sameDay,
+  startOfMonth,
+  toDayValue,
+  toMonthValue,
+  weekdayLabels,
+  type CalendarEventSegment,
+  type TimeLocale,
+} from '@animal-island/core';
+import type { DeepPartial, Messages } from '@animal-island/messages';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+
+import { cx } from '../internal/attrs.js';
+import { useScopedMessages } from '../internal/environment.js';
+
+export type CalendarColor = 'teal' | 'amber' | 'coral' | 'green' | 'purple';
+
+/** 日历事项：单日只传 start，跨天再传 end。 */
+export interface CalendarEvent {
+  /** 事项内容 */
+  title: ReactNode;
+  /** 开始日期 `YYYY-MM-DD` */
+  start: string;
+  /** 结束日期，省略时等同开始 */
+  end?: string;
+  /** 颜色修饰符 */
+  color?: CalendarColor;
+}
+
+export interface CalendarProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'defaultValue'> {
+  /** 选中的日期 `YYYY-MM-DD`（受控） */
+  value?: string;
+  /** 非受控的初始选中日期；不传时默认选中今天 */
+  defaultValue?: string;
+  /** 面板展示的月份 `YYYY-MM`（受控） */
+  panelValue?: string;
+  /** 非受控的初始展示月份 */
+  defaultPanelValue?: string;
+  /** 点选日期时触发 */
+  onChange?: (date: string) => void;
+  /** 面板月份变化时触发 */
+  onPanelChange?: (month: string) => void;
+  /** 事项列表 */
+  events?: CalendarEvent[];
+  /** 事项条上展示起始时间（HH:mm） */
+  showEventTime?: boolean;
+  /** 允许按住日期格拖到另一格创建事项 */
+  draggableEvents?: boolean;
+  /** 拖拽结束时触发，参数为归一化后的 [开始, 结束] */
+  onEventCreate?: (start: string, end: string) => void;
+  /** 星期表头与标题的语言 */
+  locale?: TimeLocale;
+  /** 文案覆盖（§6.6 三层合并的第一层） */
+  messages?: DeepPartial<Messages['calendar']>;
+  /** 无可见标题时的无障碍名 */
+  ariaLabel?: string;
+  /** 关联外部可见 label 的 id */
+  ariaLabelledby?: string;
+}
+
+interface DragState {
+  anchor: Date;
+  head: Date;
+}
+
+/**
+ * Calendar —— L1（tools/contracts/contracts/calendar.ts）。
+ *
+ * 月网格、跨周切段与行分配全部来自 `@animal-island/core` 的 `calendar.ts`
+ * （与 DatePicker 共用）。这里只负责选中、翻月、键盘光标与拖拽记录。
+ *
+ * 不做母版那种按面板宽度线性缩放：行高与字号固定，宽度铺满父容器。
+ */
+export function Calendar({
+  value,
+  defaultValue,
+  panelValue,
+  defaultPanelValue,
+  onChange,
+  onPanelChange,
+  events = [],
+  showEventTime = true,
+  draggableEvents = false,
+  onEventCreate,
+  locale = 'zh-cn',
+  messages,
+  ariaLabel,
+  ariaLabelledby,
+  className,
+  ...rest
+}: CalendarProps) {
+  const text = useScopedMessages('calendar', messages);
+
+  const [innerValue, setInnerValue] = useState<string | null>(defaultValue ?? null);
+  const [innerPanel, setInnerPanel] = useState<Date>(
+    () =>
+      parseMonthValue(defaultPanelValue) ?? startOfMonth(new Date()),
+  );
+  const [focusDate, setFocusDate] = useState<Date>(
+    () => parseDateValue(defaultValue) ?? startOfMonth(new Date()),
+  );
+  const [drag, setDrag] = useState<DragState | null>(null);
+  // 「今天」在渲染期读取会让 SSR 与客户端首帧不一致；挂载后再取。
+  const [today, setToday] = useState<Date | null>(null);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => setToday(new Date()), []);
+
+  const controlled = isControlled(value);
+  const selectedValue = controlled ? (value ?? null) : innerValue;
+  const selectedDate = parseDateValue(selectedValue);
+
+  const controlledPanel = isControlled(panelValue);
+  const viewDate = controlledPanel
+    ? (parseMonthValue(panelValue) ?? innerPanel)
+    : innerPanel;
+
+  const gridStart = gridStartOf(viewDate);
+  const weeks = useMemo(() => monthMatrix(viewDate), [viewDate]);
+  const layout = useMemo(() => layoutCalendarEvents(events, gridStart), [events, gridStart]);
+
+  const changePanel = (next: Date) => {
+    if (!controlledPanel) setInnerPanel(startOfMonth(next));
+    onPanelChange?.(toMonthValue(next));
+  };
+
+  const pick = (date: Date) => {
+    const next = toDayValue(date);
+    if (!controlled) setInnerValue(next);
+    onChange?.(next);
+  };
+
+  // 受控值变化时把光标同步过去。
+  useEffect(() => {
+    const next = parseDateValue(selectedValue);
+    if (next) setFocusDate(next);
+  }, [selectedValue]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as const;
+    const delta = step[event.key as keyof typeof step];
+
+    if (delta !== undefined) {
+      event.preventDefault();
+      const next = addDays(focusDate, delta);
+      setFocusDate(next);
+      if (next.getMonth() !== viewDate.getMonth() || next.getFullYear() !== viewDate.getFullYear()) {
+        changePanel(next);
+      }
+      return;
+    }
+
+    if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault();
+      const next = addMonths(focusDate, event.key === 'PageUp' ? -1 : 1);
+      setFocusDate(next);
+      changePanel(next);
+      return;
+    }
+
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const next = addDays(focusDate, event.key === 'Home' ? -focusDate.getDay() : 6 - focusDate.getDay());
+      setFocusDate(next);
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      // 格子是原生 button，click 已经处理选中；这里只拦冒泡到滚动容器。
+      if ((event.target as HTMLElement).getAttribute('data-part') !== 'cell') {
+        event.preventDefault();
+        pick(focusDate);
+      }
+    }
+  };
+
+  /** 拖拽经过的格子：闭区间内都标 data-in-range。 */
+  const inDragRange = (date: Date): boolean => {
+    if (!drag) return false;
+    const { start, end } = normalizeRange(drag.anchor, drag.head);
+    return sameDay(date, start) || sameDay(date, end) || isBetweenDay(date, start, end);
+  };
+
+  const handlePointerDown = (date: Date) => (event: PointerEvent<HTMLElement>) => {
+    if (!draggableEvents) return;
+    // 只在主键按下时开始拖拽；右键与中键不参与。
+    if (event.button !== 0) return;
+    setDrag({ anchor: date, head: date });
+  };
+
+  const handlePointerEnter = (date: Date) => () => {
+    if (!drag) return;
+    setDrag({ anchor: drag.anchor, head: date });
+  };
+
+  const endDrag = () => {
+    if (!drag) return;
+    const range = resolveDragRange(drag.anchor, drag.head);
+    setDrag(null);
+    if (range.start !== range.end || drag.anchor.getTime() !== drag.head.getTime()) {
+      onEventCreate?.(range.start, range.end);
+    }
+  };
+
+  const segmentsByWeek = (weekIndex: number): CalendarEventSegment[] =>
+    layout.segments.filter((segment) => segment.firstIndex >= weekIndex * 7 && segment.firstIndex < (weekIndex + 1) * 7);
+
+  const weekdays = weekdayLabels(locale);
+  const title =
+    locale === 'zh-cn'
+      ? `${viewDate.getFullYear()}年${viewDate.getMonth() + 1}月`
+      : formatDateValue(startOfMonth(viewDate), 'MMMM YYYY', locale);
+
+  return (
+    <div
+      {...rest}
+      ref={rootRef}
+      data-part="root"
+      className={cx('animal-calendar', className)}
+      role="grid"
+      aria-label={ariaLabel ?? text.ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      {...(drag ? { 'data-dragging': '' } : {})}
+      onKeyDown={handleKeyDown}
+      onPointerUp={endDrag}
+      onPointerLeave={endDrag}
+    >
+      <div data-part="header" className="animal-calendar__header">
+        <div data-part="title" className="animal-calendar__title">
+          {title}
+        </div>
+        <div data-part="nav" className="animal-calendar__nav">
+          <button
+            type="button"
+            data-part="prev"
+            className="animal-calendar__prev"
+            aria-label={text.prevMonth}
+            onClick={() => changePanel(addMonths(viewDate, -1))}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            data-part="next"
+            className="animal-calendar__next"
+            aria-label={text.nextMonth}
+            onClick={() => changePanel(addMonths(viewDate, 1))}
+          >
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div data-part="weekRow" className="animal-calendar__week-row">
+        {weekdays.map((label) => (
+          <div key={label} data-part="weekCell" className="animal-calendar__week-cell">
+            {label}
+          </div>
+        ))}
+      </div>
+
+      <div data-part="grid" className="animal-calendar__grid">
+        {Array.from({ length: 6 }, (_, weekIndex) => {
+          const cells = weeks.slice(weekIndex * 7, (weekIndex + 1) * 7);
+          return (
+            <div key={weekIndex} data-part="week" className="animal-calendar__week">
+              {cells.map((cell) => {
+                const isSelected = Boolean(selectedDate && sameDay(cell.date, selectedDate));
+                const isActive = sameDay(cell.date, focusDate);
+                return (
+                  <button
+                    key={cell.key}
+                    type="button"
+                    data-part="cell"
+                    className="animal-calendar__cell"
+                    role="gridcell"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-selected={isSelected}
+                    aria-label={cell.key}
+                    data-outside={cell.outside ? '' : undefined}
+                    data-today={today && sameDay(cell.date, today) ? '' : undefined}
+                    data-selected={isSelected ? '' : undefined}
+                    data-active={isActive ? '' : undefined}
+                    data-in-range={inDragRange(cell.date) ? '' : undefined}
+                    onClick={() => {
+                      setFocusDate(cell.date);
+                      pick(cell.date);
+                    }}
+                    onPointerDown={handlePointerDown(cell.date)}
+                    onPointerEnter={handlePointerEnter(cell.date)}
+                  >
+                    <span data-part="dayNumber" className="animal-calendar__day-number">
+                      {cell.date.getDate()}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <div data-part="events" className="animal-calendar__events">
+                {segmentsByWeek(weekIndex).map((segment) => {
+                  const event = events[segment.eventIndex];
+                  if (!event) return null;
+                  return (
+                    <div
+                      key={`${segment.eventIndex}-${segment.firstIndex}`}
+                      data-part="event"
+                      className={cx(
+                        'animal-calendar__event',
+                        `animal-calendar__event--${event.color ?? 'teal'}`,
+                      )}
+                      data-continues-from={segment.continuesFrom ? '' : undefined}
+                      data-continues-to={segment.continuesTo ? '' : undefined}
+                      style={
+                        {
+                          '--calendar-column': segment.column,
+                          '--calendar-span': segment.span,
+                          '--calendar-row': segment.row,
+                        } as CSSProperties
+                      }
+                      title={typeof event.title === 'string' ? event.title : undefined}
+                    >
+                      {showEventTime && !segment.continuesFrom && (
+                        <span data-part="eventTime" className="animal-calendar__event-time">
+                          {eventTimeOf(event.start)}
+                        </span>
+                      )}
+                      <span data-part="eventTitle" className="animal-calendar__event-title">
+                        {event.title}
+                      </span>
+                    </div>
+                  );
+                })}
+
+                {/* 溢出的 +N 挂在对应格子的最后一排事项行上。 */}
+                {Array.from({ length: 7 }, (_, offset) => {
+                  const count = layout.overflow[weekIndex * 7 + offset] ?? 0;
+                  if (count === 0) return null;
+                  return (
+                    <span
+                      key={offset}
+                      data-part="overflow"
+                      className="animal-calendar__overflow"
+                      style={
+                        {
+                          '--calendar-column': offset,
+                          '--calendar-row': CALENDAR_MAX_EVENT_ROWS,
+                        } as CSSProperties
+                      }
+                      aria-label={text.overflow.replace('{count}', String(count))}
+                    >
+                      {`+${count}`}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** 事项的起始时刻：只有带 `HH:mm` 的日期字符串才展示，纯日期不显示时间。 */
+function eventTimeOf(start: string): string {
+  const match = /[T ](\d{1,2}):(\d{2})/.exec(start);
+  return match ? `${match[1]!.padStart(2, '0')}:${match[2]}` : '';
+}
+
+Calendar.displayName = 'Calendar';

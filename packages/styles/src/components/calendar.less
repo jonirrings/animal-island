@@ -1,0 +1,254 @@
+@layer animal.components {
+    // ============================================
+    // Calendar
+    //
+    // 类名取自契约 tools/contracts/contracts/calendar.ts：
+    //   - root / __header / __title / __nav / __prev / __next
+    //   - __week-row / __week-cell / __grid / __week / __cell / __day-number
+    //   - __events / __event / __event-time / __event-title / __overflow
+    // 状态：__cell 的 data-selected / data-today / data-outside / data-active / data-in-range；
+    //       root 的 data-dragging；__event 的 data-continues-from / data-continues-to
+    // 颜色：事项的静态变体走修饰符 --teal / --amber / --coral / --green / --purple
+    //
+    // 布局：每个 __week 是一行，7 个 __cell 均分宽度，__events 绝对定位覆盖整行。
+    // 事项条的列位置由内联的 --calendar-column / --calendar-span / --calendar-row 决定，
+    // 三个变量由四框架写入同一组值（来自 core 的 layoutCalendarEvents）。
+    // ============================================
+
+    .animal-calendar {
+        --animal-calendar-cell-height: 96px;
+        --animal-calendar-event-height: 20px;
+        --animal-calendar-event-gap: 2px;
+        --animal-calendar-event-top: 44px;
+
+        box-sizing: border-box;
+        width: 100%;
+        padding: 14px 16px;
+        font-family: var(--animal-font-family);
+        background: #fffdf7;
+        border: 2px solid #f0e4cd;
+        border-radius: 22px;
+        user-select: none;
+    }
+
+    // ---------- 头部 ----------
+    .animal-calendar__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .animal-calendar__title {
+        color: #725d42;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .animal-calendar__nav {
+        display: flex;
+        gap: 4px;
+    }
+
+    .animal-calendar__prev,
+    .animal-calendar__next {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        color: #725d42;
+        font-size: 17px;
+        line-height: 1;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .animal-calendar__prev:hover,
+    .animal-calendar__next:hover {
+        background: #fff5d9;
+    }
+
+    .animal-calendar__prev:focus-visible,
+    .animal-calendar__next:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 1px;
+    }
+
+    // ---------- 星期表头 ----------
+    .animal-calendar__week-row {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-bottom: 4px;
+    }
+
+    .animal-calendar__week-cell {
+        color: #b3a493;
+        font-weight: 600;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    // ---------- 网格 ----------
+    .animal-calendar__grid {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .animal-calendar__week {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        height: var(--animal-calendar-cell-height);
+        border-top: 1px solid #f4ead8;
+    }
+
+    .animal-calendar__week:first-child {
+        border-top: 0;
+    }
+
+    .animal-calendar__cell {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 6px 0 0;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .animal-calendar__cell:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: -2px;
+    }
+
+    .animal-calendar__day-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 12px;
+        border-radius: 50%;
+    }
+
+    .animal-calendar__cell[data-outside] .animal-calendar__day-number {
+        color: #c9bca9;
+    }
+
+    .animal-calendar__cell[data-today] .animal-calendar__day-number {
+        box-shadow: inset 0 0 0 1.5px #19c8b9;
+    }
+
+    .animal-calendar__cell[data-selected] .animal-calendar__day-number {
+        color: #fffdf7;
+        background: #19c8b9;
+    }
+
+    .animal-calendar__cell[data-active] {
+        background: rgb(255 209 102 / 12%);
+    }
+
+    .animal-calendar__cell[data-in-range] {
+        background: rgb(25 200 185 / 10%);
+    }
+
+    // ---------- 事项层 ----------
+    // 覆盖整行但不拦指针：点击要落到下面的日期格上。
+    .animal-calendar__events {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .animal-calendar__event {
+        position: absolute;
+        top: calc(
+            var(--animal-calendar-event-top) +
+                var(--calendar-row, 0) *
+                (var(--animal-calendar-event-height) + var(--animal-calendar-event-gap))
+        );
+        left: calc(var(--calendar-column, 0) * 100% / 7 + 2px);
+        box-sizing: border-box;
+        width: calc(var(--calendar-span, 1) * 100% / 7 - 4px);
+        height: var(--animal-calendar-event-height);
+        overflow: hidden;
+        color: #2f2a24;
+        font-weight: 600;
+        font-size: 10px;
+        line-height: var(--animal-calendar-event-height);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        background: #cdeee9;
+        border-radius: 6px;
+    }
+
+    // 续接段：左侧切成平口，表示「从上一周延续过来」。
+    .animal-calendar__event[data-continues-from] {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .animal-calendar__event[data-continues-to] {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .animal-calendar__event--teal {
+        background: #cdeee9;
+    }
+
+    .animal-calendar__event--amber {
+        background: #ffe9b8;
+    }
+
+    .animal-calendar__event--coral {
+        background: #ffd9d2;
+    }
+
+    .animal-calendar__event--green {
+        background: #d9efd3;
+    }
+
+    .animal-calendar__event--purple {
+        background: #e8dff5;
+    }
+
+    .animal-calendar__event-time {
+        margin-right: 4px;
+        padding-left: 6px;
+        color: #725d42;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .animal-calendar__event-title {
+        padding-right: 6px;
+    }
+
+    .animal-calendar__event-time + .animal-calendar__event-title {
+        padding-left: 0;
+    }
+
+    .animal-calendar__event-title:first-child {
+        padding-left: 6px;
+    }
+
+    .animal-calendar__overflow {
+        position: absolute;
+        top: calc(
+            var(--animal-calendar-event-top) +
+                var(--calendar-row, 2) *
+                (var(--animal-calendar-event-height) + var(--animal-calendar-event-gap))
+        );
+        left: calc(var(--calendar-column, 0) * 100% / 7 + 2px);
+        color: #a09080;
+        font-weight: 600;
+        font-size: 10px;
+        line-height: var(--animal-calendar-event-height);
+    }
+}

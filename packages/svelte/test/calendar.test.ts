@@ -1,0 +1,99 @@
+import { fireEvent, render } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+
+import { Calendar } from '../src/calendar/index.js';
+
+const part = (name: string) => document.querySelector<HTMLElement>(`[data-part="${name}"]`);
+const parts = (name: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(`[data-part="${name}"]`));
+const cell = (label: string) =>
+  document.querySelector<HTMLElement>(`[data-part="cell"][aria-label="${label}"]`);
+
+const EVENTS = [
+  { title: '早市', start: '2026-06-03' },
+  { title: '出海', start: '2026-06-03', end: '2026-06-05' },
+  { title: '集会', start: '2026-06-03' },
+  { title: '演出', start: '2026-06-03' },
+];
+
+const base = { defaultValue: '2026-06-15', defaultPanelValue: '2026-06-01' };
+
+describe('Calendar', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('root 是 grid，6 周 × 7 列', () => {
+    render(Calendar, { props: base });
+
+    expect(part('root')!.getAttribute('role')).toBe('grid');
+    expect(part('root')!.getAttribute('aria-label')).toBe('日历');
+    expect(parts('week')).toHaveLength(6);
+    expect(parts('weekCell')).toHaveLength(7);
+    expect(parts('cell')).toHaveLength(42);
+  });
+
+  it('网格起点是当月 1 日所在周的周日', () => {
+    render(Calendar, { props: base });
+    expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026-05-31');
+    expect(parts('cell')[0]!.hasAttribute('data-outside')).toBe(true);
+  });
+
+  it('选中日期带 data-selected，只有一格进入 Tab 序列', () => {
+    render(Calendar, { props: base });
+    expect(document.querySelectorAll('[data-part="cell"][data-selected]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-part="cell"][tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('点选日期触发 onChange', async () => {
+    const seen: string[] = [];
+    render(Calendar, { props: { ...base, onChange: (date: string) => seen.push(date) } });
+
+    await fireEvent.click(cell('2026-06-22')!);
+    await tick();
+    expect(seen).toEqual(['2026-06-22']);
+  });
+
+  it('翻月更新标题并回调 onPanelChange', async () => {
+    const months: string[] = [];
+    render(Calendar, { props: { ...base, onPanelChange: (month: string) => months.push(month) } });
+
+    expect(part('title')!.textContent).toBe('2026年6月');
+    await fireEvent.click(part('next')!);
+    await tick();
+
+    expect(part('title')!.textContent).toBe('2026年7月');
+    expect(months).toEqual(['2026-07']);
+  });
+
+  it('事项按周切段，超过两行的折叠为 +N', () => {
+    render(Calendar, { props: { ...base, events: EVENTS } });
+
+    expect(parts('event')).toHaveLength(2);
+    expect(parts('event')[0]!.textContent).toContain('早市');
+    expect(parts('event')[1]!.textContent).toContain('出海');
+    expect(parts('overflow')).toHaveLength(1);
+    expect(parts('overflow')[0]!.textContent).toBe('+2');
+    expect(parts('overflow')[0]!.getAttribute('aria-label')).toBe('还有 2 条');
+  });
+
+  it('跨天事项只有首段显示时间', () => {
+    render(Calendar, {
+      props: { ...base, events: [{ title: '出海', start: '2026-06-05', end: '2026-06-10' }] },
+    });
+
+    const segments = parts('event');
+    expect(segments).toHaveLength(2);
+    expect(segments[0]!.hasAttribute('data-continues-to')).toBe(true);
+    expect(segments[1]!.hasAttribute('data-continues-from')).toBe(true);
+    expect(parts('eventTime')).toHaveLength(1);
+  });
+
+  it('非法日期被跳过', () => {
+    render(Calendar, {
+      props: { ...base, events: [{ title: '不存在的日子', start: '2026-02-30' }] },
+    });
+    expect(parts('event')).toHaveLength(0);
+  });
+});
