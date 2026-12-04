@@ -39,8 +39,13 @@ const emit = defineEmits<SelectEmits>();
 const attrs = useAttrs();
 const text = useScopedMessages('select', () => props.messages);
 
-/** 下拉高度的粗估：每项约 40px + 上下内边距。只用于判断向上还是向下。 */
-const estimateDropdownHeight = (count: number) => count * 40 + 24;
+/**
+ * 下拉高度的粗估：每项 41px + 上下各 12px 内边距。只用于判断朝哪边展开。
+ *
+ * 41 取自样式包里选项的实测高度（padding 10 + 10，14px 字号的 normal 行高约 21）。
+ * 母版写 44 是因为它自己的行高更高；估计值贴近实际，判档才不会在边界上偏一边。
+ */
+const estimateDropdownHeight = (count: number) => count * 41 + 24;
 
 const innerValue = ref(props.defaultValue);
 const controlled = computed(() => isControlled(props.value));
