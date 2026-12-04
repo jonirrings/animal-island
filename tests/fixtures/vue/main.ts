@@ -31,6 +31,7 @@ import {
   Countdown,
   CountUp,
   Loading,
+  Time,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -171,6 +172,18 @@ const DividerFixture = defineComponent({
           iconGap: Number(text('iconGap', '8')),
         }),
       );
+  },
+});
+
+const TimeFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Time, {
+        variant: text('variant', 'default'),
+        weekdayFormat: text('weekdayFormat', 'dddd'),
+        dateFormat: params.get('dateFormat') ?? undefined,
+        locale: text('locale', 'en'),
+      });
   },
 });
 
@@ -624,7 +637,9 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'avatar' || component === 'avatar-group'
+  component === 'time'
+    ? TimeFixture
+    : component === 'avatar' || component === 'avatar-group'
     ? AvatarFixture
     : component === 'tabs'
     ? TabsFixture

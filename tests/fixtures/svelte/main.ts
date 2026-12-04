@@ -31,6 +31,7 @@ import {
   Countdown,
   CountUp,
   Loading,
+  Time,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -360,6 +361,16 @@ async function bootstrap() {
         extra: flag('withExtra')
           ? createRawSnippet(() => ({ render: () => '<button type="button">重试</button>' }))
           : undefined,
+      },
+    });
+  } else if (component === 'time') {
+    mount(Time, {
+      target,
+      props: {
+        variant: text('variant', 'default') as 'default',
+        weekdayFormat: text('weekdayFormat', 'dddd'),
+        dateFormat: params.get('dateFormat') ?? undefined,
+        locale: text('locale', 'en') as 'en',
       },
     });
   } else if (component === 'title') {

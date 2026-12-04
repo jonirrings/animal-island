@@ -1306,6 +1306,53 @@ _无状态属性_
 | 关闭按钮的 aria-label | 取 messages 的 `tag.closeAria`，默认「关闭」 | 存量硬编码英文 "close"，在中文界面里读屏会中英混杂。这是 messages 的真实消费点，与 §6.6 的三层覆盖（prop → LocaleProvider → 内置默认值）一致。 | 否 |
 | onClick 与键盘 | 有 onClick 时 root 加 role="button" 与 tabindex=0，Enter / Space 触发 | 两版一致。可点击的 span 必须补齐键盘等价路径，否则不满足无障碍基线。 | 否 |
 
+## time（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `clock` | `animal-time__clock` |
+| `colon` | `animal-time__colon` |
+| `date` | `animal-time__date` |
+| `divider` | `animal-time__divider` |
+| `dot` | `animal-time__dot` |
+| `gameDate` | `animal-time__game-date` |
+| `gameMonthDay` | `animal-time__game-month-day` |
+| `gameWeekday` | `animal-time__game-weekday` |
+| `monthDay` | `animal-time__month-day` |
+| `root` | `animal-time` |
+| `weekday` | `animal-time__weekday` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `dateFormat` | `string?` | 月日格式，支持 dayjs 核心 token；缺省按 locale 取 M月D日 或 MMM D |
+| `locale` | `'en' \| 'zh-cn' = 'en'` | 日期行语言，决定星期与月份的名字 |
+| `style` | `style?` | 内联样式 |
+| `variant` | `'default' \| 'game' = 'default'` | 展示变体：default 时钟卡片，game 为竖排 HUD |
+| `weekdayFormat` | `string = 'dddd'` | 星期格式，支持 dayjs 核心 token（dddd / ddd / dd / d） |
+
+### state
+
+_无状态属性_
+
+### keyboard
+
+- Time 不可聚焦，也不接收键盘输入
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 日期格式化的实现 | 在 core 里实现 dayjs 核心 token 的子集，不引入 dayjs | Time 只用到十来个 token，而 dayjs 会给四个包各加一个运行时依赖。token 展开必须四框架逐字一致，因此放进 `@animal-island/core` 的 `time.ts`。未识别的字符原样保留，`[literal]` 按 dayjs 约定转义。 | 否 |
+| 月份与星期名字的来源 | 常量表，不使用 `Intl` | ICU 数据随运行环境版本变化，同一个 `dddd` 可能在 Node 与浏览器里得到不同文字。常量表让四框架与服务端渲染结果确定。代价是不支持 en / zh-cn 之外的语言。 | 否 |
+| SSR 首帧 | 挂载前渲染与真实值等宽的 `--:--`，日期两段为空 | 首帧读 `new Date()` 会让服务端与客户端渲染出不同的分钟数，触发 hydration 警告。占位串与数字等宽，切换时不引起布局跳动（与 Countdown 同一处理）。 | 否 |
+| variant 的表达 | 修饰符类名 `animal-time--game`，不是 `data-*` | §5.3：只有随交互翻转的布尔状态走 data-*。variant 是 props 直接派生的静态变体，与 CountUp 的 `animal-count-up--island` 一致。 | 否 |
+| Vue 存量的退化 | 以 React 版为准补齐 props 与 game 变体（**breaking**） | Vue 存量只有默认变体的固定英文输出，没有 variant / locale / 两个格式 prop，甚至不处理 SSR 首帧。本仓四框架必须接受同一组 props，因此 Vue 按 React 补齐。 | **是** |
+
 ## title（L0）
 
 ### parts

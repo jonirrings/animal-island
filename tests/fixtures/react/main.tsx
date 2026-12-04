@@ -31,6 +31,7 @@ import {
   Tag,
   Title,
   Typewriter,
+  Time,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -142,6 +143,17 @@ function DividerFixture() {
         iconGap={Number(text('iconGap', '8'))}
       />
     </div>
+  );
+}
+
+function TimeFixture() {
+  return (
+    <Time
+      variant={text('variant', 'default') as 'default'}
+      weekdayFormat={text('weekdayFormat', 'dddd')}
+      dateFormat={params.get('dateFormat') ?? undefined}
+      locale={text('locale', 'en') as 'en'}
+    />
   );
 }
 
@@ -580,6 +592,7 @@ function App() {
   if (component === 'typewriter') return <TypewriterFixture />;
   if (component === 'collapse') return <CollapseFixture />;
   if (component === 'modal') return <ModalFixture />;
+  if (component === 'time') return <TimeFixture />;
   return <ButtonFixture />;
 }
 

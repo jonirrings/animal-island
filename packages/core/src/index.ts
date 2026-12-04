@@ -69,6 +69,16 @@ export {
 export { type Snowflake, createSnowflakes } from './snow.js';
 
 export {
+  type TimeFormatOptions,
+  type TimeLocale,
+  type TimeParts,
+  TIME_PLACEHOLDER,
+  defaultTimeDateFormat,
+  formatTime,
+  resolveTimeParts,
+} from './time.js';
+
+export {
   type ScrollTarget,
   type ScrollToTopOptions,
   getScrollTop,

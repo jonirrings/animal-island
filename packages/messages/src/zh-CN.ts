@@ -49,6 +49,7 @@ export const zhCN = {
   tag: {
     closeAria: '关闭',
   },
+  time: {},
   title: {},
   typewriter: {},
 } as const satisfies Messages;

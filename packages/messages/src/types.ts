@@ -50,6 +50,7 @@ export interface Messages {
   tag: {
     closeAria: string;
   };
+  time: Record<string, never>;
   title: Record<string, never>;
   typewriter: Record<string, never>;
 }

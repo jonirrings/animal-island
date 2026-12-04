@@ -31,6 +31,7 @@ import {
   Countdown,
   CountUp,
   Loading,
+  Time,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -140,6 +141,17 @@ function DividerFixture() {
         iconGap={Number(text('iconGap', '8'))}
       />
     </div>
+  );
+}
+
+function TimeFixture() {
+  return (
+    <Time
+      variant={text('variant', 'default') as 'default'}
+      weekdayFormat={text('weekdayFormat', 'dddd')}
+      dateFormat={params.get('dateFormat') ?? undefined}
+      locale={text('locale', 'en') as 'en'}
+    />
   );
 }
 
@@ -555,6 +567,8 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'time'
+    ? TimeFixture
     : component === 'back-top'
     ? BackTopFixture
     : component === 'checkbox'

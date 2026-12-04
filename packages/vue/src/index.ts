@@ -84,3 +84,6 @@ export type {
   CountUpSize,
   CountUpVariant,
 } from './count-up/index.js';
+
+export { Time } from './time/index.js';
+export type { TimeProps, TimeVariant } from './time/index.js';
