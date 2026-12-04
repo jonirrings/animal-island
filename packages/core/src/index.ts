@@ -154,6 +154,23 @@ export {
 } from './calendar.js';
 
 export {
+  type UploadAdmission,
+  type UploadAdmissionInput,
+  type UploadFileStatus,
+  type UploadListType,
+  type XhrUploadHandle,
+  type XhrUploadOptions,
+  clampUploadPercent,
+  formatUploadSize,
+  isUploadImage,
+  matchUploadAccept,
+  patchUploadFile,
+  removeUploadFile,
+  resolveUploadAdmission,
+  startXhrUpload,
+} from './upload.js';
+
+export {
   type SelectMatcher,
   type SelectOption,
   defaultSelectMatcher,
