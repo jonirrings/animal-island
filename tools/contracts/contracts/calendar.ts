@@ -167,6 +167,16 @@ export const calendar = defineContract({
       breaking: false,
     },
     {
+      topic: '溢出提示的位置与样式',
+      verdict: 'span 在事项区上方：横跨格子、accent 淡底、8px 圆角、文字居中的一条带',
+      reason:
+        '母版把「还有 N 条」放在日期数字正下方，是块级元素、撑满格子宽度、带 ' +
+        'accent-soft 底色与圆角。照搬这套视觉，比放在事项区末尾更易读：那里既是格子底部、' +
+        '又只有文字宽，看起来像零散的角标。代价是事项区起点要从 44px 下移到 52px 给它让位 ' +
+        '（母版按格动态下移，这里统一让位，换取四框架一致与实现简单）。',
+      breaking: false,
+    },
+    {
       topic: '选中格的视觉',
       verdict: '整格铺 accent 的浅色底（#e6f9f6）加 12px 圆角，日期圆同时变实心 accent',
       reason:

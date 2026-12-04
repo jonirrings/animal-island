@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
-    CALENDAR_MAX_EVENT_ROWS,
-    addDays,
+      addDays,
     addMonths,
     formatDateValue,
     gridStartOf,
@@ -412,7 +411,7 @@
               <span
                 data-part="overflow"
                 class="animal-calendar__overflow"
-                style="--calendar-column: {offset}; --calendar-row: {CALENDAR_MAX_EVENT_ROWS}"
+                style="--calendar-column: {offset}"
                 aria-label={text.overflow.replace('{count}', String(count))}
               >
                 {`+${count}`}

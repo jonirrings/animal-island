@@ -1,5 +1,4 @@
 import {
-  CALENDAR_MAX_EVENT_ROWS,
   addDays,
   addMonths,
   formatDateValue,
@@ -474,7 +473,6 @@ export function Calendar(props: CalendarProps): JSX.Element {
                         class="animal-calendar__overflow"
                         style={{
                           '--calendar-column': offset(),
-                          '--calendar-row': CALENDAR_MAX_EVENT_ROWS,
                         }}
                         aria-label={text().overflow.replace('{count}', String(count))}
                       >

@@ -172,6 +172,30 @@ test.describe('Calendar 契约', () => {
     await expect(overflow).toHaveAttribute('aria-label', '还有 2 条');
     // 溢出标签挂在 6-03 那一列。
     await expect(overflow).toHaveAttribute('style', /--calendar-column: 3/);
+
+    // 位置与配色：母版把「还有 N 条」放在日期数字下方的独立一条带上，
+    // 而不是事项区末尾的小字 —— 后者会挤到格子底部、贴着左边。
+    await expect(overflow).toHaveCSS('background-color', 'rgba(25, 200, 185, 0.14)');
+    await expect(overflow).toHaveCSS('border-top-left-radius', '8px');
+    await expect(overflow).toHaveCSS('text-align', 'center');
+
+    // 它必须整体位于该周第一个事项条之上。
+    const geometry = await page.evaluate(() => {
+      const more = document.querySelector('[data-part="overflow"]')!;
+      const week = more.closest('[data-part="week"]')!;
+      const weekTop = week.getBoundingClientRect().top;
+      const firstBar = week.querySelector('[data-part="event"]')!;
+      return {
+        moreTop: more.getBoundingClientRect().top - weekTop,
+        moreBottom: more.getBoundingClientRect().bottom - weekTop,
+        barTop: firstBar.getBoundingClientRect().top - weekTop,
+        width: more.getBoundingClientRect().width,
+        cellWidth: week.querySelector('[data-part="cell"]')!.getBoundingClientRect().width,
+      };
+    });
+    expect(geometry.moreBottom).toBeLessThanOrEqual(geometry.barTop);
+    // 横跨整个格子，而不是只有文字宽。
+    expect(geometry.width).toBeGreaterThan(geometry.cellWidth * 0.9);
   });
 
   test('showEventTime=false 不渲染时间', async ({ page }, testInfo) => {

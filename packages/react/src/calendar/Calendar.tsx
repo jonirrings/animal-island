@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  CALENDAR_MAX_EVENT_ROWS,
   addDays,
   addMonths,
   formatDateValue,
@@ -448,7 +447,6 @@ export function Calendar({
                       style={
                         {
                           '--calendar-column': offset,
-                          '--calendar-row': CALENDAR_MAX_EVENT_ROWS,
                         } as CSSProperties
                       }
                       aria-label={text.overflow.replace('{count}', String(count))}

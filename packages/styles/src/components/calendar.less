@@ -19,7 +19,10 @@
         --animal-calendar-cell-height: 96px;
         --animal-calendar-event-height: 20px;
         --animal-calendar-event-gap: 2px;
-        --animal-calendar-event-top: 44px;
+        // 数字带 6~30，溢出条 32~50，事项从 52 起。
+        --animal-calendar-event-top: 52px;
+        --animal-calendar-overflow-top: 32px;
+        --animal-calendar-overflow-height: 18px;
 
         box-sizing: border-box;
         width: 100%;
@@ -330,17 +333,21 @@
         display: none;
     }
 
+    // 溢出提示：母版把它放在日期数字正下方、事项之上，是一条横跨格子、
+    // 淡青绿底、圆角、文字居中的带子；而不是事项区下方的小字。
     .animal-calendar__overflow {
         position: absolute;
-        top: calc(
-            var(--animal-calendar-event-top) +
-                var(--calendar-row, 2) *
-                (var(--animal-calendar-event-height) + var(--animal-calendar-event-gap))
-        );
+        top: var(--animal-calendar-overflow-top);
         left: calc(var(--calendar-column, 0) * 100% / 7 + 2px);
-        color: #a09080;
-        font-weight: 600;
+        box-sizing: border-box;
+        width: calc(100% / 7 - 4px);
+        height: var(--animal-calendar-overflow-height);
+        color: #19c8b9;
+        font-weight: 700;
         font-size: 10px;
-        line-height: var(--animal-calendar-event-height);
+        line-height: var(--animal-calendar-overflow-height);
+        text-align: center;
+        background: rgb(25 200 185 / 14%);
+        border-radius: 8px;
     }
 }
