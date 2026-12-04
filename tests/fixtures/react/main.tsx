@@ -38,6 +38,7 @@ import {
   Image,
   Tooltip,
   Drawer,
+  Select,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -165,6 +166,35 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
 
 const imageSrc =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+const selectOptions = [
+  { key: 'apple', label: '苹果' },
+  { key: 'banana', label: 'Banana' },
+  { key: 'cherry', label: '樱桃' },
+];
+
+function SelectFixture() {
+  return (
+    <div style={{ padding: 60 }}>
+      <Select
+        options={selectOptions}
+        defaultValue={params.get('defaultValue') ?? undefined}
+        value={params.get('value') ?? undefined}
+        placeholder={params.get('placeholder') ?? undefined}
+        disabled={flag('disabled')}
+        variant={text('variant', 'default') as 'default'}
+        allowClear={flag('allowClear')}
+        showSearch={flag('showSearch')}
+        filterOption={flag('noFilter') ? false : true}
+        notFoundContent={params.get('notFound') ?? undefined}
+        ariaLabel={text('ariaLabel', '岛屿选择')}
+        onChange={(key) => {
+          (window as unknown as { __selectValue?: string }).__selectValue = key;
+        }}
+      />
+    </div>
+  );
+}
 
 function DrawerFixture() {
   const [open, setOpen] = useState(flag('open'));
@@ -746,6 +776,7 @@ function App() {
   if (component === 'image') return <ImageFixture />;
   if (component === 'tooltip') return <TooltipFixture />;
   if (component === 'drawer') return <DrawerFixture />;
+  if (component === 'select') return <SelectFixture />;
   return <ButtonFixture />;
 }
 

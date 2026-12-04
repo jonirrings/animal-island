@@ -1,0 +1,254 @@
+@layer animal.components {
+    // ============================================
+    // Select
+    //
+    // 类名取自契约 tools/contracts/contracts/select.ts：
+    //   - root / __trigger / __value / __search / __clear / __arrow
+    //   - __dropdown / __option / __option-dot / __pill / __not-found
+    // 状态：root 的 data-state=open / data-disabled；value 的 data-placeholder；
+    //       option 的 data-active / data-selected。
+    // 方向：dropdown 的 data-side=below|above 与 data-align=right|left（来自 core）。
+    //
+    // 视觉基线取自 React 存量的 select.module.less：白色描边触发区 + 黄色纸片下拉，
+    // 选中项与悬停项共用一条琥珀色下划线与手绘光标箭头。
+    // ============================================
+
+    .animal-select {
+        position: relative;
+        display: inline-block;
+        min-width: 140px;
+        font-family: var(--animal-font-family);
+        user-select: none;
+    }
+
+    .animal-select__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 13px;
+        background: #fff;
+        border: 2px solid #e8dcc8;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .animal-select__trigger:hover {
+        background: #fffdf7;
+        border-color: #d4c4a8;
+    }
+
+    .animal-select[data-state='open'] .animal-select__trigger {
+        background: #fff;
+        border-radius: 12px;
+    }
+
+    .animal-select[data-disabled] .animal-select__trigger {
+        background: #f5f5f0;
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .animal-select__value {
+        flex: 1;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .animal-select__value[data-placeholder] {
+        color: #a09080;
+        font-weight: 400;
+    }
+
+    .animal-select__search {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        color: #725d42;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 14px;
+        background: transparent;
+        border: none;
+        outline: none;
+    }
+
+    .animal-select__search::placeholder {
+        color: #a09080;
+        font-weight: 400;
+    }
+
+    .animal-select__search:disabled {
+        cursor: not-allowed;
+    }
+
+    .animal-select__clear {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin-right: 6px;
+        padding: 0;
+        color: #c4b89e;
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all var(--animal-motion-duration-fast) var(--animal-motion-ease);
+    }
+
+    .animal-select__clear:hover {
+        color: #725d42;
+        background: rgb(114 93 66 / 10%);
+    }
+
+    .animal-select__clear:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 1px;
+    }
+
+    .animal-select__arrow {
+        display: flex;
+        align-items: center;
+        color: #a09080;
+        transition: transform 0.2s ease;
+    }
+
+    .animal-select[data-state='open'] .animal-select__arrow {
+        color: #19c8b9;
+        transform: rotate(180deg);
+    }
+
+    .animal-select__dropdown {
+        position: absolute;
+        right: 0;
+        left: 0;
+        z-index: 100;
+        box-sizing: border-box;
+        padding: 12px 0;
+        background: #ffeea0;
+        border-radius: 28px;
+        animation: animal-select-dropdown-in 0.2s ease forwards;
+    }
+
+    .animal-select--game .animal-select__dropdown {
+        right: auto;
+        left: 0;
+        width: max-content;
+        min-width: 160px;
+    }
+
+    .animal-select__dropdown[data-side='below'] {
+        top: calc(100% + 6px);
+        bottom: auto;
+    }
+
+    .animal-select__dropdown[data-side='above'] {
+        top: auto;
+        bottom: calc(100% + 6px);
+    }
+
+    .animal-select--game .animal-select__dropdown[data-align='right'] {
+        right: auto;
+        left: calc(100% + 6px);
+    }
+
+    .animal-select--game .animal-select__dropdown[data-align='left'] {
+        right: calc(100% + 6px);
+        left: auto;
+    }
+
+    @keyframes animal-select-dropdown-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .animal-select__not-found {
+        padding: 10px 14px;
+        color: #a09080;
+        font-weight: 500;
+        font-size: 14px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .animal-select__option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 30px 10px 14px;
+        color: #725d42;
+        font-weight: 500;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .animal-select__option[data-active],
+    .animal-select__option[data-selected] {
+        z-index: 1;
+        font-weight: 700;
+    }
+
+    // 悬停/键盘高亮时从左侧滑入的手绘箭头。只在指针设备上有意义，
+    // 键盘高亮共用同一规则，因此两条选择器并列。
+    .animal-select__option[data-active]::before,
+    .animal-select__option:hover::before {
+        position: absolute;
+        top: 50%;
+        left: -14px;
+        width: 0;
+        height: 0;
+        content: '';
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        border-left: 10px solid #f5a623;
+        animation: animal-select-cursor-in 0.5s ease-out forwards;
+    }
+
+    @keyframes animal-select-cursor-in {
+        0% {
+            opacity: 0;
+            transform: translateY(-50%) translateX(-20px) rotate(-15deg);
+        }
+
+        60% {
+            opacity: 1;
+            transform: translateY(-50%) translateX(5px) rotate(5deg);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0) rotate(0deg);
+        }
+    }
+
+    // 选中项下方的琥珀色马克笔。压在文字下面（z-index: -1），依赖 option 自身的定位。
+    .animal-select__pill {
+        position: absolute;
+        top: 56%;
+        right: 0;
+        left: 0;
+        z-index: -1;
+        height: 14px;
+        margin: 0 20px;
+        background: #fc0;
+        border-radius: 7px;
+        opacity: 0.3;
+        transform: translateY(-50%);
+    }
+
+    .animal-select__option-dot {
+        width: 16px;
+        font-size: 12px;
+    }
+}

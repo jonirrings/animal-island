@@ -893,4 +893,34 @@ const open = ref(false);
     </template>
   </Drawer>
 </template>`,
+
+  select: `<script setup lang="ts">
+import { ref } from 'vue';
+import { Select } from '@animal-island/vue';
+
+const options = [
+  { key: 'island', label: '彩虹岛' },
+  { key: 'museum', label: '博物馆岛' },
+  { key: 'music', label: '音乐岛' },
+];
+
+const value = ref('museum');
+</script>
+
+<template>
+  <!-- 非受控 + 搜索 -->
+  <Select :options="options" placeholder="选一座岛" show-search />
+
+  <!-- 可清空 -->
+  <Select :options="options" default-value="museum" allow-clear />
+
+  <!-- 受控 -->
+  <Select v-model:value="value" :options="options" />
+
+  <!-- game 变体 -->
+  <Select :options="options" variant="game" default-value="music" />
+
+  <!-- 禁用 -->
+  <Select :options="options" disabled placeholder="不可选" />
+</template>`,
 };

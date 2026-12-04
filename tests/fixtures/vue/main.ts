@@ -38,6 +38,7 @@ import {
   Image,
   Tooltip,
   Drawer,
+  Select,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -209,6 +210,38 @@ const ImageFixture = defineComponent({
         width: 120,
         height: 80,
       });
+  },
+});
+
+const selectOptions = [
+  { key: 'apple', label: '苹果' },
+  { key: 'banana', label: 'Banana' },
+  { key: 'cherry', label: '樱桃' },
+];
+
+const SelectFixture = defineComponent({
+  setup() {
+    return () =>
+      h(
+        'div',
+        { style: { padding: '60px' } },
+        h(Select, {
+          options: selectOptions,
+          defaultValue: params.get('defaultValue') ?? undefined,
+          value: params.get('value') ?? undefined,
+          placeholder: params.get('placeholder') ?? undefined,
+          disabled: flag('disabled'),
+          variant: text('variant', 'default'),
+          allowClear: flag('allowClear'),
+          showSearch: flag('showSearch'),
+          filterOption: !flag('noFilter'),
+          notFoundContent: params.get('notFound') ?? undefined,
+          ariaLabel: text('ariaLabel', '岛屿选择'),
+          onChange: (key: string) => {
+            (window as unknown as { __selectValue?: string }).__selectValue = key;
+          },
+        }),
+      );
   },
 });
 
@@ -856,7 +889,9 @@ const App =
           ? TooltipFixture
           : component === 'drawer'
             ? DrawerFixture
-            : ButtonFixture;
+            : component === 'select'
+              ? SelectFixture
+              : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

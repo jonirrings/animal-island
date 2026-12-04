@@ -38,6 +38,7 @@ import {
   Image,
   Tooltip,
   Drawer,
+  Select,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -163,6 +164,35 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
 
 const imageSrc =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+const selectOptions = [
+  { key: 'apple', label: '苹果' },
+  { key: 'banana', label: 'Banana' },
+  { key: 'cherry', label: '樱桃' },
+];
+
+function SelectFixture() {
+  return (
+    <div style={{ padding: '60px' }}>
+      <Select
+        options={selectOptions}
+        defaultValue={params.get('defaultValue') ?? undefined}
+        value={params.get('value') ?? undefined}
+        placeholder={params.get('placeholder') ?? undefined}
+        disabled={flag('disabled')}
+        variant={text('variant', 'default') as 'default'}
+        allowClear={flag('allowClear')}
+        showSearch={flag('showSearch')}
+        filterOption={!flag('noFilter')}
+        notFoundContent={params.get('notFound') ?? undefined}
+        ariaLabel={text('ariaLabel', '岛屿选择')}
+        onChange={(key: string) => {
+          (window as unknown as { __selectValue?: string }).__selectValue = key;
+        }}
+      />
+    </div>
+  );
+}
 
 function DrawerFixture() {
   const [open, setOpen] = createSignal(flag('open'));
@@ -720,6 +750,8 @@ const App =
     ? TooltipFixture
     : component === 'drawer'
     ? DrawerFixture
+    : component === 'select'
+    ? SelectFixture
     : component === 'table'
     ? TableFixture
     : component === 'carousel'

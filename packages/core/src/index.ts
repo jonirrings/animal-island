@@ -100,3 +100,22 @@ export {
 } from './scroll.js';
 
 export { type PushBackgroundOptions, pushBackground } from './pushBackground.js';
+
+export {
+  type DropdownAlign,
+  type DropdownGeometry,
+  type DropdownGeometryInput,
+  type DropdownRect,
+  type DropdownSide,
+  type DropdownViewport,
+  computeDropdownGeometry,
+} from './dropdown.js';
+
+export {
+  type SelectMatcher,
+  type SelectOption,
+  defaultSelectMatcher,
+  filterSelectOptions,
+  moveSelectActive,
+  resolveSelectActive,
+} from './select.js';

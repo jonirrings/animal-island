@@ -808,4 +808,31 @@ export const svelte = {
 >
   <p>抽屉从右侧滑入，页面主体同时缩小，形成景深。</p>
 </Drawer>`,
+
+  select: `<script lang="ts">
+  import { Select } from '@animal-island/svelte';
+
+  const options = [
+    { key: 'island', label: '彩虹岛' },
+    { key: 'museum', label: '博物馆岛' },
+    { key: 'music', label: '音乐岛' },
+  ];
+
+  let value = $state('museum');
+</script>
+
+<!-- 非受控 + 搜索 -->
+<Select {options} placeholder="选一座岛" showSearch />
+
+<!-- 可清空 -->
+<Select {options} defaultValue="museum" allowClear />
+
+<!-- 受控 -->
+<Select {options} {value} onChange={(key) => (value = key)} />
+
+<!-- game 变体 -->
+<Select {options} variant="game" defaultValue="music" />
+
+<!-- 禁用 -->
+<Select {options} disabled placeholder="不可选" />`,
 };

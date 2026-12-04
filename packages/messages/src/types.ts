@@ -77,6 +77,11 @@ export interface Messages {
   radio: Record<string, never>;
   rate: Record<string, never>;
   scrollbar: Record<string, never>;
+  select: {
+    clearAria: string;
+    notFound: string;
+    placeholder: string;
+  };
   skeleton: Record<string, never>;
   switch: Record<string, never>;
   table: {

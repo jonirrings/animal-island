@@ -948,4 +948,30 @@ export default function App() {
     </div>
   );
 }`,
+
+  select: `import { Select } from '@animal-island/solid';
+
+const options = [
+  { key: 'island', label: '彩虹岛' },
+  { key: 'museum', label: '博物馆岛' },
+  { key: 'music', label: '音乐岛' },
+];
+
+export default function App() {
+  return (
+    <div>
+      {/* 非受控 + 搜索 */}
+      <Select options={options} placeholder="选一座岛" showSearch />
+
+      {/* 可清空 */}
+      <Select options={options} defaultValue="museum" allowClear />
+
+      {/* game 变体：贴触发区侧边弹出 */}
+      <Select options={options} variant="game" defaultValue="music" />
+
+      {/* 禁用 */}
+      <Select options={options} disabled placeholder="不可选" />
+    </div>
+  );
+}`,
 };

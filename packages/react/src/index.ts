@@ -111,3 +111,10 @@ export {
 } from './tooltip/index.js';
 
 export { Drawer, type DrawerPlacement, type DrawerProps } from './drawer/index.js';
+
+export {
+  Select,
+  type SelectOption,
+  type SelectProps,
+  type SelectVariant,
+} from './select/index.js';

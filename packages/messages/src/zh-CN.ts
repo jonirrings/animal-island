@@ -76,6 +76,11 @@ export const zhCN = {
   radio: {},
   rate: {},
   scrollbar: {},
+  select: {
+    clearAria: '清除',
+    notFound: '暂无数据',
+    placeholder: '请选择',
+  },
   skeleton: {},
   switch: {},
   table: {

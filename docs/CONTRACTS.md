@@ -1390,6 +1390,86 @@ _无状态属性_
 | thumbSize 的归一化 | 非有限数回退到 8，负数按 0 处理，写进契约 | 负值会让整条宽度声明失效、退回 15px 的系统滚动条（比默认还宽）。这条规则四框架必须一致，因此放 core 的纯函数而不是各写一遍。 | 否 |
 | 尺寸 prop 的表达 | height / width 等写进内联 style | 由使用方指定、随场景变化，属于 §5.7 允许的动态几何。 | 否 |
 
+## select（L2）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `arrow` | `animal-select__arrow` |
+| `clear` | `animal-select__clear` |
+| `dropdown` | `animal-select__dropdown` |
+| `notFound` | `animal-select__not-found` |
+| `option` | `animal-select__option` |
+| `optionDot` | `animal-select__option-dot` |
+| `pill` | `animal-select__pill` |
+| `root` | `animal-select` |
+| `search` | `animal-select__search` |
+| `trigger` | `animal-select__trigger` |
+| `value` | `animal-select__value` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `allowClear` | `boolean = false` | 悬停时显示清除按钮 |
+| `ariaLabel` | `string?` | 无可见 label 时的无障碍名 |
+| `ariaLabelledby` | `string?` | 关联外部可见 label 的 id |
+| `className` | `string?` | 使用方类名，追加在 root 类名之后 |
+| `defaultValue` | `string = ''` | 非受控的初始值 |
+| `disabled` | `boolean = false` | 禁用全部交互 |
+| `filterOption` | `boolean \| callback = true` | 过滤规则：true 按 optionFilterProp 匹配，false 不过滤，函数自行判定 |
+| `messages` | `DeepPartial<Messages.select>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `notFoundContent` | `node` | 无匹配时的内容；缺省取 messages.notFound |
+| `onChange` | `callback?` | 值变化时触发 (key)；清空时传空串 |
+| `onClear` | `callback?` | 点击清除时触发 |
+| `onSearch` | `callback?` | 搜索词变化时触发；收起时以空串通知 |
+| `optionFilterProp` | `'key' \| 'label' = 'label'` | filterOption 为 true 时参与匹配的字段 |
+| `options` | `{ key: string; label: string }[]` | 选项列表；每项是 { key, label } |
+| `placeholder` | `string?` | 未选中时的提示文案；缺省取 messages.placeholder |
+| `showSearch` | `boolean = false` | 触发区变成输入框，输入即过滤 |
+| `style` | `style?` | 内联样式，作用在 root |
+| `value` | `string?` | 当前值（受控）；缺省时组件自己维护 |
+| `variant` | `'default' \| 'game' = 'default'` | default 正下方展开；game 贴触发区侧边弹出 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `active` | `data-active` |
+| `closed` | `data-state=closed` |
+| `disabled` | `data-disabled` |
+| `open` | `data-state=open` |
+| `placeholder` | `data-placeholder` |
+| `selected` | `data-selected` |
+
+### keyboard
+
+- closed: Enter / Space / ArrowDown / ArrowUp open the dropdown
+- ArrowDown / ArrowUp move the highlight and wrap at both ends
+- Home / End jump to the first / last visible option
+- Enter selects the highlighted option (Space too, except in search mode)
+- Escape clears the search term first, then closes on the next press
+- focus returns to the trigger after select, clear or close
+
+### messages
+
+- `select.clearAria` → 清除
+- `select.notFound` → 暂无数据
+- `select.placeholder` → 请选择
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 浮层方向的归属 | 方向判断进 `@animal-island/core` 的 `computeDropdownGeometry`，四框架输出 data-side / data-align | 「下方放不下就向上」「game 右侧放不下就左侧弹」是纯算术，但四份手写必然在边界上分叉（相等时选哪边、面板宽度估多少）。方向进 core，样式仍由 CSS 的 [data-side] / [data-align] 负责。 | 否 |
+| default 变体的横向定位 | 与触发区同宽、贴左展开；不再按内容宽度居中，也不做越界修正（**breaking**） | 存量按 max-content 宽度居中，挂载后再测一次视口、越界时改贴边 —— 四框架都要重复这段挂载后测量与二次定位。同宽贴左是下拉最稳的形态，天然不会越界，也不需要测量宽度。视觉上由一个居中的内容宽气泡变成与触发区同宽的面板。 | **是** |
+| 状态表达 | data-state / data-disabled / data-placeholder / data-active / data-selected（**breaking**） | §5.3：布尔状态与列表项状态一律 data-*。存量用 styles.open / styles.active 拼接类名，Vue 侧又是另一套命名。 | **是** |
+| 清除按钮的可访问名 | clearAriaLabel prop 删除，改 messages.clearAria（**breaking**） | 与 Input 的 input.clearAria 同一处理：§6.6 要求组件内无硬编码 UI 文案，而单组件文案走 messages 即可，不额外保留一个同义 prop。 | **是** |
+| aria 属性命名 | 存量 `'aria-label'` / `'aria-labelledby'` prop 改为 ariaLabel / ariaLabelledby（**breaking**） | Tabs / Avatar 的前例：带连字符的 prop 在 Vue 模板里要写成 :aria-label，在 Svelte 里与原生属性混在一起无法区分。统一成驼峰后四框架签名一致。 | **是** |
+| notFoundContent 的类型 | 保留 node；缺省取 messages.notFound | §4.4 规则 1（行为取并集）：React 接受节点，Vue 只接受字符串 + 插槽。统一为 node（Vue 用 slot / prop，Svelte 用 snippet），默认文案仍在 messages 里。 | 否 |
+| Vue 的 v-model | Vue 额外提供 update:value，其余框架只用 value + onChange | 与 Tabs / Pagination 的先例一致：v-model 是语法糖，不改变契约语义。 | 否 |
+
 ## skeleton（L0）
 
 ### parts

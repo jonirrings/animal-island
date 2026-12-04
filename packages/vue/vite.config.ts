@@ -66,6 +66,7 @@ export default defineConfig({
         'count-up/index': 'src/count-up/index.ts',
         'tooltip/index': 'src/tooltip/index.ts',
         'drawer/index': 'src/drawer/index.ts',
+        'select/index': 'src/select/index.ts',
       },
       formats: ['es'],
     },

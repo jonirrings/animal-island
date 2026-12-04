@@ -25,7 +25,8 @@
         "switch",
         "checkbox",
         "radio",
-        "rate"
+        "rate",
+        "select"
       ]
     },
     {
@@ -4462,6 +4463,284 @@
         "svelte": "<script lang=\"ts\">\n  import { Scrollbar } from '@animal-island/svelte';\n\n  const items = Array.from({ length: 24 }, (_, index) => `第 ${index + 1} 行`);\n</script>\n\n<!-- 纵向滚动 -->\n<Scrollbar height={220}>\n  {#each items as item (item)}\n    <div>{item}</div>\n  {/each}\n</Scrollbar>\n\n<!-- 显示轨道 -->\n<Scrollbar height={150} showTrack>\n  {#each items as item (item)}\n    <div>{item}</div>\n  {/each}\n</Scrollbar>\n\n<!-- 自定义滑块 -->\n<Scrollbar height={150} thumbColor=\"var(--animal-primary-color)\" thumbSize={10}>\n  {#each items as item (item)}\n    <div>{item}</div>\n  {/each}\n</Scrollbar>"
       },
       "hasExample": true
+    },
+    {
+      "slug": "select",
+      "name": "Select",
+      "title": "Select 选择器",
+      "titleColor": "app-pink",
+      "desc": "搜索过滤、清除、键盘导航与自动翻转的下拉。",
+      "category": "form",
+      "level": "L2",
+      "props": {
+        "options": "{ key: string; label: string }[]",
+        "value": "string?",
+        "defaultValue": "string = ''",
+        "onChange": "callback?",
+        "placeholder": "string?",
+        "disabled": "boolean = false",
+        "variant": "'default' | 'game' = 'default'",
+        "allowClear": "boolean = false",
+        "onClear": "callback?",
+        "showSearch": "boolean = false",
+        "filterOption": "boolean | callback = true",
+        "optionFilterProp": "'key' | 'label' = 'label'",
+        "onSearch": "callback?",
+        "notFoundContent": "node",
+        "messages": "DeepPartial<Messages.select>?",
+        "ariaLabel": "string?",
+        "ariaLabelledby": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "options": "选项列表；每项是 { key, label }",
+        "value": "当前值（受控）；缺省时组件自己维护",
+        "defaultValue": "非受控的初始值",
+        "onChange": "值变化时触发 (key)；清空时传空串",
+        "placeholder": "未选中时的提示文案；缺省取 messages.placeholder",
+        "disabled": "禁用全部交互",
+        "variant": "default 正下方展开；game 贴触发区侧边弹出",
+        "allowClear": "悬停时显示清除按钮",
+        "onClear": "点击清除时触发",
+        "showSearch": "触发区变成输入框，输入即过滤",
+        "filterOption": "过滤规则：true 按 optionFilterProp 匹配，false 不过滤，函数自行判定",
+        "optionFilterProp": "filterOption 为 true 时参与匹配的字段",
+        "onSearch": "搜索词变化时触发；收起时以空串通知",
+        "notFoundContent": "无匹配时的内容；缺省取 messages.notFound",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "ariaLabel": "无可见 label 时的无障碍名",
+        "ariaLabelledby": "关联外部可见 label 的 id",
+        "className": "使用方类名，追加在 root 类名之后",
+        "style": "内联样式，作用在 root"
+      },
+      "propRows": [
+        {
+          "name": "allowClear",
+          "desc": "悬停时显示清除按钮",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaLabel",
+          "desc": "无可见 label 时的无障碍名",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "ariaLabelledby",
+          "desc": "关联外部可见 label 的 id",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在 root 类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultValue",
+          "desc": "非受控的初始值",
+          "type": "string",
+          "defaultValue": "''"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用全部交互",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "filterOption",
+          "desc": "过滤规则：true 按 optionFilterProp 匹配，false 不过滤，函数自行判定",
+          "type": "boolean | callback",
+          "defaultValue": "true"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.select>?",
+          "defaultValue": null
+        },
+        {
+          "name": "notFoundContent",
+          "desc": "无匹配时的内容；缺省取 messages.notFound",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "值变化时触发 (key)；清空时传空串",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onClear",
+          "desc": "点击清除时触发",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onSearch",
+          "desc": "搜索词变化时触发；收起时以空串通知",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "optionFilterProp",
+          "desc": "filterOption 为 true 时参与匹配的字段",
+          "type": "'key' | 'label'",
+          "defaultValue": "'label'"
+        },
+        {
+          "name": "options",
+          "desc": "选项列表；每项是 { key, label }",
+          "type": "{ key: string; label: string }[]",
+          "defaultValue": null
+        },
+        {
+          "name": "placeholder",
+          "desc": "未选中时的提示文案；缺省取 messages.placeholder",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "showSearch",
+          "desc": "触发区变成输入框，输入即过滤",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在 root",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "value",
+          "desc": "当前值（受控）；缺省时组件自己维护",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "variant",
+          "desc": "default 正下方展开；game 贴触发区侧边弹出",
+          "type": "'default' | 'game'",
+          "defaultValue": "'default'"
+        }
+      ],
+      "parts": {
+        "root": "animal-select",
+        "trigger": "animal-select__trigger",
+        "value": "animal-select__value",
+        "search": "animal-select__search",
+        "clear": "animal-select__clear",
+        "arrow": "animal-select__arrow",
+        "dropdown": "animal-select__dropdown",
+        "option": "animal-select__option",
+        "optionDot": "animal-select__option-dot",
+        "pill": "animal-select__pill",
+        "notFound": "animal-select__not-found"
+      },
+      "state": {
+        "open": [
+          "data-state=open"
+        ],
+        "closed": [
+          "data-state=closed"
+        ],
+        "disabled": [
+          "data-disabled"
+        ],
+        "placeholder": [
+          "data-placeholder"
+        ],
+        "active": [
+          "data-active"
+        ],
+        "selected": [
+          "data-selected"
+        ]
+      },
+      "messages": {
+        "placeholder": "请选择",
+        "notFound": "暂无数据",
+        "clearAria": "清除"
+      },
+      "keyboard": [
+        "closed: Enter / Space / ArrowDown / ArrowUp open the dropdown",
+        "ArrowDown / ArrowUp move the highlight and wrap at both ends",
+        "Home / End jump to the first / last visible option",
+        "Enter selects the highlighted option (Space too, except in search mode)",
+        "Escape clears the search term first, then closes on the next press",
+        "focus returns to the trigger after select, clear or close"
+      ],
+      "structure": {
+        "root": [
+          "trigger",
+          "dropdown"
+        ],
+        "trigger": [
+          "value",
+          "search",
+          "clear",
+          "arrow"
+        ],
+        "order": "root > trigger（role=combobox 或含搜索 input）> value / search, clear, arrow；open 时 root 内追加 dropdown（role=listbox）> option* / notFound",
+        "wrapper": "root 是 position: relative 的容器；dropdown 绝对定位在 root 内，不做 portal"
+      },
+      "decisions": [
+        {
+          "topic": "浮层方向的归属",
+          "verdict": "方向判断进 `@animal-island/core` 的 `computeDropdownGeometry`，四框架输出 data-side / data-align",
+          "reason": "「下方放不下就向上」「game 右侧放不下就左侧弹」是纯算术，但四份手写必然在边界上分叉（相等时选哪边、面板宽度估多少）。方向进 core，样式仍由 CSS 的 [data-side] / [data-align] 负责。",
+          "breaking": false
+        },
+        {
+          "topic": "default 变体的横向定位",
+          "verdict": "与触发区同宽、贴左展开；不再按内容宽度居中，也不做越界修正（**breaking**）",
+          "reason": "存量按 max-content 宽度居中，挂载后再测一次视口、越界时改贴边 —— 四框架都要重复这段挂载后测量与二次定位。同宽贴左是下拉最稳的形态，天然不会越界，也不需要测量宽度。视觉上由一个居中的内容宽气泡变成与触发区同宽的面板。",
+          "breaking": true
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "data-state / data-disabled / data-placeholder / data-active / data-selected（**breaking**）",
+          "reason": "§5.3：布尔状态与列表项状态一律 data-*。存量用 styles.open / styles.active 拼接类名，Vue 侧又是另一套命名。",
+          "breaking": true
+        },
+        {
+          "topic": "清除按钮的可访问名",
+          "verdict": "clearAriaLabel prop 删除，改 messages.clearAria（**breaking**）",
+          "reason": "与 Input 的 input.clearAria 同一处理：§6.6 要求组件内无硬编码 UI 文案，而单组件文案走 messages 即可，不额外保留一个同义 prop。",
+          "breaking": true
+        },
+        {
+          "topic": "aria 属性命名",
+          "verdict": "存量 `'aria-label'` / `'aria-labelledby'` prop 改为 ariaLabel / ariaLabelledby（**breaking**）",
+          "reason": "Tabs / Avatar 的前例：带连字符的 prop 在 Vue 模板里要写成 :aria-label，在 Svelte 里与原生属性混在一起无法区分。统一成驼峰后四框架签名一致。",
+          "breaking": true
+        },
+        {
+          "topic": "notFoundContent 的类型",
+          "verdict": "保留 node；缺省取 messages.notFound",
+          "reason": "§4.4 规则 1（行为取并集）：React 接受节点，Vue 只接受字符串 + 插槽。统一为 node（Vue 用 slot / prop，Svelte 用 snippet），默认文案仍在 messages 里。",
+          "breaking": false
+        },
+        {
+          "topic": "Vue 的 v-model",
+          "verdict": "Vue 额外提供 update:value，其余框架只用 value + onChange",
+          "reason": "与 Tabs / Pagination 的先例一致：v-model 是语法糖，不改变契约语义。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { Select } from '@animal-island/react';\n\nconst options = [\n  { key: 'island', label: '彩虹岛' },\n  { key: 'museum', label: '博物馆岛' },\n  { key: 'music', label: '音乐岛' },\n];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 非受控 + 搜索 */}\n      <Select options={options} placeholder=\"选一座岛\" showSearch />\n\n      {/* 可清空 */}\n      <Select options={options} defaultValue=\"museum\" allowClear />\n\n      {/* game 变体：贴触发区侧边弹出 */}\n      <Select options={options} variant=\"game\" defaultValue=\"music\" />\n\n      {/* 无匹配时自定义文案 */}\n      <Select options={options} showSearch notFoundContent=\"没有这座岛\" />\n\n      {/* 禁用 */}\n      <Select options={options} disabled placeholder=\"不可选\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Select } from '@animal-island/vue';\n\nconst options = [\n  { key: 'island', label: '彩虹岛' },\n  { key: 'museum', label: '博物馆岛' },\n  { key: 'music', label: '音乐岛' },\n];\n\nconst value = ref('museum');\n</script>\n\n<template>\n  <!-- 非受控 + 搜索 -->\n  <Select :options=\"options\" placeholder=\"选一座岛\" show-search />\n\n  <!-- 可清空 -->\n  <Select :options=\"options\" default-value=\"museum\" allow-clear />\n\n  <!-- 受控 -->\n  <Select v-model:value=\"value\" :options=\"options\" />\n\n  <!-- game 变体 -->\n  <Select :options=\"options\" variant=\"game\" default-value=\"music\" />\n\n  <!-- 禁用 -->\n  <Select :options=\"options\" disabled placeholder=\"不可选\" />\n</template>",
+        "solid": "import { Select } from '@animal-island/solid';\n\nconst options = [\n  { key: 'island', label: '彩虹岛' },\n  { key: 'museum', label: '博物馆岛' },\n  { key: 'music', label: '音乐岛' },\n];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 非受控 + 搜索 */}\n      <Select options={options} placeholder=\"选一座岛\" showSearch />\n\n      {/* 可清空 */}\n      <Select options={options} defaultValue=\"museum\" allowClear />\n\n      {/* game 变体：贴触发区侧边弹出 */}\n      <Select options={options} variant=\"game\" defaultValue=\"music\" />\n\n      {/* 禁用 */}\n      <Select options={options} disabled placeholder=\"不可选\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Select } from '@animal-island/svelte';\n\n  const options = [\n    { key: 'island', label: '彩虹岛' },\n    { key: 'museum', label: '博物馆岛' },\n    { key: 'music', label: '音乐岛' },\n  ];\n\n  let value = $state('museum');\n</script>\n\n<!-- 非受控 + 搜索 -->\n<Select {options} placeholder=\"选一座岛\" showSearch />\n\n<!-- 可清空 -->\n<Select {options} defaultValue=\"museum\" allowClear />\n\n<!-- 受控 -->\n<Select {options} {value} onChange={(key) => (value = key)} />\n\n<!-- game 变体 -->\n<Select {options} variant=\"game\" defaultValue=\"music\" />\n\n<!-- 禁用 -->\n<Select {options} disabled placeholder=\"不可选\" />"
+      },
+      "hasExample": false
     },
     {
       "slug": "skeleton",

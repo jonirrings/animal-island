@@ -41,6 +41,7 @@ import {
 import { createRawSnippet, mount } from 'svelte';
 
 import DrawerFixture from './DrawerFixture.svelte';
+import SelectFixture from './SelectFixture.svelte';
 
 /**
  * Svelte fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -626,6 +627,27 @@ async function bootstrap() {
       onExpandedChange: (expanded: boolean) => {
         (window as unknown as { __expanded?: boolean }).__expanded = expanded;
       },
+    },
+  });
+} else if (component === 'select') {
+  mount(SelectFixture, {
+    target,
+    props: {
+      options: [
+        { key: 'apple', label: '苹果' },
+        { key: 'banana', label: 'Banana' },
+        { key: 'cherry', label: '樱桃' },
+      ],
+      defaultValue: params.get('defaultValue') ?? undefined,
+      value: params.get('value') ?? undefined,
+      placeholder: params.get('placeholder') ?? undefined,
+      disabled: flag('disabled'),
+      variant: text('variant', 'default') as 'default',
+      allowClear: flag('allowClear'),
+      showSearch: flag('showSearch'),
+      filterOption: !flag('noFilter'),
+      notFoundContent: params.get('notFound') ?? undefined,
+      ariaLabel: text('ariaLabel', '岛屿选择'),
     },
   });
 } else if (component === 'drawer') {
