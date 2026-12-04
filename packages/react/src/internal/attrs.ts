@@ -1,5 +1,3 @@
-'use client';
-
 export type ClassValue = string | false | null | undefined;
 
 /** 拼接类名，过滤假值。四框架同名函数的行为必须一致（PORTING-PLAN §6.7）。 */

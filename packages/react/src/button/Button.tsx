@@ -1,5 +1,3 @@
-'use client';
-
 import { DonutIcon } from '@animal-island/react-icons';
 import type { ComponentProps, ReactNode } from 'react';
 

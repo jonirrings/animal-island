@@ -573,7 +573,8 @@ packages/{react,vue,solid,svelte}       产物不新增运行时依赖
 ## 7. 各框架实现约定
 
 - **React 19**（peer `>=19`）：函数组件，`ref` 作为普通 prop（不需要 `forwardRef`）；
-  `useSyncExternalStore` 订阅 core；需要 portal/事件的部分标 `'use client'`；
+  `useSyncExternalStore` 订阅 core；`'use client'` 只标在自身调用 hook / context /
+  portal / 浏览器 API 的模块上，纯 props 渲染的组件（含只透传 `onXxx` 的）不标；
   事件命名沿用现有 `onXxx`；事件处理器用 ref 持有最新 props（`useLatest`），
   避免 core 订阅回调里的闭包陈旧。
 - **Vue 3.5**：`defineModel()` 提供 v-model；`defineEmits` 映射 `onXxx`；

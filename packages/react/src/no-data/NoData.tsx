@@ -1,5 +1,3 @@
-'use client';
-
 import { NoDataIcon, SearchIcon } from '@animal-island/react-icons';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 

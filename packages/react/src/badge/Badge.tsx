@@ -1,5 +1,3 @@
-'use client';
-
 import { fitsSquare, toNumeric } from '@animal-island/core';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
