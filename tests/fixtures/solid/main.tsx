@@ -37,6 +37,7 @@ import {
   Table,
   Image,
   Tooltip,
+  Drawer,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -162,6 +163,30 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
 
 const imageSrc =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+function DrawerFixture() {
+  const [open, setOpen] = createSignal(flag('open'));
+  return (
+    <>
+      <button type="button" id="reopen" onClick={() => setOpen(true)}>
+        打开抽屉
+      </button>
+      <Drawer
+        open={open()}
+        title={text('title', '抽屉标题')}
+        placement={text('placement', 'right') as 'right'}
+        width={params.has('width') ? Number(params.get('width')) : 378}
+        height={params.has('height') ? Number(params.get('height')) : 300}
+        maskClosable={!flag('noMaskClosable')}
+        pushBackground={!flag('noPush')}
+        footer={flag('noFooter') ? null : <span>底部操作</span>}
+        onClose={() => setOpen(false)}
+      >
+        <p>抽屉内容</p>
+      </Drawer>
+    </>
+  );
+}
 
 function TooltipFixture() {
   return (
@@ -693,6 +718,8 @@ const App =
     ? ImageFixture
     : component === 'tooltip'
     ? TooltipFixture
+    : component === 'drawer'
+    ? DrawerFixture
     : component === 'table'
     ? TableFixture
     : component === 'carousel'

@@ -118,3 +118,5 @@ export {
   type TooltipTrigger,
   type TooltipVariant,
 } from './tooltip/index.js';
+
+export { Drawer, type DrawerPlacement, type DrawerProps } from './drawer/index.js';

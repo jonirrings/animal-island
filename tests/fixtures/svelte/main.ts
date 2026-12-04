@@ -40,6 +40,8 @@ import {
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
+import DrawerFixture from './DrawerFixture.svelte';
+
 /**
  * Svelte fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
  *
@@ -624,6 +626,20 @@ async function bootstrap() {
       onExpandedChange: (expanded: boolean) => {
         (window as unknown as { __expanded?: boolean }).__expanded = expanded;
       },
+    },
+  });
+} else if (component === 'drawer') {
+  mount(DrawerFixture, {
+    target,
+    props: {
+      open: flag('open'),
+      title: text('title', '抽屉标题'),
+      placement: text('placement', 'right') as 'right',
+      width: params.has('width') ? Number(params.get('width')) : 378,
+      height: params.has('height') ? Number(params.get('height')) : 300,
+      maskClosable: !flag('noMaskClosable'),
+      pushBackground: !flag('noPush'),
+      footer: flag('noFooter') ? null : '底部操作',
     },
   });
 } else if (component === 'tooltip') {

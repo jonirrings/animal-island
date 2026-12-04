@@ -935,4 +935,30 @@ export default function App() {
     </div>
   );
 }`,
+
+  drawer: `import { useState } from 'react';
+import { Button, Drawer } from '@animal-island/react';
+
+export default function App() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <Button type="primary" onClick={() => setOpen(true)}>
+        打开抽屉
+      </Button>
+
+      <Drawer
+        open={open}
+        title="岛屿档案"
+        placement="right"
+        width={378}
+        footer={<Button type="primary" onClick={() => setOpen(false)}>知道了</Button>}
+        onClose={() => setOpen(false)}
+      >
+        <p>抽屉从右侧滑入，页面主体同时缩小，形成景深。</p>
+      </Drawer>
+    </div>
+  );
+}`,
 };

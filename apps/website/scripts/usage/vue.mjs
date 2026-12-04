@@ -869,4 +869,28 @@ import { Tooltip } from '@animal-island/vue';
     <span>island</span>
   </Tooltip>
 </template>`,
+
+  drawer: `<script setup lang="ts">
+import { ref } from 'vue';
+import { Button, Drawer } from '@animal-island/vue';
+
+const open = ref(false);
+</script>
+
+<template>
+  <Button type="primary" @click="open = true">打开抽屉</Button>
+
+  <Drawer
+    v-model:open="open"
+    title="岛屿档案"
+    placement="right"
+    :width="378"
+    @close="open = false"
+  >
+    <p>抽屉从右侧滑入，页面主体同时缩小，形成景深。</p>
+    <template #footer>
+      <Button type="primary" @click="open = false">知道了</Button>
+    </template>
+  </Drawer>
+</template>`,
 };

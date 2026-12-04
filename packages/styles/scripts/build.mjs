@@ -65,6 +65,7 @@ const COMPONENTS = [
   'table',
   'image',
   'tooltip',
+  'drawer',
 ];
 
 const entries = [

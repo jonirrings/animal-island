@@ -1,0 +1,167 @@
+@layer animal.components {
+    // ============================================
+    // Drawer
+    //
+    // 类名取自契约 tools/contracts/contracts/drawer.ts：
+    //   - __mask / root / __header / __title / __close / __body / __footer
+    // 变体：root 上的 --left / --right / --top / --bottom（placement）。
+    // 状态：mask 与 root 上的 data-state=open / closed。
+    //
+    // 视觉基线取自 React 存量的 drawer.module.less：暖白纸面、贴边圆角、
+    // 18% 黑色遮罩。面板始终在 DOM 中，关闭态由 placement 的 translate 定义，
+    // 打开时覆盖为 none，transition 自动反向播放退场。
+    // ============================================
+
+    // 遮罩：浅黑，让下沉的背景仍可见（景深的关键）。
+    // 用 transition 而非 animation：关闭时自动反向播放，不会跳过退场。
+    .animal-drawer__mask {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgb(0 0 0 / 18%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.36s ease;
+        user-select: none;
+    }
+
+    .animal-drawer__mask[data-state='open'] {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    .animal-drawer {
+        position: fixed;
+        z-index: 1001;
+        display: flex;
+        flex-direction: column;
+        color: rgb(128 115 89);
+        font-family: var(--animal-font-family);
+        background: rgb(247 243 223);
+        overflow: hidden;
+        transition: transform 0.36s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    .animal-drawer--right {
+        top: 0;
+        right: 0;
+        height: 100vh;
+        max-width: calc(100vw - 32px);
+        border-radius: 20px 0 0 20px;
+        box-shadow: -12px 0 32px rgb(61 52 40 / 18%);
+        transform: translateX(100%);
+    }
+
+    .animal-drawer--left {
+        top: 0;
+        left: 0;
+        height: 100vh;
+        max-width: calc(100vw - 32px);
+        border-radius: 0 20px 20px 0;
+        box-shadow: 12px 0 32px rgb(61 52 40 / 18%);
+        transform: translateX(-100%);
+    }
+
+    .animal-drawer--top {
+        top: 0;
+        right: 0;
+        left: 0;
+        max-height: calc(100vh - 32px);
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 12px 32px rgb(61 52 40 / 18%);
+        transform: translateY(-100%);
+    }
+
+    .animal-drawer--bottom {
+        right: 0;
+        bottom: 0;
+        left: 0;
+        max-height: calc(100vh - 32px);
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -12px 32px rgb(61 52 40 / 18%);
+        transform: translateY(100%);
+    }
+
+    // 打开态回到原位。属性选择器比单类 placement 的特异性高，不必依赖声明顺序。
+    .animal-drawer[data-state='open'] {
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animal-drawer {
+            transition: none;
+        }
+    }
+
+    // ---------- Header ----------
+    // 标题行是 chrome：双击会选词，且关闭按钮的字面量「×」两侧有空白，
+    // 双击时选中的是那圈空白，叠加暖黄 ::selection 就是一块凭空高亮。
+    .animal-drawer__header {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 24px 15px;
+        user-select: none;
+    }
+
+    .animal-drawer__title {
+        color: rgb(114 93 66);
+        font-weight: 700;
+        font-size: 28px;
+        user-select: none;
+    }
+
+    .animal-drawer__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        color: rgb(114 93 66 / 60%);
+        font-size: 22px;
+        line-height: 1;
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+    }
+
+    .animal-drawer__close:hover {
+        color: rgb(114 93 66);
+        background: rgb(114 93 66 / 10%);
+    }
+
+    // ---------- Body ----------
+    // 内容区要能被选中复制；遮罩上的 user-select: none 会继承下来，这里显式写回。
+    .animal-drawer__body {
+        flex: 1;
+        padding: 0 24px 24px;
+        color: #8a7b66;
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 1.6;
+        overflow-y: auto;
+        user-select: text;
+    }
+
+    // ---------- Footer ----------
+    .animal-drawer__footer {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 0 24px 24px;
+        user-select: none;
+    }
+
+    // 按钮区同属 chrome，但表单控件要保留自己的文本可选。
+    .animal-drawer__footer input,
+    .animal-drawer__footer textarea {
+        user-select: text;
+    }
+}

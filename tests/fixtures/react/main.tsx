@@ -37,6 +37,7 @@ import {
   Table,
   Image,
   Tooltip,
+  Drawer,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -164,6 +165,30 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
 
 const imageSrc =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+function DrawerFixture() {
+  const [open, setOpen] = useState(flag('open'));
+  return (
+    <>
+      <button type="button" id="reopen" onClick={() => setOpen(true)}>
+        打开抽屉
+      </button>
+      <Drawer
+        open={open}
+        title={text('title', '抽屉标题')}
+        placement={text('placement', 'right') as 'right'}
+        width={params.has('width') ? Number(params.get('width')) : 378}
+        height={params.has('height') ? Number(params.get('height')) : 300}
+        maskClosable={!flag('noMaskClosable')}
+        pushBackground={!flag('noPush')}
+        footer={flag('noFooter') ? null : <span>底部操作</span>}
+        onClose={() => setOpen(false)}
+      >
+        <p>抽屉内容</p>
+      </Drawer>
+    </>
+  );
+}
 
 function TooltipFixture() {
   return (
@@ -720,6 +745,7 @@ function App() {
   if (component === 'table') return <TableFixture />;
   if (component === 'image') return <ImageFixture />;
   if (component === 'tooltip') return <TooltipFixture />;
+  if (component === 'drawer') return <DrawerFixture />;
   return <ButtonFixture />;
 }
 

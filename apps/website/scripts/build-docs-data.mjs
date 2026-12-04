@@ -84,6 +84,7 @@ const META = {
   skeleton: { category: 'feedback', order: 2, title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
   'no-data': { category: 'feedback', order: 3, title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
   tooltip: { category: 'feedback', order: 6, title: 'Tooltip 提示', desc: '12 个方位、三种触发方式，island 变体是有机气泡。' },
+  drawer: { category: 'feedback', order: 7, title: 'Drawer 抽屉', desc: '四向滑入、焦点陷阱与背景下沉景深。' },
 
   card: { category: 'data', order: 0, title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
   collapse: { category: 'data', order: 4, title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },

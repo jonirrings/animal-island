@@ -46,6 +46,7 @@ export default defineConfig({
         'countdown/index': 'src/countdown/index.ts',
         'count-up/index': 'src/count-up/index.ts',
         'tooltip/index': 'src/tooltip/index.ts',
+        'drawer/index': 'src/drawer/index.ts',
       },
       formats: ['es'],
     },

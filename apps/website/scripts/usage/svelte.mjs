@@ -789,4 +789,23 @@ export const svelte = {
 <Tooltip title="海风把消息吹来了" variant="island">
   <span>island</span>
 </Tooltip>`,
+
+  drawer: `<script lang="ts">
+  import { Button, Drawer } from '@animal-island/svelte';
+
+  let open = $state(false);
+</script>
+
+<Button type="primary" onclick={() => (open = true)}>打开抽屉</Button>
+
+<Drawer
+  {open}
+  title="岛屿档案"
+  placement="right"
+  width={378}
+  footer="知道了"
+  onClose={() => (open = false)}
+>
+  <p>抽屉从右侧滑入，页面主体同时缩小，形成景深。</p>
+</Drawer>`,
 };

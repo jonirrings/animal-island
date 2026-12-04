@@ -98,3 +98,5 @@ export {
   scrollToTop,
   setScrollTop,
 } from './scroll.js';
+
+export { type PushBackgroundOptions, pushBackground } from './pushBackground.js';

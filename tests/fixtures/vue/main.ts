@@ -37,6 +37,7 @@ import {
   Table,
   Image,
   Tooltip,
+  Drawer,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -208,6 +209,31 @@ const ImageFixture = defineComponent({
         width: 120,
         height: 80,
       });
+  },
+});
+
+const DrawerFixture = defineComponent({
+  setup() {
+    const open = ref(flag('open'));
+    return () =>
+      h('div', [
+        h('button', { type: 'button', id: 'reopen', onClick: () => (open.value = true) }, '打开抽屉'),
+        h(
+          Drawer,
+          {
+            open: open.value,
+            title: text('title', '抽屉标题'),
+            placement: text('placement', 'right'),
+            width: params.has('width') ? Number(params.get('width')) : 378,
+            height: params.has('height') ? Number(params.get('height')) : 300,
+            maskClosable: !flag('noMaskClosable'),
+            pushBackground: !flag('noPush'),
+            footer: flag('noFooter') ? null : '底部操作',
+            onClose: () => (open.value = false),
+          },
+          { default: () => h('p', '抽屉内容') },
+        ),
+      ]);
   },
 });
 
@@ -828,7 +854,9 @@ const App =
         ? ModalFixture
         : component === 'tooltip'
           ? TooltipFixture
-          : ButtonFixture;
+          : component === 'drawer'
+            ? DrawerFixture
+            : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

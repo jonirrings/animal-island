@@ -42,6 +42,9 @@ export interface Messages {
   countdown: Record<string, never>;
   cursor: Record<string, never>;
   divider: Record<string, never>;
+  drawer: {
+    closeAria: string;
+  };
   footer: Record<string, never>;
   image: {
     closeAria: string;

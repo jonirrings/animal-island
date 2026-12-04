@@ -41,6 +41,9 @@ export const zhCN = {
   countdown: {},
   cursor: {},
   divider: {},
+  drawer: {
+    closeAria: '关闭',
+  },
   footer: {},
   image: {
     closeAria: '关闭预览',
