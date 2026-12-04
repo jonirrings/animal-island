@@ -34,12 +34,26 @@ const oxlintBin = join(
   vpRequire(oxlintPkgPath).bin.oxlint,
 );
 
-/** 收集仓库里所有 vite / vitest 配置文件，跳过依赖与产物目录。 */
+/**
+ * 收集仓库里所有 vite / vitest 配置文件。
+ *
+ * 跳过三类目录：
+ * - 依赖与产物：`node_modules` / `dist`；
+ * - 隐藏目录：`.git` 以及 `.astro`、`.tmp-uv-cache` 这类工具缓存。后者里可能有
+ *   指向其它项目的失效软链接，`statSync` 会直接抛 ENOENT。
+ * 另对每项 `statSync` 容错：仓库里随时可能出现悬空链接（打包、缓存、worktree 残留），
+ * 它们不该让整条规则跑不起来。
+ */
 function collectConfigs(dir, found = []) {
   for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === 'dist' || entry === '.git') continue;
+    if (entry === 'node_modules' || entry === 'dist' || entry.startsWith('.')) continue;
     const path = join(dir, entry);
-    const stats = statSync(path);
+    let stats;
+    try {
+      stats = statSync(path);
+    } catch {
+      continue;
+    }
     if (stats.isDirectory()) {
       collectConfigs(path, found);
     } else if (/^(vite|vitest)\.config\.[cm]?[jt]s$/.test(entry)) {
