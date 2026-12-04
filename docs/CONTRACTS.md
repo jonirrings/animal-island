@@ -755,6 +755,73 @@ _无状态属性_
 | year 的默认值 | 不传时取 `new Date().getFullYear()`，与两版一致 | 年份只在使用方不传时由运行时钟决定，一年才变一次，不构成 SSR 水合风险（同一年内服务端与客户端结果相同）。需要确定性渲染时使用方传 year。 | 否 |
 | 根元素锚点 | root 输出 `data-part="root"` | 契约要求四框架 DOM 逐字一致（§7），Vue 存量没有 data-part，一并补上。 | 否 |
 
+## image（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `close` | `animal-image__close` |
+| `closeMark` | `animal-image__close-mark` |
+| `dialog` | `animal-image__dialog` |
+| `errorIcon` | `animal-image__error-icon` |
+| `errorText` | `animal-image__error-text` |
+| `img` | `animal-image__img` |
+| `mask` | `animal-image__mask` |
+| `previewImg` | `animal-image__preview-img` |
+| `root` | `animal-image` |
+| `stampYear` | `animal-image__stamp-year` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `alt` | `string = ''` | 替代文本；留空表示装饰性图片 |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `color` | `ImageColor = 'white'` | 底色；仅 bordered 相框与错误占位生效 |
+| `height` | `number \| string?` | 相框高度 |
+| `lazy` | `boolean = false` | 原生懒加载 |
+| `messages` | `DeepPartial<Messages.image>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onError` | `callback?` | 图片加载失败 |
+| `onLoad` | `callback?` | 图片加载完成 |
+| `preview` | `boolean = true` | 点击弹出大图预览 |
+| `src` | `string` | 图片地址 |
+| `stampYear` | `string?` | stamp 相框右上角的发行年份 |
+| `style` | `style?` | 内联样式，作用在相框 |
+| `variant` | `'default' \| 'bordered' \| 'stamp' = 'default'` | 相框类型：default / bordered / stamp |
+| `width` | `number \| string?` | 相框宽度 |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `error` | `data-error` |
+| `loaded` | `data-loaded` |
+| `open` | `data-open` |
+| `previewable` | `data-previewable` |
+
+### keyboard
+
+- preview 开启时相框是原生 button：Enter 与 Space 打开预览
+- 预览打开后焦点落在关闭按钮，Escape 关闭，Tab 保持在关闭按钮上
+- 关闭后焦点回到打开预览的元素
+
+### messages
+
+- `image.closeAria` → 关闭预览
+- `image.errorText` → 图片加载失败
+- `image.previewAria` → 图片预览
+- `image.previewAriaAlt` → 查看图片：{alt}
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 预览的层级归属 | 保留在 Image 内，复用 core 的滚动锁与内部 bodyScrollLock 单例 | 预览是 Image 的默认行为（`preview` 默认 true），拆成独立组件会改变上游 API。需要与 Modal 共用同一把 body 滚动锁，因此用框架包内部的单例而不是新建一份。 | 否 |
+| 状态表达 | `data-loaded` / `data-error` / `data-previewable` / `data-open`（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。Vue 存量用 `--loaded` / `--error` 修饰符类名。 | **是** |
+| 错误占位文案 | `messages.errorText`，默认「图片加载失败」 | 两版都把文案硬编码在实现里；放进 messages 后才能被 LocaleProvider 覆盖。 | 否 |
+| 图标来源 | 内联 SVG，不依赖图标包的 ImageIcon | 错误占位是 32px 的单色图标，内联一行 path 即可；引入图标包会给组件库增加一个 peer 依赖，而此处没有可定制需求。 | 否 |
+
 ## input（L1）
 
 ### parts

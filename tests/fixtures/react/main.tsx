@@ -35,6 +35,7 @@ import {
   Pagination,
   Carousel,
   Table,
+  Image,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -159,6 +160,25 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
   name: `岛民 ${index + 1}`,
   age: 20 + index,
 }));
+
+const imageSrc =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+function ImageFixture() {
+  return (
+    <Image
+      src={text('src', imageSrc)}
+      alt={text('alt', '海滩')}
+      variant={text('variant', 'default') as 'default'}
+      color={text('color', 'white') as 'white'}
+      stampYear={params.get('stampYear') ?? undefined}
+      preview={!flag('noPreview')}
+      lazy={flag('lazy')}
+      width={120}
+      height={80}
+    />
+  );
+}
 
 function TableFixture() {
   return (
@@ -683,6 +703,7 @@ function App() {
   if (component === 'pagination') return <PaginationFixture />;
   if (component === 'carousel') return <CarouselFixture />;
   if (component === 'table') return <TableFixture />;
+  if (component === 'image') return <ImageFixture />;
   return <ButtonFixture />;
 }
 

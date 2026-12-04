@@ -94,3 +94,10 @@ export {
   type TableProps,
   type TableRecord,
 } from './table/index.js';
+
+export {
+  Image,
+  type ImageColor,
+  type ImageProps,
+  type ImageVariant,
+} from './image/index.js';

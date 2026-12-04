@@ -35,6 +35,7 @@ import {
   Pagination,
   Carousel,
   Table,
+  Image,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -188,6 +189,26 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
   name: `岛民 ${index + 1}`,
   age: 20 + index,
 }));
+
+const imageSrc =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+const ImageFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Image, {
+        src: text('src', imageSrc),
+        alt: text('alt', '海滩'),
+        variant: text('variant', 'default'),
+        color: text('color', 'white'),
+        stampYear: params.get('stampYear') ?? undefined,
+        preview: !flag('noPreview'),
+        lazy: flag('lazy'),
+        width: 120,
+        height: 80,
+      });
+  },
+});
 
 const TableFixture = defineComponent({
   setup() {
@@ -723,7 +744,9 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'table'
+  component === 'image'
+    ? ImageFixture
+    : component === 'table'
     ? TableFixture
     : component === 'carousel'
     ? CarouselFixture

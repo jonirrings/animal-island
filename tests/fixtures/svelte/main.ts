@@ -35,6 +35,7 @@ import {
   Pagination,
   Carousel,
   Table,
+  Image,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -364,6 +365,21 @@ async function bootstrap() {
         extra: flag('withExtra')
           ? createRawSnippet(() => ({ render: () => '<button type="button">重试</button>' }))
           : undefined,
+      },
+    });
+  } else if (component === 'image') {
+    mount(Image, {
+      target,
+      props: {
+        src: text('src', "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+"),
+        alt: text('alt', '海滩'),
+        variant: text('variant', 'default') as 'default',
+        color: text('color', 'white') as 'white',
+        stampYear: params.get('stampYear') ?? undefined,
+        preview: !flag('noPreview'),
+        lazy: flag('lazy'),
+        width: 120,
+        height: 80,
       },
     });
   } else if (component === 'table') {

@@ -42,6 +42,12 @@ export const zhCN = {
   cursor: {},
   divider: {},
   footer: {},
+  image: {
+    closeAria: '关闭预览',
+    errorText: '图片加载失败',
+    previewAria: '图片预览',
+    previewAriaAlt: '查看图片：{alt}',
+  },
   input: {
     clearAria: '清除',
   },

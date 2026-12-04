@@ -43,6 +43,12 @@ export interface Messages {
   cursor: Record<string, never>;
   divider: Record<string, never>;
   footer: Record<string, never>;
+  image: {
+    closeAria: string;
+    errorText: string;
+    previewAria: string;
+    previewAriaAlt: string;
+  };
   input: {
     clearAria: string;
   };

@@ -102,3 +102,6 @@ export type {
   TableProps,
   TableRecord,
 } from './table/index.js';
+
+export { Image } from './image/index.js';
+export type { ImageColor, ImageEmits, ImageProps, ImageVariant } from './image/index.js';
