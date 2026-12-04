@@ -2038,6 +2038,226 @@ spec 里有两处放宽，都与组件行为无关：多次 `goto` 换参数的�
 
 ---
 
+## 文档站：补齐 10 个组件的实时预览（2026-12-04）
+
+### 范围
+
+上一轮快照里列的 10 个组件（time / pagination / carousel / table / image / tooltip /
+drawer / select / time-picker / notification）此前只有契约表，没有实时预览。
+本轮对照 `animal-island-ui/demo` 的同一批页面，把四框架示例补齐。
+
+### 交付物
+
+| 位置 | 内容 |
+| --- | --- |
+| `apps/website/src/examples/docs/{react,vue,svelte,solid}/` | 10 个组件 × 4 框架，40 个示例文件 |
+| 四份 `examples/docs/*/registry.ts` | 各加 10 条 slug → 动态 import（按字母序） |
+| `scripts/build-docs-data.mjs` | `WITH_EXAMPLE` 补 10 个 slug，39/39 组件都有预览 |
+| `public/img/example.svg` | 文档站自己的示例插画，Image 示例不再依赖包内图片 |
+
+示例与参考站的差异只有两处，都由素材与契约决定：
+
+- Carousel 参考站用三张 jpg 照片，文档站没有图片资源，改用同尺寸渐变面板。
+  `items` 是节点数组，内容形态不影响轮播行为。
+- Table / TimePicker 只演示契约里有对应 props 的形态（排序、行选择没进契约，
+  参考站那两节没有照搬）。
+
+### 验证
+
+```
+docs:data:check        → 39 个组件，39 个 hasExample
+website typecheck      → 0 errors（127 files）
+website build          → 164 页
+40 个页面（10 × 4）Playwright 逐页打开：预览 DOM 已渲染、无 pageerror、无 404
+react/notification     → 点「成功」后 body 上出现 1 条通知（命令式挂载生效）
+check:exports          → 四框架 48 个导出一致
+notification 单测      → 四框架各 19 passed
+```
+
+### 顺带发现的包级缺陷
+
+1. **`@animal-island/vue` 的 Image 每次水合都报一次 mismatch。**
+   `<Teleport>` 的内容只有一个 `v-if` 为假的 `previewOpen`，服务端渲染成
+   `<!--teleport start--><!--teleport end-->`（中间没有占位注释），客户端却期望一个
+   注释节点。用 jsdom + `createSSRApp` 复现的原文是
+   `rendered on server: [object Text] (text) / expected on client: Symbol(v-cmt)`。
+   把 `v-if="previewOpen"` 挂到 `<Teleport>` 上（而不是它的子节点上）即可消除。
+   本轮未改：属于 Vue 组件实现，需要连同 image 的单测与 spec 一起验。
+
+2. **`@animal-island/react` 的产物把 `react-dom` 与 `scheduler` 打进了 dist。**
+   `vite.config.ts` 的 external 只写了 `react-dom`，`react-dom/client` 因此被内联到
+   `dist/node_modules/.pnpm/...`；浏览器里 ESM 加载时 `require('react')` 直接抛
+   `Calling require for "react" in an environment that doesn't expose the require function`。
+   已在 external 补 `react-dom/client` 并重建：产物恢复成
+   `import { createRoot } from "react-dom/client"`，`dist/node_modules` 不再生成。
+   这条必须修 —— 文档站的 Notification 页面此前整页挂掉。
+
+---
+
+## React：清理不必要的 `'use client'`（2026-12-04）
+
+判定标准写进 §7：`'use client'` 只标在自身调用 hook / context / portal / 浏览器 API
+的模块上，纯 props 渲染的组件（含只透传 `onXxx` 的）不标。按这条复核了 38 个组件
+实现与 4 个 internal 模块，删掉 5 处：
+
+| 文件 | 为什么多余 |
+| --- | --- |
+| `badge/Badge.tsx` | 只有 core 的纯函数与类名拼接 |
+| `button/Button.tsx` | 状态全部由 props 派生，无内部监听器 |
+| `cursor/Cursor.tsx` | 只输出类名与 CSS 变量 |
+| `no-data/NoData.tsx` | 纯 props 驱动的空态排版 |
+| `internal/attrs.ts` | `cx` / `composeEventHandlers` 都是纯函数 |
+
+`attrs.ts` 必须与那四个组件一起删：它是它们唯一的内部依赖，单独留着会让四个组件
+在 RSC 里变成「server 引用 client 模块」，调用 `cx` 时报 client reference 错误。
+
+保留的 28 个组件 + 3 个 internal 模块（`environment` / `scroller` / `wave`）都有
+hook、context、portal 或浏览器 API 之一。`tag` 自己没有状态，但读 `LocaleProvider`
+上下文，仍必须是 client。
+
+### 验证
+
+```
+react typecheck              → 通过
+react 单测                   → 372 passed（37 文件）
+react build                  → 模块级指令警告从 36 条降到 31 条，正好是删掉的 5 个文件
+dist 首行                    → badge / button / cursor / no-data / attrs 已无 "use client"，
+                               tag / modal 仍保留
+Node SSR 冒烟                → 六个组件（4 个已删 + tag / skeleton）无 DOM 环境渲染成功
+check:exports                → 四框架 48 个导出一致
+契约 spec（四 project）      → badge 44 / button 40 / no-data 32 / cursor 20 全过
+文档站 build                 → 164 页
+文档站页面冒烟               → 16 个 React 页面无 pageerror / console error
+lint:vite-imports            → 19 个配置文件通过
+```
+
+### 未修
+
+`tests/specs/tooltip.spec.ts:115` 的 `const bubble` 未使用，`pnpm typecheck:tests`
+因此失败。来自 `f8a7865 feat(components): port Tooltip`，与本次改动无关，留着待清。
+
+`pnpm lint:vite-imports` 原本会在本机报 `ENOENT`：脚本的 `collectConfigs` 只跳过
+`node_modules` / `dist` / `.git`，会走进 `.tmp-uv-cache` 里一条指向别的项目的失效
+软链接。临时移开该链接后 19 个文件全部通过；脚本本身缺一个跳过隐藏临时目录的规则。
+
+---
+
+## Select：补上 game 变体的垂直居中（2026-12-04）
+
+### 现象
+
+`variant="game"` 的下拉总贴在触发区的角上（右上或右下），母版是与触发区垂直居中。
+
+### 原因
+
+`packages/core/src/dropdown.ts` 的 `computeDropdownGeometry` 只产出 `below` / `above`
+两档，game 变体沿用了 default 的判定。母版（React 与 Vue 两版逐字相同）在 game 下分四支：
+下方放不下且上方更大 → 上贴；下方放不下 → 下贴；上方容不下居中 → 下贴；其余 →
+`top: 50% + translateY(-50%)`。本仓缺的正是最后一支。
+
+实测（1280×2200，触发区在首屏中部）：本仓 `data-side=below`，面板中心 744、
+触发区中心 603；母版算法同一位置为居中。
+
+### 改动
+
+| 位置 | 内容 |
+| --- | --- |
+| `packages/core/src/dropdown.ts` | `DropdownSide` 加 `center`；game 按母版四支判断 |
+| `packages/core/test/dropdown.test.ts` | 新增 5 个用例（居中 / 三种贴边 / default 不产出 center） |
+| `packages/styles/src/components/select.less` | `.animal-select--game [data-side='center']` → `top: 50%; translateY(-50%)` |
+| `tools/contracts/contracts/select.ts` | decision 记录这条裁决；`pnpm contracts` 重生成 |
+| `tests/specs/select.spec.ts` | 方向断言加 `center`，新增一条居中用例（先推容器再展开） |
+
+四框架实现未改：它们仍只把 core 的结果写成 `data-side`。
+
+### 验证
+
+```
+core 单测                     → 14 文件 161 passed（dropdown 13）
+test:component select         → 四框架单测 + spec 52 passed（13 × 4）
+全量单测                      → messages 8 / contracts 22 / core 161 /
+                                vue 354 / svelte 332 / solid 364 / react 372
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+check:contracts / :exports     → 同步
+docs:data:check               → 39 个组件
+文档站 build                  → 164 页
+浏览器实测（1280×2200）       → 四框架均 data-side=center，面板中心与触发区中心重合，
+                                水平间距 6px
+浏览器实测（1280×800）        → 仍为 above，未回归
+```
+
+---
+
+## 清掉上一轮遗留的待办（2026-12-04）
+
+### 1. Vue Image 的 hydration mismatch
+
+现象：每个 `vue` 的 Image 实例挂载都报一次 `Hydration completed but contains mismatches`，
+服务端与客户端的差异在 Teleport 内部 —— 服务端输出 `<!--teleport start--><!--teleport end-->`
+（中间没有占位注释），客户端水合时却期待一个注释节点，报
+`rendered on server: [object Text] (text) / expected on client: Symbol(v-cmt)`。
+
+原因：`v-if="previewOpen"` 挂在 Teleport 唯一的子节点上。为假时 Teleport 仍会渲染
+start / end 标记，但标记之间为空。
+
+修法：把 `v-if` 提到 `<Teleport>` 上（`Modal` / `Drawer` 本来就是这个写法）。
+SSR 输出从 `<!--teleport start--><!--teleport end-->` 变成单个 `<!---->`，两端一致。
+
+验证（jsdom + `createSSRApp`）：默认 / `preview=false` / `stamp` 三种配置都是 clean；
+点开预览后 mask 仍挂到 body，禁用 preview 时不挂。浏览器里四框架的 image 页均无 mismatch，
+预览浮层打开后焦点落在关闭按钮、Esc 可关。
+
+### 2. `tests/specs/tooltip.spec.ts` 的未使用变量
+
+`const bubble = page.locator(...)` 声明后没用（同一行紧接的 `classOf` 已经查了同一元素），
+`tsc` 因此报 TS6133，`pnpm typecheck:tests` 整体失败。删掉声明即可，来自 `f8a7865` 的残留。
+
+### 3. `pnpm lint:vite-imports` 在本机直接崩
+
+`collectConfigs` 只跳过 `node_modules` / `dist` / `.git`，会走进 `.tmp-uv-cache`，
+里面有一条指向别的项目的失效软链接，`statSync` 抛 ENOENT 让整条规则跑不起来。
+
+修法：跳过所有以 `.` 开头的目录（隐藏目录不会放 vite 配置，已确认全仓 14 个配置文件
+都不在隐藏目录里），并给每项 `statSync` 加 try / catch —— 悬空链接是环境常态，
+不该让规则失败。
+
+### 4. Select 的下拉高度估计
+
+四框架都写 `count * 40 + 24`，母版写 `count * 44 + 24`。实测本仓选项高度是 41px
+（padding 10 + 10，14px 字号的 normal 行高约 21），下拉内边距 24px，5 项共 229px：
+40 低估 5px、44 高估 15px。四份统一改成 41 + 24，并注明 41 的来源。
+
+这条会改变边界附近的判档（估计变大 → 更容易判为放不下 → 上翻或贴边），
+方向是「宁可上翻，也不让面板溢出视口」。
+
+### 保持不动的一项
+
+- **Select default 变体的横向定位**：母版按内容宽度居中并做挂载后越界修正，本仓是
+  「与触发区同宽、贴左」。契约 `select.ts` 已把它记为 breaking 裁决，理由是不需要
+  四份实现各写一遍挂载后测量；不属于缺陷，未改。
+
+`apps/website/src/styles/docs.css` 的 `100dvh - 20px → 24px` 是使用方自己的调整，
+为避免右侧多出一条页面滚动条：侧边栏上下各 12px 外边距，`- 24px` 才让总高正好等于
+视口，`- 20px` 会溢出 4px。本次照原样提交，未改动内容。
+
+### 验证
+
+```
+image 全链路                  → 四框架单测 47 passed + spec（四 project）
+select 全链路                 → 四框架单测 69 passed + spec 52 passed
+tooltip spec                  → 40 passed（四 project）
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+tests typecheck               → 通过（此前 TS6133 失败）
+lint:vite-imports             → 19 个配置文件通过（此前 ENOENT）
+check:contracts / :exports     → 同步
+docs:data:check               → 39 个组件
+文档站 build                  → 164 页
+浏览器验收                    → 四框架 image 页无 hydration 警告；Vue 预览浮层可用；
+                                select game 大视口 center 居中、常规视口 above
+```
+
+---
+
 ## 进度快照（2026-12-04，本轮结束）
 
 | 级别 | 契约 | 状态 |
@@ -2047,8 +2267,7 @@ spec 里有两处放宽，都与组件行为无关：多次 `goto` 换参数的�
 | L2 | 11 | 6/11（Modal、Tooltip、Drawer、Select、TimePicker、Notification） |
 
 剩余：L2 的 Calendar、Chart、DatePicker、Form、Upload 共 5 个。
-文档站 10 个组件（time / pagination / carousel / table / image / tooltip / drawer /
-select / time-picker / notification）缺实时预览示例。
+文档站 39 个组件都有实时预览（本轮补齐了此前缺的 10 个）。
 
 按成本排的下一个：DatePicker（与 Calendar 共享日历数学，core 的月网格只写一次）。
 Calendar 紧随其后，多出事件条与拖拽创建；Upload 与 Form 的返工面更大。
