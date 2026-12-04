@@ -1533,6 +1533,7 @@ _无状态属性_
 | aria 属性命名 | 存量 `'aria-label'` / `'aria-labelledby'` prop 改为 ariaLabel / ariaLabelledby（**breaking**） | Tabs / Avatar 的前例：带连字符的 prop 在 Vue 模板里要写成 :aria-label，在 Svelte 里与原生属性混在一起无法区分。统一成驼峰后四框架签名一致。 | **是** |
 | notFoundContent 的类型 | 保留 node；缺省取 messages.notFound | §4.4 规则 1（行为取并集）：React 接受节点，Vue 只接受字符串 + 插槽。统一为 node（Vue 用 slot / prop，Svelte 用 snippet），默认文案仍在 messages 里。 | 否 |
 | Vue 的 v-model | Vue 额外提供 update:value，其余框架只用 value + onChange | 与 Tabs / Pagination 的先例一致：v-model 是语法糖，不改变契约语义。 | 否 |
+| game 变体的垂直位置 | 空间充裕时面板与触发区垂直居中（data-side=center），否则上贴或下贴 | 两版母版都在 JS 里算位置，game 的默认分支是 `top: 50% + translateY(-50%)`，只有上下放不下时才退回贴边。本仓把这三档收敛成 data-side，四框架仍只输出属性、位置交给 CSS。早期实现只有 below / above 两档，会把面板按到触发区的一角。 | 否 |
 
 ## skeleton（L0）
 

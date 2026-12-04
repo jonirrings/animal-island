@@ -165,8 +165,29 @@ test.describe('Select 契约', () => {
 
     await page.locator(trigger).click();
     const listbox = page.locator(dropdown);
-    await expect(listbox).toHaveAttribute('data-side', /below|above/);
+    await expect(listbox).toHaveAttribute('data-side', /below|above|center/);
     await expect(listbox).toHaveAttribute('data-align', /right|left/);
+  });
+
+  /**
+   * game 变体的垂直居中只在上方也容得下面板时出现。
+   * fixture 把触发区放在页面顶部（padding 60），这里先把容器推下去构造场景 ——
+   * 位置计算本身在 core，这里只验证它到 DOM 的结果。
+   */
+  test('variant=game 在空间充裕时与触发区垂直居中', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await page.setViewportSize({ width: 1000, height: 1400 });
+    await openFixture(page, fw, { c: 'select', variant: 'game' });
+
+    await page.evaluate(() => {
+      const root = document.querySelector('[data-part="root"]');
+      const box = root?.parentElement as HTMLElement | undefined;
+      if (box) box.style.marginTop = '500px';
+    });
+
+    await page.locator(trigger).click();
+    await expect(page.locator(dropdown)).toHaveAttribute('data-side', 'center');
+    await expect(page.locator(dropdown)).toHaveAttribute('data-align', 'right');
   });
 
   test('ariaLabel 透传到触发区', async ({ page }, testInfo) => {

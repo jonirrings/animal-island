@@ -87,4 +87,56 @@ describe('computeDropdownGeometry', () => {
     });
     expect(result.align).toBe('left');
   });
+
+  // game 的垂直位置照抄母版（React / Vue 两版逐字相同）。
+  it('game 变体上下都容得下时与触发区垂直居中', () => {
+    // 下方 460、上方 340，都大于 200 —— 母版此时用 top:50% + translateY(-50%)。
+    const result = computeDropdownGeometry({
+      trigger: trigger(340, 540),
+      viewport: { width: 1000, height: 1000 },
+      dropdownHeight: 200,
+      variant: 'game',
+    });
+    expect(result.side).toBe('center');
+  });
+
+  it('game 变体下方放得下但上方不够居中时向下贴', () => {
+    const result = computeDropdownGeometry({
+      trigger: trigger(100, 140),
+      viewport: { width: 1000, height: 800 },
+      dropdownHeight: 200,
+      variant: 'game',
+    });
+    expect(result.side).toBe('below');
+  });
+
+  it('game 变体下方放不下且上方更大时向上贴', () => {
+    const result = computeDropdownGeometry({
+      trigger: trigger(600, 640),
+      viewport: { width: 1000, height: 700 },
+      dropdownHeight: 200,
+      variant: 'game',
+    });
+    expect(result.side).toBe('above');
+  });
+
+  it('game 变体下方放不下且上方不更大时向下贴', () => {
+    // 下方 180 < 200，上方 30 更小 —— 两侧都放不下，取空间更大的下方。
+    const result = computeDropdownGeometry({
+      trigger: trigger(30, 520),
+      viewport: { width: 1000, height: 700 },
+      dropdownHeight: 200,
+      variant: 'game',
+    });
+    expect(result.side).toBe('below');
+  });
+
+  it('default 变体不会产出 center', () => {
+    const result = computeDropdownGeometry({
+      trigger: trigger(340, 540),
+      viewport: { width: 1000, height: 1000 },
+      dropdownHeight: 200,
+    });
+    expect(result.side).toBe('below');
+  });
 });

@@ -2824,6 +2824,12 @@
           "verdict": "Vue 额外提供 update:value，其余框架只用 value + onChange",
           "reason": "与 Tabs / Pagination 的先例一致：v-model 是语法糖，不改变契约语义。",
           "breaking": false
+        },
+        {
+          "topic": "game 变体的垂直位置",
+          "verdict": "空间充裕时面板与触发区垂直居中（data-side=center），否则上贴或下贴",
+          "reason": "两版母版都在 JS 里算位置，game 的默认分支是 `top: 50% + translateY(-50%)`，只有上下放不下时才退回贴边。本仓把这三档收敛成 data-side，四框架仍只输出属性、位置交给 CSS。早期实现只有 below / above 两档，会把面板按到触发区的一角。",
+          "breaking": false
         }
       ]
     },

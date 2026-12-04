@@ -7,7 +7,8 @@
     //   - __dropdown / __option / __option-dot / __pill / __not-found
     // 状态：root 的 data-state=open / data-disabled；value 的 data-placeholder；
     //       option 的 data-active / data-selected。
-    // 方向：dropdown 的 data-side=below|above 与 data-align=right|left（来自 core）。
+    // 方向：dropdown 的 data-side=below|above|center（center 仅 game）
+    //       与 data-align=right|left（来自 core）。
     //
     // 视觉基线取自 React 存量的 select.module.less：白色描边触发区 + 黄色纸片下拉，
     // 选中项与悬停项共用一条琥珀色下划线与手绘光标箭头。
@@ -149,6 +150,14 @@
     .animal-select__dropdown[data-side='above'] {
         top: auto;
         bottom: calc(100% + 6px);
+    }
+
+    /* game 的空间充裕时与触发区垂直居中（与母版的 top: 50% + translateY(-50%) 等价）。
+       只作用于 game：default 的 core 结果不含 center。 */
+    .animal-select--game .animal-select__dropdown[data-side='center'] {
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
     }
 
     .animal-select--game .animal-select__dropdown[data-align='right'] {
