@@ -51,15 +51,16 @@ test.describe('Upload 契约', () => {
 
     // done 与 error 各有一个状态图标；uploading 没有。
     await expect(page.locator('[data-part="status"]')).toHaveCount(2);
-    await expect(page.locator(items).nth(0).locator('[data-part="status"]')).toHaveCount(1);
+    await expect(page.locator(items).nth(0).locator('[data-part="status"] svg')).toHaveCount(1);
     await expect(page.locator(items).nth(1).locator('[data-part="status"]')).toHaveCount(0);
     await expect(page.locator('[data-part="status"]').first()).toHaveAttribute(
       'aria-hidden',
       'true',
     );
 
-    // 删除按钮不再用「×」字符。
+    // 图标来自图标包：内联 SVG，而不是「×」这类字符。
     const removeHtml = await page.locator('[data-part="remove"]').first().innerHTML();
+    expect(removeHtml).toContain('<svg');
     expect(removeHtml).not.toContain('×');
   });
 

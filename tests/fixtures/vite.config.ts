@@ -22,6 +22,7 @@ const DIR = {
   reactSrc: `${here}/../../packages/react/src`,
   vueSrc: `${here}/../../packages/vue/src`,
   solidSrc: `${here}/../../packages/solid/src`,
+  solidIconsSrc: `${here}/../../packages/icons/solid/src`,
   svelteSrc: `${here}/../../packages/svelte/src`,
 };
 
@@ -46,6 +47,10 @@ export default defineConfig({
       { find: /^@animal-island\/react$/, replacement: `${DIR.reactSrc}/index.ts` },
       { find: /^@animal-island\/vue$/, replacement: `${DIR.vueSrc}/index.ts` },
       { find: /^@animal-island\/solid$/, replacement: `${DIR.solidSrc}/index.ts` },
+      // Solid 图标包的 dist 是未编译的 .jsx（Solid 生态要求使用方编译），
+      // 直接走 dist 会被 esbuild 当普通 JSX 处理成对象，组件因此渲染成空元素。
+      // 与上面四个包一样指向 src，由 solid 插件编译。
+      { find: /^@animal-island\/solid-icons$/, replacement: `${DIR.solidIconsSrc}/index.ts` },
       { find: /^@animal-island\/svelte$/, replacement: `${DIR.svelteSrc}/index.ts` },
       // 样式走构建产物：fixture 测的是使用方真实引入的那几个文件。
       { find: /^@animal-island\/styles\/(.*)$/, replacement: `${here}/../../packages/styles/dist/$1` },
@@ -56,7 +61,13 @@ export default defineConfig({
   plugins: [
     react({ include: [/fixtures\/react\/.*\.tsx$/, /packages\/react\/src\/.*\.tsx$/] }),
     vue({ include: [/fixtures\/vue\/.*\.vue$/, /packages\/vue\/src\/.*\.vue$/], script: { fs: scriptFs } }),
-    solid({ include: [/fixtures\/solid\/.*\.tsx$/, /packages\/solid\/src\/.*\.tsx$/] }),
+    solid({
+      include: [
+        /fixtures\/solid\/.*\.tsx$/,
+        /packages\/solid\/src\/.*\.tsx$/,
+        /packages\/icons\/solid\/src\/.*\.tsx$/,
+      ],
+    }),
     // svelte 插件只处理 .svelte：不加扩展名限定会把同目录的 main.ts 当 SFC 编译。
     svelte({ include: [/\/svelte\/.*\.svelte$/] }),
   ],
