@@ -1,0 +1,415 @@
+@layer animal.components {
+    // ============================================
+    // DatePicker
+    //
+    // 类名取自契约 tools/contracts/contracts/date-picker.ts：
+    //   - root / __trigger / __value / __clear / __icon
+    //   - __panel / __header / __nav / __prev / __next / __title
+    //   - __bodies / __body / __week-row / __week-cell / __grid
+    //   - __cell / __panel-cell / __footer / __today / __confirm
+    // 变体（root 修饰符）：--small / --middle / --large、--error / --warning、--range
+    // 状态：root 的 data-state=open|closed、data-disabled；
+    //       __value 的 data-placeholder；__cell 的 data-selected / data-range-start /
+    //       data-range-end / data-in-range / data-outside / data-today / data-active / data-disabled
+    // 方向：panel 的 data-side=below|above 与 data-align=start|end（来自 core）
+    //
+    // 视觉基线取自 React 存量的 date-picker.module.less：暖白纸面面板 + 圆形日期格。
+    // ============================================
+
+    .animal-date-picker {
+        position: relative;
+        display: inline-block;
+        font-family: var(--animal-font-family);
+        vertical-align: middle;
+        user-select: none;
+    }
+
+    // ---------- 触发区 ----------
+    .animal-date-picker__trigger {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        background: #fffbe7;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .animal-date-picker--small .animal-date-picker__trigger {
+        height: 32px;
+        padding: 0 14px;
+        font-size: 12px;
+    }
+
+    .animal-date-picker--middle .animal-date-picker__trigger {
+        height: 40px;
+        padding: 0 18px;
+        font-size: 14px;
+    }
+
+    .animal-date-picker--large .animal-date-picker__trigger {
+        height: 48px;
+        padding: 0 22px;
+        font-size: 16px;
+    }
+
+    .animal-date-picker__trigger:hover {
+        box-shadow: 0 3px 0 0 #c4b89e;
+    }
+
+    .animal-date-picker[data-state='open'] .animal-date-picker__trigger {
+        box-shadow:
+            0 3px 0 0 #c4b89e,
+            0 0 0 2px rgb(255 209 102 / 45%);
+    }
+
+    .animal-date-picker__trigger:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 2px;
+    }
+
+    .animal-date-picker[data-disabled] .animal-date-picker__trigger {
+        background: #f5f5f0;
+        cursor: not-allowed;
+        opacity: 0.5;
+        box-shadow: none;
+    }
+
+    .animal-date-picker--error .animal-date-picker__trigger {
+        box-shadow: 0 0 0 2px #fc736d;
+    }
+
+    .animal-date-picker--warning .animal-date-picker__trigger {
+        box-shadow: 0 0 0 2px #e59266;
+    }
+
+    .animal-date-picker__value {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        color: #725d42;
+        font-weight: 600;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .animal-date-picker__value[data-placeholder] {
+        color: #b3a493;
+        font-weight: 500;
+    }
+
+    .animal-date-picker__clear {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        color: #a09080;
+        font-size: 15px;
+        line-height: 1;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .animal-date-picker__clear:hover {
+        color: #725d42;
+        background: rgb(114 93 66 / 10%);
+    }
+
+    .animal-date-picker__icon {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        color: #a09080;
+    }
+
+    .animal-date-picker[data-state='open'] .animal-date-picker__icon {
+        color: #19c8b9;
+    }
+
+    // ---------- 面板 ----------
+    .animal-date-picker__panel {
+        position: absolute;
+        z-index: 100;
+        box-sizing: border-box;
+        padding: 14px 16px;
+        background: #fffdf7;
+        border: 2px solid #f0e4cd;
+        border-radius: 22px;
+        box-shadow: 0 10px 26px rgb(114 93 66 / 18%);
+        animation: animal-date-picker-panel-in 0.16s ease forwards;
+    }
+
+    .animal-date-picker__panel[data-side='below'] {
+        top: calc(100% + 6px);
+        bottom: auto;
+    }
+
+    .animal-date-picker__panel[data-side='above'] {
+        top: auto;
+        bottom: calc(100% + 6px);
+    }
+
+    .animal-date-picker__panel[data-align='start'] {
+        left: 0;
+        right: auto;
+    }
+
+    .animal-date-picker__panel[data-align='end'] {
+        left: auto;
+        right: 0;
+    }
+
+    @keyframes animal-date-picker-panel-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    // ---------- 头部 ----------
+    .animal-date-picker__header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .animal-date-picker__nav {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .animal-date-picker__prev,
+    .animal-date-picker__next {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        color: #725d42;
+        font-size: 17px;
+        line-height: 1;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .animal-date-picker__prev:hover,
+    .animal-date-picker__next:hover {
+        background: #fff5d9;
+    }
+
+    .animal-date-picker__prev:focus-visible,
+    .animal-date-picker__next:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 1px;
+    }
+
+    .animal-date-picker__prev:disabled,
+    .animal-date-picker__next:disabled {
+        cursor: default;
+        opacity: 0.35;
+    }
+
+    .animal-date-picker__title {
+        padding: 4px 10px;
+        color: #725d42;
+        font-weight: 700;
+        font-size: 14px;
+        background: transparent;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .animal-date-picker__title:hover {
+        background: #fff5d9;
+    }
+
+    .animal-date-picker__title:disabled {
+        cursor: default;
+        background: transparent;
+    }
+
+    .animal-date-picker__title--static {
+        cursor: default;
+    }
+
+    // ---------- 双月面板 ----------
+    .animal-date-picker__bodies {
+        display: flex;
+        gap: 20px;
+    }
+
+    .animal-date-picker__body {
+        width: 252px;
+    }
+
+    .animal-date-picker__week-row {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-bottom: 2px;
+    }
+
+    .animal-date-picker__week-cell {
+        color: #b3a493;
+        font-weight: 600;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .animal-date-picker__grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+    }
+
+    .animal-date-picker__grid--panel {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 6px 0;
+    }
+
+    // ---------- 日期格 ----------
+    .animal-date-picker__cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 13px;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+        transition:
+            background 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .animal-date-picker__cell:hover {
+        background: #fff5d9;
+    }
+
+    .animal-date-picker__cell:focus-visible {
+        outline: 2px solid #19c8b9;
+        outline-offset: 1px;
+    }
+
+    .animal-date-picker__cell[data-outside] {
+        color: #c9bca9;
+    }
+
+    .animal-date-picker__cell[data-today] {
+        box-shadow: inset 0 0 0 1.5px #19c8b9;
+    }
+
+    .animal-date-picker__cell[data-active] {
+        box-shadow: inset 0 0 0 2px #ffd166;
+    }
+
+    .animal-date-picker__cell[data-in-range] {
+        color: #725d42;
+        background: #ffe9b8;
+        border-radius: 8px;
+    }
+
+    .animal-date-picker__cell[data-range-start],
+    .animal-date-picker__cell[data-range-end],
+    .animal-date-picker__cell[data-selected] {
+        color: #fffdf7;
+        background: #19c8b9;
+    }
+
+    .animal-date-picker__cell[data-disabled] {
+        color: #cfc4b4;
+        cursor: not-allowed;
+        text-decoration: line-through;
+    }
+
+    .animal-date-picker__cell[data-disabled]:hover {
+        background: transparent;
+    }
+
+    // ---------- 月 / 年面板 ----------
+    .animal-date-picker__panel-cell {
+        padding: 8px 0;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 13px;
+        background: transparent;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .animal-date-picker__panel-cell:hover {
+        background: #fff5d9;
+    }
+
+    .animal-date-picker__panel-cell[data-selected] {
+        color: #fffdf7;
+        background: #19c8b9;
+    }
+
+    // ---------- 底部 ----------
+    .animal-date-picker__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #f0e4cd;
+    }
+
+    .animal-date-picker__today {
+        padding: 5px 12px;
+        color: #725d42;
+        font-weight: 600;
+        font-size: 13px;
+        background: transparent;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .animal-date-picker__today:hover {
+        background: #fff5d9;
+    }
+
+    .animal-date-picker__confirm {
+        padding: 6px 16px;
+        color: #fffdf7;
+        font-weight: 700;
+        font-size: 13px;
+        background: #19c8b9;
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    .animal-date-picker__confirm:hover {
+        background: #14b3a5;
+    }
+}
