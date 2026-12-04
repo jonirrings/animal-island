@@ -7,8 +7,15 @@ import { frameworkOf, openFixture } from '../specs/helpers.js';
  *
  * 只覆盖「无交互即可复现」的状态；Collapse 的展开态用 defaultExpanded 参数，
  * 不做点击，避免把交互时序带进像素比较。
+ *
+ * `viewport` 用于比默认 480×320 更高的组件（Calendar 完整面板约 671px），
+ * 否则截图会把它截断，基线只覆盖到上半截。
  */
-const SCENARIOS: { name: string; params: Record<string, string> }[] = [
+const SCENARIOS: {
+  name: string;
+  params: Record<string, string>;
+  viewport?: { width: number; height: number };
+}[] = [
   { name: 'button-primary', params: { c: 'button', type: 'primary', label: '主按钮' } },
   { name: 'button-default', params: { c: 'button', type: 'default', label: '次按钮' } },
   { name: 'badge-default', params: { c: 'badge', count: '5', label: '消息' } },
@@ -35,11 +42,26 @@ const SCENARIOS: { name: string; params: Record<string, string> }[] = [
   { name: 'tabs-default', params: { c: 'tabs' } },
   { name: 'avatar-text', params: { c: 'avatar', label: 'AB' } },
   { name: 'avatar-group', params: { c: 'avatar-group', maxCount: '2' } },
+  // 2026-06 的完整面板约 464×671，默认 480×320 会截断。
+  {
+    name: 'calendar-events',
+    params: { c: 'calendar', defaultPanelValue: '2026-06-01', defaultValue: '2026-06-15', events: '1' },
+    viewport: { width: 560, height: 780 },
+  },
+  { name: 'date-picker-closed', params: { c: 'date-picker', defaultValue: '2026-06-15' } },
+  // 弹层向下展开，需要让 fixture 的 60px 内边距 + 面板都在视口内。
+  {
+    name: 'date-picker-open',
+    params: { c: 'date-picker', defaultValue: '2026-06-15', defaultPanelValue: '2026-06-01', open: '1' },
+    viewport: { width: 560, height: 780 },
+  },
+  { name: 'upload-preset', params: { c: 'upload', preset: '1' } },
 ];
 
 for (const scenario of SCENARIOS) {
   test(`${scenario.name} 视觉基线`, async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
+    if (scenario.viewport) await page.setViewportSize(scenario.viewport);
     await openFixture(page, fw, scenario.params);
     await expect(page).toHaveScreenshot(`${scenario.name}.png`);
   });
