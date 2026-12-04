@@ -24,6 +24,22 @@
   }: Props = $props();
 
   let visible = $state(open);
+  // placement 可在运行时切换：复现「换方向后位置错乱」这类问题。
+  // 只取初始值作为起点，之后由 __openDrawer 改写。
+  // svelte-ignore state_referenced_locally
+  let direction = $state(placement);
+
+  $effect(() => {
+    const w = window as unknown as {
+      __openDrawer?: (next: string) => void;
+      __closeDrawer?: () => void;
+    };
+    w.__openDrawer = (next: string) => {
+      direction = next as 'right';
+      visible = true;
+    };
+    w.__closeDrawer = () => (visible = false);
+  });
 </script>
 
 <button type="button" id="reopen" onclick={() => (visible = true)}>打开抽屉</button>
@@ -31,7 +47,7 @@
 <Drawer
   open={visible}
   {title}
-  {placement}
+  placement={direction}
   {width}
   {height}
   {maskClosable}

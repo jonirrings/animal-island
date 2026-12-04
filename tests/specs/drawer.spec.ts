@@ -97,6 +97,51 @@ test.describe('Drawer 契约', () => {
     expect(width).toBe('400px');
   });
 
+  test('换方向时面板从新方向滑入，不横穿屏幕', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'drawer' });
+
+    // 先开左侧再关掉，让面板停在「左」的关闭位置（translateX(-100%)）。
+    await page.evaluate(() => {
+      (window as unknown as { __openDrawer: (next: string) => void }).__openDrawer('left');
+    });
+    await expect(page.locator(panelSelector)).toHaveAttribute('data-state', 'open');
+    await page.evaluate(() => (window as unknown as { __closeDrawer: () => void }).__closeDrawer());
+    await expect(page.locator(panelSelector)).toHaveAttribute('data-state', 'closed');
+
+    // 切到右侧并打开，取打开后的第一帧位置。
+    // 关闭位置由 placement 的 translate 决定，若那一帧没跳过过渡，新定位
+    // （right: 0）会和旧的 -100% 叠加，把面板摆到屏幕中间再滑过去。
+    const firstFrame = await page.evaluate(async () => {
+      (window as unknown as { __openDrawer: (next: string) => void }).__openDrawer('right');
+      return new Promise<{ left: number; right: number; state: string | null }>((resolve) => {
+        requestAnimationFrame(() => {
+          const element = document.querySelector('.animal-drawer')!;
+          const rect = element.getBoundingClientRect();
+          resolve({
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            state: element.getAttribute('data-state'),
+          });
+        });
+      });
+    });
+
+    expect(firstFrame.state).toBe('open');
+    // 视口宽 1280，面板宽 378：右侧打开的第一帧必须仍贴在右边缘之外。
+    const viewportWidth = page.viewportSize()!.width;
+    expect(firstFrame.left).toBeGreaterThanOrEqual(viewportWidth - 1);
+
+    // 最终停在右侧。
+    await expect
+      .poll(() =>
+        page
+          .locator(panelSelector)
+          .evaluate((element) => Math.round(element.getBoundingClientRect().right)),
+      )
+      .toBe(viewportWidth);
+  });
+
   test('footer 渲染，noFooter 时不渲染', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'drawer', open: '1' });

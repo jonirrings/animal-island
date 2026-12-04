@@ -391,6 +391,21 @@ function UploadFixture() {
 
 function DrawerFixture() {
   const [open, setOpen] = createSignal(flag('open'));
+  // placement 可在运行时切换：复现「换方向后位置错乱」这类问题。
+  const [placement, setPlacement] = createSignal<'right'>(
+    text('placement', 'right') as 'right',
+  );
+  onSettled(() => {
+    const w = window as unknown as {
+      __openDrawer?: (next: string) => void;
+      __closeDrawer?: () => void;
+    };
+    w.__openDrawer = (next: string) => {
+      setPlacement(next as 'right');
+      setOpen(true);
+    };
+    w.__closeDrawer = () => setOpen(false);
+  });
   return (
     <>
       <button type="button" id="reopen" onClick={() => setOpen(true)}>
@@ -399,7 +414,7 @@ function DrawerFixture() {
       <Drawer
         open={open()}
         title={text('title', '抽屉标题')}
-        placement={text('placement', 'right') as 'right'}
+        placement={placement()}
         width={params.has('width') ? Number(params.get('width')) : 378}
         height={params.has('height') ? Number(params.get('height')) : 300}
         maskClosable={!flag('noMaskClosable')}

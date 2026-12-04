@@ -451,6 +451,19 @@ const SelectFixture = defineComponent({
 const DrawerFixture = defineComponent({
   setup() {
     const open = ref(flag('open'));
+    // placement 可在运行时切换：复现「换方向后位置错乱」这类问题。
+    const placement = ref(text('placement', 'right'));
+    onMounted(() => {
+      const w = window as unknown as {
+        __openDrawer?: (next: string) => void;
+        __closeDrawer?: () => void;
+      };
+      w.__openDrawer = (next: string) => {
+        placement.value = next;
+        open.value = true;
+      };
+      w.__closeDrawer = () => (open.value = false);
+    });
     return () =>
       h('div', [
         h('button', { type: 'button', id: 'reopen', onClick: () => (open.value = true) }, '打开抽屉'),
@@ -459,7 +472,7 @@ const DrawerFixture = defineComponent({
           {
             open: open.value,
             title: text('title', '抽屉标题'),
-            placement: text('placement', 'right'),
+            placement: placement.value,
             width: params.has('width') ? Number(params.get('width')) : 378,
             height: params.has('height') ? Number(params.get('height')) : 300,
             maskClosable: !flag('noMaskClosable'),
