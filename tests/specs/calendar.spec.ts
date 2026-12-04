@@ -48,6 +48,16 @@ test.describe('Calendar 契约', () => {
     await expect(page.locator('[data-part="cell"][tabindex="0"]')).toHaveCount(1);
   });
 
+  test('选中的格子是圆角方块，底色用 accent 的浅色', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'calendar', value: '2026-06-15' });
+
+    // 直角背景一眼就能看出与原版不符，而选中态的 DOM 形状是对的，只能断言样式。
+    const cell = page.locator('[data-part="cell"][data-selected]');
+    await expect(cell).toHaveCSS('border-top-left-radius', '12px');
+    await expect(cell).toHaveCSS('background-color', 'rgb(230, 249, 246)');
+  });
+
   test('点选日期触发 onChange', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar', value: '2026-06-15' });
@@ -130,6 +140,28 @@ test.describe('Calendar 契约', () => {
     await expect(sailing).toHaveAttribute('style', /--calendar-column: 3/);
   });
 
+  test('事项条有描边，配色三元组与母版一致', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'calendar', events: '1' });
+
+    const teal = page
+      .locator(events)
+      .filter({ has: page.locator('[data-part="eventTitle"]', { hasText: '早市' }) });
+    // 底 / 边 / 字 三项都来自母版的 teal 变体（该组在母版里是橙系）。
+    await expect(teal).toHaveCSS('background-color', 'rgb(255, 228, 204)');
+    await expect(teal).toHaveCSS('border-top-width', '1px');
+    await expect(teal).toHaveCSS('border-top-color', 'rgba(244, 150, 40, 0.5)');
+    await expect(teal).toHaveCSS('color', 'rgb(176, 74, 31)');
+
+    // 没传 color 的事项不挂变体类，走 accent 淡青绿基础样式。
+    const plain = page
+      .locator(events)
+      .filter({ has: page.locator('[data-part="eventTitle"]', { hasText: '浇花' }) });
+    await expect(plain).toHaveCount(1);
+    await expect(plain).toHaveCSS('background-color', 'rgba(25, 200, 185, 0.14)');
+    await expect(plain).toHaveCSS('border-top-width', '1px');
+  });
+
   test('同一天超过两行的事项折叠为 +N', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar', events: '1' });
@@ -147,7 +179,8 @@ test.describe('Calendar 契约', () => {
     await openFixture(page, fw, { c: 'calendar', events: '1', noEventTime: '1' });
 
     await expect(page.locator('[data-part="eventTime"]')).toHaveCount(0);
-    await expect(page.locator(events)).toHaveCount(2);
+    // 6-03 显示两条、6-16 一条；6-03 的另外两条被折进 +N。
+    await expect(page.locator(events)).toHaveCount(3);
   });
 
   test('不带 events 时没有事项层内容', async ({ page }, testInfo) => {

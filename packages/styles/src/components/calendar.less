@@ -158,6 +158,7 @@
         border-top: 0;
     }
 
+    // 圆角让悬停 / 选中 / 拖拽范围都呈现为圆角方块，而不是直角矩形。
     .animal-calendar__cell {
         display: flex;
         align-items: flex-start;
@@ -165,7 +166,13 @@
         padding: 6px 0 0;
         background: transparent;
         border: 0;
+        border-radius: 12px;
         cursor: pointer;
+        transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .animal-calendar__cell:hover {
+        background: #f4f0e4;
     }
 
     .animal-calendar__cell:focus-visible {
@@ -206,6 +213,13 @@
         background: rgb(25 200 185 / 10%);
     }
 
+    // 选中优先于上面三者：排在最后，并把 :hover 也压住，
+    // 否则悬停在已选中的格子上会退回悬停底色。
+    .animal-calendar__cell[data-selected],
+    .animal-calendar__cell[data-selected]:hover {
+        background: #e6f9f6;
+    }
+
     // ---------- 事项层 ----------
     // 覆盖整行但不拦指针：点击要落到下面的日期格上。
     .animal-calendar__events {
@@ -226,15 +240,21 @@
         width: calc(var(--calendar-span, 1) * 100% / 7 - 4px);
         height: var(--animal-calendar-event-height);
         overflow: hidden;
-        color: #2f2a24;
+        padding: 0;
+        color: #725d42;
         font-weight: 600;
         font-size: 10px;
-        line-height: var(--animal-calendar-event-height);
+        // 上下边框各占 1px，行高减去它，单行文字才在条内垂直居中。
+        line-height: calc(var(--animal-calendar-event-height) - 2px);
         white-space: nowrap;
         text-overflow: ellipsis;
-        background: #cdeee9;
-        border-radius: 6px;
+        background: rgb(25 200 185 / 14%);
+        border: 1px solid rgb(25 200 185 / 14%);
+        border-radius: 10px;
     }
+
+    // 没指定颜色的事项：母版用 accent 的淡青绿（背景与边框同色），文字是暖棕。
+    // 底色很浅，靠 1px 同色边框勾出轮廓。
 
     // 续接段：左侧切成平口，表示「从上一周延续过来」。
     .animal-calendar__event[data-continues-from] {
@@ -247,30 +267,43 @@
         border-bottom-right-radius: 0;
     }
 
+    // 五组配色与母版逐值一致：边框是同色系的半透明描边，文字用同色系深色。
+    // 注意 teal 这一组在母版里实际是橙系（键名与色相不一致），照搬以免出现两套色板；
+    // 要改的话应改母版与这里，而不是只改一边。
     .animal-calendar__event--teal {
-        background: #cdeee9;
+        background: #ffe4cc;
+        border-color: rgb(244 150 40 / 50%);
+        color: #b04a1f;
     }
 
     .animal-calendar__event--amber {
-        background: #ffe9b8;
+        background: #fff3d1;
+        border-color: rgb(255 193 7 / 50%);
+        color: #8a6a08;
     }
 
     .animal-calendar__event--coral {
-        background: #ffd9d2;
+        background: #ffe7de;
+        border-color: rgb(255 138 101 / 50%);
+        color: #a44b32;
     }
 
     .animal-calendar__event--green {
-        background: #d9efd3;
+        background: #eaf6db;
+        border-color: rgb(111 186 44 / 50%);
+        color: #4a7a1d;
     }
 
     .animal-calendar__event--purple {
-        background: #e8dff5;
+        background: #f0eafb;
+        border-color: rgb(155 127 224 / 50%);
+        color: #6849b8;
     }
 
     .animal-calendar__event-time {
         margin-right: 4px;
         padding-left: 6px;
-        color: #725d42;
+        color: #9f927d;
         font-variant-numeric: tabular-nums;
     }
 

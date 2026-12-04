@@ -26,6 +26,7 @@
     { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },
     { title: '集会', start: '2026-06-03' },
     { title: '演出', start: '2026-06-03' },
+    { title: '浇花', start: '2026-06-16' },
   ];
 
   // svelte-ignore state_referenced_locally

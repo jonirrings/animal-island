@@ -268,6 +268,8 @@ const CALENDAR_EVENTS = [
   { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' as const },
   { title: '集会', start: '2026-06-03' },
   { title: '演出', start: '2026-06-03' },
+  // 独立日期上的无色事项：验证不传 color 时走基础样式，且不被上面那天的折叠吞掉。
+  { title: '浇花', start: '2026-06-16' },
 ];
 
 /** 日期值可能是单值也可能是范围：`a|b` 视为 [开始, 结束]。 */

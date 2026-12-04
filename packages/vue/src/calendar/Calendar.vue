@@ -405,7 +405,7 @@ const title = computed(() =>
             :key="`${segment.eventIndex}-${segment.firstIndex}`"
             data-part="event"
             class="animal-calendar__event"
-            :class="`animal-calendar__event--${segmentEvent(segment)?.color ?? 'teal'}`"
+            :class='segmentEvent(segment)?.color && `animal-calendar__event--${segmentEvent(segment)?.color}`'
             :data-continues-from="segment.continuesFrom ? '' : undefined"
             :data-continues-to="segment.continuesTo ? '' : undefined"
             :data-preview="isPreview(segment) ? '' : undefined"

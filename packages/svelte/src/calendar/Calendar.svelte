@@ -380,7 +380,7 @@
               data-part="event"
               class={cx(
                 'animal-calendar__event',
-                `animal-calendar__event--${event?.color ?? 'teal'}`,
+                event?.color && `animal-calendar__event--${event.color}`,
               )}
               data-continues-from={segment.continuesFrom ? '' : undefined}
               data-continues-to={segment.continuesTo ? '' : undefined}

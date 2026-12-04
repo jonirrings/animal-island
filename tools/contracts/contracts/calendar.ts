@@ -167,6 +167,25 @@ export const calendar = defineContract({
       breaking: false,
     },
     {
+      topic: '选中格的视觉',
+      verdict: '整格铺 accent 的浅色底（#e6f9f6）加 12px 圆角，日期圆同时变实心 accent',
+      reason:
+        '母版 cell 自带 12px 圆角、选中时铺底色。只给日期圆上色看不出「选中了整整一格」，' +
+        '而不带圆角的底色在 7 列网格里是个直角方块，与原版差别明显。悬停同样铺底色' +
+        '（#f4f0e4），所以圆角与过渡一起加在 cell 上，选中态排在最后并压住 :hover。',
+      breaking: false,
+    },
+    {
+      topic: '事项条的配色',
+      verdict: '五组变体与母版逐值一致：背景、1px 半透明同色系边框、同色系深色文字',
+      reason:
+        '母版每种颜色是一套三元组（底 / 边 / 字），只抄背景会让文字与原版对不上；' +
+        '浅底色离开描边还会糊在白色格子里。未传 color 的事项不写变体类、走 accent 的' +
+        '淡青绿基础样式 —— 与母版一致，也让「没指定颜色」和「指定 teal」保持可区分。' +
+        '注意母版 teal 变体实际是橙系（键名与色相错配），照搬以免出现两套色板。',
+      breaking: false,
+    },
+    {
       topic: '头部图标来源',
       verdict: '月历与四个翻页标记全部用图标包的 CalendarIcon / ChevronLeft·RightIcon',
       reason:
