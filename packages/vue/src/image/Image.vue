@@ -194,9 +194,14 @@ const errorClass = computed(() => [
       </span>
     </span>
 
-    <Teleport to="body">
+    <!--
+      v-if 挂在 Teleport 上，不挂在它唯一的子节点上：
+      子节点为假时，服务端在 start / end 标记之间不输出任何内容，客户端水合却期待
+      一个注释占位，于是每次挂载都报 hydrate mismatch。Modal / Drawer 的 Teleport
+      本来就是这个写法，这里对齐。
+    -->
+    <Teleport v-if="previewOpen" to="body">
       <div
-        v-if="previewOpen"
         data-part="mask"
         data-open=""
         class="animal-image__mask"
