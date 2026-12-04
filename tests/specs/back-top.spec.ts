@@ -89,8 +89,13 @@ test.describe('BackTop 契约', () => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'back-top', visibilityHeight: '100', duration: '0' });
 
-    await scrollFixture(page, 300);
     const root = page.locator('[data-part="root"]');
+
+    // 必须先等 data-visible 落定再 focus：滚动事件由浏览器异步派发，
+    // 按钮在 visible 之前是 display:none，focus 会静默失败、焦点留在 body，
+    // 随后的 Enter 就打不到按钮了（表现为 waitForFunction 超时）。
+    await scrollFixture(page, 300);
+    await expect(root).toHaveAttribute('data-visible', '');
     await root.focus();
 
     await page.keyboard.press('Enter');
@@ -99,6 +104,7 @@ test.describe('BackTop 契约', () => {
     );
 
     await scrollFixture(page, 300);
+    await expect(root).toHaveAttribute('data-visible', '');
     await root.focus();
     await page.keyboard.press('Space');
     await page.waitForFunction(
