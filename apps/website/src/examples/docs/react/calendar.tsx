@@ -5,8 +5,8 @@
  * 拖拽创建。事项与面板月份都写死为 2026 年 6 月，示例每次打开都一样。
  */
 
-import { Calendar, type CalendarEvent } from '@animal-island/react';
-import { useState } from 'react';
+import { Calendar, type CalendarEvent, type CalendarColor } from '@animal-island/react';
+import { useMemo, useState } from 'react';
 import { label } from './shared';
 
 const events: CalendarEvent[] = [
@@ -19,9 +19,14 @@ const events: CalendarEvent[] = [
 
 const panel = { width: '100%', maxWidth: 760 } as const;
 
+/** 拖拽新建的事项按「事件一 / 事件二 …」依次命名，配色也循环取用。 */
+const CREATED_NAMES = ['事件一', '事件二', '事件三', '事件四', '事件五'];
+const CREATED_COLORS: CalendarColor[] = ['teal', 'amber', 'coral', 'green', 'purple'];
+
 export default function CalendarExample() {
   const [date, setDate] = useState('2026-06-15');
-  const [created, setCreated] = useState<string>('');
+  const [created, setCreated] = useState<CalendarEvent[]>([]);
+  const allEvents = useMemo(() => [...events, ...created], [created]);
 
   return (
     <>
@@ -46,14 +51,28 @@ export default function CalendarExample() {
         <Calendar
           defaultPanelValue="2026-06-01"
           defaultValue="2026-06-15"
-          events={events}
+          events={allEvents}
           draggableEvents
-          onEventCreate={(start, end) => setCreated(`${start} ~ ${end}`)}
+          onEventCreate={(start, end) => {
+            setCreated((prev) => [
+              ...prev,
+              {
+                title: CREATED_NAMES[prev.length % CREATED_NAMES.length]!,
+                start,
+                end,
+                color: CREATED_COLORS[prev.length % CREATED_COLORS.length]!,
+              },
+            ]);
+          }}
           ariaLabel="可拖拽的日历"
         />
       </div>
       <p className="docs-preview__note">
-        {created ? `刚创建：${created}` : '在网格里按住左键横向拖一段试试'}
+        {created.length > 0
+          ? `已创建 ${created.length} 条：${created
+              .map((item) => `${item.title}（${item.start} ~ ${item.end}）`)
+              .join('，')}`
+          : '在网格里按住左键横向拖一段试试'}
       </p>
     </>
   );

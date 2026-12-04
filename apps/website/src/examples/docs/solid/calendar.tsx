@@ -5,8 +5,8 @@
  * 拖拽创建。事项与面板月份都写死为 2026 年 6 月。
  */
 
-import { Calendar, type CalendarEvent } from '@animal-island/solid';
-import { createSignal } from 'solid-js';
+import { Calendar, type CalendarColor, type CalendarEvent } from '@animal-island/solid';
+import { createMemo, createSignal } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { label } from './shared';
 
@@ -20,9 +20,14 @@ const events: CalendarEvent[] = [
 
 const panel = { width: '100%', 'max-width': '760px' } as const;
 
+/** 拖拽新建的事项按「事件一 / 事件二 …」依次命名，配色也循环取用。 */
+const CREATED_NAMES = ['事件一', '事件二', '事件三', '事件四', '事件五'];
+const CREATED_COLORS: CalendarColor[] = ['teal', 'amber', 'coral', 'green', 'purple'];
+
 export default function CalendarExample(): JSX.Element {
   const [date, setDate] = createSignal('2026-06-15');
-  const [created, setCreated] = createSignal('');
+  const [created, setCreated] = createSignal<CalendarEvent[]>([]);
+  const allEvents = createMemo(() => [...events, ...created()]);
 
   return (
     <>
@@ -47,14 +52,29 @@ export default function CalendarExample(): JSX.Element {
         <Calendar
           defaultPanelValue="2026-06-01"
           defaultValue="2026-06-15"
-          events={events}
+          events={allEvents()}
           draggableEvents
-          onEventCreate={(start, end) => setCreated(`${start} ~ ${end}`)}
+          onEventCreate={(start, end) => {
+            const index = created().length;
+            setCreated((prev) => [
+              ...prev,
+              {
+                title: CREATED_NAMES[index % CREATED_NAMES.length]!,
+                start,
+                end,
+                color: CREATED_COLORS[index % CREATED_COLORS.length]!,
+              },
+            ]);
+          }}
           ariaLabel="可拖拽的日历"
         />
       </div>
       <p class="docs-preview__note">
-        {created() ? `刚创建：${created()}` : '在网格里按住左键横向拖一段试试'}
+        {created().length > 0
+          ? `已创建 ${created().length} 条：${created()
+              .map((item) => `${item.title}（${item.start} ~ ${item.end}）`)
+              .join('，')}`
+          : '在网格里按住左键横向拖一段试试'}
       </p>
     </>
   );

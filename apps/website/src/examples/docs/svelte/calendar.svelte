@@ -5,7 +5,11 @@
    * 对应参考站 animal-island-ui/demo 的 Calendar 页面：月网格、跨天事项条与
    * 拖拽创建。事项与面板月份都写死为 2026 年 6 月。
    */
-  import { Calendar, type CalendarEvent } from '@animal-island/svelte';
+  import {
+    Calendar,
+    type CalendarColor,
+    type CalendarEvent,
+  } from '@animal-island/svelte';
 
   const events: CalendarEvent[] = [
     { title: '早市', start: '2026-06-03', color: 'teal' },
@@ -17,8 +21,13 @@
 
   const panel = 'width:100%;max-width:760px';
 
+  /** 拖拽新建的事项按「事件一 / 事件二 …」依次命名，配色也循环取用。 */
+  const CREATED_NAMES = ['事件一', '事件二', '事件三', '事件四', '事件五'];
+  const CREATED_COLORS: CalendarColor[] = ['teal', 'amber', 'coral', 'green', 'purple'];
+
   let date = $state('2026-06-15');
-  let created = $state('');
+  let created = $state<CalendarEvent[]>([]);
+  const allEvents = $derived([...events, ...created]);
 </script>
 
 <p class="docs-demo__label">基础用法 — 点选日期，方向键移动光标，PageUp / PageDown 翻月</p>
@@ -42,12 +51,29 @@
   <Calendar
     defaultPanelValue="2026-06-01"
     defaultValue="2026-06-15"
-    {events}
+    events={allEvents}
     draggableEvents
-    onEventCreate={(start, end) => (created = `${start} ~ ${end}`)}
+    onEventCreate={(start, end) => {
+      const index = created.length;
+      created = [
+        ...created,
+        {
+          title: CREATED_NAMES[index % CREATED_NAMES.length]!,
+          start,
+          end,
+          color: CREATED_COLORS[index % CREATED_COLORS.length]!,
+        },
+      ];
+    }}
     ariaLabel="可拖拽的日历"
   />
 </div>
 <p class="docs-preview__note">
-  {created ? `刚创建：${created}` : '在网格里按住左键横向拖一段试试'}
+  {#if created.length > 0}
+    {`已创建 ${created.length} 条：${created
+      .map((item) => `${item.title}（${item.start} ~ ${item.end}）`)
+      .join('，')}`}
+  {:else}
+    在网格里按住左键横向拖一段试试
+  {/if}
 </p>

@@ -6,7 +6,7 @@
  */
 
 import { defineComponent, h, ref, type VNode } from 'vue';
-import { Calendar, type CalendarEvent } from '@animal-island/vue';
+import { Calendar, type CalendarColor, type CalendarEvent } from '@animal-island/vue';
 import { lbl } from './shared';
 
 const events: CalendarEvent[] = [
@@ -18,13 +18,17 @@ const events: CalendarEvent[] = [
 ];
 
 const panelStyle = { width: '100%', maxWidth: '760px' } as const;
+
+/** 拖拽新建的事项按「事件一 / 事件二 …」依次命名，配色也循环取用。 */
+const CREATED_NAMES = ['事件一', '事件二', '事件三', '事件四', '事件五'];
+const CREATED_COLORS: CalendarColor[] = ['teal', 'amber', 'coral', 'green', 'purple'];
 const note = (text: string): VNode => h('p', { class: 'docs-preview__note' }, text);
 
 export default defineComponent({
   name: 'CalendarExample',
   setup() {
     const date = ref('2026-06-15');
-    const created = ref('');
+    const created = ref<CalendarEvent[]>([]);
     const panel = (...children: VNode[]) => h('div', { style: panelStyle }, children);
 
     return (): VNode[] => [
@@ -55,15 +59,30 @@ export default defineComponent({
         h(Calendar, {
           defaultPanelValue: '2026-06-01',
           defaultValue: '2026-06-15',
-          events,
+          events: [...events, ...created.value],
           draggableEvents: true,
           onEventCreate: (start: string, end: string) => {
-            created.value = `${start} ~ ${end}`;
+            const index = created.value.length;
+            created.value = [
+              ...created.value,
+              {
+                title: CREATED_NAMES[index % CREATED_NAMES.length]!,
+                start,
+                end,
+                color: CREATED_COLORS[index % CREATED_COLORS.length]!,
+              },
+            ];
           },
           ariaLabel: '可拖拽的日历',
         }),
       ),
-      note(created.value ? `刚创建：${created.value}` : '在网格里按住左键横向拖一段试试'),
+      note(
+        created.value.length > 0
+          ? `已创建 ${created.value.length} 条：${created.value
+              .map((item) => `${item.title}（${item.start} ~ ${item.end}）`)
+              .join('，')}`
+          : '在网格里按住左键横向拖一段试试',
+      ),
     ];
   },
 });
