@@ -34,6 +34,7 @@ import {
   Time,
   Pagination,
   Carousel,
+  Table,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -363,6 +364,38 @@ async function bootstrap() {
         extra: flag('withExtra')
           ? createRawSnippet(() => ({ render: () => '<button type="button">重试</button>' }))
           : undefined,
+      },
+    });
+  } else if (component === 'table') {
+    mount(Table, {
+      target,
+      props: {
+        columns: [
+          { title: '姓名', dataIndex: 'name' },
+          { title: '年龄', dataIndex: 'age', align: 'right' as const },
+        ],
+        dataSource: flag('empty')
+          ? []
+          : Array.from({ length: 25 }, (_, index) => ({
+              key: index + 1,
+              name: `岛民 ${index + 1}`,
+              age: 20 + index,
+            })),
+        pagination: flag('noPagination')
+          ? false
+          : {
+              pageSize: Number(text('pageSize', '10')),
+              onChange: (page: number, size: number) => {
+                (window as unknown as { __pageChange?: [number, number] }).__pageChange = [
+                  page,
+                  size,
+                ];
+              },
+            },
+        loading: flag('loading'),
+        striped: !flag('noStriped'),
+        showHeader: !flag('noHeader'),
+        scroll: flag('scroll') ? { y: 200 } : undefined,
       },
     });
   } else if (component === 'carousel') {

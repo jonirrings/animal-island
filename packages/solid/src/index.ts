@@ -89,3 +89,11 @@ export {
 } from './pagination/index.js';
 
 export { Carousel, type CarouselProps } from './carousel/index.js';
+
+export {
+  Table,
+  type TableColumn,
+  type TablePagination,
+  type TableProps,
+  type TableRecord,
+} from './table/index.js';

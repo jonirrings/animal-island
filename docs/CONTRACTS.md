@@ -1352,6 +1352,70 @@ _无状态属性_
 | loading 的交互 | loading 期间点击与按键都不切换，但节点保持可聚焦前状态 | 两版存量都在 handleClick 里同时挡掉 disabled 与 loading。loading 不设置 disabled 属性，避免焦点在切换中被浏览器丢弃。 | 否 |
 | 尺寸取值 | `'small' \| 'default'`，不是 small/middle/large | 两版存量都只有两档，且第二档叫 default；按 §4.4 取并集后保持原样。 | 否 |
 
+## table（L1）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `cell` | `animal-table__cell` |
+| `emptyCell` | `animal-table__empty-cell` |
+| `emptyContent` | `animal-table__empty-content` |
+| `emptyIcon` | `animal-table__empty-icon` |
+| `headerCell` | `animal-table__header-cell` |
+| `headerRow` | `animal-table__header-row` |
+| `loading` | `animal-table__loading` |
+| `pagination` | `animal-table__pagination` |
+| `root` | `animal-table` |
+| `row` | `animal-table__row` |
+| `spinner` | `animal-table__spinner` |
+| `table` | `animal-table__table` |
+| `tbody` | `animal-table__tbody` |
+| `thead` | `animal-table__thead` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `className` | `string?` | 使用方类名，追加在 root 类名之后 |
+| `columns` | `TableColumn[] = []` | 列定义：title / dataIndex / render / width / align / style |
+| `dataSource` | `record[] = []` | 行数据 |
+| `loading` | `boolean = false` | 加载中：内容降透明度并盖一层遮罩 |
+| `messages` | `DeepPartial<Messages.table>?` | 文案覆盖（§6.6 三层合并的第一层） |
+| `onRow` | `callback?` | 返回透传到 tr 的属性 |
+| `pagination` | `false \| PaginationOptions?` | 分页配置；传对象开启客户端分页，false 或缺省不分页 |
+| `rowClassName` | `string \| callback?` | 行类名，字符串或按行计算的函数 |
+| `rowKey` | `string \| callback = 'key'` | 行 key，字段名或取值函数 |
+| `scroll` | `{ x?: number \| string; y?: number \| string }?` | 传入即启用双向滚动容器 |
+| `showHeader` | `boolean = true` | 是否显示表头 |
+| `striped` | `boolean = true` | 是否显示斑马纹 |
+| `style` | `style?` | 内联样式，作用在 root |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `loading` | `data-loading` |
+| `scrollable` | `data-scrollable` |
+| `striped` | `data-striped` |
+
+### keyboard
+
+- Table 本身不可聚焦；分页控件是原生 button 与输入框，键盘行为见 Pagination
+
+### messages
+
+- `table.emptyText` → 暂无数据
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| className 的作用位置 | 统一作用在 root（**breaking**） | React 存量把它追加在 `<table>` 上，Vue 存量作用在外层容器。四框架其余组件的“使用方类名”一律指 root，这里跟随统一约定；需要定制表格元素的场景用 `style` 之外的 CSS 选择器。 | **是** |
+| 斑马纹的表达 | `data-striped`，不再拼接第二个类名（**breaking**） | §5.3 / §5.7：布尔状态走 data-*。 | **是** |
+| 分页的归属 | 复用各框架自己的 Pagination 组件，client 端切片 | 上游两版都这么做。分页控件的类名、键盘与文案已经由 Pagination 契约固定，Table 只需把 total / current / pageSize / onChange 接上。 | 否 |
+| 排序与行选择 | 本轮不实现 | 规划清单里写着「排序/选择」，但两版存量都没有对应 props。凭空设计一套跨框架 API会把范围扩大到新的交互与样式，留到明确需求时再进契约。 | 否 |
+
 ## tabs（L1）
 
 ### parts

@@ -70,6 +70,9 @@ export interface Messages {
   scrollbar: Record<string, never>;
   skeleton: Record<string, never>;
   switch: Record<string, never>;
+  table: {
+    emptyText: string;
+  };
   tabs: Record<string, never>;
   tag: {
     closeAria: string;

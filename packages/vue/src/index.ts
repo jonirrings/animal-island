@@ -93,3 +93,12 @@ export type { PaginationEmits, PaginationProps, PaginationVariant } from './pagi
 
 export { Carousel } from './carousel/index.js';
 export type { CarouselEmits, CarouselProps } from './carousel/index.js';
+
+export { Table } from './table/index.js';
+export type {
+  TableColumn,
+  TableEmits,
+  TablePagination,
+  TableProps,
+  TableRecord,
+} from './table/index.js';

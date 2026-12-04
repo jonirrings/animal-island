@@ -34,6 +34,7 @@ import {
   Time,
   Pagination,
   Carousel,
+  Table,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -174,6 +175,42 @@ const DividerFixture = defineComponent({
           iconGap: Number(text('iconGap', '8')),
         }),
       );
+  },
+});
+
+const tableColumns = [
+  { title: '姓名', dataIndex: 'name' },
+  { title: '年龄', dataIndex: 'age', align: 'right' },
+];
+
+const tableData = Array.from({ length: 25 }, (_, index) => ({
+  key: index + 1,
+  name: `岛民 ${index + 1}`,
+  age: 20 + index,
+}));
+
+const TableFixture = defineComponent({
+  setup() {
+    return () =>
+      h(Table, {
+        columns: tableColumns,
+        dataSource: flag('empty') ? [] : tableData,
+        pagination: flag('noPagination')
+          ? false
+          : {
+              pageSize: Number(text('pageSize', '10')),
+              onChange: (page: number, size: number) => {
+                (window as unknown as { __pageChange?: [number, number] }).__pageChange = [
+                  page,
+                  size,
+                ];
+              },
+            },
+        loading: flag('loading'),
+        striped: !flag('noStriped'),
+        showHeader: !flag('noHeader'),
+        scroll: flag('scroll') ? { y: 200 } : undefined,
+      });
   },
 });
 
@@ -686,7 +723,9 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'carousel'
+  component === 'table'
+    ? TableFixture
+    : component === 'carousel'
     ? CarouselFixture
     : component === 'pagination'
     ? PaginationFixture

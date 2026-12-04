@@ -34,6 +34,7 @@ import {
   Time,
   Pagination,
   Carousel,
+  Table,
 } from '@animal-island/solid';
 import { For, createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -143,6 +144,43 @@ function DividerFixture() {
         iconGap={Number(text('iconGap', '8'))}
       />
     </div>
+  );
+}
+
+const tableColumns = [
+  { title: '姓名', dataIndex: 'name' },
+  { title: '年龄', dataIndex: 'age', align: 'right' as const },
+];
+
+const tableData = Array.from({ length: 25 }, (_, index) => ({
+  key: index + 1,
+  name: `岛民 ${index + 1}`,
+  age: 20 + index,
+}));
+
+function TableFixture() {
+  return (
+    <Table
+      columns={tableColumns}
+      dataSource={flag('empty') ? [] : tableData}
+      pagination={
+        flag('noPagination')
+          ? false
+          : {
+              pageSize: Number(text('pageSize', '10')),
+              onChange: (page: number, size: number) => {
+                (window as unknown as { __pageChange?: [number, number] }).__pageChange = [
+                  page,
+                  size,
+                ];
+              },
+            }
+      }
+      loading={flag('loading')}
+      striped={!flag('noStriped')}
+      showHeader={!flag('noHeader')}
+      scroll={flag('scroll') ? { y: 200 } : undefined}
+    />
   );
 }
 
@@ -616,6 +654,8 @@ const App =
     ? BackgroundFixture
     : component === 'card'
     ? CardFixture
+    : component === 'table'
+    ? TableFixture
     : component === 'carousel'
     ? CarouselFixture
     : component === 'pagination'

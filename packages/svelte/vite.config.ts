@@ -32,6 +32,7 @@ export default defineConfig({
         'modal/index': 'src/modal/index.ts',
         'typewriter/index': 'src/typewriter/index.ts',
         'back-top/index': 'src/back-top/index.ts',
+        'table/index': 'src/table/index.ts',
         'carousel/index': 'src/carousel/index.ts',
         'pagination/index': 'src/pagination/index.ts',
         'time/index': 'src/time/index.ts',

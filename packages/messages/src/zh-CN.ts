@@ -69,6 +69,9 @@ export const zhCN = {
   scrollbar: {},
   skeleton: {},
   switch: {},
+  table: {
+    emptyText: '暂无数据',
+  },
   tabs: {},
   tag: {
     closeAria: '关闭',

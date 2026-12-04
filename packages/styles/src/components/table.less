@@ -1,0 +1,215 @@
+@layer animal.components {
+    // ============================================
+    // Table
+    //
+    // 类名取自契约 tools/contracts/contracts/table.ts：
+    //   - root / __table / __thead / __header-row / __header-cell / __tbody
+    //   - __row / __cell / __empty-cell / __empty-content / __empty-icon
+    //   - __pagination / __loading / __spinner
+    // 状态走 data-*：data-striped（行）、data-scrollable / data-loading（root）。
+    //
+    // 视觉基线取自 React 存量的 table.module.less。
+    // ============================================
+
+    .animal-table {
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 6px;
+        background: rgb(247 243 223);
+        border-radius: 20px;
+    }
+
+    .animal-table[data-scrollable] {
+        overflow-x: auto;
+        overflow-y: auto;
+    }
+
+    .animal-table[data-loading] .animal-table__table {
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    .animal-table__table {
+        width: 100%;
+        font-family: var(--animal-font-family);
+        border-spacing: 0;
+        border-collapse: separate;
+    }
+
+    .animal-table__thead {
+        background: rgb(247 243 223);
+    }
+
+    .animal-table__header-row {
+        position: relative;
+
+        &::after {
+            position: absolute;
+            right: 20px;
+            bottom: 0;
+            left: 20px;
+            height: 1px;
+            content: '';
+            background: repeating-linear-gradient(
+                90deg,
+                rgb(240 232 216) 0,
+                rgb(240 232 216) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+            transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    }
+
+    .animal-table__header-cell {
+        padding: 16px 20px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #725d42;
+        text-align: left;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        background: transparent;
+    }
+
+    .animal-table__tbody {
+        background: rgb(247 243 223);
+    }
+
+    .animal-table__row {
+        position: relative;
+
+        // 注意：tr 上的伪元素会被 Chrome 包进匿名单元格（行首伪元素会导致整行列错位），
+        // 因此 hover 背景直接绘制在 tr 上，圆角用 border-radius。
+        &::after {
+            position: absolute;
+            right: 20px;
+            bottom: 0;
+            left: 20px;
+            height: 1px;
+            content: '';
+            background: repeating-linear-gradient(
+                90deg,
+                rgb(240 232 216) 0,
+                rgb(240 232 216) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+        }
+
+        &:hover {
+            background-color: #ece4cc;
+            border-radius: 30px;
+
+            &::after {
+                opacity: 0;
+            }
+        }
+
+        &:last-child::after {
+            display: none;
+        }
+    }
+
+    .animal-table__row[data-striped] {
+        background: rgb(248 248 240 / 60%);
+
+        &:hover {
+            background-color: #ece4cc;
+            border-radius: 30px;
+
+            &::after {
+                opacity: 0;
+            }
+        }
+    }
+
+    .animal-table__cell {
+        padding: 14px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.6;
+        color: #725d42;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .animal-table__empty-cell {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .animal-table__empty-content {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        align-items: center;
+        font-size: 14px;
+        color: #9f927d;
+
+        svg {
+            opacity: 0.5;
+        }
+    }
+
+    .animal-table__empty-icon {
+        color: #9f927d;
+        opacity: 0.5;
+    }
+
+    .animal-table__pagination {
+        display: flex;
+        justify-content: flex-end;
+        padding: 10px 16px 8px;
+    }
+
+    .animal-table__loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgb(247 243 223 / 80%);
+        backdrop-filter: blur(2px);
+    }
+
+    .animal-table__spinner {
+        color: #19c8b9;
+        animation: animal-table-spin 1s linear infinite;
+
+        svg {
+            display: block;
+        }
+
+        circle {
+            animation: animal-table-dash 1.5s ease-in-out infinite;
+        }
+    }
+
+    @keyframes animal-table-spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes animal-table-dash {
+        0% {
+            stroke-dasharray: 1, 150;
+            stroke-dashoffset: 0;
+        }
+
+        50% {
+            stroke-dasharray: 90, 150;
+            stroke-dashoffset: -35;
+        }
+
+        100% {
+            stroke-dasharray: 90, 150;
+            stroke-dashoffset: -124;
+        }
+    }
+}
