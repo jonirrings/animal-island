@@ -41,6 +41,9 @@ import {
   Select,
   TimePicker,
   Notification,
+  DatePicker,
+  Calendar,
+  Upload,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, onMounted, ref } from 'vue';
 
@@ -277,6 +280,140 @@ const TimePickerFixture = defineComponent({
           ariaLabel: text('ariaLabel', '选择时间'),
           onChange: (value: string | null) => {
             (window as unknown as { __timeValue?: string | null }).__timeValue = value;
+          },
+        }),
+      );
+  },
+});
+
+
+const CALENDAR_EVENTS = [
+  { title: '早市', start: '2026-06-03', color: 'teal' },
+  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },
+  { title: '集会', start: '2026-06-03' },
+  { title: '演出', start: '2026-06-03' },
+];
+
+/** 日期值可能是单值也可能是范围：`a|b` 视为 [开始, 结束]。 */
+function fixtureDateValue(raw: string | null): string | [string, string] | undefined {
+  if (!raw) return undefined;
+  return raw.includes('|') ? (raw.split('|') as [string, string]) : raw;
+}
+
+const DatePickerFixture = defineComponent({
+  setup() {
+    const controlled = params.has('value');
+    const value = ref<unknown>(params.get('value'));
+    const open = ref(flag('open'));
+    return () =>
+      h(
+        'div',
+        { style: { padding: '60px' } },
+        h(DatePicker, {
+          value: controlled ? (value.value as never) : undefined,
+          defaultValue: fixtureDateValue(params.get('defaultValue')),
+          range: flag('range'),
+          picker: text('picker', 'date'),
+          placeholder: params.get('placeholder') ?? undefined,
+          disabled: flag('disabled'),
+          allowClear: flag('allowClear'),
+          size: text('size', 'middle'),
+          status: params.get('status') ?? undefined,
+          open: flag('open') ? open.value : undefined,
+          showToday: !flag('noToday'),
+          ariaLabel: text('ariaLabel', '选择日期'),
+          onChange: (next: unknown) => {
+            value.value = next;
+            (window as unknown as { __dateValue?: unknown }).__dateValue = next;
+          },
+          'onUpdate:open': flag('open') ? (next: boolean) => (open.value = next) : undefined,
+        }),
+      );
+  },
+});
+
+const CalendarFixture = defineComponent({
+  setup() {
+    const controlled = params.has('value');
+    const value = ref(params.get('value') ?? '2026-06-15');
+    return () =>
+      h(
+        'div',
+        { style: { padding: '40px', maxWidth: '760px' } },
+        h(Calendar, {
+          value: controlled ? value.value : undefined,
+          defaultValue: params.get('value') ?? '2026-06-15',
+          defaultPanelValue: params.get('panelValue') ?? '2026-06-01',
+          events: flag('events') ? CALENDAR_EVENTS : [],
+          showEventTime: !flag('noEventTime'),
+          draggableEvents: flag('draggable'),
+          ariaLabel: text('ariaLabel', '日历'),
+          onChange: (date: string) => {
+            value.value = date;
+            (window as unknown as { __calendarValue?: string }).__calendarValue = date;
+          },
+          onPanelChange: (month: string) => {
+            (window as unknown as { __panelMonth?: string }).__panelMonth = month;
+          },
+          onEventCreate: (start: string, end: string) => {
+            (window as unknown as { __eventRange?: [string, string] }).__eventRange = [start, end];
+          },
+        }),
+      );
+  },
+});
+
+
+const UPLOAD_FILES = [
+  { uid: 'f1', name: 'island.png', size: 2048, type: 'image/png', status: 'done', percent: 100 },
+  { uid: 'f2', name: 'notes.txt', size: 512, type: 'text/plain', status: 'uploading', percent: 40 },
+  { uid: 'f3', name: 'broken.jpg', size: 1024, type: 'image/jpeg', status: 'error', percent: 100 },
+];
+
+const UploadFixture = defineComponent({
+  setup() {
+    const controlled = params.has('controlled');
+    const files = ref<typeof UPLOAD_FILES>([...UPLOAD_FILES]);
+    return () =>
+      h(
+        'div',
+        { style: { padding: '40px', maxWidth: '560px' } },
+        h(Upload, {
+          fileList: controlled ? files.value : undefined,
+          defaultFileList: flag('preset') ? UPLOAD_FILES : [],
+          listType: text('listType', 'text'),
+          drag: flag('drag'),
+          disabled: flag('disabled'),
+          maxCount: params.has('maxCount') ? Number(params.get('maxCount')) : undefined,
+          multiple: flag('multiple'),
+          accept: params.get('accept') ?? undefined,
+          progress: flag('progress') ? { type: 'bar' } : false,
+          showUploadList: flag('noList') ? false : true,
+          tip: params.get('tip') ?? undefined,
+          beforeUpload: flag('rejectAll') ? () => false : undefined,
+          customRequest: flag('customRequest')
+            ? ({ onProgress, onSuccess }: { onProgress: (n: number) => void; onSuccess: (r?: unknown) => void }) => {
+                onProgress(50);
+                onSuccess({ ok: true });
+              }
+            : undefined,
+          ariaLabel: '上传附件',
+          onChange: (info: { file: { status?: string }; fileList: unknown[] }) => {
+            files.value = info.fileList as typeof UPLOAD_FILES;
+            (window as unknown as { __uploadChange?: unknown }).__uploadChange = {
+              status: info.file.status,
+              count: info.fileList.length,
+            };
+          },
+          onRemove: (file: { uid: string }) => {
+            (window as unknown as { __uploadRemove?: string }).__uploadRemove = file.uid;
+            return !flag('blockRemove');
+          },
+          onPreview: (file: { uid: string }) => {
+            (window as unknown as { __uploadPreview?: string }).__uploadPreview = file.uid;
+          },
+          onExceed: (dropped: unknown[]) => {
+            (window as unknown as { __uploadExceed?: number }).__uploadExceed = dropped.length;
           },
         }),
       );
@@ -885,7 +1022,13 @@ const ModalFixture = defineComponent({
 });
 
 const App =
-  component === 'image'
+  component === 'date-picker'
+    ? DatePickerFixture
+    : component === 'upload'
+    ? UploadFixture
+    : component === 'calendar'
+    ? CalendarFixture
+    : component === 'image'
     ? ImageFixture
     : component === 'table'
     ? TableFixture

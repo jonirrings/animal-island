@@ -44,6 +44,9 @@ import DrawerFixture from './DrawerFixture.svelte';
 import SelectFixture from './SelectFixture.svelte';
 import TimePickerFixture from './TimePickerFixture.svelte';
 import NotificationFixture from './NotificationFixture.svelte';
+import DatePickerFixture from './DatePickerFixture.svelte';
+import CalendarFixture from './CalendarFixture.svelte';
+import UploadFixture from './UploadFixture.svelte';
 
 /**
  * Svelte fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -645,6 +648,31 @@ async function bootstrap() {
       withBtn: flag('withBtn'),
     },
   });
+} else if (component === 'upload') {
+  mount(UploadFixture, {
+    target,
+    props: {
+      preset: flag('preset'),
+      controlled: params.has('controlled'),
+      listType: text('listType', 'text') as 'text',
+      drag: flag('drag'),
+      disabled: flag('disabled'),
+      maxCount: params.has('maxCount') ? Number(params.get('maxCount')) : undefined,
+      multiple: flag('multiple'),
+      accept: params.get('accept') ?? undefined,
+      progress: flag('progress'),
+      noList: flag('noList'),
+      tip: params.get('tip') ?? undefined,
+      rejectAll: flag('rejectAll'),
+      customRequest: flag('customRequest'),
+      blockRemove: flag('blockRemove'),
+      ariaLabel: text('ariaLabel', '上传附件'),
+    },
+  });
+} else if (component === 'date-picker') {
+  mountDatePicker(target);
+} else if (component === 'calendar') {
+  mountCalendar(target);
 } else if (component === 'time-picker') {
   mount(TimePickerFixture, {
     target,
@@ -754,3 +782,45 @@ async function bootstrap() {
 }
 
 void bootstrap();
+
+/** 日期值可能是单值也可能是范围：`a|b` 视为 [开始, 结束]。 */
+function fixtureDateValue(raw: string | null): string | [string, string] | undefined {
+  if (!raw) return undefined;
+  return raw.includes('|') ? (raw.split('|') as [string, string]) : raw;
+}
+
+function mountDatePicker(target: HTMLElement) {
+  mount(DatePickerFixture, {
+    target,
+    props: {
+      value: params.get('value') ?? undefined,
+      defaultValue: fixtureDateValue(params.get('defaultValue')),
+      range: flag('range'),
+      picker: text('picker', 'date') as 'date',
+      placeholder: params.get('placeholder') ?? undefined,
+      disabled: flag('disabled'),
+      allowClear: flag('allowClear'),
+      size: text('size', 'middle') as 'middle',
+      status: (params.get('status') as 'error' | undefined) ?? undefined,
+      controlled: params.has('open'),
+      open: flag('open'),
+      showToday: !flag('noToday'),
+      ariaLabel: text('ariaLabel', '选择日期'),
+    },
+  });
+}
+
+function mountCalendar(target: HTMLElement) {
+  mount(CalendarFixture, {
+    target,
+    props: {
+      value: params.get('value') ?? '2026-06-15',
+      panelValue: params.get('panelValue') ?? '2026-06-01',
+      events: flag('events'),
+      showEventTime: !flag('noEventTime'),
+      draggable: flag('draggable'),
+      controlled: params.has('value'),
+      ariaLabel: text('ariaLabel', '日历'),
+    },
+  });
+}

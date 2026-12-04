@@ -41,6 +41,9 @@ import {
   Select,
   TimePicker,
   Notification,
+  DatePicker,
+  Calendar,
+  Upload,
 } from '@animal-island/solid';
 import { For, createSignal, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -248,6 +251,137 @@ function SelectFixture() {
         onChange={(key: string) => {
           (window as unknown as { __selectValue?: string }).__selectValue = key;
         }}
+      />
+    </div>
+  );
+}
+
+
+const CALENDAR_EVENTS = [
+  { title: '早市', start: '2026-06-03', color: 'teal' as const },
+  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' as const },
+  { title: '集会', start: '2026-06-03' },
+  { title: '演出', start: '2026-06-03' },
+];
+
+/** 日期值可能是单值也可能是范围：`a|b` 视为 [开始, 结束]。 */
+function fixtureDateValue(raw: string | null): string | [string, string] | undefined {
+  if (!raw) return undefined;
+  return raw.includes('|') ? (raw.split('|') as [string, string]) : raw;
+}
+
+function DatePickerFixture() {
+  const controlled = params.has('value');
+  const [value, setValue] = createSignal<unknown>(params.get('value'));
+  const [open, setOpen] = createSignal(flag('open'));
+  const record = (next: unknown) => {
+    setValue(next);
+    (window as unknown as { __dateValue?: unknown }).__dateValue = next;
+  };
+
+  return (
+    <div style={{ padding: '60px' }}>
+      <DatePicker
+        value={controlled ? (value() as never) : undefined}
+        defaultValue={fixtureDateValue(params.get('defaultValue'))}
+        onChange={record}
+        range={flag('range')}
+        picker={text('picker', 'date') as 'date'}
+        placeholder={params.get('placeholder') ?? undefined}
+        disabled={flag('disabled')}
+        allowClear={flag('allowClear')}
+        size={text('size', 'middle') as 'middle'}
+        status={(params.get('status') as 'error' | undefined) ?? undefined}
+        open={flag('open') ? open() : undefined}
+        onOpenChange={flag('open') ? setOpen : undefined}
+        showToday={!flag('noToday')}
+        ariaLabel={text('ariaLabel', '选择日期')}
+      />
+    </div>
+  );
+}
+
+function CalendarFixture() {
+  const controlled = params.has('value');
+  const [value, setValue] = createSignal(params.get('value') ?? '2026-06-15');
+  return (
+    <div style={{ padding: '40px', 'max-width': '760px' }}>
+      <Calendar
+        value={controlled ? value() : undefined}
+        defaultValue={params.get('value') ?? '2026-06-15'}
+        defaultPanelValue={params.get('panelValue') ?? '2026-06-01'}
+        onChange={(date) => {
+          setValue(date);
+          (window as unknown as { __calendarValue?: string }).__calendarValue = date;
+        }}
+        onPanelChange={(month) => {
+          (window as unknown as { __panelMonth?: string }).__panelMonth = month;
+        }}
+        events={flag('events') ? CALENDAR_EVENTS : []}
+        showEventTime={!flag('noEventTime')}
+        draggableEvents={flag('draggable')}
+        onEventCreate={(start, end) => {
+          (window as unknown as { __eventRange?: [string, string] }).__eventRange = [start, end];
+        }}
+        ariaLabel={text('ariaLabel', '日历')}
+      />
+    </div>
+  );
+}
+
+
+const UPLOAD_FILES = [
+  { uid: 'f1', name: 'island.png', size: 2048, type: 'image/png', status: 'done' as const, percent: 100 },
+  { uid: 'f2', name: 'notes.txt', size: 512, type: 'text/plain', status: 'uploading' as const, percent: 40 },
+  { uid: 'f3', name: 'broken.jpg', size: 1024, type: 'image/jpeg', status: 'error' as const, percent: 100 },
+];
+
+function UploadFixture() {
+  const controlled = params.has('controlled');
+  const [files, setFiles] = createSignal<typeof UPLOAD_FILES>(UPLOAD_FILES);
+  const useFiles = () => (controlled ? files() : undefined);
+
+  return (
+    <div style={{ padding: '40px', maxWidth: '560px' }}>
+      <Upload
+        fileList={useFiles()}
+        defaultFileList={flag('preset') ? UPLOAD_FILES : []}
+        listType={text('listType', 'text') as 'text'}
+        drag={flag('drag')}
+        disabled={flag('disabled')}
+        maxCount={params.has('maxCount') ? Number(params.get('maxCount')) : undefined}
+        multiple={flag('multiple')}
+        accept={params.get('accept') ?? undefined}
+        progress={flag('progress') ? { type: 'bar' } : false}
+        showUploadList={flag('noList') ? false : true}
+        tip={params.get('tip') ?? undefined}
+        beforeUpload={flag('rejectAll') ? () => false : undefined}
+        customRequest={
+          flag('customRequest')
+            ? ({ onProgress, onSuccess }) => {
+                onProgress(50);
+                onSuccess({ ok: true });
+              }
+            : undefined
+        }
+        onChange={(info) => {
+          setFiles(info.fileList as typeof UPLOAD_FILES);
+          (window as unknown as { __uploadChange?: unknown }).__uploadChange = {
+            status: info.file.status,
+            count: info.fileList.length,
+          };
+        }}
+        onRemove={(file) => {
+          (window as unknown as { __uploadRemove?: string }).__uploadRemove = file.uid;
+          return !flag('blockRemove');
+        }}
+        onPreview={(file) => {
+          (window as unknown as { __uploadPreview?: string }).__uploadPreview = file.uid;
+        }}
+        onExceed={(dropped) => {
+          (window as unknown as { __uploadExceed?: number }).__uploadExceed = dropped.length;
+        }}
+        ariaLabel="上传附件"
       />
     </div>
   );
@@ -813,7 +947,13 @@ const App =
     ? SelectFixture
     : component === 'time-picker'
     ? TimePickerFixture
-    : component === 'notification'
+    : component === 'date-picker'
+      ? <DatePickerFixture />
+      : component === 'upload'
+        ? <UploadFixture />
+        : component === 'calendar'
+        ? <CalendarFixture />
+        : component === 'notification'
     ? NotificationFixture
     : component === 'table'
     ? TableFixture
