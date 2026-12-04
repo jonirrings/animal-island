@@ -69,6 +69,9 @@ const COMPONENTS = [
   'select',
   'time-picker',
   'notification',
+  'date-picker',
+  'calendar',
+  'upload',
 ];
 
 const entries = [

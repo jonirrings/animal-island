@@ -136,3 +136,30 @@ export {
   type NotificationConfigValue,
   type NotificationNode,
 } from './notification/index.js';
+
+export {
+  DatePicker,
+  type DatePickerProps,
+  type DatePickerSize,
+  type DatePickerStatus,
+  type DatePickerValue,
+} from './date-picker/index.js';
+
+export {
+  Calendar,
+  type CalendarColor,
+  type CalendarEvent,
+  type CalendarProps,
+} from './calendar/index.js';
+
+export {
+  Upload,
+  type UploadChangeParam,
+  type UploadCustomRequestOptions,
+  type UploadFile,
+  type UploadFileStatus,
+  type UploadListType,
+  type UploadProgressConfig,
+  type UploadProps,
+  type UploadShowUploadList,
+} from './upload/index.js';
