@@ -1027,4 +1027,52 @@ export default function App() {
     </div>
   );
 }`,
+
+  'date-picker': `import { createSignal } from 'solid-js';
+import { DatePicker, type DatePickerValue } from '@animal-island/solid';
+
+export default function App() {
+  const [date, setDate] = createSignal<DatePickerValue>('2026-06-15');
+
+  return (
+    <div>
+      <DatePicker value={date()} onChange={setDate} />
+      <DatePicker range defaultValue={['2026-06-10', '2026-06-20']} />
+      <DatePicker picker="month" defaultValue="2026-06" />
+      <DatePicker allowClear defaultValue="2026-06-15" />
+      <DatePicker disabled placeholder="不可选" />
+    </div>
+  );
+}`,
+
+  calendar: `import { Calendar } from '@animal-island/solid';
+
+const events = [
+  { title: '早市', start: '2026-06-03' },
+  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' as const },
+];
+
+export default function App() {
+  return (
+    <Calendar
+      defaultValue="2026-06-15"
+      events={events}
+      draggableEvents
+      onEventCreate={(start, end) => console.log(start, end)}
+      onChange={(date) => console.log(date)}
+    />
+  );
+}`,
+
+  upload: `import { Upload } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <div>
+      <Upload action="/api/upload" onChange={(info) => console.log(info.fileList)} />
+      <Upload drag multiple maxCount={3} tip="最多 3 个文件" />
+      <Upload listType="picture-card" accept="image/*" />
+    </div>
+  );
+}`,
 };

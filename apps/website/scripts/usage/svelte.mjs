@@ -874,4 +874,41 @@ export const svelte = {
 <button type="button" onclick={fail}>失败（不自动关闭）</button>
 <button type="button" onclick={corner}>右下角</button>
 <button type="button" onclick={() => Notification.destroy()}>清空</button>`,
+
+  'date-picker': `<script lang="ts">
+  import { DatePicker, type DatePickerValue } from '@animal-island/svelte';
+
+  let date = $state<DatePickerValue>('2026-06-15');
+</script>
+
+<DatePicker bind:value={date} />
+<DatePicker range defaultValue={['2026-06-10', '2026-06-20']} />
+<DatePicker picker="month" defaultValue="2026-06" />
+<DatePicker allowClear defaultValue="2026-06-15" />
+<DatePicker disabled placeholder="不可选" />`,
+
+  calendar: `<script lang="ts">
+  import { Calendar, type CalendarEvent } from '@animal-island/svelte';
+
+  const events: CalendarEvent[] = [
+    { title: '早市', start: '2026-06-03' },
+    { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },
+  ];
+</script>
+
+<Calendar
+  defaultValue="2026-06-15"
+  {events}
+  draggableEvents
+  onEventCreate={(start, end) => console.log(start, end)}
+  onChange={(date) => console.log(date)}
+/>`,
+
+  upload: `<script lang="ts">
+  import { Upload } from '@animal-island/svelte';
+</script>
+
+<Upload action="/api/upload" onChange={(info) => console.log(info.fileList)} />
+<Upload drag multiple maxCount={3} tip="最多 3 个文件" />
+<Upload listType="picture-card" accept="image/*" />`,
 };

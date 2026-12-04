@@ -24,10 +24,13 @@
         "input",
         "switch",
         "select",
+        "date-picker",
         "time-picker",
+        "calendar",
         "checkbox",
         "radio",
-        "rate"
+        "rate",
+        "upload"
       ]
     },
     {
@@ -892,6 +895,285 @@
         "vue": "<script setup lang=\"ts\">\nimport { h } from 'vue';\nimport { Button } from '@animal-island/vue';\nimport { SearchIcon } from '@animal-island/vue-icons';\n</script>\n\n<template>\n  <!-- 类型 -->\n  <Button type=\"primary\">Primary</Button>\n  <Button>Default</Button>\n  <Button type=\"dashed\">Dashed</Button>\n  <Button type=\"text\">Text</Button>\n  <Button type=\"link\">Link</Button>\n\n  <!-- 状态 -->\n  <Button type=\"primary\" danger>Danger</Button>\n  <Button type=\"primary\" ghost>Ghost</Button>\n  <Button type=\"primary\" loading>Loading</Button>\n  <Button disabled>Disabled</Button>\n\n  <!-- 尺寸与块级 -->\n  <Button type=\"primary\" size=\"large\">Large</Button>\n  <Button type=\"primary\" size=\"small\">Small</Button>\n  <Button type=\"primary\" block>Block</Button>\n\n  <!-- 图标：icon 是 prop，传渲染好的 VNode -->\n  <Button type=\"primary\" :icon=\"h(SearchIcon, { size: 16 })\">搜索</Button>\n</template>",
         "solid": "import { Button } from '@animal-island/solid';\nimport { SearchIcon } from '@animal-island/solid-icons';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 类型 */}\n      <Button type=\"primary\">Primary</Button>\n      <Button>Default</Button>\n      <Button type=\"dashed\">Dashed</Button>\n      <Button type=\"text\">Text</Button>\n      <Button type=\"link\">Link</Button>\n\n      {/* 状态 */}\n      <Button type=\"primary\" danger>Danger</Button>\n      <Button type=\"primary\" ghost>Ghost</Button>\n      <Button type=\"primary\" loading>Loading</Button>\n      <Button disabled>Disabled</Button>\n\n      {/* 尺寸与块级 */}\n      <Button type=\"primary\" size=\"large\">Large</Button>\n      <Button type=\"primary\" size=\"small\">Small</Button>\n      <Button type=\"primary\" block>Block</Button>\n\n      {/* 图标 */}\n      <Button type=\"primary\" icon={<SearchIcon size={16} />}>搜索</Button>\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Button } from '@animal-island/svelte';\n  import { SearchIcon } from '@animal-island/svelte-icons';\n</script>\n\n{#snippet searchIcon()}\n  <SearchIcon size={16} />\n{/snippet}\n\n<!-- 类型 -->\n<Button type=\"primary\">Primary</Button>\n<Button>Default</Button>\n<Button type=\"dashed\">Dashed</Button>\n<Button type=\"text\">Text</Button>\n<Button type=\"link\">Link</Button>\n\n<!-- 状态 -->\n<Button type=\"primary\" danger>Danger</Button>\n<Button type=\"primary\" ghost>Ghost</Button>\n<Button type=\"primary\" loading>Loading</Button>\n<Button disabled>Disabled</Button>\n\n<!-- 尺寸与块级 -->\n<Button type=\"primary\" size=\"large\">Large</Button>\n<Button type=\"primary\" size=\"small\">Small</Button>\n<Button type=\"primary\" block>Block</Button>\n\n<!-- 图标 -->\n<Button type=\"primary\" icon={searchIcon}>搜索</Button>"
+      },
+      "hasExample": true
+    },
+    {
+      "slug": "calendar",
+      "name": "Calendar",
+      "title": "Calendar 日历",
+      "titleColor": "default",
+      "desc": "月历面板：跨天事项按周切段，支持拖拽创建。",
+      "category": "form",
+      "level": "L1",
+      "props": {
+        "value": "string?",
+        "defaultValue": "string?",
+        "panelValue": "string?",
+        "defaultPanelValue": "string?",
+        "onChange": "callback?",
+        "onPanelChange": "callback?",
+        "events": "CalendarEvent[] = []",
+        "showEventTime": "boolean = true",
+        "draggableEvents": "boolean = false",
+        "onEventCreate": "callback?",
+        "locale": "TimeLocale = 'zh-cn'",
+        "messages": "DeepPartial<Messages.calendar>?",
+        "ariaLabel": "string?",
+        "ariaLabelledby": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "value": "选中的日期 `YYYY-MM-DD`（受控）；缺省时组件自己维护",
+        "defaultValue": "非受控的初始选中日期；不传时默认选中今天",
+        "panelValue": "面板展示的月份 `YYYY-MM` 或 `YYYY-MM-DD`（受控）；传入后必须配合 onPanelChange 回写，否则无法翻月",
+        "defaultPanelValue": "非受控的初始展示月份；缺省时跟随选中值 / 今天",
+        "onChange": "点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`",
+        "onPanelChange": "面板月份变化时触发，参数为 `YYYY-MM`",
+        "events": "事项列表；跨天事项传 start 与 end",
+        "showEventTime": "事项条上展示起始时间（HH:mm），跨周续接段不重复展示",
+        "draggableEvents": "允许按住日期格拖到另一格创建事项",
+        "onEventCreate": "拖拽结束时触发，参数为归一化后的 `[开始, 结束]`",
+        "locale": "星期表头与标题里的月份用哪种语言",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "ariaLabel": "无可见标题时的无障碍名",
+        "ariaLabelledby": "关联外部可见 label 的 id",
+        "className": "使用方类名，追加在 root 类名之后",
+        "style": "内联样式，作用在 root"
+      },
+      "propRows": [
+        {
+          "name": "ariaLabel",
+          "desc": "无可见标题时的无障碍名",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "ariaLabelledby",
+          "desc": "关联外部可见 label 的 id",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在 root 类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultPanelValue",
+          "desc": "非受控的初始展示月份；缺省时跟随选中值 / 今天",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultValue",
+          "desc": "非受控的初始选中日期；不传时默认选中今天",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "draggableEvents",
+          "desc": "允许按住日期格拖到另一格创建事项",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "events",
+          "desc": "事项列表；跨天事项传 start 与 end",
+          "type": "CalendarEvent[]",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "locale",
+          "desc": "星期表头与标题里的月份用哪种语言",
+          "type": "TimeLocale",
+          "defaultValue": "'zh-cn'"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.calendar>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "点选单元格或「今天」时触发，参数为 `YYYY-MM-DD`",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onEventCreate",
+          "desc": "拖拽结束时触发，参数为归一化后的 `[开始, 结束]`",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onPanelChange",
+          "desc": "面板月份变化时触发，参数为 `YYYY-MM`",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "panelValue",
+          "desc": "面板展示的月份 `YYYY-MM` 或 `YYYY-MM-DD`（受控）；传入后必须配合 onPanelChange 回写，否则无法翻月",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "showEventTime",
+          "desc": "事项条上展示起始时间（HH:mm），跨周续接段不重复展示",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在 root",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "value",
+          "desc": "选中的日期 `YYYY-MM-DD`（受控）；缺省时组件自己维护",
+          "type": "string?",
+          "defaultValue": null
+        }
+      ],
+      "parts": {
+        "root": "animal-calendar",
+        "header": "animal-calendar__header",
+        "title": "animal-calendar__title",
+        "nav": "animal-calendar__nav",
+        "prev": "animal-calendar__prev",
+        "next": "animal-calendar__next",
+        "weekRow": "animal-calendar__week-row",
+        "weekCell": "animal-calendar__week-cell",
+        "grid": "animal-calendar__grid",
+        "week": "animal-calendar__week",
+        "cell": "animal-calendar__cell",
+        "dayNumber": "animal-calendar__day-number",
+        "events": "animal-calendar__events",
+        "event": "animal-calendar__event",
+        "eventTime": "animal-calendar__event-time",
+        "eventTitle": "animal-calendar__event-title",
+        "overflow": "animal-calendar__overflow"
+      },
+      "state": {
+        "selected": [
+          "data-selected"
+        ],
+        "today": [
+          "data-today"
+        ],
+        "outside": [
+          "data-outside"
+        ],
+        "active": [
+          "data-active"
+        ],
+        "dragging": [
+          "data-dragging"
+        ],
+        "inRange": [
+          "data-in-range"
+        ],
+        "continuesFrom": [
+          "data-continues-from"
+        ],
+        "continuesTo": [
+          "data-continues-to"
+        ]
+      },
+      "messages": {
+        "ariaLabel": "日历",
+        "prevMonth": "上个月",
+        "nextMonth": "下个月",
+        "overflow": "还有 {count} 条"
+      },
+      "keyboard": [
+        "root 不整体可聚焦；每个日期格是原生 button，按 roving tabindex 只有一个进入 Tab 序列",
+        "ArrowLeft / ArrowRight move a day, ArrowUp / ArrowDown move a week",
+        "PageUp / PageDown move a month",
+        "Home / End jump to the first / last day of the week",
+        "Enter or Space selects the focused date"
+      ],
+      "structure": {
+        "root": [
+          "header",
+          "weekRow",
+          "grid"
+        ],
+        "order": "root（div，role=grid）> header（title + nav（prev + next））+ weekRow（weekCell × 7）+ grid（week × 6 > cell × 7 + events（event × n + overflow?））",
+        "wrapper": "每个 week 是一行，内部 7 个 cell 均分宽度、绝对定位的事项层覆盖整行；事项条以 left / width 的百分比定位，跨列由 span 决定。cell 是 button，带 data-today / data-outside / data-selected / data-active；拖拽经过的格子带 data-in-range，root 在拖拽期间带 data-dragging。"
+      },
+      "decisions": [
+        {
+          "topic": "日期数学的归属",
+          "verdict": "与 DatePicker 共用 core 的 `calendar.ts`，不引入 dayjs",
+          "reason": "两个组件的月网格必须逐格一致。共享后「周日起始、固定 6 行、1 日所在周的周日」只定义一次；加减用 UTC 天序号，绕开夏令时。",
+          "breaking": false
+        },
+        {
+          "topic": "事项布局算法",
+          "verdict": "跨周切段与行分配放 core 的 `layoutCalendarEvents`",
+          "reason": "「跨天事项按周切成不超过 7 列的片段」「每段贪心找第一个空闲行」是纯函数，但分支多。四份手写会在「续接段算不算新行」「溢出怎么数」上分叉，表现为某个框架的事项条压到日期数字上。",
+          "breaking": false
+        },
+        {
+          "topic": "宽度驱动的缩放",
+          "verdict": "不做母版那种按面板宽度线性缩放行高与字号；行高走 CSS 常量",
+          "reason": "母版用 ResizeObserver 量宽度、按 750px 基准算系数，再内联到行高与事项位置。四框架各写一遍测量与内联样式，SSR 首帧还有一次跳变。这里让行高与字号固定、面板宽度铺满父容器，窄容器里事项文字截断（ellipsis）。视觉上与母版接近，但不再随宽度等比放大。",
+          "breaking": true
+        },
+        {
+          "topic": "事项时间的展示",
+          "verdict": "`showEventTime` 默认 true；跨周续接段不重复展示时间",
+          "reason": "与母版一致：时间只在事项的第一段出现，续接段只留标题。否则跨周事项每周都会重复一遍起始时间，看起来像多个事项。",
+          "breaking": false
+        },
+        {
+          "topic": "拖拽创建",
+          "verdict": "指针按下与松手所在格的闭区间；方向不限，起点晚于终点时交换",
+          "reason": "归一化放 core（`resolveDragRange`），四框架只负责记录起点与当前指针所在格。交互期间经过的格子标 `data-in-range`，不做事项条预览。",
+          "breaking": false
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "data-selected / data-today / data-outside / data-active / data-dragging / data-in-range / data-continues-*（**breaking**）",
+          "reason": "§5.3：布尔状态一律 data-*。存量的 `cellSelected`、`eventContinues` 是第二套类名。颜色是事项的静态变体，走修饰符 `--teal` 等（§5.2）。",
+          "breaking": true
+        },
+        {
+          "topic": "aria 属性命名",
+          "verdict": "存量 `'aria-label'` / `'aria-labelledby'` 改为 ariaLabel / ariaLabelledby（**breaking**）",
+          "reason": "与 Tabs / Avatar / Select / TimePicker / DatePicker 同一处理。",
+          "breaking": true
+        },
+        {
+          "topic": "受控面板月份",
+          "verdict": "保留 panelValue + onPanelChange，Vue 额外提供 `v-model:panelValue`",
+          "reason": "母版两版都有受控面板。翻月必须能被外部感知（加载当月数据是常见诉求），因此回调在翻月时触发。",
+          "breaking": false
+        },
+        {
+          "topic": "Vue 的 v-model",
+          "verdict": "Vue 额外提供 `update:value` 与 `update:panelValue`",
+          "reason": "v-model 是语法糖，不改变契约语义。",
+          "breaking": false
+        },
+        {
+          "topic": "事项标题的类型",
+          "verdict": "四框架统一为 node（Svelte 用 Snippet，Vue 用 slot / 字符串）",
+          "reason": "§4.4 规则 1（行为取并集）：React 接受 ReactNode，Vue 只接受字符串。统一为 node 后四个框架都能放富内容；纯文本仍是最简单的用法。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { Calendar } from '@animal-island/react';\n\nconst events = [\n  { title: '早市', start: '2026-06-03' },\n  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },\n];\n\nexport default function App() {\n  return (\n    <Calendar\n      defaultValue=\"2026-06-15\"\n      events={events}\n      draggableEvents\n      onEventCreate={(start, end) => console.log(start, end)}\n      onChange={(date) => console.log(date)}\n    />\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Calendar, type CalendarEvent } from '@animal-island/vue';\n\nconst events: CalendarEvent[] = [\n  { title: '早市', start: '2026-06-03' },\n  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },\n];\n</script>\n\n<template>\n  <Calendar\n    default-value=\"2026-06-15\"\n    :events=\"events\"\n    draggable-events\n    @event-create=\"(start, end) => console.log(start, end)\"\n    @change=\"(date) => console.log(date)\"\n  />\n</template>",
+        "solid": "import { Calendar } from '@animal-island/solid';\n\nconst events = [\n  { title: '早市', start: '2026-06-03' },\n  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' as const },\n];\n\nexport default function App() {\n  return (\n    <Calendar\n      defaultValue=\"2026-06-15\"\n      events={events}\n      draggableEvents\n      onEventCreate={(start, end) => console.log(start, end)}\n      onChange={(date) => console.log(date)}\n    />\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Calendar, type CalendarEvent } from '@animal-island/svelte';\n\n  const events: CalendarEvent[] = [\n    { title: '早市', start: '2026-06-03' },\n    { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },\n  ];\n</script>\n\n<Calendar\n  defaultValue=\"2026-06-15\"\n  {events}\n  draggableEvents\n  onEventCreate={(start, end) => console.log(start, end)}\n  onChange={(date) => console.log(date)}\n/>"
       },
       "hasExample": true
     },
@@ -2164,6 +2446,360 @@
         "vue": "<script setup lang=\"ts\">\nimport { Cursor } from '@animal-island/vue';\n</script>\n\n<template>\n  <!-- 默认：手指箭头，forceAll 默认 true，覆盖所有后代 -->\n  <Cursor>\n    <div>鼠标移入此区域将显示自定义光标</div>\n  </Cursor>\n\n  <!-- type=\"raindrop\"：雨滴光标 -->\n  <Cursor type=\"raindrop\">\n    <div>鼠标移入此区域将显示雨滴光标</div>\n  </Cursor>\n\n  <!-- :force-all=\"false\"：保留交互语义 -->\n  <Cursor :force-all=\"false\">\n    <a href=\"#\">链接保留 pointer</a>\n    <button>按钮保留 pointer</button>\n    <input type=\"text\" placeholder=\"输入框保留 text\" />\n  </Cursor>\n</template>",
         "solid": "import { Cursor } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 默认：手指箭头，forceAll 默认 true，覆盖所有后代 */}\n      <Cursor>\n        <div>鼠标移入此区域将显示自定义光标</div>\n      </Cursor>\n\n      {/* type=\"raindrop\"：雨滴光标 */}\n      <Cursor type=\"raindrop\">\n        <div>鼠标移入此区域将显示雨滴光标</div>\n      </Cursor>\n\n      {/* forceAll={false}：保留交互语义 */}\n      <Cursor forceAll={false}>\n        <a href=\"#\">链接保留 pointer</a>\n        <button>按钮保留 pointer</button>\n        <input type=\"text\" placeholder=\"输入框保留 text\" />\n      </Cursor>\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Cursor } from '@animal-island/svelte';\n</script>\n\n<!-- 默认：手指箭头，forceAll 默认 true，覆盖所有后代 -->\n<Cursor>\n  <div>鼠标移入此区域将显示自定义光标</div>\n</Cursor>\n\n<!-- type=\"raindrop\"：雨滴光标 -->\n<Cursor type=\"raindrop\">\n  <div>鼠标移入此区域将显示雨滴光标</div>\n</Cursor>\n\n<!-- forceAll={false}：保留交互语义 -->\n<Cursor forceAll={false}>\n  <a href=\"/\">链接保留 pointer</a>\n  <button>按钮保留 pointer</button>\n  <input type=\"text\" placeholder=\"输入框保留 text\" />\n</Cursor>"
+      },
+      "hasExample": true
+    },
+    {
+      "slug": "date-picker",
+      "name": "DatePicker",
+      "title": "DatePicker 日期选择",
+      "titleColor": "yellow-green",
+      "desc": "日 / 月 / 年三级面板与范围双月，严格解析日期。",
+      "category": "form",
+      "level": "L2",
+      "props": {
+        "value": "string | [string, string] | null?",
+        "defaultValue": "string | [string, string]?",
+        "onChange": "callback?",
+        "range": "boolean = false",
+        "picker": "'date' | 'month' = 'date'",
+        "placeholder": "string?",
+        "disabled": "boolean = false",
+        "allowClear": "boolean = false",
+        "size": "'small' | 'middle' | 'large' = 'middle'",
+        "status": "'error' | 'warning'?",
+        "format": "string?",
+        "disabledDate": "callback?",
+        "open": "boolean?",
+        "onOpenChange": "callback?",
+        "showToday": "boolean = true",
+        "locale": "TimeLocale = 'zh-cn'",
+        "messages": "DeepPartial<Messages.datePicker>?",
+        "ariaLabel": "string?",
+        "ariaLabelledby": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "value": "当前值：日期 `YYYY-MM-DD`，月份 `YYYY-MM`，范围 `[开始, 结束]`；清空为 null。缺省时组件自己维护",
+        "defaultValue": "非受控的初始值",
+        "onChange": "值变化时触发；清空收到 null，范围未凑齐两端时不触发",
+        "range": "范围模式：双月面板，点两次选起止",
+        "picker": "选择粒度：date 选日期，month 直接打开月份面板",
+        "placeholder": "未选中时的提示文案；缺省取 messages.placeholder",
+        "disabled": "禁用全部交互",
+        "allowClear": "有值时显示清除按钮",
+        "size": "触发区高度与字号",
+        "status": "校验状态，只影响触发区描边",
+        "format": "展示格式，支持日期 token；缺省按 picker 取 `YYYY-MM-DD` / `YYYY-MM`",
+        "disabledDate": "判断某日是否禁用；返回 true 的日期不可选也不可聚焦跳过",
+        "open": "展开状态（受控）；缺省时组件自己维护",
+        "onOpenChange": "展开状态变化时触发",
+        "showToday": "面板底部显示「今天」快捷按钮",
+        "locale": "表头的星期名与标题里的年月用哪种语言",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "ariaLabel": "无可见 label 时的无障碍名",
+        "ariaLabelledby": "关联外部可见 label 的 id",
+        "className": "使用方类名，追加在 root 类名之后",
+        "style": "内联样式，作用在 root"
+      },
+      "propRows": [
+        {
+          "name": "allowClear",
+          "desc": "有值时显示清除按钮",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaLabel",
+          "desc": "无可见 label 时的无障碍名",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "ariaLabelledby",
+          "desc": "关联外部可见 label 的 id",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在 root 类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultValue",
+          "desc": "非受控的初始值",
+          "type": "string | [string, string]?",
+          "defaultValue": null
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用全部交互",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabledDate",
+          "desc": "判断某日是否禁用；返回 true 的日期不可选也不可聚焦跳过",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "format",
+          "desc": "展示格式，支持日期 token；缺省按 picker 取 `YYYY-MM-DD` / `YYYY-MM`",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "locale",
+          "desc": "表头的星期名与标题里的年月用哪种语言",
+          "type": "TimeLocale",
+          "defaultValue": "'zh-cn'"
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.datePicker>?",
+          "defaultValue": null
+        },
+        {
+          "name": "onChange",
+          "desc": "值变化时触发；清空收到 null，范围未凑齐两端时不触发",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onOpenChange",
+          "desc": "展开状态变化时触发",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "open",
+          "desc": "展开状态（受控）；缺省时组件自己维护",
+          "type": "boolean?",
+          "defaultValue": null
+        },
+        {
+          "name": "picker",
+          "desc": "选择粒度：date 选日期，month 直接打开月份面板",
+          "type": "'date' | 'month'",
+          "defaultValue": "'date'"
+        },
+        {
+          "name": "placeholder",
+          "desc": "未选中时的提示文案；缺省取 messages.placeholder",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "range",
+          "desc": "范围模式：双月面板，点两次选起止",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showToday",
+          "desc": "面板底部显示「今天」快捷按钮",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "size",
+          "desc": "触发区高度与字号",
+          "type": "'small' | 'middle' | 'large'",
+          "defaultValue": "'middle'"
+        },
+        {
+          "name": "status",
+          "desc": "校验状态，只影响触发区描边",
+          "type": "'error' | 'warning'?",
+          "defaultValue": null
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在 root",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "value",
+          "desc": "当前值：日期 `YYYY-MM-DD`，月份 `YYYY-MM`，范围 `[开始, 结束]`；清空为 null。缺省时组件自己维护",
+          "type": "string | [string, string] | null?",
+          "defaultValue": null
+        }
+      ],
+      "parts": {
+        "root": "animal-date-picker",
+        "trigger": "animal-date-picker__trigger",
+        "value": "animal-date-picker__value",
+        "clear": "animal-date-picker__clear",
+        "icon": "animal-date-picker__icon",
+        "panel": "animal-date-picker__panel",
+        "header": "animal-date-picker__header",
+        "nav": "animal-date-picker__nav",
+        "prev": "animal-date-picker__prev",
+        "next": "animal-date-picker__next",
+        "title": "animal-date-picker__title",
+        "bodies": "animal-date-picker__bodies",
+        "body": "animal-date-picker__body",
+        "weekRow": "animal-date-picker__week-row",
+        "weekCell": "animal-date-picker__week-cell",
+        "grid": "animal-date-picker__grid",
+        "cell": "animal-date-picker__cell",
+        "panelCell": "animal-date-picker__panel-cell",
+        "footer": "animal-date-picker__footer",
+        "today": "animal-date-picker__today",
+        "confirm": "animal-date-picker__confirm"
+      },
+      "state": {
+        "open": [
+          "data-state=open"
+        ],
+        "closed": [
+          "data-state=closed"
+        ],
+        "disabled": [
+          "data-disabled"
+        ],
+        "placeholder": [
+          "data-placeholder"
+        ],
+        "selected": [
+          "data-selected"
+        ],
+        "rangeStart": [
+          "data-range-start"
+        ],
+        "rangeEnd": [
+          "data-range-end"
+        ],
+        "inRange": [
+          "data-in-range"
+        ],
+        "outside": [
+          "data-outside"
+        ],
+        "today": [
+          "data-today"
+        ],
+        "cellDisabled": [
+          "data-disabled"
+        ],
+        "active": [
+          "data-active"
+        ]
+      },
+      "messages": {
+        "placeholder": "请选择日期",
+        "placeholderMonth": "请选择月份",
+        "placeholderRange": "开始日期 ~ 结束日期",
+        "clearAria": "清除日期",
+        "panelAria": "选择日期",
+        "prevMonth": "上个月",
+        "nextMonth": "下个月",
+        "prevYear": "上一年",
+        "nextYear": "下一年",
+        "today": "今天",
+        "confirm": "确定",
+        "separator": "~"
+      },
+      "keyboard": [
+        "closed: Enter / Space / ArrowDown / ArrowUp open the panel",
+        "Escape closes the panel and returns focus to the trigger",
+        "date view: ArrowLeft / ArrowRight move a day, ArrowUp / ArrowDown move a week",
+        "PageUp / PageDown move a month; in month view a year; in year view ten years",
+        "Enter or Space on a date picks it; in range mode the first press sets the start, the second the end",
+        "Enter on the trigger confirms the pending value and closes the panel"
+      ],
+      "structure": {
+        "root": [
+          "trigger",
+          "panel"
+        ],
+        "trigger": [
+          "value",
+          "clear",
+          "icon"
+        ],
+        "order": "root > trigger（role=combobox，aria-haspopup=dialog）> value / clear + icon；open 时 root 内追加 panel（role=dialog）> header（prev + title×n + next）+ bodies（body × 1 或 2：weekRow + grid）> footer（today? + confirm）",
+        "wrapper": "root 是 position: relative 的容器；范围模式一次渲染两个 body（相邻两个月）。panel 绝对定位，方向由 data-side / data-align 交给 CSS，不做 portal。每个日期格是 button，date 视图下带 data-today / data-outside / data-selected /data-range-start / data-range-end / data-in-range / data-active。"
+      },
+      "decisions": [
+        {
+          "topic": "日期数学的实现",
+          "verdict": "在 core 的 `calendar.ts` 实现解析、序列化、月网格与加减，不引入 dayjs",
+          "reason": "两版母版都用 dayjs（含 customParseFormat 插件做严格解析）。为日期算术给四个包各加一个运行时依赖不值得，且时空一致性要自己保证。core 用 UTC 天序号做加减，绕开夏令时导致的 23/25 小时漂移；解析用 UTC 构造后核对字段，拒绝 2026-02-30。",
+          "breaking": false
+        },
+        {
+          "topic": "与 Calendar 共享日期模块",
+          "verdict": "同一个 `calendar.ts` 同时服务 DatePicker 与 Calendar",
+          "reason": "两个组件的月网格必须逐格一致，否则同一日期在日历和选择器里落在不同列。共享后「周日起始、固定 6 行」只定义一次。",
+          "breaking": false
+        },
+        {
+          "topic": "提交时机",
+          "verdict": "点选只改待选值，点「确定」或按 Enter 才触发 onChange",
+          "reason": "与 TimePicker 一致。范围模式必须如此：第一次点击只定起点，若立刻提交会先冒出一个半截范围。受控用法下也能避免外部收到一串中间值。",
+          "breaking": false
+        },
+        {
+          "topic": "面板层级的切换",
+          "verdict": "日 / 月 / 年三级面板内置，点击标题在层级间切换；不额外暴露 mode prop",
+          "reason": "层级是导航手段而不是能力开关，母版也没有对应 prop。`picker=\"month\"` 只决定打开时落在哪一层（月份面板），不限制能否再往上层走。",
+          "breaking": false
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "data-state / data-disabled / data-placeholder / data-selected / data-range-* / data-outside / data-today / data-active（**breaking**）",
+          "reason": "§5.3：布尔与列表项状态一律 data-*。存量的 `dayCellSelected`、`dayCellInRange` 等是第二套类名，且每个状态一个类，组合起来类名数量爆炸。`size` / `status` / 范围模式是 props 直接派生的静态变体，仍用修饰符（§5.2）。",
+          "breaking": true
+        },
+        {
+          "topic": "aria 属性命名",
+          "verdict": "存量 `'aria-label'` / `'aria-labelledby'` 改为 ariaLabel / ariaLabelledby（**breaking**）",
+          "reason": "与 Tabs / Avatar / Select / TimePicker 同一处理：带连字符的 prop 在 Vue / Svelte 模板里无法与原生属性区分。",
+          "breaking": true
+        },
+        {
+          "topic": "文案的来源",
+          "verdict": "占位、清除、面板名、上/下月、今天、确定全部进 messages（**breaking**）",
+          "reason": "§6.6：组件内不出现硬编码 UI 文案。存量把「请选择日期」「今天」「确定」写在实现里，范围模式的分隔符「~」也是。",
+          "breaking": true
+        },
+        {
+          "topic": "面板方向",
+          "verdict": "复用 core 的 `computeTimePanelPlacement`，四框架输出 data-side / data-align",
+          "reason": "「下方放不下就向上」「右侧放不下就右对齐」是同一段纯算术，TimePicker 已经把它抽出来了。再为日期面板写一份只会多一份边界不一致。范围模式的面板宽度传双月宽度。",
+          "breaking": false
+        },
+        {
+          "topic": "退场动画",
+          "verdict": "只有入场（CSS keyframes）；关闭时直接卸载，不做 200ms 淡出",
+          "reason": "与 Modal / Select / TimePicker 一致。母版的淡出需要「关闭后仍渲染 + 定时器 + 二次渲染」，四框架各写一遍是偏移高风险点，交互语义不变。",
+          "breaking": false
+        },
+        {
+          "topic": "范围模式的第二个面板",
+          "verdict": "范围模式渲染两个 body（当月与下月），共享同一套网格函数",
+          "reason": "母版如此，也是范围选择最省点击的形态。两个 body 都由 `monthMatrix` 生成，第二个只是 viewDate 加一个月，没有第二套逻辑。",
+          "breaking": false
+        },
+        {
+          "topic": "Vue 的 v-model",
+          "verdict": "Vue 额外提供 `update:value` 与 `update:open`，其余框架只用 value + onChange",
+          "reason": "v-model 是语法糖，不改变契约语义（与 Tabs / Pagination / TimePicker 一致）。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { useState } from 'react';\nimport { DatePicker } from '@animal-island/react';\n\nexport default function App() {\n  const [date, setDate] = useState<string | [string, string] | null>('2026-06-15');\n\n  return (\n    <div>\n      {/* 单个日期 */}\n      <DatePicker defaultValue=\"2026-06-15\" onChange={setDate} />\n\n      {/* 范围：双月面板，点两次选起止 */}\n      <DatePicker range defaultValue={['2026-06-10', '2026-06-20']} />\n\n      {/* 月份粒度 */}\n      <DatePicker picker=\"month\" defaultValue=\"2026-06\" />\n\n      {/* 清空与禁用 */}\n      <DatePicker allowClear defaultValue=\"2026-06-15\" />\n      <DatePicker disabled placeholder=\"不可选\" />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { DatePicker } from '@animal-island/vue';\n\nconst date = ref<string | [string, string] | null>('2026-06-15');\n</script>\n\n<template>\n  <DatePicker v-model=\"date\" />\n  <DatePicker range :default-value=\"['2026-06-10', '2026-06-20']\" />\n  <DatePicker picker=\"month\" default-value=\"2026-06\" />\n  <DatePicker allow-clear default-value=\"2026-06-15\" />\n  <DatePicker disabled placeholder=\"不可选\" />\n</template>",
+        "solid": "import { createSignal } from 'solid-js';\nimport { DatePicker, type DatePickerValue } from '@animal-island/solid';\n\nexport default function App() {\n  const [date, setDate] = createSignal<DatePickerValue>('2026-06-15');\n\n  return (\n    <div>\n      <DatePicker value={date()} onChange={setDate} />\n      <DatePicker range defaultValue={['2026-06-10', '2026-06-20']} />\n      <DatePicker picker=\"month\" defaultValue=\"2026-06\" />\n      <DatePicker allowClear defaultValue=\"2026-06-15\" />\n      <DatePicker disabled placeholder=\"不可选\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { DatePicker, type DatePickerValue } from '@animal-island/svelte';\n\n  let date = $state<DatePickerValue>('2026-06-15');\n</script>\n\n<DatePicker bind:value={date} />\n<DatePicker range defaultValue={['2026-06-10', '2026-06-20']} />\n<DatePicker picker=\"month\" defaultValue=\"2026-06\" />\n<DatePicker allowClear defaultValue=\"2026-06-15\" />\n<DatePicker disabled placeholder=\"不可选\" />"
       },
       "hasExample": true
     },
@@ -6610,6 +7246,391 @@
         "vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport { Typewriter } from '@animal-island/vue';\n\nconst trigger = ref(0);\n</script>\n\n<template>\n  <Typewriter :trigger=\"trigger\">你好，欢迎来到动物岛！</Typewriter>\n\n  <!-- 支持多行与内联样式 -->\n  <Typewriter :speed=\"40\" :trigger=\"trigger\">\n    <div>第一行</div>\n    <div style=\"color: orange\">第二行</div>\n  </Typewriter>\n\n  <button @click=\"trigger++\">重新播放</button>\n</template>",
         "solid": "import { createSignal } from 'solid-js';\nimport { Typewriter } from '@animal-island/solid';\n\nexport default function App() {\n  const [trigger, setTrigger] = createSignal(0);\n\n  return (\n    <>\n      <Typewriter trigger={trigger()}>你好，欢迎来到动物岛！</Typewriter>\n\n      {/* 支持多行与内联样式 */}\n      <Typewriter speed={40} trigger={trigger()}>\n        <div>第一行</div>\n        <div style={{ color: 'orange' }}>第二行</div>\n      </Typewriter>\n\n      <button onClick={() => setTrigger((value) => value + 1)}>重新播放</button>\n    </>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Typewriter } from '@animal-island/svelte';\n\n  let trigger = $state(0);\n</script>\n\n<Typewriter {trigger}>你好，欢迎来到动物岛！</Typewriter>\n\n<!-- 支持多行与内联样式 -->\n<Typewriter speed={40} {trigger}>\n  <div>第一行</div>\n  <div style=\"color: orange\">第二行</div>\n</Typewriter>\n\n<button onclick={() => trigger++}>重新播放</button>"
+      },
+      "hasExample": true
+    },
+    {
+      "slug": "upload",
+      "name": "Upload",
+      "title": "Upload 上传",
+      "titleColor": "app-red",
+      "desc": "点击与拖拽两种触发，三种列表形态，准入规则与 XHR 通道在 core。",
+      "category": "form",
+      "level": "L2",
+      "props": {
+        "fileList": "UploadFile[]?",
+        "defaultFileList": "UploadFile[] = []",
+        "accept": "string?",
+        "multiple": "boolean = false",
+        "maxCount": "number?",
+        "disabled": "boolean = false",
+        "directory": "boolean = false",
+        "listType": "'text' | 'picture' | 'picture-card' = 'text'",
+        "showUploadList": "boolean | { showPreviewIcon?: boolean; showRemoveIcon?: boolean } = true",
+        "progress": "false | { type?: 'bar' | 'background' } = false",
+        "drag": "boolean = false",
+        "tip": "node",
+        "beforeUpload": "callback?",
+        "customRequest": "callback?",
+        "action": "string | callback?",
+        "method": "'POST' | 'PUT' | 'PATCH' = 'POST'",
+        "headers": "Record<string, string>?",
+        "data": "Record<string, unknown> | callback?",
+        "name": "string = 'file'",
+        "withCredentials": "boolean = false",
+        "onChange": "callback?",
+        "onExceed": "callback?",
+        "onRemove": "callback?",
+        "onPreview": "callback?",
+        "messages": "DeepPartial<Messages.upload>?",
+        "ariaLabel": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "fileList": "文件列表（受控）；传入后列表完全由外部驱动",
+        "defaultFileList": "非受控的初始列表",
+        "accept": "接受的文件类型，如 `image/*` 或 `.pdf,.png`；拖拽进入的文件也按它过滤",
+        "multiple": "允许多选",
+        "maxCount": "数量上限：1 表示新文件替换旧的；大于 1 保留最早的 N 个，超出的丢弃；0 或不传不限",
+        "disabled": "禁用选择、拖拽与删除",
+        "directory": "按目录选择（透传 webkitdirectory）",
+        "listType": "列表形态：text 文件行 / picture 带行内缩略图 / picture-card 图片卡片",
+        "showUploadList": "是否显示列表，或用对象分别关掉预览 / 删除图标",
+        "progress": "进度展示：false 只显示百分比文字，对象可切条形或背景填充",
+        "drag": "开启拖拽上传区域",
+        "tip": "触发区下方的提示文字",
+        "beforeUpload": "上传前钩子：返回 false 跳过，返回 File 则改为上传它，可返回 Promise",
+        "customRequest": "自定义上传实现，优先级高于 action",
+        "action": "上传地址，或 (file) => 地址；提供时用 XHR 真实上传",
+        "method": "请求方法",
+        "headers": "请求头",
+        "data": "随文件提交的附加字段，或 (file) => 字段",
+        "name": "文件字段名",
+        "withCredentials": "XHR 是否携带跨域凭证",
+        "onChange": "列表变化回调：新增 / 进度 / 完成 / 删除都会触发",
+        "onExceed": "选中的文件超出 maxCount 被丢弃时触发（maxCount=1 的替换不触发）",
+        "onRemove": "删除前钩子；返回 false 阻止删除",
+        "onPreview": "点击预览图标时触发",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "ariaLabel": "无可见说明时的无障碍名",
+        "className": "使用方类名，追加在 root 类名之后",
+        "style": "内联样式，作用在 root"
+      },
+      "propRows": [
+        {
+          "name": "accept",
+          "desc": "接受的文件类型，如 `image/*` 或 `.pdf,.png`；拖拽进入的文件也按它过滤",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "action",
+          "desc": "上传地址，或 (file) => 地址；提供时用 XHR 真实上传",
+          "type": "string | callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "ariaLabel",
+          "desc": "无可见说明时的无障碍名",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "beforeUpload",
+          "desc": "上传前钩子：返回 false 跳过，返回 File 则改为上传它，可返回 Promise",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在 root 类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "customRequest",
+          "desc": "自定义上传实现，优先级高于 action",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "data",
+          "desc": "随文件提交的附加字段，或 (file) => 字段",
+          "type": "Record<string, unknown> | callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultFileList",
+          "desc": "非受控的初始列表",
+          "type": "UploadFile[]",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "directory",
+          "desc": "按目录选择（透传 webkitdirectory）",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "desc": "禁用选择、拖拽与删除",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "drag",
+          "desc": "开启拖拽上传区域",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "fileList",
+          "desc": "文件列表（受控）；传入后列表完全由外部驱动",
+          "type": "UploadFile[]?",
+          "defaultValue": null
+        },
+        {
+          "name": "headers",
+          "desc": "请求头",
+          "type": "Record<string, string>?",
+          "defaultValue": null
+        },
+        {
+          "name": "listType",
+          "desc": "列表形态：text 文件行 / picture 带行内缩略图 / picture-card 图片卡片",
+          "type": "'text' | 'picture' | 'picture-card'",
+          "defaultValue": "'text'"
+        },
+        {
+          "name": "maxCount",
+          "desc": "数量上限：1 表示新文件替换旧的；大于 1 保留最早的 N 个，超出的丢弃；0 或不传不限",
+          "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.upload>?",
+          "defaultValue": null
+        },
+        {
+          "name": "method",
+          "desc": "请求方法",
+          "type": "'POST' | 'PUT' | 'PATCH'",
+          "defaultValue": "'POST'"
+        },
+        {
+          "name": "multiple",
+          "desc": "允许多选",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "name",
+          "desc": "文件字段名",
+          "type": "string",
+          "defaultValue": "'file'"
+        },
+        {
+          "name": "onChange",
+          "desc": "列表变化回调：新增 / 进度 / 完成 / 删除都会触发",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onExceed",
+          "desc": "选中的文件超出 maxCount 被丢弃时触发（maxCount=1 的替换不触发）",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onPreview",
+          "desc": "点击预览图标时触发",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "onRemove",
+          "desc": "删除前钩子；返回 false 阻止删除",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "progress",
+          "desc": "进度展示：false 只显示百分比文字，对象可切条形或背景填充",
+          "type": "false | { type?: 'bar' | 'background' }",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showUploadList",
+          "desc": "是否显示列表，或用对象分别关掉预览 / 删除图标",
+          "type": "boolean | { showPreviewIcon?: boolean; showRemoveIcon?: boolean }",
+          "defaultValue": "true"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在 root",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "tip",
+          "desc": "触发区下方的提示文字",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "withCredentials",
+          "desc": "XHR 是否携带跨域凭证",
+          "type": "boolean",
+          "defaultValue": "false"
+        }
+      ],
+      "parts": {
+        "root": "animal-upload",
+        "input": "animal-upload__input",
+        "trigger": "animal-upload__trigger",
+        "drag": "animal-upload__drag",
+        "tip": "animal-upload__tip",
+        "list": "animal-upload__list",
+        "item": "animal-upload__item",
+        "thumb": "animal-upload__thumb",
+        "info": "animal-upload__info",
+        "name": "animal-upload__name",
+        "size": "animal-upload__size",
+        "progress": "animal-upload__progress",
+        "progressBar": "animal-upload__progress-bar",
+        "percent": "animal-upload__percent",
+        "actions": "animal-upload__actions",
+        "preview": "animal-upload__preview",
+        "remove": "animal-upload__remove",
+        "empty": "animal-upload__empty"
+      },
+      "state": {
+        "uploading": [
+          "data-status=uploading"
+        ],
+        "done": [
+          "data-status=done"
+        ],
+        "error": [
+          "data-status=error"
+        ],
+        "dragging": [
+          "data-dragging"
+        ],
+        "disabled": [
+          "data-disabled"
+        ]
+      },
+      "messages": {
+        "uploadAria": "上传文件",
+        "removeAria": "删除文件",
+        "previewAria": "预览文件",
+        "dragTitle": "拖拽文件到这里",
+        "dragHint": "或点击选择",
+        "uploading": "上传中",
+        "done": "已完成",
+        "failed": "上传失败"
+      },
+      "keyboard": [
+        "触发区是原生 button（或 label 包住的 input）：Enter 与 Space 打开文件选择",
+        "列表项的删除与预览图标都是原生 button：Enter 与 Space 激活",
+        "拖拽区域不额外拦截键盘：与触发区共用同一个按钮"
+      ],
+      "structure": {
+        "root": [
+          "input",
+          "trigger",
+          "tip",
+          "list"
+        ],
+        "trigger": [
+          "drag"
+        ],
+        "list": [
+          "item",
+          "empty"
+        ],
+        "item": [
+          "thumb",
+          "info",
+          "progress",
+          "actions"
+        ],
+        "info": [
+          "name",
+          "size"
+        ],
+        "actions": [
+          "preview",
+          "remove"
+        ],
+        "order": "root > input（type=file，视觉隐藏）+ trigger（button，含 drag 区）+ tip? + list（ul）> item（li > thumb? + info（name + size）+ progress（progressBar + percent）+ actions（preview? + remove?））或 empty",
+        "wrapper": "root 是 div，带 data-dragging；item 带 data-status=uploading|done|error；listType 是 root 上的静态修饰符 `--text|--picture|--picture-card`。进度条的宽度由内联 `--upload-percent` 决定，四框架写入同一个值。"
+      },
+      "decisions": [
+        {
+          "topic": "准入判断与 XHR 的归属",
+          "verdict": "`resolveUploadAdmission` / `matchUploadAccept` / `startXhrUpload` 全部放 `@animal-island/core` 的 `upload.ts`",
+          "reason": "maxCount 有三种语义、accept 有三条匹配规则、XHR 有进度与错误收敛 —— 这些都是「同一批文件在四个框架里必须得到同一个结果」的判断。XHR 通过 `globalThis` 取，取不到就返回 null（SSR 或测试环境），core 本身仍然不假设有 DOM。",
+          "breaking": false
+        },
+        {
+          "topic": "beforeUpload 的返回语义",
+          "verdict": "false 跳过、File 替换上传对象、Promise 版本同样支持",
+          "reason": "§4.4 规则 1：两版都支持同步与异步，行为取并集。返回值是 File 时用它上传，但列表里的 `originFileObj` 仍记录用户选中的原始文件 —— 压缩后再传是常见用法，两者都要能拿到。",
+          "breaking": false
+        },
+        {
+          "topic": "内置大图预览",
+          "verdict": "**本轮不实现**内置预览弹层，`onPreview` 照常回调（**breaking**）",
+          "reason": "母版在未传 onPreview 时自带一个带焦点陷阱的预览弹层。它与 Modal 的职责重叠，而 Modal 已经可用。本轮只回调，由使用方决定怎么展示；这样 Upload 不必再复制一份 portal + 焦点管理。",
+          "breaking": true
+        },
+        {
+          "topic": "模拟进度",
+          "verdict": "没有 customRequest 与 action 时用定时器模拟进度，走到 100% 置 done",
+          "reason": "与母版一致：示例与本地开发需要「点一下就能看到完成」的路径。定时器在组件包内部，不进 core —— 它是展示行为，不参与跨框架一致性。",
+          "breaking": false
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "item 的 `data-status=uploading|done|error`；root 的 `data-dragging` / `data-disabled`（**breaking**）",
+          "reason": "§5.3：状态一律 data-*。存量的 `itemUploading` / `dragOver` 是第二套类名。`listType` 是 props 直接派生的静态变体，仍用修饰符（§5.2）。",
+          "breaking": true
+        },
+        {
+          "topic": "aria 属性命名",
+          "verdict": "存量 `'aria-label'` 改为 ariaLabel（**breaking**）",
+          "reason": "与 Tabs / Avatar / Select / TimePicker / DatePicker / Calendar 同一处理。",
+          "breaking": true
+        },
+        {
+          "topic": "文案的来源",
+          "verdict": "无障碍名、拖拽标题、状态文字全部进 messages（**breaking**）",
+          "reason": "§6.6：组件内不出现硬编码 UI 文案。存量把「上传文件」「删除」「上传中」写在实现里。",
+          "breaking": true
+        },
+        {
+          "topic": "ObjectURL 的生命周期",
+          "verdict": "组件在删除与卸载时释放自己创建的 ObjectURL；受控模式下 diff 列表补做清理",
+          "reason": "不释放会让被删图片的 blob 一直留在内存里。受控模式下外部直接移除列表项时，组件感知不到「这次移除」，只能靠 diff 上一轮的 uid 集合补做清理。",
+          "breaking": false
+        },
+        {
+          "topic": "预览图标的显示条件",
+          "verdict": "只有图片（MIME 是 image/*，或扩展名是常见图片）且有可预览地址时才显示",
+          "reason": "母版如此。`thumbUrl` 优先于 `url`：前者是本地上传生成的 ObjectURL，后者是服务端地址，缩略图应该用前者。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { Upload } from '@animal-island/react';\n\nexport default function App() {\n  return (\n    <div>\n      {/* 点击上传，交给 action 用 XHR 提交 */}\n      <Upload action=\"/api/upload\" onChange={(info) => console.log(info.fileList)} />\n\n      {/* 拖拽 + 多选 + 上限 */}\n      <Upload drag multiple maxCount={3} tip=\"最多 3 个文件\" />\n\n      {/* 拖拽区换成图片卡片 */}\n      <Upload listType=\"picture-card\" accept=\"image/*\" />\n\n      {/* 自定义上传：接管进度与结果 */}\n      <Upload\n        customRequest={({ file, onProgress, onSuccess }) => {\n          onProgress(50);\n          onSuccess({ url: 'https://example.com/' + file.name });\n        }}\n      />\n    </div>\n  );\n}",
+        "vue": "<script setup lang=\"ts\">\nimport { Upload } from '@animal-island/vue';\n</script>\n\n<template>\n  <Upload action=\"/api/upload\" @change=\"(info) => console.log(info.fileList)\" />\n  <Upload drag multiple :max-count=\"3\" tip=\"最多 3 个文件\" />\n  <Upload list-type=\"picture-card\" accept=\"image/*\" />\n</template>",
+        "solid": "import { Upload } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <div>\n      <Upload action=\"/api/upload\" onChange={(info) => console.log(info.fileList)} />\n      <Upload drag multiple maxCount={3} tip=\"最多 3 个文件\" />\n      <Upload listType=\"picture-card\" accept=\"image/*\" />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Upload } from '@animal-island/svelte';\n</script>\n\n<Upload action=\"/api/upload\" onChange={(info) => console.log(info.fileList)} />\n<Upload drag multiple maxCount={3} tip=\"最多 3 个文件\" />\n<Upload listType=\"picture-card\" accept=\"image/*\" />"
       },
       "hasExample": true
     }

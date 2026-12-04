@@ -11,6 +11,7 @@ export const EXAMPLES = {
   'background': () => import('./background.svelte'),
   'badge': () => import('./badge.svelte'),
   'button': () => import('./button.svelte'),
+  'calendar': () => import('./calendar.svelte'),
   'card': () => import('./card.svelte'),
   'carousel': () => import('./carousel.svelte'),
   'checkbox': () => import('./checkbox.svelte'),
@@ -19,6 +20,7 @@ export const EXAMPLES = {
   'count-up': () => import('./count-up.svelte'),
   'countdown': () => import('./countdown.svelte'),
   'cursor': () => import('./cursor.svelte'),
+  'date-picker': () => import('./date-picker.svelte'),
   'divider': () => import('./divider.svelte'),
   'drawer': () => import('./drawer.svelte'),
   'footer': () => import('./footer.svelte'),
@@ -44,6 +46,7 @@ export const EXAMPLES = {
   'title': () => import('./title.svelte'),
   'tooltip': () => import('./tooltip.svelte'),
   'typewriter': () => import('./typewriter.svelte'),
+  'upload': () => import('./upload.svelte'),
 } as const;
 
 /** registry 的键，用来约束 slug 类型。 */

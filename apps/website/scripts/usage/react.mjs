@@ -1048,4 +1048,72 @@ export default function App() {
     </div>
   );
 }`,
+
+  'date-picker': `import { useState } from 'react';
+import { DatePicker } from '@animal-island/react';
+
+export default function App() {
+  const [date, setDate] = useState<string | [string, string] | null>('2026-06-15');
+
+  return (
+    <div>
+      {/* 单个日期 */}
+      <DatePicker defaultValue="2026-06-15" onChange={setDate} />
+
+      {/* 范围：双月面板，点两次选起止 */}
+      <DatePicker range defaultValue={['2026-06-10', '2026-06-20']} />
+
+      {/* 月份粒度 */}
+      <DatePicker picker="month" defaultValue="2026-06" />
+
+      {/* 清空与禁用 */}
+      <DatePicker allowClear defaultValue="2026-06-15" />
+      <DatePicker disabled placeholder="不可选" />
+    </div>
+  );
+}`,
+
+  calendar: `import { Calendar } from '@animal-island/react';
+
+const events = [
+  { title: '早市', start: '2026-06-03' },
+  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },
+];
+
+export default function App() {
+  return (
+    <Calendar
+      defaultValue="2026-06-15"
+      events={events}
+      draggableEvents
+      onEventCreate={(start, end) => console.log(start, end)}
+      onChange={(date) => console.log(date)}
+    />
+  );
+}`,
+
+  upload: `import { Upload } from '@animal-island/react';
+
+export default function App() {
+  return (
+    <div>
+      {/* 点击上传，交给 action 用 XHR 提交 */}
+      <Upload action="/api/upload" onChange={(info) => console.log(info.fileList)} />
+
+      {/* 拖拽 + 多选 + 上限 */}
+      <Upload drag multiple maxCount={3} tip="最多 3 个文件" />
+
+      {/* 拖拽区换成图片卡片 */}
+      <Upload listType="picture-card" accept="image/*" />
+
+      {/* 自定义上传：接管进度与结果 */}
+      <Upload
+        customRequest={({ file, onProgress, onSuccess }) => {
+          onProgress(50);
+          onSuccess({ url: 'https://example.com/' + file.name });
+        }}
+      />
+    </div>
+  );
+}`,
 };

@@ -65,14 +65,17 @@ const META = {
 
   // ── 表单 ──
   // demo：Input → Switch → Select → DatePicker → TimePicker → Calendar →
-  // Checkbox → Radio → Rate → Form → Upload；未移植的跳过，其余原序不变。
+  // Checkbox → Radio → Rate → Form → Upload；未移植的 Form 跳过，其余原序不变。
   input: { category: 'form', order: 0, title: 'Input 输入框', desc: '受控 / 非受控、前缀后缀、可清除与校验状态。' },
   switch: { category: 'form', order: 1, title: 'Switch 开关', desc: 'role=switch 的即时开关，支持 loading 与两侧文案。' },
   select: { category: 'form', order: 2, title: 'Select 选择器', desc: '搜索过滤、清除、键盘导航与自动翻转的下拉。' },
-  'time-picker': { category: 'form', order: 3, title: 'TimePicker 时间选择', desc: '时 / 分 / 秒三列选择，此刻与确定、步进与自定义格式。' },
-  checkbox: { category: 'form', order: 4, title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
-  radio: { category: 'form', order: 5, title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
-  rate: { category: 'form', order: 6, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
+  'date-picker': { category: 'form', order: 3, title: 'DatePicker 日期选择', desc: '日 / 月 / 年三级面板与范围双月，严格解析日期。' },
+  'time-picker': { category: 'form', order: 4, title: 'TimePicker 时间选择', desc: '时 / 分 / 秒三列选择，此刻与确定、步进与自定义格式。' },
+  calendar: { category: 'form', order: 5, title: 'Calendar 日历', desc: '月历面板：跨天事项按周切段，支持拖拽创建。' },
+  checkbox: { category: 'form', order: 6, title: 'Checkbox 多选框', desc: '一组选项共用一个值数组，支持选项级与组级禁用。' },
+  radio: { category: 'form', order: 7, title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
+  rate: { category: 'form', order: 8, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
+  upload: { category: 'form', order: 9, title: 'Upload 上传', desc: '点击与拖拽两种触发，三种列表形态，准入规则与 XHR 通道在 core。' },
 
   // ── 反馈 ──
   // demo：Notification → Modal → Drawer → Loading → Tooltip → Progress →
@@ -198,6 +201,9 @@ const WITH_EXAMPLE = new Set([
   'select',
   'time-picker',
   'notification',
+  'date-picker',
+  'calendar',
+  'upload',
 ]);
 
 const whitelist = JSON.parse(await readFile(CONTRACTS, 'utf8'));

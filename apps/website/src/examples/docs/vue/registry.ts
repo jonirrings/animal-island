@@ -11,6 +11,7 @@ export const EXAMPLES = {
   'background': () => import('./background'),
   'badge': () => import('./badge'),
   'button': () => import('./button'),
+  'calendar': () => import('./calendar'),
   'card': () => import('./card'),
   'carousel': () => import('./carousel'),
   'checkbox': () => import('./checkbox'),
@@ -19,6 +20,7 @@ export const EXAMPLES = {
   'count-up': () => import('./count-up'),
   'countdown': () => import('./countdown'),
   'cursor': () => import('./cursor'),
+  'date-picker': () => import('./date-picker'),
   'divider': () => import('./divider'),
   'drawer': () => import('./drawer'),
   'footer': () => import('./footer'),
@@ -44,6 +46,7 @@ export const EXAMPLES = {
   'title': () => import('./title'),
   'tooltip': () => import('./tooltip'),
   'typewriter': () => import('./typewriter'),
+  'upload': () => import('./upload'),
 } as const;
 
 /** registry 的键，用来约束 slug 类型。 */

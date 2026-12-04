@@ -2258,16 +2258,99 @@ docs:data:check               → 39 个组件
 
 ---
 
+## L2：DatePicker / Calendar / Upload（2026-12-04）
+
+按上一轮排的难度顺序推进前两批：DatePicker + Calendar（共享日期数学），然后 Upload。
+
+### 交付物
+
+| 位置 | 内容 |
+| --- | --- |
+| `packages/core/src/calendar.ts` | 严格解析、月网格、加减、范围归一、事项跨周切段，38 个单测 |
+| `packages/core/src/upload.ts` | accept 匹配、准入判定、列表增删改、XHR 通道，15 个单测 |
+| `tools/contracts/contracts/{date-picker,calendar,upload}.ts` | 三份契约，共 27 条裁决 |
+| 四框架 | 3 个组件 × 4 份实现 + 4 份单测 |
+| `packages/styles` | `date-picker.less` / `calendar.less` / `upload.less` |
+| `tests` | 3 份 spec（13 + 13 + 16 条）+ 四份 fixture |
+| `apps/website` | META 三条、form 组按 demo 重排、四框架 usage 示例 |
+
+### 关键决策
+
+- **日期数学与 Calendar 共用**。`calendar.ts` 同时服务两个组件，月网格只定义一次；
+  加减走 UTC 天序号，绕开夏令时导致的 23/25 小时漂移。
+- **不引 dayjs**。母版用 dayjs + customParseFormat 做严格解析；这里用正则加 UTC
+  构造后核对字段，`2026-02-30` 会被拒绝而不是进位成 3 月 2 日。
+- **Calendar 不做宽度驱动的缩放**（breaking）。母版用 ResizeObserver 量宽度、按
+  750px 基准算系数再内联到行高。四框架各写一遍测量与内联，SSR 首帧还有跳变；
+  这里行高与字号固定，宽度铺满父容器。
+- **Upload 不实现内置大图预览**（breaking）。只回调 `onPreview`，由使用方展示；
+  弹层与 Modal 的职责重叠，不必再复制一份 portal + 焦点管理。
+- **Upload 的准入与 XHR 进 core**。maxCount 的三种语义、accept 的三条匹配规则、
+  FormData 组装与进度换算必须四份一致，否则「同一批文件在某框架里少一个」。
+
+### 踩到的坑
+
+1. **Solid 2 的 signal 写入在同一轮同步代码里读不到新值**。`acceptFiles` 建完项后
+   立刻要拿 uid 去 `runUpload`，但 `setInnerList(next)` 之后 `innerList()` 仍是旧数组，
+   导致 `runUpload` 里查不到刚建的文件、直接 return（表现为「选了文件但状态永远
+   uploading」）。修法是额外维护一份 `listSnapshot`：写入时同时更新 snapshot 与
+   signal，组件内部读 snapshot，渲染依赖 signal。
+2. **Solid 的 `Show when` 不接受字符串**。`when={formatUploadSize(size)}` 会抛
+   `REACTIVITY_HALTED`；必须 `Boolean(...)`。
+3. **Solid 的 `<For>` 用引用做 key**。把 `data-selected` 这类状态塞进 memo 会让
+   每次状态变化重建整行 DOM，焦点与 `pointerenter` 全丢（Calendar 的 PageDown 与
+   拖拽因此失败）。状态改为在模板里按需计算，memo 只留静态日期。
+4. **Vue 的 `<Teleport>` 的 `v-if` 必须挂在自己身上**（上一轮 Image 的同一问题，
+   这里在 Calendar 上复用该结论，未再犯）。
+5. **`parseMonthValue`**：Calendar 的 `panelValue` 允许 `YYYY-MM` 或 `YYYY-MM-DD`，
+   母版两种都收。core 里加了一个函数收敛，避免四框架各写「先试月份再试日期」。
+6. **Svelte fixture 的 else-if 链**：把辅助函数插进链中间会产生语法错误，
+   函数必须放在链外（提升了也不能放进分支体）。
+
+### 验证
+
+```
+core 单测                     → 205 passed（calendar 38 / upload 15）
+test:component date-picker    → 单测 8×4 + spec 52（13×4）
+test:component calendar       → 单测 8×4 + spec 52（13×4）
+test:component upload         → 单测 10×4 + spec 64（16×4）
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+check:contracts / :exports     → 同步（42 个组件、51 个运行时导出）
+docs:data:check               → 42 个组件
+文档站 typecheck / build       → 0 errors / 176 页
+```
+
+按本轮口径只跑被改动的组件，未跑 `test:contracts` 全量矩阵。
+
+### 文档站
+
+三个组件都补了四框架实时预览（12 个示例文件）+ 四份 usage 代码，`WITH_EXAMPLE`
+补齐后 42/42 组件都有预览。form 组按 demo 顺序重排：
+
+```
+input → switch → select → date-picker → time-picker → calendar →
+checkbox → radio → rate → upload
+```
+
+示例里的上传不真的发请求：`customRequest` 用定时器模拟进度，文档站不依赖后端。
+
+### 遗留
+
+- Upload 的 `action` 走 XHR，但测试环境没有 XMLHttpRequest，spec 只用
+  `customRequest` 覆盖上传路径；XHR 分支本身未在浏览器里端到端验证。
+
+---
+
 ## 进度快照（2026-12-04，本轮结束）
 
 | 级别 | 契约 | 状态 |
 | --- | --- | --- |
 | L0 | 13 | 13/13 完成 |
-| L1 | 19 + `avatar-group` | 19/19 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入） |
-| L2 | 11 | 6/11（Modal、Tooltip、Drawer、Select、TimePicker、Notification） |
+| L1 | 20 + `avatar-group` | 20/20 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入；本轮新增 Calendar） |
+| L2 | 11 | 8/11（Modal、Tooltip、Drawer、Select、TimePicker、Notification、DatePicker、Upload） |
 
-剩余：L2 的 Calendar、Chart、DatePicker、Form、Upload 共 5 个。
-文档站 39 个组件都有实时预览（本轮补齐了此前缺的 10 个）。
+剩余：L2 的 Chart、Form 共 2 个。契约组件 42 个。
+文档站 42 个组件都有实时预览。
 
-按成本排的下一个：DatePicker（与 Calendar 共享日历数学，core 的月网格只写一次）。
-Calendar 紧随其后，多出事件条与拖拽创建；Upload 与 Form 的返工面更大。
+按难度排的下一个：Form（四框架的字段上下文注入差异最大，`useForm` 状态机必须先落 core），
+然后 Chart（19 种图表 + chart-engine，建议先做 5 种基础类型再铺开）。

@@ -968,4 +968,48 @@ const corner = () =>
   <button type="button" @click="corner">右下角</button>
   <button type="button" @click="Notification.destroy()">清空</button>
 </template>`,
+
+  'date-picker': `<script setup lang="ts">
+import { ref } from 'vue';
+import { DatePicker } from '@animal-island/vue';
+
+const date = ref<string | [string, string] | null>('2026-06-15');
+</script>
+
+<template>
+  <DatePicker v-model="date" />
+  <DatePicker range :default-value="['2026-06-10', '2026-06-20']" />
+  <DatePicker picker="month" default-value="2026-06" />
+  <DatePicker allow-clear default-value="2026-06-15" />
+  <DatePicker disabled placeholder="不可选" />
+</template>`,
+
+  calendar: `<script setup lang="ts">
+import { Calendar, type CalendarEvent } from '@animal-island/vue';
+
+const events: CalendarEvent[] = [
+  { title: '早市', start: '2026-06-03' },
+  { title: '出海', start: '2026-06-03', end: '2026-06-05', color: 'amber' },
+];
+</script>
+
+<template>
+  <Calendar
+    default-value="2026-06-15"
+    :events="events"
+    draggable-events
+    @event-create="(start, end) => console.log(start, end)"
+    @change="(date) => console.log(date)"
+  />
+</template>`,
+
+  upload: `<script setup lang="ts">
+import { Upload } from '@animal-island/vue';
+</script>
+
+<template>
+  <Upload action="/api/upload" @change="(info) => console.log(info.fileList)" />
+  <Upload drag multiple :max-count="3" tip="最多 3 个文件" />
+  <Upload list-type="picture-card" accept="image/*" />
+</template>`,
 };
