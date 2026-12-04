@@ -104,3 +104,11 @@ export {
   type ImageProps,
   type ImageVariant,
 } from './image/index.js';
+
+export {
+  Tooltip,
+  type TooltipPlacement,
+  type TooltipProps,
+  type TooltipTrigger,
+  type TooltipVariant,
+} from './tooltip/index.js';

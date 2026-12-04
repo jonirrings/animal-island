@@ -84,5 +84,6 @@ export const zhCN = {
   },
   time: {},
   title: {},
+  tooltip: {},
   typewriter: {},
 } as const satisfies Messages;

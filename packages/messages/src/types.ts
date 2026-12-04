@@ -85,6 +85,7 @@ export interface Messages {
   };
   time: Record<string, never>;
   title: Record<string, never>;
+  tooltip: Record<string, never>;
   typewriter: Record<string, never>;
 }
 

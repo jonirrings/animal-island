@@ -840,4 +840,33 @@ import { Image } from '@animal-island/vue';
   <!-- 加载失败 -->
   <Image src="/missing.png" alt="加载失败" :width="210" :height="210" />
 </template>`,
+
+  tooltip: `<script setup lang="ts">
+import { Tooltip } from '@animal-island/vue';
+</script>
+
+<template>
+  <!-- 基础：悬停显示 -->
+  <Tooltip title="这颗星球上最会吃的岛民">
+    <span>悬停看看</span>
+  </Tooltip>
+
+  <!-- 方位 -->
+  <Tooltip title="底部提示" placement="bottom">
+    <span>bottom</span>
+  </Tooltip>
+  <Tooltip title="右上方提示" placement="right-start">
+    <span>right-start</span>
+  </Tooltip>
+
+  <!-- 点击触发 -->
+  <Tooltip title="点一下固定住" trigger="click">
+    <span>click</span>
+  </Tooltip>
+
+  <!-- island 变体 -->
+  <Tooltip title="海风把消息吹来了" variant="island">
+    <span>island</span>
+  </Tooltip>
+</template>`,
 };

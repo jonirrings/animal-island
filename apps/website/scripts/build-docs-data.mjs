@@ -83,6 +83,7 @@ const META = {
   progress: { category: 'feedback', order: 1, title: 'Progress 进度条', desc: '场景图进度、五种预设配色、波浪装饰与三种文字位置。' },
   skeleton: { category: 'feedback', order: 2, title: 'Skeleton 骨架屏', desc: '四种变体与三个预设，流光可关闭。' },
   'no-data': { category: 'feedback', order: 3, title: 'NoData 空状态', desc: '三级可见性、可选边框与操作区。' },
+  tooltip: { category: 'feedback', order: 6, title: 'Tooltip 提示', desc: '12 个方位、三种触发方式，island 变体是有机气泡。' },
 
   card: { category: 'data', order: 0, title: 'Card 卡片', desc: '两种形态、13 种配色与点阵花纹。' },
   collapse: { category: 'data', order: 4, title: 'Collapse 折叠面板', desc: '受控 / 非受控展开，高度动画与键盘支持。' },

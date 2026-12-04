@@ -1678,6 +1678,57 @@ _无状态属性_
 | color=default 的含义 | 不加颜色类名，保留样式里的内置绿色（`--rf: #27d039`） | 两版一致：default 不是「无色」，而是内置的绿色飘带。它之所以不叫 green，是因为 app-green 是另一套较浅的色板值，两者不能合并。 | 否 |
 | 装饰层是否参与无障碍 | ribbon 的 back / fold / front 全部 aria-hidden，只有文本节点可读 | 装饰层是纯视觉元素，重复朗读会打断标题语义。两版已如此，契约只是把它固化成断言。 | 否 |
 
+## tooltip（L2）
+
+### parts
+
+| part | 类名 |
+| --- | --- |
+| `bubble` | `animal-tooltip__bubble` |
+| `content` | `animal-tooltip__content` |
+| `islandBody` | `animal-tooltip__island-body` |
+| `islandContent` | `animal-tooltip__island-content` |
+| `islandSvg` | `animal-tooltip__island-svg` |
+| `root` | `animal-tooltip` |
+| `trigger` | `animal-tooltip__trigger` |
+
+### props
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `bordered` | `boolean = true` | 是否带边框；island 开启后描边贴合有机轮廓 |
+| `children` | `node` | 触发元素；组件在它外面包一层 trigger 节点挂事件与 aria-describedby |
+| `className` | `string?` | 使用方类名，追加在内置类名之后 |
+| `placement` | `'top' \| 'top-start' \| 'top-end' \| 'bottom' \| 'bottom-start' \| 'bottom-end' \| 'left' \| 'left-start' \| 'left-end' \| 'right' \| 'right-start' \| 'right-end' = 'top'` | 气泡相对触发元素的位置，复合值（如 top-start）用连字符 |
+| `style` | `style?` | 内联样式 |
+| `title` | `node` | 提示内容；换行用 \n 或 <br>，由 CSS 的 pre-line 保留 |
+| `trigger` | `'hover' \| 'focus' \| 'click' = 'hover'` | 触发方式；hover / focus 有 100ms 延迟隐藏，click 为切换 |
+| `variant` | `'default' \| 'island' = 'default'` | default 标准矩形；island 为海岛主题有机气泡，走 SVG clip-path |
+
+### state
+
+| 状态 | DOM 表达 |
+| --- | --- |
+| `closed` | `data-state=closed` |
+| `open` | `data-state=open` |
+
+### keyboard
+
+- Tooltip 自身不可聚焦；trigger="focus" 时不拦截任何按键
+- trigger="hover" 时键盘聚焦触发元素不会显示气泡
+- trigger="click" 时 Enter / Space 触发原生 click，与鼠标点击等价
+
+### 裁决记录
+
+| 主题 | 结论 | 依据 | breaking |
+| --- | --- | --- | --- |
+| 子元素的注入方式 | 所有框架统一在触发元素外包一层 trigger span，不向子元素注入属性（**breaking**） | React 用 cloneElement 把事件与 aria-describedby 注入子元素，Vue 与 Svelte 做不到 —— Svelte 的 snippet 是不透明的渲染函数，拿不到可修改的 props。四框架 DOM 必须一致，因此统一包一层 span，事件与 aria-describedby 挂在 span 上。代价是多一层 DOM，且 React 侧不再保留子元素自身的 onMouseEnter 合并（§6.7 的事件合并规则只对透传到根节点的属性生效）。 | **是** |
+| 可见性的表达 | bubble 上 data-state=open / closed，不再拼 visible 类名（**breaking**） | §5.3 / §5.7：随交互翻转的布尔状态一律 data-*。存量用 styles.visible 拼接第二个类名，四份实现各自命名会立刻漂移。 | **是** |
+| 定位的归属 | placement 只决定修饰符类名，由 CSS 负责偏移；不做测量与碰撞翻转 | 存量两版都没有碰撞检测，位置是纯 CSS。加测量会引入 ResizeObserver、滚动监听与SSR 首帧不确定性，收益只在边缘场景。若后续需要，作为独立能力加在 core，而不是让四份实现各写一遍。 | 否 |
+| 箭头与尾部 | 用 CSS 伪元素绘制，不产出 arrow / tail 节点 | default 变体的箭头是旋转 45° 的方块，island 变体是菱形或圆点，全部只依赖背景色与边框，不需要 DOM 节点。与 Rate 的 splash 同一判断：契约里声明一个没有实现需要的 part，只会让四份实现各加一个装饰 span。 | 否 |
+| island 变体的 clip-path id | 每个实例用框架原生 id API（useId / createUniqueId / $props.id）生成 | clipPath 的 id 必须唯一，否则同页多个 Tooltip 会互相引用到第一个定义。§5.8 禁止 Math.random()（Vue 存量正是这么写的），改用各框架原生机制，SSR 与客户端一致。 | 否 |
+| title 的类型 | 保留 node，不收缩为 string | §4.4 规则 1：行为取并集。React 存量接受 ReactNode，Vue 只接受 string + 插槽。四框架统一为 node（Svelte 用 Snippet，Vue 用 slot），内容能力以更完整的一侧为准。 | 否 |
+
 ## typewriter（L1）
 
 ### parts

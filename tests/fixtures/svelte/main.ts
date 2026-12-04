@@ -36,6 +36,7 @@ import {
   Carousel,
   Table,
   Image,
+  Tooltip,
 } from '@animal-island/svelte';
 import { createRawSnippet, mount } from 'svelte';
 
@@ -623,6 +624,20 @@ async function bootstrap() {
       onExpandedChange: (expanded: boolean) => {
         (window as unknown as { __expanded?: boolean }).__expanded = expanded;
       },
+    },
+  });
+} else if (component === 'tooltip') {
+  mount(Tooltip, {
+    target,
+    props: {
+      title: text('title', '提示内容'),
+      placement: text('placement', 'top') as 'top',
+      trigger: text('trigger', 'hover') as 'hover',
+      variant: text('variant', 'default') as 'default',
+      bordered: !flag('noBorder'),
+      children: createRawSnippet(() => ({
+        render: () => '<button type="button">触发</button>',
+      })),
     },
   });
 } else if (component === 'modal') {

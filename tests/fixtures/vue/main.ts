@@ -36,6 +36,7 @@ import {
   Carousel,
   Table,
   Image,
+  Tooltip,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, ref } from 'vue';
 
@@ -207,6 +208,23 @@ const ImageFixture = defineComponent({
         width: 120,
         height: 80,
       });
+  },
+});
+
+const TooltipFixture = defineComponent({
+  setup() {
+    return () =>
+      h(
+        Tooltip,
+        {
+          title: text('title', '提示内容'),
+          placement: text('placement', 'top'),
+          trigger: text('trigger', 'hover'),
+          variant: text('variant', 'default'),
+          bordered: !flag('noBorder'),
+        },
+        { default: () => h('button', { type: 'button' }, '触发') },
+      );
   },
 });
 
@@ -808,7 +826,9 @@ const App =
       ? CollapseFixture
       : component === 'modal'
         ? ModalFixture
-        : ButtonFixture;
+        : component === 'tooltip'
+          ? TooltipFixture
+          : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

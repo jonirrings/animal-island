@@ -1,0 +1,499 @@
+@layer animal.components {
+    // ============================================
+    // Tooltip
+    //
+    // 类名取自契约 tools/contracts/contracts/tooltip.ts：
+    //   - root / __trigger / __bubble / __content
+    //   - island 变体：__bubble--island / __island-body / __island-svg / __island-content
+    //
+    // 状态：bubble 上 data-state="open" / "closed"（§5.3）。
+    // 变体：placement 与 variant 是 props 直接派生的静态修饰符（§5.2）。
+    // 箭头与尾部是伪元素，不产出节点（契约 decision）。
+    //
+    // 视觉基线取自 React 存量的 tooltip.module.less：暖白纸面 + 描边箭头，
+    // island 变体沿用同一份有机轮廓路径与两条边框策略。
+    // ============================================
+
+    @tooltip-bg: rgb(247, 243, 223);
+    @tooltip-border: #c4b89e;
+    @tooltip-gap: 10px;
+    @tooltip-arrow-size: 8px;
+    @island-arrow-size: 10px;
+
+    .animal-tooltip {
+        position: relative;
+        display: inline-flex;
+        vertical-align: middle;
+        font-family: var(--animal-font-family);
+    }
+
+    // 触发元素的包裹层：事件与 aria-describedby 挂在这里，子元素保持原样。
+    .animal-tooltip__trigger {
+        display: inline-flex;
+    }
+
+    .animal-tooltip__bubble {
+        position: absolute;
+        z-index: 100;
+        box-sizing: border-box;
+        // CJK 文本在 absolute + left:50% 下会 shrink-to-fit 塌缩为单字宽。
+        width: max-content;
+        max-width: 240px;
+        padding: 6px 12px;
+        color: #725d42;
+        font-size: var(--animal-font-size-sm);
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
+        background: @tooltip-bg;
+        border-radius: var(--animal-border-radius-sm);
+        box-shadow: var(--animal-shadow-base);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            opacity var(--animal-motion-duration-base) var(--animal-motion-ease),
+            transform var(--animal-motion-duration-base) var(--animal-motion-ease);
+
+        &::after {
+            position: absolute;
+            width: @tooltip-arrow-size;
+            height: @tooltip-arrow-size;
+            content: '';
+            background: @tooltip-bg;
+            border-radius: 2px;
+        }
+    }
+
+    .animal-tooltip__bubble[data-state='open'] {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .animal-tooltip__content {
+        position: relative;
+        z-index: 1;
+        white-space: pre-line;
+        word-break: break-word;
+    }
+
+    // ---------- 边框 ----------
+    .animal-tooltip__bubble--bordered:not(.animal-tooltip__bubble--island) {
+        border: var(--animal-border-width) solid @tooltip-border;
+    }
+
+    .animal-tooltip__bubble--borderless:not(.animal-tooltip__bubble--island)::after {
+        border: none;
+    }
+
+    // ---------- island 变体 ----------
+    .animal-tooltip__bubble--island {
+        max-width: 280px;
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+
+        &::after {
+            display: none;
+        }
+    }
+
+    .animal-tooltip__island-body {
+        position: relative;
+        width: max-content;
+        max-width: 280px;
+    }
+
+    .animal-tooltip__island-svg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .animal-tooltip__island-content {
+        position: relative;
+        z-index: 1;
+        padding: 12px 20px;
+    }
+
+    .animal-tooltip__island-content .animal-tooltip__content {
+        font-weight: 600;
+        line-height: 1.55;
+        text-align: center;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered .animal-tooltip__island-body {
+        padding: 2px;
+        filter: drop-shadow(0 4px 14px rgb(121 79 39 / 14%));
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--borderless .animal-tooltip__island-content {
+        background: @tooltip-bg;
+        filter: drop-shadow(0 4px 14px rgb(121 79 39 / 14%));
+    }
+
+    // island 无边框：圆点指示
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--borderless::after {
+        display: block;
+        width: 14px;
+        height: 14px;
+        background: @tooltip-bg;
+        border-radius: 50%;
+    }
+
+    // island 有边框：菱形箭头，描边贴合有机轮廓
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered::after {
+        display: block;
+        width: @island-arrow-size;
+        height: @island-arrow-size;
+        background: @tooltip-bg;
+        border-radius: 2px;
+    }
+
+    // ---------- 12 个方位 ----------
+    // 每个方位两件事：气泡的偏移（关闭时带 4px 位移，打开时归零），以及箭头的位置与边框。
+
+    .animal-tooltip__bubble--top {
+        bottom: calc(100% + @tooltip-gap);
+        left: 50%;
+        transform: translateX(-50%) translateY(4px);
+
+        &::after {
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            border-right: var(--animal-border-width) solid @tooltip-border;
+            border-bottom: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--top[data-state='open'] {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .animal-tooltip__bubble--top-start {
+        bottom: calc(100% + @tooltip-gap);
+        left: 0;
+        transform: translateY(4px);
+
+        &::after {
+            bottom: -5px;
+            left: 16px;
+            transform: rotate(45deg);
+            border-right: var(--animal-border-width) solid @tooltip-border;
+            border-bottom: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--top-start[data-state='open'] {
+        transform: translateY(0);
+    }
+
+    .animal-tooltip__bubble--top-end {
+        right: 0;
+        bottom: calc(100% + @tooltip-gap);
+        transform: translateY(4px);
+
+        &::after {
+            right: 16px;
+            bottom: -5px;
+            transform: rotate(45deg);
+            border-right: var(--animal-border-width) solid @tooltip-border;
+            border-bottom: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--top-end[data-state='open'] {
+        transform: translateY(0);
+    }
+
+    .animal-tooltip__bubble--bottom {
+        top: calc(100% + @tooltip-gap);
+        left: 50%;
+        transform: translateX(-50%) translateY(-4px);
+
+        &::after {
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            border-top: var(--animal-border-width) solid @tooltip-border;
+            border-left: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--bottom[data-state='open'] {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .animal-tooltip__bubble--bottom-start {
+        top: calc(100% + @tooltip-gap);
+        left: 0;
+        transform: translateY(-4px);
+
+        &::after {
+            top: -5px;
+            left: 16px;
+            transform: rotate(45deg);
+            border-top: var(--animal-border-width) solid @tooltip-border;
+            border-left: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--bottom-start[data-state='open'] {
+        transform: translateY(0);
+    }
+
+    .animal-tooltip__bubble--bottom-end {
+        top: calc(100% + @tooltip-gap);
+        right: 0;
+        transform: translateY(-4px);
+
+        &::after {
+            top: -5px;
+            right: 16px;
+            transform: rotate(45deg);
+            border-top: var(--animal-border-width) solid @tooltip-border;
+            border-left: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--bottom-end[data-state='open'] {
+        transform: translateY(0);
+    }
+
+    .animal-tooltip__bubble--left {
+        top: 50%;
+        right: calc(100% + @tooltip-gap);
+        transform: translateY(-50%) translateX(4px);
+
+        &::after {
+            top: 50%;
+            right: -5px;
+            transform: translateY(-50%) rotate(45deg);
+            border-top: var(--animal-border-width) solid @tooltip-border;
+            border-right: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--left[data-state='open'] {
+        transform: translateY(-50%) translateX(0);
+    }
+
+    .animal-tooltip__bubble--left-start {
+        top: 0;
+        right: calc(100% + @tooltip-gap);
+        transform: translateX(4px);
+
+        &::after {
+            top: 12px;
+            right: -5px;
+            transform: rotate(45deg);
+            border-top: var(--animal-border-width) solid @tooltip-border;
+            border-right: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--left-start[data-state='open'] {
+        transform: translateX(0);
+    }
+
+    .animal-tooltip__bubble--left-end {
+        right: calc(100% + @tooltip-gap);
+        bottom: 0;
+        transform: translateX(4px);
+
+        &::after {
+            right: -5px;
+            bottom: 12px;
+            transform: rotate(45deg);
+            border-top: var(--animal-border-width) solid @tooltip-border;
+            border-right: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--left-end[data-state='open'] {
+        transform: translateX(0);
+    }
+
+    .animal-tooltip__bubble--right {
+        top: 50%;
+        left: calc(100% + @tooltip-gap);
+        transform: translateY(-50%) translateX(-4px);
+
+        &::after {
+            top: 50%;
+            left: -5px;
+            transform: translateY(-50%) rotate(45deg);
+            border-bottom: var(--animal-border-width) solid @tooltip-border;
+            border-left: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--right[data-state='open'] {
+        transform: translateY(-50%) translateX(0);
+    }
+
+    .animal-tooltip__bubble--right-start {
+        top: 0;
+        left: calc(100% + @tooltip-gap);
+        transform: translateX(-4px);
+
+        &::after {
+            top: 12px;
+            left: -5px;
+            transform: rotate(45deg);
+            border-bottom: var(--animal-border-width) solid @tooltip-border;
+            border-left: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--right-start[data-state='open'] {
+        transform: translateX(0);
+    }
+
+    .animal-tooltip__bubble--right-end {
+        bottom: 0;
+        left: calc(100% + @tooltip-gap);
+        transform: translateX(-4px);
+
+        &::after {
+            bottom: 12px;
+            left: -5px;
+            transform: rotate(45deg);
+            border-bottom: var(--animal-border-width) solid @tooltip-border;
+            border-left: var(--animal-border-width) solid @tooltip-border;
+        }
+    }
+
+    .animal-tooltip__bubble--right-end[data-state='open'] {
+        transform: translateX(0);
+    }
+
+    // ---------- island 尾部的方位 ----------
+    // 圆点与菱形共用一套位置，只有形状不同（见上）；这里只定位。
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--top::after {
+        bottom: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--top-start::after {
+        bottom: -5px;
+        left: 20px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--top-end::after {
+        right: 20px;
+        bottom: -5px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bottom::after {
+        top: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bottom-start::after {
+        top: -5px;
+        left: 20px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bottom-end::after {
+        top: -5px;
+        right: 20px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--left::after {
+        top: 50%;
+        right: -5px;
+        transform: translateY(-50%);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--left-start::after {
+        top: 16px;
+        right: -5px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--left-end::after {
+        right: -5px;
+        bottom: 16px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--right::after {
+        top: 50%;
+        left: -5px;
+        transform: translateY(-50%);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--right-start::after {
+        top: 16px;
+        left: -5px;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--right-end::after {
+        bottom: 16px;
+        left: -5px;
+    }
+
+    // 菱形箭头需要旋转；圆点不需要。旋转只加在 bordered 上。
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--top::after {
+        transform: translateX(-50%) rotate(45deg);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--bottom::after {
+        transform: translateX(-50%) rotate(45deg);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--left::after {
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--right::after {
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--top-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--top-end::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--bottom-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--bottom-end::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--left-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--left-end::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--right-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--right-end::after {
+        transform: rotate(45deg);
+    }
+
+    // 菱形箭头的描边：方向决定哪两条边着色。
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--top::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--top-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--top-end::after {
+        border-right: var(--animal-border-width) solid @tooltip-border;
+        border-bottom: var(--animal-border-width) solid @tooltip-border;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--bottom::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--bottom-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--bottom-end::after {
+        border-top: var(--animal-border-width) solid @tooltip-border;
+        border-left: var(--animal-border-width) solid @tooltip-border;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--left::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--left-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--left-end::after {
+        border-top: var(--animal-border-width) solid @tooltip-border;
+        border-right: var(--animal-border-width) solid @tooltip-border;
+    }
+
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--right::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--right-start::after,
+    .animal-tooltip__bubble--island.animal-tooltip__bubble--bordered.animal-tooltip__bubble--right-end::after {
+        border-bottom: var(--animal-border-width) solid @tooltip-border;
+        border-left: var(--animal-border-width) solid @tooltip-border;
+    }
+}

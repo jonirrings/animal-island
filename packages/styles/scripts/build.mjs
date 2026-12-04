@@ -64,6 +64,7 @@ const COMPONENTS = [
   'carousel',
   'table',
   'image',
+  'tooltip',
 ];
 
 const entries = [

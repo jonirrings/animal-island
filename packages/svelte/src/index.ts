@@ -110,3 +110,11 @@ export type {
 
 export { Image } from './image/index.js';
 export type { ImageColor, ImageProps, ImageVariant } from './image/index.js';
+
+export {
+  Tooltip,
+  type TooltipPlacement,
+  type TooltipProps,
+  type TooltipTrigger,
+  type TooltipVariant,
+} from './tooltip/index.js';

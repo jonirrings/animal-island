@@ -36,6 +36,7 @@ import {
   Carousel,
   Table,
   Image,
+  Tooltip,
 } from '@animal-island/react';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -163,6 +164,20 @@ const tableData = Array.from({ length: 25 }, (_, index) => ({
 
 const imageSrc =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMTljOGI5Ii8+PC9zdmc+";
+
+function TooltipFixture() {
+  return (
+    <Tooltip
+      title={text('title', '提示内容')}
+      placement={text('placement', 'top') as 'top'}
+      trigger={text('trigger', 'hover') as 'hover'}
+      variant={text('variant', 'default') as 'default'}
+      bordered={!flag('noBorder')}
+    >
+      <button type="button">触发</button>
+    </Tooltip>
+  );
+}
 
 function ImageFixture() {
   return (
@@ -704,6 +719,7 @@ function App() {
   if (component === 'carousel') return <CarouselFixture />;
   if (component === 'table') return <TableFixture />;
   if (component === 'image') return <ImageFixture />;
+  if (component === 'tooltip') return <TooltipFixture />;
   return <ButtonFixture />;
 }
 
