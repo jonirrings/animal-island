@@ -217,3 +217,26 @@ export {
   notificationPlacement,
   notificationPositionClass,
 } from './notification.js';
+
+export {
+  type FieldData,
+  type FormCallbacks,
+  type FormInstance,
+  type FormStore,
+  type FormStoreOptions,
+  type NamePath,
+  type RegisterFieldOptions,
+  type RuleMessages,
+  type RuleObject,
+  type RuleRender,
+  type RuleType,
+  type Rules,
+  type ScrollOptions,
+  type ValidateError,
+  type ValidateInfo,
+  createFormStore,
+  flattenNameValues,
+  resolveFieldValue,
+  runRule,
+  stringifyNamePath,
+} from './form.js';

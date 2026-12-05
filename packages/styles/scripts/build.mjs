@@ -72,6 +72,7 @@ const COMPONENTS = [
   'date-picker',
   'calendar',
   'upload',
+  'form',
 ];
 
 const entries = [

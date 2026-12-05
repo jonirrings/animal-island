@@ -44,8 +44,10 @@ import {
   DatePicker,
   Calendar,
   Upload,
+  Form,
+  FormItem,
 } from '@animal-island/react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 /**
@@ -953,6 +955,94 @@ function ModalFixture() {
   );
 }
 
+
+/**
+ * Form —— 契约夹具。
+ *
+ * 四种场景由 URL 参数切：
+ *   缺省            → username（必填）+ age（数字，>= 18）+ submit + reset
+ *   preset=initial  → username 的初始值是 tom
+ *   layout=vertical → 布局
+ *   grid=1          → labelCol span 6 / wrapperCol span 10 offset 2
+ *   flags=1         → 一个 hidden 字段与一个 noStyle 字段
+ */
+function FormFixture() {
+  const [finished, setFinished] = useState<string | null>(null);
+  const [failedFields, setFailedFields] = useState<string | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+
+  const layout = text('layout', 'horizontal') as 'horizontal' | 'vertical' | 'inline';
+  const initialValues = params.get('preset') === 'initial' ? { username: 'tom' } : undefined;
+  const withFlags = flag('flags');
+
+  // submit=1：挂载后自动提交一次，让视觉基线能覆盖错误态。
+  // 校验是异步的，视觉 spec 会等 `[data-part="failed"]` 出现再截图。
+  useEffect(() => {
+    if (flag('submit')) submitRef.current?.click();
+  }, []);
+
+  const textField = (
+    id: string,
+    value: unknown,
+    onChange: (event: unknown) => void,
+    extra: Record<string, string | undefined> = {},
+  ) => (
+    <input id={id} value={String(value ?? '')} onChange={onChange} {...extra} />
+  );
+
+  return (
+    <div>
+      <Form
+        data-part="root"
+        layout={layout}
+        requiredMark
+        labelCol={flag('grid') ? { span: 6 } : undefined}
+        wrapperCol={flag('grid') ? { span: 10, offset: 2 } : undefined}
+        initialValues={initialValues}
+        onFinish={(values) => {
+          setFinished(JSON.stringify(values));
+          setFailedFields(null);
+        }}
+        onFinishFailed={(info) => {
+          setFailedFields(JSON.stringify(info.errorFields.map((field) => String(field.name))));
+        }}
+      >
+        {withFlags ? (
+          <>
+            <FormItem name="token" hidden>
+              {(field) => textField(field.id, field.value, field.onChange)}
+            </FormItem>
+            <FormItem name="nickname" noStyle rules={[{ required: true }]}>
+              {(field) => textField(field.id, field.value, field.onChange)}
+            </FormItem>
+          </>
+        ) : (
+          <>
+            <FormItem name="username" label="用户名" rules={[{ required: true }]}>
+              {(field) =>
+                textField(field.id, field.value, field.onChange, {
+                  'aria-errormessage': field['aria-errormessage'],
+                })
+              }
+            </FormItem>
+            <FormItem name="age" label="年龄" rules={[{ type: 'number', min: 18 }]}>
+              {(field) => textField(field.id, field.value, field.onChange)}
+            </FormItem>
+          </>
+        )}
+        <button ref={submitRef} type="submit" data-part="submit">
+          提交
+        </button>
+        <button type="reset" data-part="reset">
+          重置
+        </button>
+      </Form>
+      {finished ? <output data-part="result">{finished}</output> : null}
+      {failedFields ? <output data-part="failed">{failedFields}</output> : null}
+    </div>
+  );
+}
+
 function App() {
   if (component === 'badge') return <BadgeFixture />;
   if (component === 'cursor') return <CursorFixture />;
@@ -994,6 +1084,7 @@ function App() {
   if (component === 'date-picker') return <DatePickerFixture />;
   if (component === 'calendar') return <CalendarFixture />;
   if (component === 'upload') return <UploadFixture />;
+  if (component === 'form') return <FormFixture />;
   return <ButtonFixture />;
 }
 

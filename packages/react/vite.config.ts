@@ -56,6 +56,7 @@ export default defineConfig({
         'date-picker/index': 'src/date-picker/index.ts',
         'calendar/index': 'src/calendar/index.ts',
         'upload/index': 'src/upload/index.ts',
+        'form/index': 'src/form/index.ts',
         'notification/index': 'src/notification/index.ts',
       },
       formats: ['es'],

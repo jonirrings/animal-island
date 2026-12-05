@@ -44,6 +44,9 @@ import {
   DatePicker,
   Calendar,
   Upload,
+  Form,
+  FormItem,
+  type FormField,
 } from '@animal-island/solid';
 import { For, createSignal, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
@@ -455,6 +458,81 @@ function ImageFixture() {
       width={120}
       height={80}
     />
+  );
+}
+
+
+/** Form —— 契约夹具，场景与 React 版逐字一致（见 tests/specs/form.spec.ts）。 */
+function FormFixture() {
+  const [finished, setFinished] = createSignal<string | null>(null);
+  const [failed, setFailed] = createSignal<string | null>(null);
+  let submitRef: HTMLButtonElement | undefined;
+  const layout = text('layout', 'horizontal') as 'horizontal' | 'vertical' | 'inline';
+  const initial = params.get('preset') === 'initial' ? { username: 'tom' } : undefined;
+
+  // submit=1：挂载后自动提交一次，让视觉基线能覆盖错误态。
+  onSettled(() => {
+    if (flag('submit')) submitRef?.click();
+  });
+
+  // 控件用原生 input：Form 与控件解耦，契约只关心 Form 输出的 DOM。
+  const fieldInput = (field: FormField, extra: Record<string, string | undefined> = {}) => (
+    <input
+      id={field.id}
+      value={String(field.value ?? '')}
+      onInput={(event) => field.onChange(event)}
+      {...extra}
+    />
+  );
+
+  return (
+    <div>
+      <Form
+        data-part="root"
+        layout={layout}
+        requiredMark
+        labelCol={flag('grid') ? { span: 6 } : undefined}
+        wrapperCol={flag('grid') ? { span: 10, offset: 2 } : undefined}
+        initialValues={initial}
+        onFinish={(values: Record<string, unknown>) => {
+          setFinished(JSON.stringify(values));
+          setFailed(null);
+        }}
+        onFinishFailed={(info: { errorFields: { name: unknown }[] }) => {
+          setFailed(JSON.stringify(info.errorFields.map((field) => String(field.name))));
+        }}
+      >
+        {flag('flags') ? (
+          <>
+            <FormItem name="token" hidden>
+              {(field) => fieldInput(field)}
+            </FormItem>
+            <FormItem name="nickname" noStyle rules={[{ required: true }]}>
+              {(field) => fieldInput(field)}
+            </FormItem>
+          </>
+        ) : (
+          <>
+            <FormItem name="username" label="用户名" rules={[{ required: true }]}>
+              {(field) =>
+                fieldInput(field, { 'aria-errormessage': field['aria-errormessage'] })
+              }
+            </FormItem>
+            <FormItem name="age" label="年龄" rules={[{ type: 'number', min: 18 }]}>
+              {(field) => fieldInput(field)}
+            </FormItem>
+          </>
+        )}
+        <button ref={submitRef} type="submit" data-part="submit">
+          提交
+        </button>
+        <button type="reset" data-part="reset">
+          重置
+        </button>
+      </Form>
+      {finished() ? <output data-part="result">{finished()}</output> : null}
+      {failed() ? <output data-part="failed">{failed()}</output> : null}
+    </div>
   );
 }
 
@@ -1018,6 +1096,8 @@ const App =
       ? TypewriterFixture
       : component === 'badge'
         ? BadgeFixture
+    : component === 'form'
+      ? FormFixture
     : component === 'collapse'
       ? CollapseFixture
       : component === 'modal'

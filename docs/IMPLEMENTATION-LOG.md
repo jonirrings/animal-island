@@ -2427,16 +2427,93 @@ check:contracts           → 同步
 
 ---
 
-## 进度快照（2026-12-04，本轮结束）
+## 进度快照（2026-12-05，核对后修正）
 
 | 级别 | 契约 | 状态 |
 | --- | --- | --- |
 | L0 | 13 | 13/13 完成 |
-| L1 | 20 + `avatar-group` | 20/20 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入；本轮新增 Calendar） |
-| L2 | 11 | 8/11（Modal、Tooltip、Drawer、Select、TimePicker、Notification、DatePicker、Upload） |
+| L1 | 20 + `avatar-group` | 20/20 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入；Calendar 已归入 L1） |
+| L2 | 11 | 10/11（Calendar、Modal、Tooltip、Drawer、Select、TimePicker、Notification、DatePicker、Upload、Form） |
 
-剩余：L2 的 Chart、Form 共 2 个。契约组件 42 个。
-文档站 42 个组件都有实时预览。
+剩余：L2 的 Chart 一个。契约组件 43 个。
+文档站 43 个组件都有实时预览。
 
-按难度排的下一个：Form（四框架的字段上下文注入差异最大，`useForm` 状态机必须先落 core），
-然后 Chart（19 种图表 + chart-engine，建议先做 5 种基础类型再铺开）。
+> 上一版快照写「L2 8/11」且未把 Calendar 计入，与当时的契约文件不符：
+> `tools/contracts/contracts/calendar.ts` 标的是 L1，Calendar 已于 12-05 完成。
+> Form 随后同日落地，快照随之改为 10/11。
+
+下一个：Chart（19 种图表 + chart-engine，建议先做 5 种基础类型再铺开）。
+
+---
+
+## L2：Form（2026-12-05）
+
+### 交付物
+
+| 包 | 内容 |
+| --- | --- |
+| `tools/contracts` | `form.ts`：7 个 part、7 个状态、16 props、6 条文案、11 条裁决（6 条 breaking） |
+| `packages/core` | `form.ts`：字段 store（值 / 错误 / touched / validating）、`runRule`、`resolveFieldValue`、`stringifyNamePath`、`flattenNameValues` |
+| `packages/styles` | `components/form.less` 与两个入口；`build.mjs` 的 `COMPONENTS` 加 `form` |
+| `packages/{react,vue,solid,svelte}` | 四份实现 + `form/index` 构建入口 + 单测（React 13 / Vue 19 / Solid 12 / Svelte 17） |
+| `tests` | `specs/form.spec.ts`（11 条 × 四 project）、四份 fixture 分支 |
+| `apps/website` | 四框架示例 + registry + usage 代码块 + 分组条目 |
+
+### 关键决定
+
+- **`Form` 与 `FormItem` 平级导出**，不提供 `Form.Item`。Vue / Svelte 没有点号子组件语法，
+  复合写法只能运行时挂属性，类型与文档都会失真。与 Skeleton 家族同一约定。
+- **`useForm` 的返回形状按框架**：React / Solid 返回 `[form]` 元组（D1 命名以 React 为准），
+  Vue / Svelte 直接返回实例 —— 两者的组合式 API 没有「解构 hook」这一惯例。
+- **子控件注入以「字段对象」为主路径**。Solid 的 children 已求值、Svelte 的 snippet 不透明，
+  技术上无法回填 props；只在 React / Vue 额外提供「传元素即自动注入」的便利。
+- **`initialValue` 修好了**。上游 FormItem 把它声明进类型却在注册时固定传 `undefined`，
+  这一项从未生效。本轮按声明实现，`resetFields` 也随之能回到它。
+- **`hidden` 只影响渲染，字段仍注册并参与校验**；真正「按需显示」应当条件渲染。
+
+### 踩到的坑
+
+1. **文档站的 Solid 类型来自 `dist`**。新增组件后必须先 `pnpm build:components`，
+   否则 `astro check` 报「has no exported member 'Form'」。
+2. **React `forwardRef` 的类型断言**。`as typeof FormInner` 会把带 ref 的两参数签名暴露出去，
+   JSX 在文档站的配置下判定「不能当组件用」。改为显式的 `FormComponent`（单参数 + `RefAttributes`）。
+3. **Vue 示例的返回类型**。渲染函数返回 `VNode[]` 时，条件渲染的 `null` 不合法，需写成 `(VNode | null)[]`。
+4. **Solid 的首帧订阅**。`Form` 的 `initialValues` effect 可能早于 `FormItem` 的订阅执行，
+   订阅建立后要主动 bump 一次版本号，否则首帧读不到初始值。
+5. **Playwright spec 不能依赖 `data-part="root"`**。Form 的 root 是原生 `<form>`，
+   契约里没有把它列成 part，spec 改用 `form.animal-form` 定位。
+
+### 视觉基线
+
+三个场景：`form-horizontal`（24 列栅格）、`form-vertical`、`form-error`（自动提交后截图）。
+夹具加了 `submit=1`：挂载后点一次提交，视觉 spec 等 `[data-part="failed"]` 出现且
+`[data-status="error"]` 落地再截图 —— 否则可能停在 `validating` 那一帧。
+四框架的截图字节数逐像素相同（10902 / 8051 / 7995），说明排版与配色完全一致。
+
+### 验证
+
+```
+core 单测                     → 232 passed（新增 form 27）
+test:component form           → 单测 17/23/16/21（react/vue/solid/svelte）+ spec 44（11×4）
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+check:contracts / :exports    → 同步（43 个组件、54 个运行时导出）
+check:ledger / docs:data:check → 同步
+全量 test:components          → react 419 / vue 407 / solid 410 / svelte 383
+视觉基线                      → 132 passed（33 场景 × 4 框架）
+文档站 typecheck / build      → 0 errors / 180 页
+```
+
+组件层单独断言的四个点（四框架各一份）：
+
+| 断言 | 做法 |
+| --- | --- |
+| `onReset` | 原生 reset 后回调触发一次，且回调时值已回到初始值 |
+| `scrollToField` | 替换 `Element.prototype.scrollIntoView`，断言调用的 `this` 就是 `[data-field-name]` 节点 |
+| `setFields` | 批量写值 + 错误 + touched，断言渲染出 `data-status=error` 与 help 文案 |
+| `getFieldsValue` | 传 `nameList` 只返回指定字段；`true` 返回全部；不存在的 key 不出现 |
+
+### 遗留
+
+- 未跑 `test:contracts` 全量矩阵（其余 42 个组件的 spec），本轮只跑 form。
+- 视觉场景不覆盖 `inline` 布局与 `noStyle`（前者与 horizontal 的差异只在容器，
+  后者不渲染外壳，都没有独立的像素形态）。

@@ -15,6 +15,8 @@ const SCENARIOS: {
   name: string;
   params: Record<string, string>;
   viewport?: { width: number; height: number };
+  /** 截图前要等的选择器；用于异步交互（如校验）完成后再比像素。 */
+  waitFor?: string;
 }[] = [
   { name: 'button-primary', params: { c: 'button', type: 'primary', label: '主按钮' } },
   { name: 'button-default', params: { c: 'button', type: 'default', label: '次按钮' } },
@@ -56,6 +58,15 @@ const SCENARIOS: {
     viewport: { width: 560, height: 780 },
   },
   { name: 'upload-preset', params: { c: 'upload', preset: '1' } },
+  // Form：horizontal 走 24 列栅格，锁定 label 排版与控件宽度。
+  { name: 'form-horizontal', params: { c: 'form', grid: '1' } },
+  { name: 'form-vertical', params: { c: 'form', layout: 'vertical' } },
+  // 错误态：fixture 自动提交一次，等校验落地再截图（否则可能停在 validating）。
+  {
+    name: 'form-error',
+    params: { c: 'form', grid: '1', submit: '1' },
+    waitFor: '[data-part="failed"]',
+  },
 ];
 
 for (const scenario of SCENARIOS) {
@@ -63,6 +74,16 @@ for (const scenario of SCENARIOS) {
     const fw = frameworkOf(testInfo);
     if (scenario.viewport) await page.setViewportSize(scenario.viewport);
     await openFixture(page, fw, scenario.params);
+    if (scenario.waitFor) {
+      await page.waitForSelector(scenario.waitFor, { state: 'attached' });
+      // help 文案出现后还有一次重渲染（validating → error）
+      await page.waitForFunction(
+        (selector) =>
+          document.querySelector(selector) !== null &&
+          document.querySelectorAll('[data-status="error"]').length > 0,
+        scenario.waitFor,
+      );
+    }
     await expect(page).toHaveScreenshot(`${scenario.name}.png`);
   });
 }

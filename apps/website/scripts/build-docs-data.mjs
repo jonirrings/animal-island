@@ -76,6 +76,7 @@ const META = {
   radio: { category: 'form', order: 7, title: 'Radio 单选框', desc: '原生 radio group，方向键在组内移动并立即选中。' },
   rate: { category: 'form', order: 8, title: 'Rate 评分', desc: '悬停预览、再次点击清空，键盘上下调分。' },
   upload: { category: 'form', order: 9, title: 'Upload 上传', desc: '点击与拖拽两种触发，三种列表形态，准入规则与 XHR 通道在 core。' },
+  form: { category: 'form', order: 10, title: 'Form 表单', desc: '字段状态机与校验规则在 core：24 列栅格、提交与重置，四框架共用一份语义。' },
 
   // ── 反馈 ──
   // demo：Notification → Modal → Drawer → Loading → Tooltip → Progress →

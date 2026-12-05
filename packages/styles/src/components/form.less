@@ -1,0 +1,160 @@
+@layer animal.components {
+    // ============================================
+    // Form
+    //
+    // 类名取自契约 tools/contracts/contracts/form.ts：
+    //   - root / __item / __label / __control / __control-input / __help / __feedback
+    // 布局与尺寸是静态修饰符：root 的 `--horizontal|--vertical|--inline` 与
+    // `--small|--middle|--large`；item 的 `--<layout>` 与 `--<size>`（可覆盖父级）。
+    // 状态走 data-*：item 的 data-status、label 的 data-required / data-colon、
+    // root 的 data-disabled。
+    //
+    // 视觉基线取自 React 存量的 Form.module.less，颜色换成设计 token。
+    // 必填星号与冒号用伪元素而不是额外的 DOM 节点：它们只是视觉标记，
+    // 不该进入无障碍树，也不该在四个框架里各拼一个 span。
+    // ============================================
+
+    .animal-form {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        color: var(--animal-text-color);
+        font-family: var(--animal-font-family);
+        font-size: 14px;
+        line-height: 1.6;
+        list-style: none;
+    }
+
+    .animal-form--horizontal,
+    .animal-form--vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    // horizontal：item 是 24 列栅格，label 与 control 的 grid-column 由内联样式决定。
+    // 这里不能加 column-gap —— 23 × 16px 会直接把 form 撑爆。
+    .animal-form--horizontal .animal-form__item {
+        display: grid;
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+        align-items: baseline;
+        row-gap: 8px;
+    }
+
+    .animal-form--vertical .animal-form__item {
+        display: block;
+    }
+
+    .animal-form--vertical .animal-form__item > .animal-form__label {
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .animal-form--inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .animal-form--inline .animal-form__item {
+        flex: 0 0 auto;
+    }
+
+    .animal-form[data-disabled] {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .animal-form--small {
+        font-size: 12px;
+    }
+
+    .animal-form--middle {
+        font-size: 14px;
+    }
+
+    .animal-form--large {
+        font-size: 16px;
+    }
+
+    // ============================================
+    // item
+    // ============================================
+
+    .animal-form__item {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        vertical-align: top;
+    }
+
+    .animal-form__label {
+        display: inline-block;
+        flex: 0 0 auto;
+        color: var(--animal-text-color);
+        font-weight: normal;
+        line-height: 1.6;
+        white-space: nowrap;
+    }
+
+    .animal-form__label[data-required]::before {
+        margin-right: 4px;
+        color: var(--animal-error-color);
+        content: '*';
+    }
+
+    .animal-form__label[data-colon]::after {
+        margin: 0 4px 0 2px;
+        content: ':';
+    }
+
+    .animal-form__control {
+        min-width: 0;
+    }
+
+    .animal-form__control-input {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+    }
+
+    .animal-form__control-input > * {
+        flex: 1 1 auto;
+        max-width: 100%;
+    }
+
+    .animal-form__help {
+        min-height: 22px;
+        margin-top: 4px;
+        color: var(--animal-text-color-secondary);
+        font-size: 12px;
+        line-height: 1.5;
+        // 短文案不该换行；长文案仍然自动折行
+        overflow-wrap: anywhere;
+    }
+
+    .animal-form__item[data-status='error'] .animal-form__help {
+        color: var(--animal-error-color);
+    }
+
+    .animal-form__item[data-status='warning'] .animal-form__help {
+        color: var(--animal-warning-color);
+    }
+
+    .animal-form__item[data-status='success'] .animal-form__help {
+        color: var(--animal-success-color);
+    }
+
+    .animal-form__item[data-status='validating'] .animal-form__help {
+        color: var(--animal-primary-color);
+    }
+
+    .animal-form__feedback {
+        display: inline-block;
+        margin-right: 4px;
+        color: var(--animal-error-color);
+        font-size: 12px;
+    }
+}

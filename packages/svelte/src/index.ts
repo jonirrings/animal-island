@@ -159,6 +159,30 @@ export {
 } from './calendar/index.js';
 
 export {
+  Form,
+  FormItem,
+  useForm,
+  type ColProps,
+  type FieldData,
+  type FormField,
+  type FormInstance,
+  type FormItemProps,
+  type FormLabelAlign,
+  type FormLayout,
+  type FormProps,
+  type FormSize,
+  type NamePath,
+  type RequiredMark,
+  type RuleObject,
+  type Rules,
+  type RuleType,
+  type ScrollOptions,
+  type ValidateError,
+  type ValidateInfo,
+  type ValidateStatus,
+} from './form/index.js';
+
+export {
   Upload,
   type UploadChangeParam,
   type UploadCustomRequestOptions,

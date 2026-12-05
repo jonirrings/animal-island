@@ -68,6 +68,14 @@ export const zhCN = {
     closeAria: '关闭',
   },
   footer: {},
+  form: {
+    len: '长度必须为 {len}',
+    max: '不能多于 {max}',
+    min: '不能少于 {min}',
+    pattern: '格式不正确',
+    required: '此项为必填',
+    typeMismatch: '类型应为 {type}',
+  },
   image: {
     closeAria: '关闭预览',
     errorText: '图片加载失败',

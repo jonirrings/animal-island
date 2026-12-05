@@ -1075,4 +1075,47 @@ export default function App() {
     </div>
   );
 }`,
+  form: `import { Button, Form, FormItem, Input } from '@animal-island/solid';
+
+export default function App() {
+  return (
+    <Form
+      requiredMark
+      labelCol={{ span: 6 }}
+      wrapperCol={{ span: 14 }}
+      onFinish={(values) => console.log(values)}
+    >
+      {/* Solid 的 children 是已求值的元素，用函数式 children 拿字段对象 */}
+      <FormItem name="username" label="用户名" rules={[{ required: true }]}>
+        {(field) => (
+          <Input
+            id={field.id}
+            value={String(field.value ?? '')}
+            status={field.status === 'error' ? 'error' : undefined}
+            onChange={(value) => field.onChange(value)}
+          />
+        )}
+      </FormItem>
+
+      <FormItem
+        name="age"
+        label="年龄"
+        rules={[{ type: 'number', min: 18, message: '需年满 18 岁' }]}
+      >
+        {(field) => (
+          <Input
+            id={field.id}
+            value={String(field.value ?? '')}
+            status={field.status === 'error' ? 'error' : undefined}
+            onChange={(value) => field.onChange(value)}
+          />
+        )}
+      </FormItem>
+
+      <FormItem wrapperCol={{ offset: 6, span: 14 }}>
+        <Button type="primary" htmlType="submit">提交</Button>
+      </FormItem>
+    </Form>
+  );
+}`,
 };

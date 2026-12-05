@@ -69,6 +69,14 @@ export interface Messages {
     closeAria: string;
   };
   footer: Record<string, never>;
+  form: {
+    len: string;
+    max: string;
+    min: string;
+    pattern: string;
+    required: string;
+    typeMismatch: string;
+  };
   image: {
     closeAria: string;
     errorText: string;

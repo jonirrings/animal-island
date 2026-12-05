@@ -44,6 +44,9 @@ import {
   DatePicker,
   Calendar,
   Upload,
+  Form,
+  FormItem,
+  type FormField,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, onMounted, ref } from 'vue';
 
@@ -419,6 +422,92 @@ const UploadFixture = defineComponent({
           },
         }),
       );
+  },
+});
+
+
+/** Form —— 契约夹具，场景与 React 版逐字一致（见 tests/specs/form.spec.ts）。 */
+const FormFixture = defineComponent({
+  setup() {
+    const finished = ref<string | null>(null);
+    const failed = ref<string | null>(null);
+    const submitRef = ref<HTMLButtonElement | null>(null);
+    const layout = text('layout', 'horizontal') as 'horizontal' | 'vertical' | 'inline';
+    const initial = params.get('preset') === 'initial' ? { username: 'tom' } : undefined;
+
+    // submit=1：挂载后自动提交一次，让视觉基线能覆盖错误态。
+    onMounted(() => {
+      if (flag('submit')) submitRef.value?.click();
+    });
+
+    // 控件用原生 input：Form 与控件解耦，契约只关心 Form 输出的 DOM。
+    const fieldInput = (field: FormField, extra: Record<string, string | undefined> = {}) =>
+      h('input', {
+        id: field.id,
+        value: String(field.value ?? ''),
+        onInput: (event: Event) => field.onChange(event),
+        ...extra,
+      });
+
+    const fields = flag('flags')
+      ? [
+          h(FormItem, { name: 'token', hidden: true }, { default: (field: FormField) => fieldInput(field) }),
+          h(
+            FormItem,
+            { name: 'nickname', noStyle: true, rules: [{ required: true }] },
+            { default: (field: FormField) => fieldInput(field) },
+          ),
+        ]
+      : [
+          h(
+            FormItem,
+            { name: 'username', label: '用户名', rules: [{ required: true }] },
+            {
+              default: (field: FormField) =>
+                fieldInput(field, { 'aria-errormessage': field['aria-errormessage'] }),
+            },
+          ),
+          h(
+            FormItem,
+            { name: 'age', label: '年龄', rules: [{ type: 'number', min: 18 }] },
+            { default: (field: FormField) => fieldInput(field) },
+          ),
+        ];
+
+    return () =>
+      h('div', null, [
+        h(
+          Form,
+          {
+            'data-part': 'root',
+            layout,
+            requiredMark: true,
+            labelCol: flag('grid') ? { span: 6 } : undefined,
+            wrapperCol: flag('grid') ? { span: 10, offset: 2 } : undefined,
+            initialValues: initial,
+            onFinish: (values: Record<string, unknown>) => {
+              finished.value = JSON.stringify(values);
+              failed.value = null;
+            },
+            onFinishFailed: (info: { errorFields: { name: unknown }[] }) => {
+              failed.value = JSON.stringify(info.errorFields.map((field) => String(field.name)));
+            },
+          },
+          {
+            default: () => [
+              ...fields,
+              h(
+                'button',
+                { ref: submitRef, type: 'submit', 'data-part': 'submit' },
+                '提交',
+              ),
+              h('button', { type: 'reset', 'data-part': 'reset' }, '重置'),
+            ],
+          },
+        ),
+        finished.value ? h('output', { 'data-part': 'result' }, finished.value) : null,
+        failed.value ? h('output', { 'data-part': 'failed' }, failed.value) : null,
+      ]);
   },
 });
 
@@ -1113,11 +1202,13 @@ const App =
             ? DrawerFixture
             : component === 'select'
               ? SelectFixture
-              : component === 'time-picker'
-                ? TimePickerFixture
-                : component === 'notification'
-                  ? NotificationFixture
-                  : ButtonFixture;
+              : component === 'form'
+                ? FormFixture
+                : component === 'time-picker'
+                  ? TimePickerFixture
+                  : component === 'notification'
+                    ? NotificationFixture
+                    : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

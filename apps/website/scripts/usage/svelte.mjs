@@ -911,4 +911,45 @@ export const svelte = {
 <Upload action="/api/upload" onChange={(info) => console.log(info.fileList)} />
 <Upload drag multiple maxCount={3} tip="最多 3 个文件" />
 <Upload listType="picture-card" accept="image/*" />`,
+  form: `<script lang="ts">
+  import { Button, Form, FormItem, Input } from '@animal-island/svelte';
+</script>
+
+<Form
+  requiredMark
+  labelCol={{ span: 6 }}
+  wrapperCol={{ span: 14 }}
+  onFinish={(values) => console.log(values)}
+>
+  <!-- snippet 的形参就是字段对象 -->
+  <FormItem name="username" label="用户名" rules={[{ required: true }]}>
+    {#snippet children(field)}
+      <Input
+        id={field.id}
+        value={String(field.value ?? '')}
+        status={field.status === 'error' ? 'error' : undefined}
+        onChange={(value) => field.onChange(value)}
+      />
+    {/snippet}
+  </FormItem>
+
+  <FormItem
+    name="age"
+    label="年龄"
+    rules={[{ type: 'number', min: 18, message: '需年满 18 岁' }]}
+  >
+    {#snippet children(field)}
+      <Input
+        id={field.id}
+        value={String(field.value ?? '')}
+        status={field.status === 'error' ? 'error' : undefined}
+        onChange={(value) => field.onChange(value)}
+      />
+    {/snippet}
+  </FormItem>
+
+  <FormItem wrapperCol={{ offset: 6, span: 14 }}>
+    <Button type="primary" htmlType="submit">提交</Button>
+  </FormItem>
+</Form>`,
 };

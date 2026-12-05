@@ -160,3 +160,19 @@ export {
   type UploadProps,
   type UploadShowUploadList,
 } from './upload/index.js';
+
+export {
+  Form,
+  FormItem,
+  useForm,
+  type ColProps,
+  type FormField,
+  type FormInstance,
+  type FormItemProps,
+  type FormLabelAlign,
+  type FormLayout,
+  type FormProps,
+  type FormSize,
+  type RequiredMark,
+  type ValidateStatus,
+} from './form/index.js';

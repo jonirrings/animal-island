@@ -1012,4 +1012,61 @@ import { Upload } from '@animal-island/vue';
   <Upload drag multiple :max-count="3" tip="最多 3 个文件" />
   <Upload list-type="picture-card" accept="image/*" />
 </template>`,
+  form: `import { Button, Form, FormItem, Input } from '@animal-island/vue';
+import { h } from 'vue';
+
+export default {
+  setup() {
+    return () =>
+      h(
+        Form,
+        {
+          requiredMark: true,
+          labelCol: { span: 6 },
+          wrapperCol: { span: 14 },
+          onFinish: (values) => console.log(values),
+        },
+        {
+          default: () => [
+            h(
+              FormItem,
+              { name: 'username', label: '用户名', rules: [{ required: true }] },
+              {
+                // 插槽交给字段对象：值的读写都走 field.onChange
+                // Vue 的 Input 受控值走 modelValue（v-model），不是 value
+                default: (field) =>
+                  h(Input, {
+                    id: field.id,
+                    modelValue: String(field.value ?? ''),
+                    'onUpdate:modelValue': (value: string | undefined) => field.onChange(value),
+                    status: field.status === 'error' ? 'error' : undefined,
+                  }),
+              },
+            ),
+            h(
+              FormItem,
+              {
+                name: 'age',
+                label: '年龄',
+                rules: [{ type: 'number', min: 18, message: '需年满 18 岁' }],
+              },
+              {
+                // Vue 的 Input 受控值走 modelValue（v-model），不是 value
+                default: (field) =>
+                  h(Input, {
+                    id: field.id,
+                    modelValue: String(field.value ?? ''),
+                    'onUpdate:modelValue': (value: string | undefined) => field.onChange(value),
+                    status: field.status === 'error' ? 'error' : undefined,
+                  }),
+              },
+            ),
+            h(FormItem, { wrapperCol: { offset: 6, span: 14 } }, {
+              default: () => h(Button, { type: 'primary', htmlType: 'submit' }, () => '提交'),
+            }),
+          ],
+        },
+      );
+  },
+}`,
 };
