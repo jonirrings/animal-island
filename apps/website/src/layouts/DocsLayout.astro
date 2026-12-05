@@ -16,6 +16,7 @@ import '@animal-island/styles/fonts.css';
 import '../styles/docs-fonts.css';
 import '../styles/docs.css';
 import docs from '../data/components.json';
+import { ClientRouter } from 'astro:transitions';
 import DocsMenu from '../components/docs/DocsMenu.astro';
 
 type Framework = 'react' | 'vue' | 'svelte' | 'solid';
@@ -60,6 +61,11 @@ const pageTitle = current?.title ?? title;
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
     <title>{pageTitle} · Animal Island</title>
+    <!--
+      客户端路由：站内跳转不再整页重载，只替换 body、复用已加载的 JS/CSS。
+      四个框架的示例岛（client:only）由 Astro 在每次导航后重新激活。
+    -->
+    <ClientRouter />
   </head>
   <!--
     Cursor 是 L0 纯 CSS 组件，契约就是这几个类名（contracts/cursor.ts）。
@@ -126,6 +132,52 @@ const pageTitle = current?.title ?? title;
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') close();
       });
+    </script>
+
+    <script>
+      /**
+       * 记住侧边栏的滚动位置。
+       *
+       * 侧边栏是内部滚动容器（`.docs-menu { overflow-y: auto }`），滚动位置只存在于
+       * 那个 DOM 节点上。启用 ClientRouter 后导航不再整页重载，但 body 仍会被替换，
+       * 菜单节点随之重建 —— 位置照样会回到顶部。所以要在替换前把它存下来，
+       * 替换后再写回去。
+       *
+       * 不用 `transition:persist` 保住菜单：那样高亮（aria-current）会停留在旧页面，
+       * 还得另写一段脚本去改。重建 + 恢复滚动更简单，也不会留下过期状态。
+       */
+      const SCROLL_KEY = 'docs-menu-scroll-top';
+
+      const save = () => {
+        const menu = document.querySelector<HTMLElement>('.docs-menu');
+        if (menu) sessionStorage.setItem(SCROLL_KEY, String(menu.scrollTop));
+      };
+
+      const restore = () => {
+        const saved = sessionStorage.getItem(SCROLL_KEY);
+        if (saved === null) return;
+        const top = Number(saved);
+        if (!Number.isFinite(top) || top <= 0) return;
+        for (const menu of document.querySelectorAll<HTMLElement>('.docs-menu')) {
+          menu.scrollTop = top;
+        }
+      };
+
+      // 站内跳转：在 ClientRouter 替换 body 之前读取。
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target as Element | null;
+          if (target?.closest?.('.docs-menu a')) save();
+        },
+        true,
+      );
+
+      // 前进 / 后退没有 click 事件，靠 swap 前的那一刻补上。
+      document.addEventListener('astro:before-swap', save);
+
+      // 每次导航完成后恢复。首屏也会触发 astro:page-load，因此刷新也保留位置。
+      document.addEventListener('astro:page-load', restore);
     </script>
   </body>
 </html>
