@@ -61,8 +61,13 @@
             box-shadow: 0 3px 0 0 var(--animal-shadow-color-light);
         }
 
+        // 圆点用字符 ●/○ 画，颜色显式取 --animal-text-color 而不是继承。
+        // 选中态会把 tab 的 color 换成 #fff9e3（浅米），若让 icon 继承，圆点会同色，
+        // 只剩一个浅点压在青绿底上。参考站也是深色圆点：它的 .tabIcon 没有 active
+        // 规则，靠 reset 的 [class^='animal-'] 兜住了深色。这里不依赖那条全局规则。
         &__tab-icon {
             font-size: 10px;
+            color: var(--animal-text-color);
             transition: transform var(--animal-motion-duration-base) var(--animal-motion-ease);
         }
 

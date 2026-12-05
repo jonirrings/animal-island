@@ -11,6 +11,10 @@
 // 组件样式包：预览必须装上，否则示例只有浏览器默认样式。
 // 组件包本身不依赖样式（§4.1），文档站作为使用方显式引入。
 import '@animal-island/styles/animal.css';
+// animal.css 按 §5.1 故意不带 reset，避免使用方 import 个库就被改全局盒模型。
+// 文档站自己就是使用方，且需要 animal-* 元素的基础色与字体兜底：缺了这一层，
+// 没写 color 的装饰节点会从父级继承（Tabs 选中态的圆点曾在青绿底上淡成浅米点）。
+import '@animal-island/styles/reset.css';
 // 拉丁子集直接复用样式包的可选字体入口（§5.6），文档站只补中文子集与品牌字。
 import '@animal-island/styles/fonts.css';
 import '../styles/docs-fonts.css';

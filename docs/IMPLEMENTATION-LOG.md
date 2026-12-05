@@ -3061,3 +3061,148 @@ Rate 的星形看着「偏移」：图案不居中、与参考站并排时大小
 pnpm test:component rate   → 136 passed
 pnpm test:visual           → 224 passed
 ```
+
+## 2026-12-06 Tabs 选中态圆点颜色
+
+### 问题
+
+选中的 tab 上，圆点与文字同色（`#fff9e3` 浅米），压在青绿底上只剩一个很淡的点。
+参考站同一个组件是**深棕圆点 + 浅米文字**。
+
+### 根因
+
+选中态写在 `.animal-tabs__tab[aria-selected='true'] { color: #fff9e3 }` 上，
+圆点 `<span class="animal-tabs__tab-icon">` 没有自己的 color，于是继承浅米色。
+
+参考站能保持深色，靠的是 reset 里的全局规则：
+
+```less
+[class^='animal-'] { color: var(--animal-text-color); }
+```
+
+这条属性选择器直接命中 icon 那个 span，覆盖了从父级继承来的浅色。它属于
+「意外生效但观感正确」——参考站自己的 `.tabIcon` 里并没有 color，作者的意图
+（只让 `.tabLabel` 在 active 时变浅）恰好被这条 reset 兜住了。
+
+我们的文档站只声明了 `@layer animal.reset, animal.tokens, animal.base;` 的
+**顺序**，没有把 reset 的内容打进产物，所以这层兜底不存在，圆点跟着文字变浅。
+（顺带记一笔：站点没加载 reset 内容这件事本身，是独立的既有情况，本轮没有动。）
+
+### 改法
+
+`packages/styles/src/components/tabs.less` 给 `&__tab-icon` 显式加
+`color: var(--animal-text-color)`。不再依赖任何全局属性选择器，
+无论宿主有没有 reset，圆点都保持深色。选中态文字仍由 tab 上的 color 控制。
+
+### 验证
+
+构建后四框架实测（`components/{react,vue,solid,svelte}/tabs/`）：
+
+```
+activeIcon  rgb(121, 79, 39)    = --animal-text-color
+activeText  rgb(255, 249, 227)  = #fff9e3
+offIcon     rgb(121, 79, 39)
+```
+
+与参考站逐值一致。`tabs-default` 视觉基线重新生成，四框架字节一致。
+
+```
+pnpm test:component tabs  → 40 passed（四个单测包 + 契约 spec）
+pnpm test:visual          → 224 passed
+```
+
+## 2026-12-06 文档站引入 reset；reset 的颜色规则限到块级
+
+### 背景
+
+上一轮修 Tabs 圆点时发现：文档站只声明了 `@layer animal.reset, …` 的**顺序**，
+并没有把 reset 的内容打进产物。于是靠 `[class^='animal-']` 兜底的地方全部失效
+（Tabs 选中态的圆点从父级继承了浅米色，在青绿底上淡成一个小点）。
+
+当时选择在 Tabs 里显式写颜色，绕开这个问题。这一轮把根因补上：站点引入 reset。
+
+### 引入前先修 reset 本身
+
+直接加 `import '@animal-island/styles/reset.css'` 之后逐页对比（见下方方法），
+发现一个比 Tabs 严重得多的问题：reset 里那条
+
+```less
+[class^='animal-'] { font-family: …; color: var(--animal-text-color); … }
+```
+
+会命中**所有** `animal-*` 节点。我们的公开类名是 BEM，深层节点叫
+`animal-btn__label`、`animal-title__ribbon-front`、`animal-code-block__pre`……
+它们全都中招，被强制成正文棕色。
+
+实测 44 个组件页里 30 个受影响：
+
+    主按钮的白字 (#fff)              → 棕
+    丝带前后的浅色装饰 (#fff)         → 棕
+    代码块的浅米文字 (#e8d5bc)        → 棕
+    日历事件的黄/红/紫                → 棕
+    Tabs 之外的 Link 按钮文字 (#19c8b9) → 棕
+
+上游没有这个问题，因为它的深层类名是 CSS Modules 哈希，且组件样式写在 reset
+之后；我们用公开类名 + `@layer`，reset 的命中面大了一圈，直接命中又永远压过继承。
+
+### 改法
+
+`packages/styles/src/reset.less` 拆成两条规则：
+
+- **字体**仍然命中所有 `animal-*`。表单控件（`<button>`、`<input>`）不继承字体，
+  浏览器给 Arial；只命中块级的话 `animal-upload__trigger` 就丢了组件字体，而参考站
+  里它是 Nunito。
+- **颜色**只命中块级：`[class^='animal-']:not([class*='__'])`。深层节点靠继承拿
+  底色，组件在 `animal.components` 层声明的颜色照旧优先。
+
+字体宽泛命中的唯一受害者是代码块的 token（`animal-code-block__token` 需要继承
+`__pre` 的等宽字体）。在 `code-block.less` 给它显式 `font-family: inherit`，
+注释写明了原因。
+
+`apps/website/src/layouts/DocsLayout.astro` 增加 `import '@animal-island/styles/reset.css'`。
+
+### 验证方法
+
+因为影响面是"整个文档站 44 个组件 × 4 框架"，肉眼抽查不够。做了 A/B：
+
+1. 含 reset 与不含 reset 各构建一份产物，分别起静态服务。
+2. 逐页截取 `.docs-preview`，逐像素比较，只报告差异 > 0.05% 的页面。
+
+结果演进：
+
+    初次引入          88 个页面有差异，其中 title 的丝带白→棕（Δ216）、
+                      代码块文字浅米→棕、日历事件彩色→棕
+    颜色限到块级      35 个页面，全部 maxΔ=27（站点色 #725d42 → 组件色 #794f27）
+    字体改回宽泛      upload 重新出现高度差（button 行高 20 vs 19）——这是正确的，
+                      因为组件文字应当用组件字体
+
+最终剩下的差异只有两类，都是预期的：
+
+- 深层文字从站点色 `#725d42` 变为组件色 `#794f27`（Δ27，肉眼几乎不可见，
+  但与参考站一致）
+- 换字体带来的行高/抗锯齿差异
+
+逐项复核了关键元素的计算样式：主按钮白字、danger 白字、丝带装饰、代码块等宽
+token 与橙色 token 配色、Tabs 圆点深色、upload 触发按钮 Nunito ——全部与参考站一致。
+
+```
+pnpm test:visual     → 224 passed（fixtures 不引 reset，基线不变）
+pnpm test:components → react 458 / vue 450 / solid 449 / svelte 427
+pnpm check:contracts → 生成物已同步
+pnpm check:exports   → 四框架导出一致
+```
+
+### 语义变化（对所有使用方）
+
+reset 的颜色规则收窄了：此前每个 `animal-*` 节点都被强制 `--animal-text-color`，
+现在只有块级根节点，深层靠继承。对组件内部而言这是修复（不再抹掉组件配色）；
+对直接给深层节点写自定义颜色的使用方，继承值可能不同——但那些节点本来就该由
+组件样式决定。
+
+### 遗留
+
+- `animal-chart`、`animal-form`、`animal-title` 的根节点没有 `data-part="root"`
+  （其余组件都有）。本轮的方案不依赖它，但契约的 parts 与 DOM 在这三个组件上
+  对不齐，值得后续单独处理。
+- 站点仍然只引入 `animal.css` + `reset.css` 两个入口，没有换成 `animal-full.css`;
+  guide 页对两个入口的说明仍然准确。

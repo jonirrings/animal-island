@@ -8,10 +8,27 @@
         box-sizing: border-box;
     }
 
+    // 字体要落到所有 `animal-*` 节点上，颜色只落到块级根节点上。两条规则分开
+    // 写，是因为它们要躲的东西不一样。
+    //
+    // 字体：`<button>`、`<input>` 这类表单控件不继承字体，浏览器给的是 Arial。
+    // 如果只命中块级，`animal-upload__trigger`（一个 button）就拿不到组件字体，
+    // 而参考站里它是 Nunito（它的 reset 命中了 CSS Modules 的按钮类名）。
     [class^='animal-'] {
         font-family: var(--animal-font-family);
-        color: var(--animal-text-color);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+    }
+
+    // 颜色：只命中 BEM 块级节点（`animal-xxx` / `animal-xxx--modifier`），不命中
+    // `animal-xxx__yyy` 元素节点。
+    //
+    // 公开类名让每个深层节点都叫 `animal-*`。若颜色也宽泛命中，它会用直接命中
+    // 压过从父级继承来的值，把组件自己的配色一并抹掉——主按钮的白字、丝带的
+    // 浅色装饰、日历事件的黄红紫，全部变成正文棕色（实测 44 个组件页里 30 个
+    // 受影响）。限到块级后，深层节点靠继承拿到底色，而组件在 animal.components
+    // 层声明的颜色（如 `.animal-btn--primary { color: #fff }`）照旧优先。
+    [class^='animal-']:not([class*='__']) {
+        color: var(--animal-text-color);
     }
 }

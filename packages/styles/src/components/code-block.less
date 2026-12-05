@@ -39,6 +39,11 @@
         }
 
         &__token {
+            // reset 的字体规则命中所有 animal-* 节点（那是为了让 <button>、<input>
+            // 这类不继承字体的控件也能拿到组件字体）。token 是唯一的例外：
+            // 它必须继承 __pre 的等宽字体，否则代码块里会混进比例字体，
+            // 宽度不均、对齐全乱。
+            font-family: inherit;
             font-style: normal;
         }
 
