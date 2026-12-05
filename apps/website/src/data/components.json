@@ -30,8 +30,8 @@
         "checkbox",
         "radio",
         "rate",
-        "upload",
-        "form"
+        "form",
+        "upload"
       ]
     },
     {
@@ -57,7 +57,6 @@
       "components": [
         "card",
         "avatar",
-        "avatar-group",
         "badge",
         "collapse",
         "tabs",
@@ -68,7 +67,14 @@
         "carousel",
         "time",
         "countdown",
-        "count-up",
+        "count-up"
+      ]
+    },
+    {
+      "key": "charts",
+      "label": "图表统计",
+      "note": "海岛风格图表，覆盖趋势、对比、占比与分布",
+      "components": [
         "chart"
       ]
     }
@@ -1559,8 +1565,8 @@
       "name": "Chart",
       "title": "Chart 图表",
       "titleColor": "app-pink",
-      "desc": "柱状 / 条形 / 折线 / 面积 / 饼图；几何在 core，四框架渲染同一份形状描述。",
-      "category": "data",
+      "desc": "19 种图表类型；几何在 core，四框架渲染同一份形状描述。",
+      "category": "charts",
       "level": "L2",
       "props": {
         "type": "'column' | 'bar' | 'line' | 'area' | 'mount' | 'mix' | 'scatter' | 'bubble' | 'pie' | 'ring' | 'rose' | 'radar' | 'arcbar' | 'gauge' | 'funnel' | 'word' | 'candle' | 'map' | 'time' = 'column'",

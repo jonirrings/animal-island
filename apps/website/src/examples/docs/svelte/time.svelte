@@ -3,7 +3,7 @@
    * Time 组件的文档示例。
    *
    * 对应参考站 animal-island-ui/demo 的 Time 页面：默认时钟卡片、game 变体、
-   * 中文日期与 dayjs token 自定义格式。
+   * 中文日期、dayjs token 自定义格式，以及用 class 覆盖 CSS 变量换色。
    */
   import { Time } from '@animal-island/svelte';
 </script>
@@ -29,3 +29,25 @@
   <Time weekdayFormat="ddd" dateFormat="YYYY/MM/DD" />
   <Time locale="zh-cn" weekdayFormat="ddd" dateFormat="YYYY年M月D日" />
 </div>
+
+<p class="docs-demo__label">自定义配色：覆盖时钟、日期与字体的 CSS 变量（className / class）</p>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px">
+  <Time class="docs-time-custom" aria-label="岛屿时间" />
+</div>
+
+<style>
+  /* 自定义配色写在示例自己的样式块里，不依赖站点样式表。 */
+  :global(.docs-time-custom) {
+    --animal-time-color: #fffdf4;
+    --animal-text-color-secondary: #d8f3ee;
+    --animal-primary-color: #ffd166;
+    --animal-primary-color-bg: #3d2a17;
+    --animal-font-family: 'Noto Sans SC', 'Nunito', sans-serif;
+    --animal-font-size-sm: 15px;
+
+    background: linear-gradient(160deg, #0f4c46 0%, #137f74 55%, #19c8b9 100%);
+    border-radius: 28px;
+    padding: 24px 36px 18px;
+    box-shadow: 0 14px 30px rgba(15, 76, 70, 0.28);
+  }
+</style>

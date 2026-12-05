@@ -18,10 +18,10 @@
   const frame =
     'position:relative;overflow:hidden;background:#fffdf7;border:1.5px solid #e8e2d6;border-radius:12px';
   const scrollerStyle = 'height:100%;padding:12px;overflow:auto';
-  const rows = Array.from({ length: 20 }, (_, index) => index + 1);
+  const rows = Array.from({ length: 50 }, (_, index) => index + 1);
 </script>
 
-<p class="docs-demo__label">滚动超过 visibilityHeight(80) 后浮出，点击平滑回顶</p>
+<p class="docs-demo__label">长列表模拟长页面 — 滚动超过 visibilityHeight(80) 后浮出</p>
 <div style="{frame};height:180px">
   <div bind:this={animated} style={scrollerStyle}>
     {#each rows as row (row)}

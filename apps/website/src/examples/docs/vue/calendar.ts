@@ -1,8 +1,7 @@
 /**
  * Calendar 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 Calendar 页面：月网格、跨天事项条与
- * 拖拽创建。事项与面板月份都写死为 2026 年 6 月。
+ * 与参考站 animal-island-ui/demo 的 Calendar 页逐段对齐：基础事项（含跨天连续条）、受控的日期 / 面板月份、以及拖拽创建事项。
  */
 
 import { defineComponent, h, ref, type VNode } from 'vue';
@@ -28,34 +27,38 @@ export default defineComponent({
   name: 'CalendarExample',
   setup() {
     const date = ref('2026-06-15');
+    const panelMonth = ref('2026-06');
     const created = ref<CalendarEvent[]>([]);
-    const panel = (...children: VNode[]) => h('div', { style: panelStyle }, children);
+    const panelBox = (...children: VNode[]) => h('div', { style: panelStyle }, children);
 
     return (): VNode[] => [
-      lbl('基础用法 — 点选日期，方向键移动光标，PageUp / PageDown 翻月'),
-      panel(
+      lbl('基础用法 — 事项与跨天连续条'),
+      panelBox(
         h(Calendar, {
-          defaultValue: '2026-06-15',
-          onChange: (next: string) => {
-            date.value = next;
-          },
-          ariaLabel: '岛屿日历',
-        }),
-      ),
-      note(`选中：${date.value}`),
-
-      lbl('events — 跨天事项按周切段；同一天超过两条折叠为 +N'),
-      panel(
-        h(Calendar, {
-          defaultPanelValue: '2026-06-01',
           defaultValue: '2026-06-15',
           events,
           ariaLabel: '带事项的日历',
         }),
       ),
 
+      lbl('受控模式 — value / panelValue 配合 onChange / onPanelChange'),
+      panelBox(
+        h(Calendar, {
+          value: date.value,
+          panelValue: panelMonth.value,
+          onChange: (next: string) => {
+            date.value = next;
+          },
+          onPanelChange: (month: string) => {
+            panelMonth.value = month;
+          },
+          ariaLabel: '受控日历',
+        }),
+      ),
+      note(`当前选中：${date.value}，面板月份：${panelMonth.value}`),
+
       lbl('draggableEvents — 按住日期格拖到另一格创建事项'),
-      panel(
+      panelBox(
         h(Calendar, {
           defaultPanelValue: '2026-06-01',
           defaultValue: '2026-06-15',

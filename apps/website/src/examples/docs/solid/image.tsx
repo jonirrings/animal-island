@@ -1,7 +1,8 @@
 /**
  * Image 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 Image 页面：点击预览、三种相框、底色与加载失败。
+ * 对应参考站 animal-island-ui/demo 的 Image 页面：点击预览、default / bordered / stamp
+ * 三种相框、自定义宽高、14 种底色、懒加载与加载失败占位。
  * 插画用文档站自己的 `/img/example.svg`，不依赖包内图片资源。
  */
 
@@ -17,7 +18,30 @@ const rowStyle = {
   gap: '16px',
 } as const;
 
-const COLORS: ImageColor[] = ['app-teal', 'app-blue', 'app-yellow'];
+const colorGrid = {
+  display: 'grid',
+  'grid-template-columns': 'repeat(auto-fill, minmax(200px, 1fr))',
+  gap: '14px',
+  width: '100%',
+} as const;
+
+/** 14 种底色的 prop 值 ↔ 中文名。 */
+const COLORS: [ImageColor, string][] = [
+  ['white', 'White 白色'],
+  ['default', 'Default 奶油色'],
+  ['app-pink', 'App Pink 应用粉'],
+  ['purple', 'Purple 紫色'],
+  ['app-blue', 'App Blue 应用蓝'],
+  ['app-yellow', 'App Yellow 应用黄'],
+  ['app-orange', 'App Orange 应用橙'],
+  ['app-teal', 'App Teal 应用青'],
+  ['app-green', 'App Green 应用绿'],
+  ['app-red', 'App Red 应用红'],
+  ['lime-green', 'Lime Green 青柠绿'],
+  ['yellow-green', 'Yellow-Green 黄绿色'],
+  ['brown', 'Brown 棕色'],
+  ['warm-peach-pink', 'Warm Peach Pink 暖桃粉'],
+];
 
 export default function ImageExample(): JSX.Element {
   // 失败占位要在组件挂载之后才可靠：SSR 阶段的 img 在 hydrate 前就已 404，
@@ -34,9 +58,16 @@ export default function ImageExample(): JSX.Element {
         <Image src="/img/example.svg" alt="点击预览大图" width={330} height={200} lazy />
       </div>
 
-      {label('相框类型 — default 大圆角 / bordered 小圆角 / stamp 邮票齿孔')}
+      {label('相框类型 — default 卡片大阴影大圆角 / bordered 柔和阴影小圆角')}
       <div style={rowStyle}>
-        <Image src="/img/example.svg" alt="默认相框" width={330} height={200} preview={false} />
+        <Image
+          src="/img/example.svg"
+          alt="默认相框"
+          width={330}
+          height={200}
+          variant="default"
+          preview={false}
+        />
         <Image
           src="/img/example.svg"
           alt="边框相框"
@@ -45,32 +76,61 @@ export default function ImageExample(): JSX.Element {
           variant="bordered"
           preview={false}
         />
+      </div>
+
+      {label('邮票类型 — stamp 四周齿孔，stampYear 在右上角印发行年份')}
+      <div style={rowStyle}>
         <Image
           src="/img/example.svg"
-          alt="邮票相框"
+          alt="邮票（带年份）"
           width={210}
           height={154}
           variant="stamp"
           stampYear="2026"
           preview={false}
         />
+        <Image
+          src="/img/example.svg"
+          alt="纯邮票边框"
+          width={210}
+          height={154}
+          variant="stamp"
+          preview={false}
+        />
       </div>
 
-      {label('color 底色（仅 bordered 相框生效）')}
+      {label('基础用法（自定义宽高）')}
       <div style={rowStyle}>
+        <Image src="/img/example.svg" alt="小图" width={330} height={200} lazy preview={false} />
+        <Image src="/img/example.svg" alt="大图" width={480} height={300} lazy preview={false} />
+      </div>
+
+      {label('背景颜色（color，14 色全展开；仅 bordered 相框可见）')}
+      <div style={colorGrid}>
         <For each={COLORS}>
-          {(color) => (
-            <Image
-              src="/img/example.svg"
-              alt={`${color} 底色`}
-              width={220}
-              height={140}
-              color={color}
-              variant="bordered"
-              preview={false}
-            />
+          {([color, text]) => (
+            <div style={{ 'text-align': 'center' }}>
+              <Image
+                src="/img/example.svg"
+                alt={text}
+                width={200}
+                height={140}
+                color={color}
+                variant="bordered"
+                lazy
+                preview={false}
+              />
+              <div style={{ 'font-size': '12px', color: '#a0936e', 'margin-top': '6px' }}>
+                {text}
+              </div>
+            </div>
           )}
         </For>
+      </div>
+
+      {label('懒加载（lazy，滚动到视口附近才加载）')}
+      <div style={rowStyle}>
+        <Image src="/img/example.svg" alt="懒加载" width={360} height={230} lazy preview={false} />
       </div>
 
       {label('加载失败占位（点按钮把地址换成不存在的文件）')}

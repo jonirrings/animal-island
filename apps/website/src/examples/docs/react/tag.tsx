@@ -1,14 +1,23 @@
 /**
  * Tag 组件的文档示例。
  *
- * 由 Examples.tsx 拆分而来，只负责 tag 一个组件的形态展示。
+ * 对应参考站 animal-island-ui/demo 的 Tag 页面：风格变体、尺寸、四种 variant 的
+ * 13 色配色、可关闭与可点击。色板用网格排布，避免 13 × 4 条标签竖着拉长页面。
  */
 
 import { Tag } from '@animal-island/react';
 import { FlameIcon } from '@animal-island/react-icons';
 import { useState, Fragment } from 'react';
 import type { TagColor } from '@animal-island/react';
-import { label, row, box, TAG_COLORS, TAG_VARIANTS, PALETTE } from './shared';
+import { label, row, box, TAG_COLORS, TAG_VARIANTS } from './shared';
+
+/** 13 色一条的长列表：用自适应网格排，一屏能看到全部色名。 */
+const colorGrid = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))',
+  gap: 8,
+  width: '100%',
+};
 
 export default function TagExample() {
   return (
@@ -35,21 +44,19 @@ export default function TagExample() {
       )}
       {TAG_VARIANTS.map((variant) => (
         <Fragment key={variant}>
-          {label(`color 颜色（${variant} · 13 色）`)}
+          {label(`color 颜色（${variant}${variant === 'soft' ? ' · 同色系' : ''}）`)}
           {box(
-            { display: 'flex', flexWrap: 'wrap', gap: 8, width: '100%' },
-            <>
-              {TAG_COLORS.map((color) => (
-                <Tag key={color} variant={variant} color={color}>
-                  {color}
-                </Tag>
-              ))}
-            </>,
+            colorGrid,
+            TAG_COLORS.map((color) => (
+              <Tag key={color} variant={variant} color={color}>
+                {color}
+              </Tag>
+            )),
           )}
         </Fragment>
       ))}
       <TagClosableDemo />
-      {label('onClick 可点击 / disabled')}
+      {label('onClick 可点击（hover + 键盘 Enter / Space 触发）')}
       {row(
         <>
           <Tag color="app-blue" onClick={() => {}}>可点击</Tag>

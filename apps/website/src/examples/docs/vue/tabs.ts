@@ -1,43 +1,44 @@
 /**
  * Tabs 组件的文档示例。
  *
- * 由 Examples.ts 拆分而来，只负责 tabs 一个组件的形态展示。
+ * 段落顺序对齐参考站 animal-island-ui/demo/components/Tabs：
+ * shadow 阴影控制 → 非受控模式 → 受控模式。
+ * 参考站的 leafAnimation 小节不在契约里（四框架都不接受该 prop），故不移植。
  */
 
-import { defineComponent, ref, h, type VNode } from 'vue';
+import { defineComponent, h, ref, type VNode } from 'vue';
 import { Tabs } from '@animal-island/vue';
-import { lbl } from './shared';
+import { lbl, r } from './shared';
 
 const tabs = [
-  { key: 'overview', label: '概览', children: h('span', '概览面板：展示组件的基本用法与默认表现。') },
-  { key: 'usage', label: '用法', children: h('span', '用法面板：切换标签时只渲染当前项的内容。') },
-  { key: 'api', label: 'API', children: h('span', 'API 面板：props、事件与键盘行为都由契约定义。') },
+  { key: 'a', label: '鱼类', children: '鲈鱼、鲷鱼、河童...' },
+  { key: 'b', label: '昆虫', children: '蝴蝶、瓢虫、蜻蜓...' },
+  { key: 'c', label: '海洋生物', children: '海星、珊瑚、小丑鱼...' },
 ];
-
-const tabKey = ref('overview');
 
 export default defineComponent({
   name: 'TabsExample',
   setup() {
-    const tabKey = ref('overview');
+    const activeKey = ref('a');
 
-    return () => [
-        lbl('基础用法（方向键 / Home / End 导航）'),
-        h(Tabs, { items: tabs, ariaLabel: '示例标签页' }),
-        lbl('shadow=false'),
-        h(Tabs, { items: tabs, ariaLabel: '无阴影', shadow: false }),
-        lbl('受控 activeKey + onChange'),
-        h(Tabs, {
-          items: tabs,
-          activeKey: tabKey.value,
-          onChange: (key: string) => {
-            tabKey.value = key;
-          },
-          ariaLabel: '受控标签页',
-        }),
-        h('p', { class: 'docs-preview__note' }, `当前激活：${tabKey.value}`),
-        lbl('defaultActiveKey 非受控初值'),
-        h(Tabs, { items: tabs, defaultActiveKey: 'usage', ariaLabel: '默认激活用法' }),
-      ];
+    return (): VNode[] => [
+      lbl('shadow 阴影控制'),
+      r(
+        h(Tabs, { items: tabs, ariaLabel: '带阴影标签页', defaultActiveKey: 'a' }),
+        h(Tabs, { items: tabs, ariaLabel: '无阴影标签页', defaultActiveKey: 'a', shadow: false }),
+      ),
+      lbl('非受控模式（defaultActiveKey）'),
+      h(Tabs, { items: tabs, ariaLabel: '非受控标签页', defaultActiveKey: 'b' }),
+      lbl('受控模式（activeKey + onChange）'),
+      h(Tabs, {
+        items: tabs,
+        ariaLabel: '受控标签页',
+        activeKey: activeKey.value,
+        onChange: (key: string) => {
+          activeKey.value = key;
+        },
+      }),
+      h('p', { class: 'docs-preview__note' }, `当前选中：${tabs.find((item) => item.key === activeKey.value)?.label}`),
+    ];
   },
 });

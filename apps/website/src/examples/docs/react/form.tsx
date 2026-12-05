@@ -1,99 +1,291 @@
 /**
  * Form 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 Form 页面：布局、栅格与校验。
+ * 对应参考站 animal-island-ui/demo 的 Form 页面：登录表单的校验、三种布局、
+ * useForm 的命令式 API、onValuesChange 实时同步，以及多种校验规则。
  * 字段值由 `@animal-island/core` 的 store 驱动；示例只演示使用方要写的部分。
+ *
+ * 主路径是字段对象：FormItem 的 children 收到 `field`，值的读写都走 `field.onChange`。
  */
 
-import { Button, Form, FormItem, Input } from '@animal-island/react';
+import {
+  Button,
+  Checkbox,
+  Form,
+  FormItem,
+  Input,
+  Radio,
+  useForm,
+  type CheckboxOption,
+  type FormField,
+  type RadioOption,
+} from '@animal-island/react';
 import { useState } from 'react';
 import { label } from './shared';
 
-const rules = {
-  username: [{ required: true }],
-  age: [{ type: 'number' as const, min: 18, message: '需年满 18 岁' }],
-};
+const HOBBIES: CheckboxOption[] = [
+  { label: '钓鱼', value: 'fish' },
+  { label: '砍树', value: 'wood' },
+  { label: '挖矿', value: 'mine' },
+];
+
+const WHO: RadioOption[] = [
+  { label: '猫', value: 'cat' },
+  { label: '狗', value: 'dog' },
+  { label: '兔子', value: 'rabbit' },
+];
+
+const LIKE: CheckboxOption[] = [
+  { label: 'A', value: 'a' },
+  { label: 'B', value: 'b' },
+  { label: 'C', value: 'c' },
+];
+
+const formStyle = { maxWidth: 320 } as const;
+const noteStyle = { fontSize: 12, color: '#a08060' } as const;
 
 export default function FormExample() {
-  const [result, setResult] = useState('');
+  const [loginResult, setLoginResult] = useState('');
+  const [layoutResult, setLayoutResult] = useState('');
+  const [instanceResult, setInstanceResult] = useState('');
+  const [liveValues, setLiveValues] = useState<Record<string, unknown>>({});
+  const [ruleResult, setRuleResult] = useState('');
+  const [form] = useForm();
+
+  /** 受控输入 + 错误状态：只包住示例里重复的那几行。 */
+  const textField = (field: FormField, type = 'text') => (
+    <Input
+      id={field.id}
+      type={type}
+      value={String(field.value ?? '')}
+      status={field.status === 'error' ? 'error' : undefined}
+      aria-errormessage={field['aria-errormessage']}
+      onChange={field.onChange}
+    />
+  );
 
   return (
     <>
-      {label('基础用法 — labelCol / wrapperCol 走 24 列栅格，提交时校验')}
+      {label('基础用法 — 登录表单：required / min、max / 自定义 validator')}
       <Form
+        layout="vertical"
         requiredMark
-        labelCol={{ span: 6 }}
-        wrapperCol={{ span: 14 }}
-        style={{ maxWidth: 480 }}
-        onFinish={(values) => setResult(JSON.stringify(values))}
+        style={formStyle}
+        initialValues={{ username: '', password: '' }}
+        onFinish={(values) => setLoginResult(JSON.stringify(values))}
       >
-        <FormItem name="username" label="用户名" rules={rules.username}>
-          {(field) => (
-            <Input
-              id={field.id}
-              value={String(field.value ?? '')}
-              status={field.status === 'error' ? 'error' : undefined}
-              onChange={field.onChange}
-            />
-          )}
+        <FormItem
+          label="用户名"
+          name="username"
+          required
+          rules={[
+            { required: true, message: '请输入用户名' },
+            { min: 3, max: 12, message: '长度需在 3 - 12 字符之间' },
+          ]}
+        >
+          {(field) => textField(field)}
         </FormItem>
-        <FormItem name="age" label="年龄" rules={rules.age}>
-          {(field) => (
-            <Input
-              id={field.id}
-              value={String(field.value ?? '')}
-              status={field.status === 'error' ? 'error' : undefined}
-              onChange={field.onChange}
-            />
-          )}
+        <FormItem
+          label="密码"
+          name="password"
+          required
+          rules={[
+            { required: true, message: '请输入密码' },
+            {
+              validator: async (_rule, value) => {
+                if (typeof value === 'string' && value.length > 0 && value.length < 6) {
+                  return '密码至少 6 位';
+                }
+                return undefined;
+              },
+            },
+          ]}
+        >
+          {(field) => textField(field, 'password')}
         </FormItem>
-        <FormItem wrapperCol={{ offset: 6, span: 14 }}>
-          <Button type="primary" htmlType="submit">
-            提交
+        <FormItem>
+          <Button type="primary" htmlType="submit" block>
+            登录
           </Button>
         </FormItem>
       </Form>
-      {result ? <p className="docs-demo__label">onFinish: {result}</p> : null}
+      {loginResult ? <p className="docs-preview__note">onFinish: {loginResult}</p> : null}
 
-      {label('vertical — 标签在上，适合窄容器')}
-      <Form layout="vertical" requiredMark style={{ maxWidth: 320 }}>
-        <FormItem name="email" label="邮箱" rules={[{ required: true }, { type: 'email' }]}>
+      {label('三种布局 — horizontal / vertical / inline')}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div>
+          <p className="docs-preview__note">layout="horizontal"</p>
+          <Form
+            layout="horizontal"
+            requiredMark
+            labelCol={{ span: 6 }}
+            wrapperCol={{ span: 18 }}
+            labelAlign="left"
+            style={formStyle}
+            initialValues={{ nickname: '' }}
+            onFinish={(values) => setLayoutResult(JSON.stringify(values))}
+          >
+            <FormItem label="昵称" name="nickname" required>
+              {(field) => textField(field)}
+            </FormItem>
+            <FormItem label="签名" name="signature">
+              {(field) => textField(field)}
+            </FormItem>
+          </Form>
+        </div>
+        <div>
+          <p className="docs-preview__note">layout="vertical"</p>
+          <Form layout="vertical" requiredMark style={formStyle} initialValues={{ title: '' }}>
+            <FormItem label="标题" name="title" required>
+              {(field) => textField(field)}
+            </FormItem>
+          </Form>
+        </div>
+        <div>
+          <p className="docs-preview__note">layout="inline"</p>
+          <Form layout="inline" requiredMark style={formStyle} initialValues={{ keyword: '' }}>
+            <FormItem name="keyword">
+              {(field) => <Input id={field.id} value={String(field.value ?? '')} placeholder="搜索关键词" onChange={field.onChange} />}
+            </FormItem>
+            <FormItem>
+              <Button type="primary" htmlType="submit" size="small">
+                搜索
+              </Button>
+            </FormItem>
+          </Form>
+        </div>
+      </div>
+      {layoutResult ? <p className="docs-preview__note">onFinish: {layoutResult}</p> : null}
+
+      {label('useForm 实例 + 命令式 API — setFieldsValue / resetFields')}
+      <Form
+        form={form}
+        layout="vertical"
+        requiredMark
+        style={formStyle}
+        initialValues={{ name: '', fruit: 'apple', hobby: [] }}
+        onFinish={(values) => setInstanceResult(JSON.stringify(values))}
+      >
+        <FormItem label="姓名" name="name" required rules={[{ required: true, message: '请输入姓名' }]}>
+          {(field) => textField(field)}
+        </FormItem>
+        <FormItem label="最爱水果" name="fruit" initialValue="apple">
+          {(field) => textField(field)}
+        </FormItem>
+        <FormItem label="爱好" name="hobby">
           {(field) => (
-            <Input
-              id={field.id}
-              value={String(field.value ?? '')}
-              status={field.status === 'error' ? 'error' : undefined}
+            <Checkbox
+              options={HOBBIES}
+              value={(field.value as Array<string | number> | undefined) ?? []}
               onChange={field.onChange}
             />
           )}
         </FormItem>
         <FormItem>
-          <Button type="primary" htmlType="submit">
-            提交
-          </Button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button
+              type="dashed"
+              onClick={() =>
+                form.setFieldsValue({ name: 'Mochi', fruit: 'orange', hobby: ['fish', 'mine'] })
+              }
+            >
+              一键填充
+            </Button>
+            <Button onClick={() => form.resetFields()}>重置</Button>
+            <Button type="primary" htmlType="submit">
+              提交
+            </Button>
+          </div>
         </FormItem>
       </Form>
+      {instanceResult ? <p className="docs-preview__note">onFinish: {instanceResult}</p> : null}
 
-      {label('初始值 + 重置：initialValues 只在内容变化时同步，reset 回到它')}
+      {label('onValuesChange — 实时同步字段值')}
       <Form
+        layout="vertical"
         requiredMark
-        initialValues={{ username: 'tom' }}
-        style={{ maxWidth: 480 }}
-        onFinish={() => setResult('提交成功')}
+        style={formStyle}
+        initialValues={{ who: 'cat', like: [] }}
+        onValuesChange={(_changed, all) => setLiveValues(all)}
       >
-        <FormItem name="username" label="用户名" rules={rules.username}>
+        <FormItem label="你是？" name="who">
           {(field) => (
-            <Input
-              id={field.id}
-              value={String(field.value ?? '')}
+            <Radio
+              options={WHO}
+              value={(field.value as string | undefined) ?? ''}
               onChange={field.onChange}
             />
           )}
         </FormItem>
-        <FormItem>
-          <Button htmlType="submit">提交</Button> <Button htmlType="reset">重置</Button>
+        <FormItem label="你喜欢？" name="like">
+          {(field) => (
+            <Checkbox
+              options={LIKE}
+              value={(field.value as Array<string | number> | undefined) ?? []}
+              onChange={field.onChange}
+            />
+          )}
         </FormItem>
       </Form>
+      <p className="docs-preview__note" style={noteStyle}>
+        liveValues: {JSON.stringify(liveValues)}
+      </p>
+
+      {label('校验规则 — type / min、max / pattern / 自定义 async')}
+      <Form
+        layout="vertical"
+        requiredMark
+        style={formStyle}
+        initialValues={{ email: '', age: '', code: '' }}
+        onFinish={(values) => setRuleResult(JSON.stringify(values))}
+      >
+        <FormItem
+          label="邮箱"
+          name="email"
+          required
+          rules={[
+            { required: true, message: '请输入邮箱' },
+            { type: 'email', message: '邮箱格式不正确' },
+          ]}
+        >
+          {(field) => textField(field)}
+        </FormItem>
+        <FormItem
+          label="年龄"
+          name="age"
+          required
+          rules={[
+            { required: true, message: '请输入年龄' },
+            { type: 'integer', message: '请输入整数' },
+            { min: 0, max: 150, message: '年龄应在 0 - 150 之间' },
+          ]}
+        >
+          {(field) => textField(field)}
+        </FormItem>
+        <FormItem
+          label="邀请码"
+          name="code"
+          rules={[
+            { pattern: /^[A-Z]{4}$/, message: '4 位大写字母' },
+            {
+              validator: async (_rule, value) => {
+                if (typeof value === 'string' && value.length > 0 && !value.startsWith('A')) {
+                  return '邀请码需以 A 开头';
+                }
+                return undefined;
+              },
+            },
+          ]}
+        >
+          {(field) => textField(field)}
+        </FormItem>
+        <FormItem>
+          <Button type="primary" htmlType="submit" block>
+            提交
+          </Button>
+        </FormItem>
+      </Form>
+      {ruleResult ? <p className="docs-preview__note">onFinish: {ruleResult}</p> : null}
     </>
   );
 }

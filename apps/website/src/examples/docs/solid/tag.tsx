@@ -1,17 +1,26 @@
 /**
  * Tag 组件的文档示例。
  *
- * 由 Examples.tsx 拆分而来，只负责 tag 一个组件的形态展示。
+ * 对应参考站 animal-island-ui/demo 的 Tag 页面：风格变体、尺寸、四种 variant 的
+ * 13 色配色、可关闭与可点击。色板用网格排布，避免 13 × 4 条标签竖着拉长页面。
  */
 
 import { Tag } from '@animal-island/solid';
 import { FlameIcon } from '@animal-island/solid-icons';
-import { createSignal, For } from 'solid-js';
+import { For, createSignal } from 'solid-js';
 import type { TagColor } from '@animal-island/solid';
 import type { JSX } from '@solidjs/web';
-import { label, row, TAG_COLORS, TAG_VARIANTS, PALETTE } from './shared';
+import { label, row, TAG_COLORS, TAG_VARIANTS } from './shared';
 
-export default function TagExample() {
+/** 13 色一条的长列表：用自适应网格排，一屏能看到全部色名。 */
+const colorGrid = {
+  display: 'grid',
+  'grid-template-columns': 'repeat(auto-fill, minmax(112px, 1fr))',
+  gap: '8px',
+  width: '100%',
+} as const;
+
+export default function TagExample(): JSX.Element {
   return (
     <>
       {label('variant 风格变体（含带图标标签）')}
@@ -37,8 +46,8 @@ export default function TagExample() {
       <For each={TAG_VARIANTS}>
         {(variant) => (
           <>
-            {label(`color 颜色（${variant} · 13 色）`)}
-            <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '8px', width: '100%' }}>
+            {label(`color 颜色（${variant}${variant === 'soft' ? ' · 同色系' : ''}）`)}
+            <div style={colorGrid}>
               <For each={TAG_COLORS}>
                 {(color) => (
                   <Tag variant={variant} color={color}>
@@ -51,7 +60,7 @@ export default function TagExample() {
         )}
       </For>
       <TagClosableDemo />
-      {label('onClick 可点击 / disabled')}
+      {label('onClick 可点击（hover + 键盘 Enter / Space 触发）')}
       {row(
         <>
           <Tag color="app-blue" onClick={() => {}}>可点击</Tag>

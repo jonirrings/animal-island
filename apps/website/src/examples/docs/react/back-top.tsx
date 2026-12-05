@@ -41,10 +41,10 @@ export default function BackTopExample() {
 
   return (
     <>
-      {label('滚动超过 visibilityHeight(80) 后浮出，点击平滑回顶')}
+      {label('长列表模拟长页面 — 滚动超过 visibilityHeight(80) 后浮出')}
       <div style={{ ...frame, height: 180 }}>
         <div ref={animated} style={scrollerStyle}>
-          {rows(20)}
+          {rows(50)}
         </div>
         <BackTop
           target={() => animated.current ?? window}

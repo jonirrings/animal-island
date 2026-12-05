@@ -2,12 +2,16 @@
   /**
    * Tag 组件的文档示例。
    *
-   * 由 Examples.svelte 拆分而来，只负责 tag 一个组件的形态展示。
+   * 对应参考站 animal-island-ui/demo 的 Tag 页面：风格变体、尺寸、四种 variant 的
+   * 13 色配色、可关闭与可点击。色板用网格排布，避免 13 × 4 条标签竖着拉长页面。
    */
   import { Tag } from '@animal-island/svelte';
   import { FlameIcon } from '@animal-island/svelte-icons';
   import type { TagColor } from '@animal-island/svelte';
-  import { TAG_COLORS, TAG_VARIANTS, PALETTE } from './shared';
+  import { TAG_COLORS, TAG_VARIANTS } from './shared';
+
+  /** 13 色一条的长列表：用自适应网格排，一屏能看到全部色名。 */
+  const colorGrid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;width:100%';
 
   let tagItems = $state<{ name: string; color: TagColor }[]>([
     { name: 'Apple', color: 'app-pink' },
@@ -37,8 +41,10 @@
   <Tag size="large" color="app-blue">large</Tag>
 </div>
 {#each TAG_VARIANTS as variant (variant)}
-  <p class="docs-demo__label">color 颜色（{variant} · 13 色）</p>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%">
+  <p class="docs-demo__label">
+    color 颜色（{variant}{variant === 'soft' ? ' · 同色系' : ''}）
+  </p>
+  <div style={colorGrid}>
     {#each TAG_COLORS as color (color)}
       <Tag {variant} {color}>{color}</Tag>
     {/each}
@@ -55,7 +61,7 @@
     <span style="font-size:12px;color:#a0936e">所有标签都已关闭</span>
   {/if}
 </div>
-<p class="docs-demo__label">onClick 可点击 / disabled</p>
+<p class="docs-demo__label">onClick 可点击（hover + 键盘 Enter / Space 触发）</p>
 <div class="docs-preview__row">
   <Tag color="app-blue" onClick={() => {}}>可点击</Tag>
   <Tag variant="outlined" color="app-green" onClick={() => {}}>outlined 可点击</Tag>

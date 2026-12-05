@@ -1,40 +1,37 @@
 /**
  * Tabs 组件的文档示例。
  *
- * 由 Examples.tsx 拆分而来，只负责 tabs 一个组件的形态展示。
+ * 段落顺序对齐参考站 animal-island-ui/demo/components/Tabs：
+ * shadow 阴影控制 → 非受控模式 → 受控模式。
+ * 参考站的 leafAnimation 小节不在契约里（四框架都不接受该 prop），故不移植。
  */
-
 import { Tabs } from '@animal-island/react';
 import { useState } from 'react';
-import { label } from './shared';
+import { label, row } from './shared';
 
 const tabs = [
-  { key: 'overview', label: '概览', children: '概览面板：展示组件的基本用法与默认表现。' },
-  { key: 'usage', label: '用法', children: '用法面板：切换标签时只渲染当前项的内容。' },
-  { key: 'api', label: 'API', children: 'API 面板：props、事件与键盘行为都由契约定义。' },
+  { key: 'a', label: '鱼类', children: '鲈鱼、鲷鱼、河童...' },
+  { key: 'b', label: '昆虫', children: '蝴蝶、瓢虫、蜻蜓...' },
+  { key: 'c', label: '海洋生物', children: '海星、珊瑚、小丑鱼...' },
 ];
 
 export default function TabsExample() {
-  return (
-    <>
-      {label('基础用法（方向键 / Home / End 导航）')}
-      <Tabs items={tabs} ariaLabel="示例标签页" />
-      {label('shadow=false')}
-      <Tabs items={tabs} ariaLabel="无阴影" shadow={false} />
-      <ControlledTabs />
-    </>
-  );
-}
+  const [activeKey, setActiveKey] = useState('a');
 
-function ControlledTabs() {
-  const [activeKey, setActiveKey] = useState('overview');
   return (
     <>
-      {label('受控 activeKey + onChange')}
-      <Tabs items={tabs} activeKey={activeKey} onChange={setActiveKey} ariaLabel="受控标签页" />
-      <p className="docs-preview__note">当前激活：{activeKey}</p>
-      {label('defaultActiveKey 非受控初值')}
-      <Tabs items={tabs} defaultActiveKey="usage" ariaLabel="默认激活用法" />
+      {label('shadow 阴影控制')}
+      {row(
+        <>
+          <Tabs items={tabs} ariaLabel="带阴影标签页" defaultActiveKey="a" />
+          <Tabs items={tabs} ariaLabel="无阴影标签页" defaultActiveKey="a" shadow={false} />
+        </>,
+      )}
+      {label('非受控模式（defaultActiveKey）')}
+      <Tabs items={tabs} ariaLabel="非受控标签页" defaultActiveKey="b" />
+      {label('受控模式（activeKey + onChange）')}
+      <Tabs items={tabs} ariaLabel="受控标签页" activeKey={activeKey} onChange={setActiveKey} />
+      <p className="docs-preview__note">当前选中：{tabs.find((item) => item.key === activeKey)?.label}</p>
     </>
   );
 }

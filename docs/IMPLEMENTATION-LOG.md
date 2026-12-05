@@ -2789,3 +2789,91 @@ templates/svelte-kit          → build ✓ / typecheck ✓，SSR HTML 含标题
   这是 Next 的强制行为，不是配置项。
 - Chart 在 Next / Nuxt 的 SSR 首帧是空态（服务端没有容器宽度），hydrate 后立即绘制。
   `width` prop 是逃生口，但会让图表失去响应式，模板未采用。
+
+---
+
+## 文档站：菜单与示例对齐 demo（2026-12-05）
+
+### 菜单
+
+两侧原本就不一致，逐项改：
+
+| 项 | 之前 | 现在（对齐 demo） |
+| --- | --- | --- |
+| 分组 | 基础 / 表单 / 反馈 / 数据展示 | 基础 / 表单 / 反馈 / 数据展示 / **图表统计** |
+| Chart | 在「数据展示」末尾 | 独立成「图表统计」——demo 里它就是单独一组 |
+| Form / Upload | upload → form | **form → upload**（表单是容器，上传是它的一种字段） |
+| Icon | 无 | 「基础」组 Divider 之后插入，指向 `/components/<fw>/icon` |
+| AvatarGroup | 独立菜单项 | 并入 Avatar 页的一段（demo 没有它的独立入口） |
+
+Icon 是唯一的手写菜单项：图标包不在组件契约里（`tools/contracts/` 只描述组件），
+所以它不可能出现在 `components.json` 中。实现成「插在某个 slug 之后」的
+`INSERTED_AFTER` 表 —— 组件顺序仍完全由契约 + META 决定，手写项只是搭在上面。
+
+AvatarGroup 的处理反过来：数据和页面都保留（`/components/react/avatar-group` 仍可访问），
+但不进侧边栏 —— 否则用户会以为它是与 Avatar 并列的一个组件。判据是 META 里的
+`companionOf`，与 `check:package-exports` 判定「无独立模块入口」用的是同一条事实。
+
+### 示例
+
+41 个组件的示例与 demo 的段落逐条比对过。补齐后四框架的段落集合与顺序一一对应。
+
+差距最大的是这几处：
+
+- **Upload** 5 → 13 段。demo 演示 11 种用法（含 `showUploadList=false`、`children`
+  自定义触发区、`onPreview`），站点只有 5 段。`onPreview` 那段按契约改写：
+  Upload 不内置大图预览弹层，只回调。
+- **Tag** 4 → 8 段。demo 把 soft / solid / outlined / dashed 四种 variant 各自
+  展开演示配色，站点只演示了变体本身。13 色 × 4 变体改用响应式网格，否则页面过长。
+- **Divider** 2 → 8 段。demo 逐个数 5 种 type + icon 相连 + 双层薄荷海浪（带播放/暂停）
+  + 静态海浪对照。
+- **Form** 3 → 5 段。补上三种布局、`useForm` 命令式 API、`onValuesChange`、
+  完整校验规则（type / pattern / async）。
+- **Notification** 6 → 9 段。补 btn 自定义按钮、custom icon / closeIcon、onClick 回调。
+
+demo 有但**没有移植**的用法，都是契约层面不支持的：
+
+| 用法 | 原因 |
+| --- | --- |
+| Upload 内置大图预览弹层 | 契约 decision：只回调 `onPreview`，不复制一份 portal + 焦点管理 |
+| Upload `progress.wave` / `progress.color` | 契约只有 `progress.type` |
+| Form `Form.useForm` 静态方法 | 契约导出的是平级 `useForm()` |
+| Tabs `leafAnimation` | 契约裁决不进入契约，四框架都不接受 |
+| Calendar 事件带 `HH:mm` | `CalendarEvent.start` 只接受 `YYYY-MM-DD`，带时间的会被丢弃 |
+| Button「6 种 type」 | 实际只有 5 种（primary / default / dashed / text / link），demo 的文案写多了 |
+
+这些没有硬写。示例里写一个契约不支持的 prop，typecheck 会过（`as any`）但运行时静默失效 ——
+比少一段示例更糟。
+
+### 踩到的坑
+
+1. **`{false}` 在 Svelte 标签文本里被当表达式吞掉**。`<p>静态海浪对照（animated={false}）</p>`
+   渲染出的是「静态海浪对照（）」，`{false}` 求值后什么都不显示。要写成
+   `{"静态海浪对照（animated={false}）"}`。这个不影响编译，只会让页面少几个字 ——
+   typecheck 和编译都发现不了，靠肉眼看渲染结果才发现。
+2. **`Title` 没有 `label` prop**。契约里只有 `children`。四份 README 与 svelte-kit
+   模板都写过 `label`（本轮一并修了）。Svelte 版会把它当普通属性透传到 DOM，
+   标题渲染成空且不报错。
+3. **并行写入的路径基准**。几个 worker 用 `apps/...` 相对路径写入时落到了仓库外的
+   `Components-Porting/apps/`（工作区根是 `Components-Porting`，仓库在 `animal-island/`
+   子目录）。仓库内文件是后来用 shell 补写的；仓库外的副本逐字节比对后确认是重复，
+   已清理。教训是给子任务写 `exact_files` 时可能要带仓库名前缀，或者干脆让它们用
+   绝对路径。
+
+### 验证
+
+```
+pnpm --filter @animal-island/website run typecheck  → 0 errors
+pnpm --filter @animal-island/website run build      → 184 页
+pnpm --filter @animal-island/website run docs:data:check → 同步（44 个组件）
+Svelte 示例逐个 compile（54 个文件）                 → 全部通过
+侧边栏顺序与 demo 的 MENU_ITEMS 逐项比对             → 五个分组、44 项一致
+```
+
+文档站构建产物里抽查：upload 13 段、tag 8 段、divider 8 段、notification 9 段。
+
+### 遗留
+
+- Form / Chart 页是客户端渲染，首屏 HTML 里没有示例标签 —— 既有行为，非本轮引入。
+- 示例不校验「运行时是否真的渲染出内容」，只校验类型与编译。`{false}` 那个坑说明
+  这一层还有盲区。

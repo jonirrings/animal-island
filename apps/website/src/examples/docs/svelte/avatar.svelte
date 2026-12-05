@@ -4,7 +4,7 @@
    *
    * 由 Examples.svelte 拆分而来，只负责 avatar 一个组件的形态展示。
    */
-  import { Avatar } from '@animal-island/svelte';
+  import { Avatar, AvatarGroup } from '@animal-island/svelte';
   import {
     StarIcon,
     ImageIcon,
@@ -68,6 +68,26 @@
   <Avatar shape="circle" icon={avatarIcon} />
   <Avatar shape="square">方</Avatar>
   <Avatar shape="square" icon={avatarIcon} />
+</div>
+<p class="docs-demo__label">头像组：叠加展示 + 超出折叠</p>
+<div class="docs-preview__row">
+  <AvatarGroup>
+    <Avatar>A</Avatar>
+    <Avatar>B</Avatar>
+    <Avatar>C</Avatar>
+    <Avatar>D</Avatar>
+  </AvatarGroup>
+  <AvatarGroup maxCount={3}>
+    <Avatar>E</Avatar>
+    <Avatar>F</Avatar>
+    <Avatar>G</Avatar>
+    <Avatar>H</Avatar>
+  </AvatarGroup>
+  <AvatarGroup size="small" shape="square" gap={12}>
+    <Avatar>甲</Avatar>
+    <Avatar>乙</Avatar>
+    <Avatar>丙</Avatar>
+  </AvatarGroup>
 </div>
 <p class="docs-demo__label">尺寸：预设三档 + 任意数值</p>
 <div class="docs-preview__row">

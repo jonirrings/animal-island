@@ -1,38 +1,50 @@
 /**
  * Switch 组件的文档示例。
  *
- * 由 Examples.ts 拆分而来，只负责 switch 一个组件的形态展示。
+ * 段落顺序对齐参考站 animal-island-ui/demo/components/Switch：
+ * 基础用法（受控 + ON / OFF）→ checkedChildren / unCheckedChildren → size → disabled / loading。
  */
 import { Switch } from '@animal-island/vue';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, ref, type VNode } from 'vue';
 
 import { lbl, r } from './shared';
 
 export default defineComponent({
   name: 'SwitchExample',
   setup() {
-    return () => [
-      lbl('基础用法'),
+    const checked = ref(false);
+
+    return (): VNode[] => [
+      lbl('基础用法（受控）'),
       r(
-        h(Switch, { 'aria-label': '基础开关' }),
-        h(Switch, { 'aria-label': '默认打开', defaultChecked: true }),
+        h(Switch, {
+          ariaLabel: '基础开关',
+          checked: checked.value,
+          onChange: (value: boolean) => {
+            checked.value = value;
+          },
+        }),
+        h('span', { style: { fontSize: '13px' } }, checked.value ? 'ON' : 'OFF'),
+      ),
+      lbl('checkedChildren / unCheckedChildren 自定义文案'),
+      r(
+        h(Switch, {
+          ariaLabel: '带文案（开）',
+          checkedChildren: '开',
+          unCheckedChildren: '关',
+          defaultChecked: true,
+        }),
+        h(Switch, { ariaLabel: '带文案（关）', checkedChildren: '开', unCheckedChildren: '关' }),
       ),
       lbl('size 尺寸（default / small）'),
       r(
-        h(Switch, { 'aria-label': '默认尺寸', defaultChecked: true }),
-        h(Switch, { 'aria-label': '小尺寸', size: 'small', defaultChecked: true }),
+        h(Switch, { ariaLabel: '默认尺寸', defaultChecked: true }),
+        h(Switch, { ariaLabel: '小尺寸', size: 'small', defaultChecked: true }),
       ),
-      lbl('checkedChildren / unCheckedChildren'),
-      h(Switch, {
-        'aria-label': '带文案',
-        checkedChildren: '开',
-        unCheckedChildren: '关',
-        defaultChecked: true,
-      }),
-      lbl('disabled / loading'),
+      lbl('disabled / loading 状态'),
       r(
-        h(Switch, { 'aria-label': '禁用', disabled: true, defaultChecked: true }),
-        h(Switch, { 'aria-label': '加载中', loading: true }),
+        h(Switch, { ariaLabel: '禁用', disabled: true }),
+        h(Switch, { ariaLabel: '加载中', loading: true, defaultChecked: true }),
       ),
     ];
   },

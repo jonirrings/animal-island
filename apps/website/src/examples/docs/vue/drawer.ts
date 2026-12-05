@@ -1,15 +1,25 @@
 /**
  * Drawer 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 Drawer 页面：右 / 左 / 底部三个方向，
- * 以及关闭背景下沉的开关。抽屉关闭时仍留在 DOM 里（inert），这是退场动画的前提。
+ * 段落顺序对齐参考站 animal-island-ui/demo/components/Drawer：
+ * 四个方向（右 / 左 / 顶 / 底）→ 关闭景深（pushBackground=false）。
+ * 参考站没单独开「自定义宽高」小节，这里补一条，把契约的 width / height 也演示出来。
+ *
+ * 抽屉关闭时仍留在 DOM 里（inert），这是退场动画的前提；Esc、点击遮罩、右上角
+ * 关闭按钮与 footer 里的按钮都走 onClose。
  */
 
 import { defineComponent, h, ref, type VNode } from 'vue';
 import { Button, Drawer } from '@animal-island/vue';
 import { lbl, r } from './shared';
 
-type Placement = 'left' | 'right' | 'bottom';
+type Placement = 'left' | 'right' | 'top' | 'bottom';
+
+interface OpenOptions {
+  push?: boolean;
+  width?: number;
+  height?: number;
+}
 
 export default defineComponent({
   name: 'DrawerExample',
@@ -17,10 +27,14 @@ export default defineComponent({
     const open = ref(false);
     const placement = ref<Placement>('right');
     const push = ref(true);
+    const width = ref(378);
+    const height = ref(300);
 
-    const show = (next: Placement, nextPush = true) => {
+    const show = (next: Placement, options: OpenOptions = {}) => {
       placement.value = next;
-      push.value = nextPush;
+      push.value = options.push ?? true;
+      width.value = options.width ?? 378;
+      height.value = options.height ?? 300;
       open.value = true;
     };
     const close = () => {
@@ -28,15 +42,22 @@ export default defineComponent({
     };
 
     return (): VNode[] => [
-      lbl('三个方向：右侧（默认）/ 左侧 / 底部'),
+      lbl('四个方向：右侧（默认）/ 左侧 / 顶部 / 底部'),
       r(
         h(Button, { type: 'primary', onClick: () => show('right') }, () => '右侧抽屉'),
-        h(Button, { onClick: () => show('left') }, () => '左侧抽屉'),
-        h(Button, { onClick: () => show('bottom') }, () => '底部抽屉'),
+        h(Button, { type: 'primary', onClick: () => show('left') }, () => '左侧抽屉'),
+        h(Button, { type: 'primary', onClick: () => show('top') }, () => '顶部抽屉'),
+        h(Button, { type: 'primary', onClick: () => show('bottom') }, () => '底部抽屉'),
       ),
 
-      lbl('pushBackground={false} — 关闭背景下沉景深'),
-      r(h(Button, { onClick: () => show('right', false) }, () => '不推背景')),
+      lbl('关闭景深（pushBackground={false}）'),
+      r(h(Button, { onClick: () => show('right', { push: false }) }, () => '关闭景深')),
+
+      lbl('自定义宽高（width / height）'),
+      r(
+        h(Button, { onClick: () => show('right', { width: 520 }) }, () => '宽抽屉 width=520'),
+        h(Button, { onClick: () => show('bottom', { height: 420 }) }, () => '高抽屉 height=420'),
+      ),
 
       h(
         Drawer,
@@ -44,8 +65,8 @@ export default defineComponent({
           open: open.value,
           title: '岛屿档案',
           placement: placement.value,
-          width: 378,
-          height: 300,
+          width: width.value,
+          height: height.value,
           pushBackground: push.value,
           footer: h('div', { style: { display: 'flex', gap: '8px' } }, [
             h(Button, { onClick: close }, () => '再想想'),

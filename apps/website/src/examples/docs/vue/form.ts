@@ -1,21 +1,55 @@
 /**
  * Form 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 Form 页面：布局、栅格与校验。
+ * 对应参考站 animal-island-ui/demo 的 Form 页面：登录表单的校验、三种布局、
+ * useForm 的命令式 API、onValuesChange 实时同步，以及多种校验规则。
  * 字段值由 `@animal-island/core` 的 store 驱动；示例只演示使用方要写的部分。
  *
- * 主路径是字段对象：插槽把 `field` 展开给控件，值的读写都走 `field.onChange`。
+ * 主路径是字段对象：`#default="field"` 把 field 交给控件，值的读写都走 `field.onChange`。
  */
 
-import { Button, Form, FormItem, Input, type FormField } from '@animal-island/vue';
+import {
+  Button,
+  Checkbox,
+  Form,
+  FormItem,
+  Input,
+  Radio,
+  useForm,
+  type CheckboxOption,
+  type FormField,
+  type RadioOption,
+} from '@animal-island/vue';
 import { defineComponent, h, ref, type VNode } from 'vue';
 import { lbl } from './shared';
 
-/** 一个「受控输入 + 错误状态」的小工厂：只包住示例里重复的那几行。 */
-const textField = (field: FormField) =>
+const HOBBIES: CheckboxOption[] = [
+  { label: '钓鱼', value: 'fish' },
+  { label: '砍树', value: 'wood' },
+  { label: '挖矿', value: 'mine' },
+];
+
+const WHO: RadioOption[] = [
+  { label: '猫', value: 'cat' },
+  { label: '狗', value: 'dog' },
+  { label: '兔子', value: 'rabbit' },
+];
+
+const LIKE: CheckboxOption[] = [
+  { label: 'A', value: 'a' },
+  { label: 'B', value: 'b' },
+  { label: 'C', value: 'c' },
+];
+
+const formStyle = { maxWidth: '320px' } as const;
+const note = (text: string): VNode => h('p', { class: 'docs-preview__note' }, text);
+
+/** 受控输入 + 错误状态：只包住示例里重复的那几行。 */
+const textField = (field: FormField, type = 'text'): VNode =>
   h(Input, {
     id: field.id,
-    // Vue 的 Input 受控值走 modelValue（v-model），不是 value —— 传 value 只会落到根元素的 attr 上
+    type,
+    // Vue 的 Input 受控值走 modelValue（v-model），不是 value
     modelValue: String(field.value ?? ''),
     'onUpdate:modelValue': (value: string | undefined) => field.onChange(value),
     'aria-errormessage': field['aria-errormessage'],
@@ -26,101 +60,350 @@ const textField = (field: FormField) =>
 export default defineComponent({
   name: 'FormExample',
   setup() {
-    const result = ref('');
-    const emailResult = ref('');
+    const loginResult = ref('');
+    const layoutResult = ref('');
+    const instanceResult = ref('');
+    const liveValues = ref<Record<string, unknown>>({});
+    const ruleResult = ref('');
+    const form = useForm();
 
     return (): (VNode | null)[] => [
-      lbl('基础用法 — labelCol / wrapperCol 走 24 列栅格，提交时校验'),
-      h(
-        Form,
-        {
-          requiredMark: true,
-          labelCol: { span: 6 },
-          wrapperCol: { span: 14 },
-          style: { maxWidth: '480px' },
-          onFinish: (values: Record<string, unknown>) => {
-            result.value = JSON.stringify(values);
-          },
-        },
-        {
-          default: () => [
-            h(
-              FormItem,
-              { name: 'username', label: '用户名', rules: [{ required: true }] },
-              { default: (field: FormField) => textField(field) },
-            ),
-            h(
-              FormItem,
-              {
-                name: 'age',
-                label: '年龄',
-                rules: [{ type: 'number', min: 18, message: '需年满 18 岁' }],
-              },
-              { default: (field: FormField) => textField(field) },
-            ),
-            h(
-              FormItem,
-              { wrapperCol: { offset: 6, span: 14 } },
-              {
-                default: () =>
-                  h(Button, { type: 'primary', htmlType: 'submit' }, () => '提交'),
-              },
-            ),
-          ],
-        },
-      ),
-      result.value ? lbl(`onFinish: ${result.value}`) : null,
-
-      lbl('vertical — 标签在上，适合窄容器'),
+      lbl('基础用法 — 登录表单：required / min、max / 自定义 validator'),
       h(
         Form,
         {
           layout: 'vertical',
           requiredMark: true,
-          style: { maxWidth: '320px' },
+          style: formStyle,
+          initialValues: { username: '', password: '' },
           onFinish: (values: Record<string, unknown>) => {
-            emailResult.value = JSON.stringify(values);
+            loginResult.value = JSON.stringify(values);
           },
         },
         {
           default: () => [
             h(
               FormItem,
-              { name: 'email', label: '邮箱', rules: [{ required: true }, { type: 'email' }] },
+              {
+                label: '用户名',
+                name: 'username',
+                required: true,
+                rules: [
+                  { required: true, message: '请输入用户名' },
+                  { min: 3, max: 12, message: '长度需在 3 - 12 字符之间' },
+                ],
+              },
               { default: (field: FormField) => textField(field) },
             ),
-            h(FormItem, null, {
-              default: () => h(Button, { type: 'primary', htmlType: 'submit' }, () => '提交'),
-            }),
+            h(
+              FormItem,
+              {
+                label: '密码',
+                name: 'password',
+                required: true,
+                rules: [
+                  { required: true, message: '请输入密码' },
+                  {
+                    validator: (_rule, value) => {
+                      if (typeof value === 'string' && value.length > 0 && value.length < 6) {
+                        return '密码至少 6 位';
+                      }
+                      return undefined;
+                    },
+                  },
+                ],
+              },
+              { default: (field: FormField) => textField(field, 'password') },
+            ),
+            h(
+              FormItem,
+              null,
+              {
+                default: () =>
+                  h(Button, { type: 'primary', htmlType: 'submit', block: true }, () => '登录'),
+              },
+            ),
           ],
         },
       ),
-      emailResult.value ? lbl(`onFinish: ${emailResult.value}`) : null,
+      loginResult.value ? note(`onFinish: ${loginResult.value}`) : null,
 
-      lbl('初始值 + 重置：initialValues 只在内容变化时同步，reset 回到它'),
+      lbl('三种布局 — horizontal / vertical / inline'),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, [
+        h('div', null, [
+          note('layout="horizontal"'),
+          h(
+            Form,
+            {
+              layout: 'horizontal',
+              requiredMark: true,
+              labelCol: { span: 6 },
+              wrapperCol: { span: 18 },
+              labelAlign: 'left',
+              style: formStyle,
+              initialValues: { nickname: '' },
+              onFinish: (values: Record<string, unknown>) => {
+                layoutResult.value = JSON.stringify(values);
+              },
+            },
+            {
+              default: () => [
+                h(
+                  FormItem,
+                  { label: '昵称', name: 'nickname', required: true },
+                  { default: (field: FormField) => textField(field) },
+                ),
+                h(
+                  FormItem,
+                  { label: '签名', name: 'signature' },
+                  { default: (field: FormField) => textField(field) },
+                ),
+              ],
+            },
+          ),
+        ]),
+        h('div', null, [
+          note('layout="vertical"'),
+          h(
+            Form,
+            {
+              layout: 'vertical',
+              requiredMark: true,
+              style: formStyle,
+              initialValues: { title: '' },
+            },
+            {
+              default: () => [
+                h(
+                  FormItem,
+                  { label: '标题', name: 'title', required: true },
+                  { default: (field: FormField) => textField(field) },
+                ),
+              ],
+            },
+          ),
+        ]),
+        h('div', null, [
+          note('layout="inline"'),
+          h(
+            Form,
+            { layout: 'inline', requiredMark: true, style: formStyle, initialValues: { keyword: '' } },
+            {
+              default: () => [
+                h(
+                  FormItem,
+                  { name: 'keyword' },
+                  {
+                    default: (field: FormField) =>
+                      h(Input, {
+                        id: field.id,
+                        modelValue: String(field.value ?? ''),
+                        placeholder: '搜索关键词',
+                        'onUpdate:modelValue': (value: string | undefined) => field.onChange(value),
+                      }),
+                  },
+                ),
+                h(
+                  FormItem,
+                  null,
+                  {
+                    default: () =>
+                      h(Button, { type: 'primary', htmlType: 'submit', size: 'small' }, () => '搜索'),
+                  },
+                ),
+              ],
+            },
+          ),
+        ]),
+      ]),
+      layoutResult.value ? note(`onFinish: ${layoutResult.value}`) : null,
+
+      lbl('useForm 实例 + 命令式 API — setFieldsValue / resetFields'),
       h(
         Form,
         {
+          form,
+          layout: 'vertical',
           requiredMark: true,
-          initialValues: { username: 'tom' },
-          style: { maxWidth: '480px' },
+          style: formStyle,
+          initialValues: { name: '', fruit: 'apple', hobby: [] },
+          onFinish: (values: Record<string, unknown>) => {
+            instanceResult.value = JSON.stringify(values);
+          },
         },
         {
           default: () => [
             h(
               FormItem,
-              { name: 'username', label: '用户名', rules: [{ required: true }] },
+              {
+                label: '姓名',
+                name: 'name',
+                required: true,
+                rules: [{ required: true, message: '请输入姓名' }],
+              },
               { default: (field: FormField) => textField(field) },
             ),
-            h(FormItem, null, {
-              default: () => [
-                h(Button, { htmlType: 'submit' }, () => '提交'),
-                h(Button, { htmlType: 'reset' }, () => '重置'),
-              ],
-            }),
+            h(
+              FormItem,
+              { label: '最爱水果', name: 'fruit', initialValue: 'apple' },
+              { default: (field: FormField) => textField(field) },
+            ),
+            h(
+              FormItem,
+              { label: '爱好', name: 'hobby' },
+              {
+                default: (field: FormField) =>
+                  h(Checkbox, {
+                    options: HOBBIES,
+                    value: (field.value as Array<string | number> | undefined) ?? [],
+                    onChange: field.onChange,
+                  }),
+              },
+            ),
+            h(
+              FormItem,
+              null,
+              {
+                default: () =>
+                  h('div', { style: { display: 'flex', gap: '8px' } }, [
+                    h(
+                      Button,
+                      {
+                        type: 'dashed',
+                        onClick: () =>
+                          form.setFieldsValue({
+                            name: 'Mochi',
+                            fruit: 'orange',
+                            hobby: ['fish', 'mine'],
+                          }),
+                      },
+                      () => '一键填充',
+                    ),
+                    h(Button, { onClick: () => form.resetFields() }, () => '重置'),
+                    h(Button, { type: 'primary', htmlType: 'submit' }, () => '提交'),
+                  ]),
+              },
+            ),
           ],
         },
       ),
+      instanceResult.value ? note(`onFinish: ${instanceResult.value}`) : null,
+
+      lbl('onValuesChange — 实时同步字段值'),
+      h(
+        Form,
+        {
+          layout: 'vertical',
+          requiredMark: true,
+          style: formStyle,
+          initialValues: { who: 'cat', like: [] },
+          onValuesChange: (_changed: Record<string, unknown>, all: Record<string, unknown>) => {
+            liveValues.value = all;
+          },
+        },
+        {
+          default: () => [
+            h(
+              FormItem,
+              { label: '你是？', name: 'who' },
+              {
+                default: (field: FormField) =>
+                  h(Radio, {
+                    options: WHO,
+                    value: (field.value as string | undefined) ?? '',
+                    onChange: field.onChange,
+                  }),
+              },
+            ),
+            h(
+              FormItem,
+              { label: '你喜欢？', name: 'like' },
+              {
+                default: (field: FormField) =>
+                  h(Checkbox, {
+                    options: LIKE,
+                    value: (field.value as Array<string | number> | undefined) ?? [],
+                    onChange: field.onChange,
+                  }),
+              },
+            ),
+          ],
+        },
+      ),
+      note(`liveValues: ${JSON.stringify(liveValues.value)}`),
+
+      lbl('校验规则 — type / min、max / pattern / 自定义 async'),
+      h(
+        Form,
+        {
+          layout: 'vertical',
+          requiredMark: true,
+          style: formStyle,
+          initialValues: { email: '', age: '', code: '' },
+          onFinish: (values: Record<string, unknown>) => {
+            ruleResult.value = JSON.stringify(values);
+          },
+        },
+        {
+          default: () => [
+            h(
+              FormItem,
+              {
+                label: '邮箱',
+                name: 'email',
+                required: true,
+                rules: [
+                  { required: true, message: '请输入邮箱' },
+                  { type: 'email', message: '邮箱格式不正确' },
+                ],
+              },
+              { default: (field: FormField) => textField(field) },
+            ),
+            h(
+              FormItem,
+              {
+                label: '年龄',
+                name: 'age',
+                required: true,
+                rules: [
+                  { required: true, message: '请输入年龄' },
+                  { type: 'integer', message: '请输入整数' },
+                  { min: 0, max: 150, message: '年龄应在 0 - 150 之间' },
+                ],
+              },
+              { default: (field: FormField) => textField(field) },
+            ),
+            h(
+              FormItem,
+              {
+                label: '邀请码',
+                name: 'code',
+                rules: [
+                  { pattern: /^[A-Z]{4}$/, message: '4 位大写字母' },
+                  {
+                    validator: (_rule, value) => {
+                      if (typeof value === 'string' && value.length > 0 && !value.startsWith('A')) {
+                        return '邀请码需以 A 开头';
+                      }
+                      return undefined;
+                    },
+                  },
+                ],
+              },
+              { default: (field: FormField) => textField(field) },
+            ),
+            h(
+              FormItem,
+              null,
+              {
+                default: () =>
+                  h(Button, { type: 'primary', htmlType: 'submit', block: true }, () => '提交'),
+              },
+            ),
+          ],
+        },
+      ),
+      ruleResult.value ? note(`onFinish: ${ruleResult.value}`) : null,
     ];
   },
 });

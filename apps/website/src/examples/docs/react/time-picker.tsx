@@ -1,8 +1,8 @@
 /**
  * TimePicker 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 TimePicker 页面：默认三列、format 控制两列、
- * 步进、清除、校验状态与尺寸。
+ * 对应参考站 animal-island-ui/demo 的 TimePicker 页面：受控 / 非受控、format 控制列数、
+ * 步进、清除、三种尺寸、校验状态、禁用，以及受控展开。
  */
 
 import { TimePicker } from '@animal-island/react';
@@ -10,40 +10,55 @@ import { useState } from 'react';
 import { label } from './shared';
 
 const field = { display: 'flex', flexDirection: 'column', gap: 14, width: 260 } as const;
+const row = { display: 'flex', gap: 14, flexWrap: 'wrap' } as const;
 
 export default function TimePickerExample() {
+  const [value, setValue] = useState<string | null>('09:30:00');
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      {label('基础用法 — 时 / 分 / 秒三列，此刻与确定')}
+      {label('受控模式 — value 绑定当前值，点「确定」才提交')}
       <div style={field}>
-        <TimePicker defaultValue="09:30:00" ariaLabel="选择时间" />
+        <TimePicker value={value} onChange={setValue} ariaLabel="选择时间" />
+      </div>
+      <p className="docs-preview__note">当前值：{value ?? '（空）'}</p>
+
+      {label('非受控默认值 + 自定义格式（不含秒）— format="HH:mm"')}
+      <div style={field}>
+        <TimePicker defaultValue="14:30:00" format="HH:mm" ariaLabel="选择时分" />
       </div>
 
-      {label('format="HH:mm" — 只显示两列，面板同步收窄')}
+      {label('步进 — minuteStep 15 分钟一档，hourStep 控制小时列')}
       <div style={field}>
-        <TimePicker format="HH:mm" placeholder="选个时刻" ariaLabel="选择时分" />
+        <TimePicker minuteStep={15} defaultValue="09:30:00" ariaLabel="15 分钟一档" />
+        <TimePicker hourStep={6} defaultValue="12:00:00" ariaLabel="6 小时一档" />
       </div>
 
-      {label('步进 — hourStep / minuteStep')}
-      <div style={field}>
-        <TimePicker hourStep={6} minuteStep={15} defaultValue="12:00:00" ariaLabel="步进选择" />
-      </div>
-
-      {label('allowClear — 有值时显示清除按钮')}
+      {label('允许清空 — allowClear')}
       <div style={field}>
         <TimePicker defaultValue="08:15:00" allowClear ariaLabel="可清除的时间" />
       </div>
 
-      {label('size / status — 只影响触发区')}
-      <div style={field}>
+      {label('三种尺寸 — small / middle / large')}
+      <div style={row}>
         <TimePicker size="small" defaultValue="07:00:00" ariaLabel="小号时间" />
+        <TimePicker size="middle" defaultValue="07:00:00" ariaLabel="中号时间" />
+        <TimePicker size="large" defaultValue="07:00:00" ariaLabel="大号时间" />
+      </div>
+
+      {label('校验状态 — error / warning，只影响触发区描边')}
+      <div style={row}>
         <TimePicker status="error" defaultValue="10:30:00" ariaLabel="错误状态时间" />
         <TimePicker status="warning" defaultValue="10:30:00" ariaLabel="警告状态时间" />
       </div>
 
-      {label('受控展开 open + onOpenChange')}
+      {label('禁用状态 — disabled')}
+      <div style={field}>
+        <TimePicker disabled defaultValue="09:30:00" ariaLabel="禁用的时间" />
+      </div>
+
+      {label('受控展开 — open + onOpenChange')}
       <div style={field}>
         <TimePicker
           open={open}

@@ -1,8 +1,7 @@
 /**
  * Calendar 组件的文档示例。
  *
- * 对应参考站 animal-island-ui/demo 的 Calendar 页面：月网格、跨天事项条与
- * 拖拽创建。事项与面板月份都写死为 2026 年 6 月。
+ * 与参考站 animal-island-ui/demo 的 Calendar 页逐段对齐：基础事项（含跨天连续条）、受控的日期 / 面板月份、以及拖拽创建事项。
  */
 
 import { Calendar, type CalendarColor, type CalendarEvent } from '@animal-island/solid';
@@ -18,7 +17,7 @@ const events: CalendarEvent[] = [
   { title: '演出', start: '2026-06-03' },
 ];
 
-const panel = { width: '100%', 'max-width': '760px' } as const;
+const panelStyle = { width: '100%', 'max-width': '760px' } as const;
 
 /** 拖拽新建的事项按「事件一 / 事件二 …」依次命名，配色也循环取用。 */
 const CREATED_NAMES = ['事件一', '事件二', '事件三', '事件四', '事件五'];
@@ -26,29 +25,33 @@ const CREATED_COLORS: CalendarColor[] = ['teal', 'amber', 'coral', 'green', 'pur
 
 export default function CalendarExample(): JSX.Element {
   const [date, setDate] = createSignal('2026-06-15');
+  const [panel, setPanel] = createSignal('2026-06');
   const [created, setCreated] = createSignal<CalendarEvent[]>([]);
   const allEvents = createMemo(() => [...events, ...created()]);
 
   return (
     <>
-      {label('基础用法 — 点选日期，方向键移动光标，PageUp / PageDown 翻月')}
-      <div style={panel}>
-        <Calendar defaultValue="2026-06-15" onChange={setDate} ariaLabel="岛屿日历" />
+      {label('基础用法 — 事项与跨天连续条')}
+      <div style={panelStyle}>
+        <Calendar defaultValue="2026-06-15" events={events} ariaLabel="带事项的日历" />
       </div>
-      <p class="docs-preview__note">选中：{date()}</p>
 
-      {label('events — 跨天事项按周切段；同一天超过两条折叠为 +N')}
-      <div style={panel}>
+      {label('受控模式 — value / panelValue 配合 onChange / onPanelChange')}
+      <div style={panelStyle}>
         <Calendar
-          defaultPanelValue="2026-06-01"
-          defaultValue="2026-06-15"
-          events={events}
-          ariaLabel="带事项的日历"
+          value={date()}
+          panelValue={panel()}
+          onChange={setDate}
+          onPanelChange={setPanel}
+          ariaLabel="受控日历"
         />
       </div>
+      <p class="docs-preview__note">
+        当前选中：{date()}，面板月份：{panel()}
+      </p>
 
       {label('draggableEvents — 按住日期格拖到另一格创建事项')}
-      <div style={panel}>
+      <div style={panelStyle}>
         <Calendar
           defaultPanelValue="2026-06-01"
           defaultValue="2026-06-15"

@@ -13,6 +13,7 @@
 
 {#snippet iconSearch()}<SearchIcon size={16} />{/snippet}
 {#snippet iconStar()}<StarIcon size={16} />{/snippet}
+{#snippet iconPlus()}<span>＋</span>{/snippet}
 
 <p class="docs-demo__label">type 类型</p>
 <div class="docs-preview__row">
@@ -39,6 +40,7 @@
 <div class="docs-preview__row">
   <Button type="primary" icon={iconSearch}>搜索</Button>
   <Button icon={iconStar}>收藏</Button>
+  <Button type="dashed" icon={iconPlus}>新增</Button>
 </div>
 <p class="docs-demo__label">block 块级</p>
 <div style="max-width:320px">

@@ -5,7 +5,7 @@
  */
 
 import { defineComponent, h, type VNode } from 'vue';
-import { Avatar } from '@animal-island/vue';
+import { Avatar, AvatarGroup } from '@animal-island/vue';
 import {
   StarIcon,
   ImageIcon,
@@ -70,6 +70,12 @@ export default defineComponent({
           h(Avatar, { shape: 'circle', icon: h(StarIcon, { size: 22 }) }),
           h(Avatar, { shape: 'square' }, () => '方'),
           h(Avatar, { shape: 'square', icon: h(StarIcon, { size: 22 }) }),
+        ),
+        lbl('头像组：叠加展示 + 超出折叠'),
+        r(
+          h(AvatarGroup, null, () => [h(Avatar, null, () => 'A'), h(Avatar, null, () => 'B'), h(Avatar, null, () => 'C'), h(Avatar, null, () => 'D')]),
+          h(AvatarGroup, { maxCount: 3 }, () => [h(Avatar, null, () => 'E'), h(Avatar, null, () => 'F'), h(Avatar, null, () => 'G'), h(Avatar, null, () => 'H')]),
+          h(AvatarGroup, { size: 'small', shape: 'square', gap: 12 }, () => [h(Avatar, null, () => '甲'), h(Avatar, null, () => '乙'), h(Avatar, null, () => '丙')]),
         ),
         lbl('尺寸：预设三档 + 任意数值'),
         r(

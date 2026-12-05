@@ -44,9 +44,9 @@ export default defineComponent({
     const instant = ref<HTMLDivElement | null>(null);
 
     return () => [
-      lbl('滚动超过 visibilityHeight(80) 后浮出，点击平滑回顶'),
+      lbl('长列表模拟长页面 — 滚动超过 visibilityHeight(80) 后浮出'),
       h('div', { style: { ...frame, height: '180px' } }, [
-        h('div', { ref: animated, style: scrollerStyle }, rows(20)),
+        h('div', { ref: animated, style: scrollerStyle }, rows(50)),
         h(BackTop, {
           target: () => animated.value ?? window,
           visibilityHeight: 80,

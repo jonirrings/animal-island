@@ -41,6 +41,7 @@ export default defineComponent({
         r(
           h(Button, { type: 'primary', icon: h(SearchIcon) }, () => '搜索'),
           h(Button, { icon: h(StarIcon) }, () => '收藏'),
+          h(Button, { type: 'dashed', icon: h('span', '＋') }, () => '新增'),
         ),
         lbl('block 块级'),
         grid({ maxWidth: '320px' }, h(Button, { type: 'primary', block: true }, () => 'Block')),

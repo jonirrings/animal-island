@@ -46,6 +46,7 @@ export default function ButtonExample() {
         <>
           <Button type="primary" icon={<SearchIcon />}>搜索</Button>
           <Button icon={<StarIcon />}>收藏</Button>
+          <Button type="dashed" icon={<span>＋</span>}>新增</Button>
         </>,
       )}
       {label('block 块级')}

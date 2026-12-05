@@ -38,10 +38,10 @@ export default function BackTopExample(): JSX.Element {
 
   return (
     <>
-      {label('滚动超过 visibilityHeight(80) 后浮出，点击平滑回顶')}
+      {label('长列表模拟长页面 — 滚动超过 visibilityHeight(80) 后浮出')}
       <div style={{ ...frame, height: '180px' }}>
         <div ref={animated} style={scrollerStyle}>
-          <For each={rows(20)}>
+          <For each={rows(50)}>
             {(row) => (
               <div style={{ height: '36px', 'line-height': '36px', 'font-size': '13px' }}>
                 第 {row} 行 · 继续往下滚

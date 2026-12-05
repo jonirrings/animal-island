@@ -1,20 +1,30 @@
 /**
  * Switch 组件的文档示例。
  *
- * 由 Examples.tsx 拆分而来，只负责 switch 一个组件的形态展示。
+ * 段落顺序对齐参考站 animal-island-ui/demo/components/Switch：
+ * 基础用法（受控 + ON / OFF）→ checkedChildren / unCheckedChildren → size → disabled / loading。
  */
 import { Switch } from '@animal-island/react';
-
+import { useState } from 'react';
 import { label, row } from './shared';
 
 export default function SwitchExample() {
+  const [checked, setChecked] = useState(false);
+
   return (
     <>
-      {label('基础用法')}
+      {label('基础用法（受控）')}
       {row(
         <>
-          <Switch aria-label="基础开关" />
-          <Switch aria-label="默认打开" defaultChecked />
+          <Switch aria-label="基础开关" checked={checked} onChange={setChecked} />
+          <span style={{ fontSize: 13 }}>{checked ? 'ON' : 'OFF'}</span>
+        </>,
+      )}
+      {label('checkedChildren / unCheckedChildren 自定义文案')}
+      {row(
+        <>
+          <Switch aria-label="带文案（开）" checkedChildren="开" unCheckedChildren="关" defaultChecked />
+          <Switch aria-label="带文案（关）" checkedChildren="开" unCheckedChildren="关" />
         </>,
       )}
       {label('size 尺寸（default / small）')}
@@ -24,13 +34,11 @@ export default function SwitchExample() {
           <Switch aria-label="小尺寸" size="small" defaultChecked />
         </>,
       )}
-      {label('checkedChildren / unCheckedChildren')}
-      <Switch aria-label="带文案" checkedChildren="开" unCheckedChildren="关" defaultChecked />
-      {label('disabled / loading')}
+      {label('disabled / loading 状态')}
       {row(
         <>
-          <Switch aria-label="禁用" disabled defaultChecked />
-          <Switch aria-label="加载中" loading />
+          <Switch aria-label="禁用" disabled />
+          <Switch aria-label="加载中" loading defaultChecked />
         </>,
       )}
     </>

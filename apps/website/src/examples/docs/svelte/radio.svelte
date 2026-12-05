@@ -2,36 +2,58 @@
   /**
    * Radio 组件的文档示例。
    *
-   * 由 Examples.svelte 拆分而来，只负责 radio 一个组件的形态展示。
+   * 与参考站 animal-island-ui/demo 的 Radio 页逐段对齐：受控水平、垂直含
+   * 禁用项、三档尺寸、3D 按键感与整组禁用。
    */
   import { Radio } from '@animal-island/svelte';
 
-  const options = [
-    { label: '薄荷岛', value: 'mint' },
-    { label: '蜜桃岛', value: 'peach' },
-    { label: '珊瑚岛', value: 'coral' },
+  const seasons = [
+    { label: '春天', value: 'spring' },
+    { label: '夏天', value: 'summer' },
+    { label: '秋天', value: 'autumn' },
+    { label: '冬天', value: 'winter' },
   ];
 
-  const withDisabled = [
-    { label: '可选', value: 'a' },
-    { label: '禁用项', value: 'b', disabled: true },
-    { label: '可选', value: 'c' },
+  const fruits = [
+    { label: '苹果', value: 'apple' },
+    { label: '橙子', value: 'orange' },
+    { label: '桃子', value: 'peach' },
+    { label: '梨子', value: 'pear', disabled: true },
+    { label: '樱桃', value: 'cherry' },
   ];
+
+  const times = [
+    { label: '早晨', value: 'morning' },
+    { label: '中午', value: 'noon' },
+    { label: '傍晚', value: 'evening' },
+    { label: '深夜', value: 'night' },
+  ];
+
+  let season = $state<string | number>('spring');
+  let time = $state<string | number>('noon');
+  const seasonLabel = $derived(seasons.find((option) => option.value === season)?.label ?? '无');
+  const timeLabel = $derived(times.find((option) => option.value === time)?.label ?? '无');
 </script>
 
-<p class="docs-demo__label">水平排列（方向键切换）</p>
-<Radio {options} defaultValue="mint" />
+<p class="docs-demo__label">水平排列（受控）</p>
+<Radio options={seasons} value={season} onChange={(next) => (season = next)} style="gap:20px" />
+<p class="docs-preview__note">已选中：{seasonLabel}</p>
 
-<p class="docs-demo__label">size 尺寸</p>
-<Radio {options} size="small" defaultValue="mint" />
-<Radio {options} size="middle" defaultValue="peach" />
-<Radio {options} size="large" defaultValue="coral" />
+<p class="docs-demo__label">垂直排列 + 含禁用选项</p>
+<Radio options={fruits} direction="vertical" defaultValue="apple" style="gap:12px" />
 
-<p class="docs-demo__label">direction=vertical</p>
-<Radio {options} direction="vertical" defaultValue="peach" />
+<p class="docs-demo__label">小尺寸</p>
+<Radio options={times} size="small" defaultValue="morning" />
 
-<p class="docs-demo__label">选项级禁用 / 组级禁用</p>
-<div class="docs-preview__row">
-  <Radio options={withDisabled} defaultValue="a" />
-  <Radio {options} disabled defaultValue="mint" />
-</div>
+<p class="docs-demo__label">中尺寸（默认）</p>
+<Radio options={times} size="middle" defaultValue="noon" />
+
+<p class="docs-demo__label">大尺寸</p>
+<Radio options={times} size="large" defaultValue="night" />
+
+<p class="docs-demo__label">3D 按键感 — 点击体验下压反馈</p>
+<Radio options={times} value={time} onChange={(next) => (time = next)} size="large" />
+<p class="docs-preview__note">已选中：{timeLabel}</p>
+
+<p class="docs-demo__label">全部禁用</p>
+<Radio options={seasons} defaultValue="winter" disabled />

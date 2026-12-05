@@ -1,24 +1,23 @@
 /**
  * Tag 组件的文档示例。
  *
- * 由 Examples.ts 拆分而来，只负责 tag 一个组件的形态展示。
+ * 对应参考站 animal-island-ui/demo 的 Tag 页面：风格变体、尺寸、四种 variant 的
+ * 13 色配色、可关闭与可点击。色板用网格排布，避免 13 × 4 条标签竖着拉长页面。
  */
 
 import { defineComponent, ref, h, type VNode } from 'vue';
 import { Tag } from '@animal-island/vue';
 import { FlameIcon } from '@animal-island/vue-icons';
 import type { TagColor } from '@animal-island/vue';
-import { lbl, r, grid, TAG_COLORS, TAG_VARIANTS, PALETTE } from './shared';
+import { lbl, r, grid, TAG_COLORS, TAG_VARIANTS } from './shared';
 
-const tagItems = ref([
-  { name: 'Apple', color: 'app-pink' as TagColor },
-  { name: 'Banana', color: 'app-yellow' as TagColor },
-  { name: 'Grape', color: 'purple' as TagColor },
-  { name: 'Blueberry', color: 'app-blue' as TagColor },
-  { name: 'Mint', color: 'app-teal' as TagColor },
-  { name: 'Lime', color: 'lime-green' as TagColor },
-  { name: 'Orange', color: 'app-orange' as TagColor },
-]);
+/** 13 色一条的长列表：用自适应网格排，一屏能看到全部色名。 */
+const colorGrid = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))',
+  gap: '8px',
+  width: '100%',
+};
 
 export default defineComponent({
   name: 'TagExample',
@@ -33,7 +32,7 @@ export default defineComponent({
       { name: 'Orange', color: 'app-orange' as TagColor },
     ]);
 
-    return () => [
+    return (): VNode[] => [
         lbl('variant 风格变体（含带图标标签）'),
         r(
           h(Tag, { variant: 'solid' }, () => 'solid'),
@@ -52,9 +51,9 @@ export default defineComponent({
           h(Tag, { size: 'large', color: 'app-blue' }, () => 'large'),
         ),
         ...TAG_VARIANTS.flatMap((variant) => [
-          lbl(`color 颜色（${variant} · 13 色）`),
+          lbl(`color 颜色（${variant}${variant === 'soft' ? ' · 同色系' : ''}）`),
           grid(
-            { display: 'flex', flexWrap: 'wrap', gap: '8px', width: '100%' },
+            colorGrid,
             ...TAG_COLORS.map((color) => h(Tag, { variant, color }, () => color)),
           ),
         ]),
@@ -78,7 +77,7 @@ export default defineComponent({
             ? [h('span', { style: { fontSize: '12px', color: '#a0936e' } }, '所有标签都已关闭')]
             : []),
         ),
-        lbl('onClick 可点击 / disabled'),
+        lbl('onClick 可点击（hover + 键盘 Enter / Space 触发）'),
         r(
           h(Tag, { color: 'app-blue', onClick: () => {} }, () => '可点击'),
           h(Tag, { variant: 'outlined', color: 'app-green', onClick: () => {} }, () => 'outlined 可点击'),
