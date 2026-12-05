@@ -12,7 +12,9 @@ import { lbl, grid } from './shared';
 export default defineComponent({
   name: 'InputExample',
   setup() {
+    // 示例页的类型约定是返回 VNode 数组，所以容器本身也是数组里的一项。
     return () => [
+      h('div', { class: 'docs-demo__surface docs-demo__surface--form' }, [
         lbl('size 尺寸'),
         grid(
           { display: 'grid', gap: '8px', maxWidth: '320px' },
@@ -44,6 +46,7 @@ export default defineComponent({
         grid({ maxWidth: '320px' }, h(Input, { placeholder: '带底部投影', shadow: true })),
         lbl('disabled 禁用'),
         grid({ maxWidth: '320px' }, h(Input, { defaultValue: '不可编辑', disabled: true })),
-      ];
+      ]),
+    ];
   },
 });

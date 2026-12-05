@@ -834,6 +834,9 @@ function mountDatePicker(target: HTMLElement) {
       controlled: params.has('open'),
       open: flag('open'),
       showToday: !flag('noToday'),
+      // 固定面板月份：不传会回退到「当前月」，视觉基线每天都会因为
+      // 「今天」高亮移动而失败。
+      panelValue: params.get('panelValue') ?? '2026-06-01',
       ariaLabel: text('ariaLabel', '选择日期'),
     },
   });

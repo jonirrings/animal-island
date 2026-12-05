@@ -10,7 +10,7 @@ import { label } from './shared';
 
 export default function InputExample() {
   return (
-    <>
+    <div class="docs-demo__surface docs-demo__surface--form">
       {label('size 尺寸')}
       <div style={{ display: 'grid', gap: '8px', 'max-width': '320px' }}>
         <Input size="small" placeholder="Small" />
@@ -40,6 +40,6 @@ export default function InputExample() {
       <div style={{ 'max-width': '320px' }}>
         <Input defaultValue="不可编辑" disabled />
       </div>
-    </>
+    </div>
   );
 }

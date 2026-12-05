@@ -10,7 +10,7 @@ import { label, box } from './shared';
 
 export default function InputExample() {
   return (
-    <>
+    <div className="docs-demo__surface docs-demo__surface--form">
       {label('size 尺寸')}
       {box(
         { display: 'grid', gap: 8, maxWidth: 320 },
@@ -48,6 +48,6 @@ export default function InputExample() {
       {box({ maxWidth: 320 }, <Input placeholder="带底部投影" shadow />)}
       {label('disabled 禁用')}
       {box({ maxWidth: 320 }, <Input defaultValue="不可编辑" disabled />)}
-    </>
+    </div>
   );
 }

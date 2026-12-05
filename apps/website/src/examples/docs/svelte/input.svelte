@@ -12,6 +12,8 @@
 {#snippet iconSearch()}<SearchIcon size={16} />{/snippet}
 {#snippet suffixCom()}.com{/snippet}
 
+<div class="docs-demo__surface docs-demo__surface--form">
+
 <p class="docs-demo__label">size 尺寸</p>
 <div style={field}>
   <Input size="small" placeholder="Small" />
@@ -40,4 +42,5 @@
 <p class="docs-demo__label">disabled 禁用</p>
 <div style="max-width:320px">
   <Input defaultValue="不可编辑" disabled />
+</div>
 </div>

@@ -6,6 +6,10 @@
     //   - root / __handle / __spinner / __inner
     //   - checked / disabled / loading 走 data-*
     // 尺寸只有 small 与 default 两档（与两版存量一致）。
+    //
+    // 视觉参数逐项取自 React 存量（`switch.module.less`）：2.5px 描边、28px 高度、
+    // 21px 滑轮、内阴影。这些不是「差不多」的细节 —— 少了描边，开关在浅色底上
+    // 就只剩一团色块，看不出边界。
     // ============================================
 
     @keyframes animal-switch-spin {
@@ -19,81 +23,131 @@
         display: inline-flex;
         align-items: center;
         box-sizing: border-box;
+        min-width: 52px;
+        height: 28px;
         padding: 0;
         font-family: var(--animal-font-family);
         cursor: pointer;
-        background: #c4b89e;
-        border: none;
-        border-radius: 999px;
-        transition: background var(--animal-motion-duration-base) var(--animal-motion-ease);
+        background: #d4c9b4;
+        border: 2.5px solid #c4b89e;
+        border-radius: 50px;
+        outline: none;
+        box-shadow: inset 0 2px 4px rgb(114 93 66 / 15%);
+        transition:
+            background var(--animal-motion-duration-base) var(--animal-motion-ease),
+            border-color var(--animal-motion-duration-base) var(--animal-motion-ease);
 
         // ---------- Size ----------
+        // `min-width` 而不是 `width`：带文案时由 __inner 的 padding 撑开，
+        // 与上游一致。固定宽度会把「开 / 关」两个字裁掉。
         &--default {
-            --animal-switch-width: 52px;
-            --animal-switch-height: 30px;
-            --animal-switch-knob: 24px;
+            --animal-switch-knob: 21px;
+            --animal-switch-inset: 2px;
+            --animal-switch-rest: calc(100% - 24px);
         }
 
         &--small {
-            --animal-switch-width: 40px;
-            --animal-switch-height: 24px;
-            --animal-switch-knob: 18px;
+            --animal-switch-knob: 14px;
+            --animal-switch-inset: 1px;
+            --animal-switch-rest: calc(100% - 16px);
+
+            min-width: 38px;
+            height: 20px;
         }
 
-        width: var(--animal-switch-width, 52px);
-        height: var(--animal-switch-height, 30px);
+        &:hover:not([data-disabled]) {
+            border-color: #a89878;
+        }
 
         &[data-checked] {
-            background: var(--animal-primary-color-active);
+            background: #86d67a;
+            border-color: #6fba2c;
+            box-shadow: inset 0 2px 4px rgb(90 158 30 / 20%);
+        }
+
+        &[data-checked]:hover:not([data-disabled]) {
+            background: #7ccc70;
+            border-color: #5a9e1e;
         }
 
         &[data-disabled] {
             cursor: not-allowed;
-            opacity: 0.55;
+            opacity: 0.5;
+        }
+
+        &[data-loading] {
+            // 不写 `pointer-events: none`：契约要求「loading 时点击不切换，
+            // 但节点仍可聚焦」。能否切换由组件逻辑拦住（`if (disabled || loading) return`），
+            // 拦在样式层会让元素彻底不可点，键盘与测试也一起失效。
+            opacity: 0.7;
         }
 
         &:focus-visible {
-            outline: 2px solid var(--animal-primary-color);
+            outline: 2px solid #ffcc00;
             outline-offset: 2px;
         }
 
+        // ---------- Handle ----------
+        // 用 `left` 而不是 `translateX`：上游就是按百分比定位，
+        // 两档尺寸的落点各自差 1px，套统一公式反而对不齐。
         &__handle {
             position: absolute;
-            top: 3px;
-            left: 3px;
+            top: 50%;
+            left: var(--animal-switch-inset, 2px);
             display: grid;
             place-items: center;
-            width: var(--animal-switch-knob, 24px);
-            height: var(--animal-switch-knob, 24px);
-            background: #fffdf7;
+            width: var(--animal-switch-knob, 21px);
+            height: var(--animal-switch-knob, 21px);
+            background: rgb(247 243 223);
+            border: 2.5px solid #c4b89e;
             border-radius: 50%;
-            box-shadow: 0 1px 2px rgb(61 52 40 / 25%);
-            transition: transform var(--animal-motion-duration-base) var(--animal-motion-ease);
+            transform: translateY(-50%);
+            transition:
+                left var(--animal-motion-duration-base) var(--animal-motion-ease),
+                border-color var(--animal-motion-duration-base) var(--animal-motion-ease);
         }
 
         &[data-checked] &__handle {
-            transform: translateX(
-                calc(var(--animal-switch-width, 52px) - var(--animal-switch-knob, 24px) - 6px)
-            );
+            left: var(--animal-switch-rest, calc(100% - 24px));
+            border-color: #6fba2c;
         }
 
+        // ---------- Loading spinner ----------
         &__spinner {
-            width: 60%;
-            height: 60%;
-            border: 2px solid rgb(61 52 40 / 25%);
-            border-top-color: var(--animal-primary-color-active);
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border: 2px solid #6fba2c;
+            border-right-color: transparent;
             border-radius: 50%;
-            animation: animal-switch-spin 0.8s linear infinite;
+            animation: animal-switch-spin 0.6s linear infinite;
         }
 
+        // ---------- Inner text ----------
         &__inner {
             display: block;
-            width: 100%;
-            font-size: var(--animal-font-size-sm);
-            line-height: 1;
+            padding: 0 8px 0 28px;
             color: #fff;
-            text-align: center;
+            font-weight: 700;
+            font-size: 11px;
+            line-height: 1;
+            white-space: nowrap;
+            text-shadow: 0 1px 1px rgb(0 0 0 / 10%);
+            letter-spacing: 0.02em;
             pointer-events: none;
+        }
+
+        &[data-checked] &__inner {
+            padding: 0 28px 0 8px;
+        }
+
+        &--small &__inner {
+            padding: 0 6px 0 20px;
+            font-size: 9px;
+        }
+
+        &--small[data-checked] &__inner {
+            padding: 0 20px 0 6px;
         }
 
         // 有文案时留出滑轮宽度，否则文字会被滑轮盖住。

@@ -43,20 +43,24 @@ const SCENARIOS: {
   { name: 'scrollbar-vertical', params: { c: 'scrollbar', height: '120px' } },
   { name: 'input-default', params: { c: 'input', allowClear: '1', defaultValue: '输入内容', prefix: '1' } },
   { name: 'input-error', params: { c: 'input', status: 'error', defaultValue: '校验失败' } },
+  // Switch：描边、内阴影与两档尺寸是 2026-12-06 对齐上游时改的，锁住它们。
+  { name: 'switch-default', params: { c: 'switch' } },
+  { name: 'switch-on-text', params: { c: 'switch', checked: '1', onText: '开', controlled: '1' } },
+  { name: 'switch-small', params: { c: 'switch', size: 'small', checked: '1' } },
   { name: 'tabs-default', params: { c: 'tabs' } },
   { name: 'avatar-text', params: { c: 'avatar', label: 'AB' } },
   { name: 'avatar-group', params: { c: 'avatar-group', maxCount: '2' } },
   // 2026-06 的完整面板约 464×671，默认 480×320 会截断。
   {
     name: 'calendar-events',
-    params: { c: 'calendar', defaultPanelValue: '2026-06-01', defaultValue: '2026-06-15', events: '1' },
+    params: { c: 'calendar', panelValue: '2026-06-01', defaultValue: '2026-06-15', events: '1' },
     viewport: { width: 560, height: 780 },
   },
   { name: 'date-picker-closed', params: { c: 'date-picker', defaultValue: '2026-06-15' } },
   // 弹层向下展开，需要让 fixture 的 60px 内边距 + 面板都在视口内。
   {
     name: 'date-picker-open',
-    params: { c: 'date-picker', defaultValue: '2026-06-15', defaultPanelValue: '2026-06-01', open: '1' },
+    params: { c: 'date-picker', defaultValue: '2026-06-15', panelValue: '2026-06-01', open: '1' },
     viewport: { width: 560, height: 780 },
   },
   { name: 'upload-preset', params: { c: 'upload', preset: '1' } },
