@@ -185,3 +185,16 @@ export {
   type RequiredMark,
   type ValidateStatus,
 } from './form/index.js';
+
+export { Chart, SUPPORTED_CHART_TYPES, UNSUPPORTED_CHART_TYPES } from './chart/index.js';
+export type {
+  ChartDatumEvent,
+  ChartLayout,
+  ChartMarkLayout,
+  ChartPointInput,
+  ChartProps,
+  ChartSeries,
+  ChartSeriesInput,
+  ChartTooltipOptions,
+  ChartType,
+} from './chart/index.js';

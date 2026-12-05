@@ -17,6 +17,8 @@ const SCENARIOS: {
   viewport?: { width: number; height: number };
   /** 截图前要等的选择器；用于异步交互（如校验）完成后再比像素。 */
   waitFor?: string;
+  /** 额外的落地条件：等这个选择器的元素出现才截图。 */
+  settle?: string;
 }[] = [
   { name: 'button-primary', params: { c: 'button', type: 'primary', label: '主按钮' } },
   { name: 'button-default', params: { c: 'button', type: 'default', label: '次按钮' } },
@@ -66,6 +68,122 @@ const SCENARIOS: {
     name: 'form-error',
     params: { c: 'form', grid: '1', submit: '1' },
     waitFor: '[data-part="failed"]',
+    settle: '[data-status="error"]',
+  },
+  // Chart：19 种类型各一个场景，像素锁定几何与配色。
+  {
+    name: 'chart-column',
+    params: { c: 'chart', type: 'column' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-bar',
+    params: { c: 'chart', type: 'bar' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-line',
+    params: { c: 'chart', type: 'line', preset: 'multi' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-area',
+    params: { c: 'chart', type: 'area', smooth: '1' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-mount',
+    params: { c: 'chart', type: 'mount', smooth: '1' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-mix',
+    params: { c: 'chart', type: 'mix' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-scatter',
+    params: { c: 'chart', type: 'scatter' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-bubble',
+    params: { c: 'chart', type: 'bubble' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-pie',
+    params: { c: 'chart', type: 'pie' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-ring',
+    params: { c: 'chart', type: 'ring' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-rose',
+    params: { c: 'chart', type: 'rose' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-radar',
+    params: { c: 'chart', type: 'radar' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-arcbar',
+    params: { c: 'chart', type: 'arcbar' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-gauge',
+    params: { c: 'chart', type: 'gauge' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-funnel',
+    params: { c: 'chart', type: 'funnel' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-word',
+    params: { c: 'chart', type: 'word' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-candle',
+    params: { c: 'chart', type: 'candle' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-map',
+    params: { c: 'chart', type: 'map' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
+  },
+  {
+    name: 'chart-time',
+    params: { c: 'chart', type: 'time' },
+    viewport: { width: 560, height: 480 },
+    waitFor: 'g[data-mark]',
   },
 ];
 
@@ -76,13 +194,10 @@ for (const scenario of SCENARIOS) {
     await openFixture(page, fw, scenario.params);
     if (scenario.waitFor) {
       await page.waitForSelector(scenario.waitFor, { state: 'attached' });
-      // help 文案出现后还有一次重渲染（validating → error）
-      await page.waitForFunction(
-        (selector) =>
-          document.querySelector(selector) !== null &&
-          document.querySelectorAll('[data-status="error"]').length > 0,
-        scenario.waitFor,
-      );
+    }
+    if (scenario.settle) {
+      // 异步交互的最终态（form 的校验从 validating 落到 error）
+      await page.waitForSelector(scenario.settle, { state: 'attached' });
     }
     await expect(page).toHaveScreenshot(`${scenario.name}.png`);
   });

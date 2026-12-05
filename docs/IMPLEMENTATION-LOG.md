@@ -2433,16 +2433,16 @@ check:contracts           → 同步
 | --- | --- | --- |
 | L0 | 13 | 13/13 完成 |
 | L1 | 20 + `avatar-group` | 20/20 完成（AvatarGroup 是 Avatar 的伴生组件，不单独计入；Calendar 已归入 L1） |
-| L2 | 11 | 10/11（Calendar、Modal、Tooltip、Drawer、Select、TimePicker、Notification、DatePicker、Upload、Form） |
+| L2 | 11 | 11/11（Calendar、Modal、Tooltip、Drawer、Select、TimePicker、Notification、DatePicker、Upload、Form、Chart） |
 
-剩余：L2 的 Chart 一个。契约组件 43 个。
-文档站 43 个组件都有实时预览。
+L2 名单已满，Chart 19/19 种类型全部可用。契约组件 44 个。
+文档站 44 个组件都有实时预览。
 
 > 上一版快照写「L2 8/11」且未把 Calendar 计入，与当时的契约文件不符：
 > `tools/contracts/contracts/calendar.ts` 标的是 L1，Calendar 已于 12-05 完成。
 > Form 随后同日落地，快照随之改为 10/11。
 
-下一个：Chart（19 种图表 + chart-engine，建议先做 5 种基础类型再铺开）。
+四个级别的组件与 Chart 的全部类型均已交付。后续是 P4（模板接入与发布）。
 
 ---
 
@@ -2517,3 +2517,179 @@ check:ledger / docs:data:check → 同步
 - 未跑 `test:contracts` 全量矩阵（其余 42 个组件的 spec），本轮只跑 form。
 - 视觉场景不覆盖 `inline` 布局与 `noStyle`（前者与 horizontal 的差异只在容器，
   后者不渲染外壳，都没有独立的像素形态）。
+
+---
+
+## L2：Chart（2026-12-05）
+
+按 PORTING-PLAN 的切法，首轮只做五种基础类型，把全链路打通后再铺开。
+
+### 交付物
+
+| 包 | 内容 |
+| --- | --- |
+| `packages/core` | `chart.ts`：数据标准化、易读刻度、形状描述（rect / path / circle）、命中测试、图例与隐藏 |
+| `tools/contracts` | `chart.ts`：17 个 part、6 个状态、23 props、7 条文案、12 条裁决（5 条 breaking） |
+| `packages/styles` | `components/chart.less` 与两个入口；`build.mjs` 的 `COMPONENTS` 加 `chart` |
+| `packages/{react,vue,solid,svelte}` | 四份实现 + `chart/index` 构建入口 + 单测（25 / 27 / 25 / 29） |
+| `tests` | `specs/chart.spec.ts`（19 条 × 四 project）、四份 fixture、5 个视觉场景 |
+| `apps/website` | 四框架示例 + registry + usage 代码块 + 分组条目 |
+
+### 本轮范围
+
+已实现 `column` / `bar` / `line` / `area` / `pie`，含：图例联动、axis 提示、
+十字准线、键盘导航、锁定读数、堆叠、平滑、缺测断点、空态与加载态。
+
+未实现 14 种：`ring` / `rose` / `radar` / `arcbar` / `gauge` / `funnel` / `word` /
+`candle` / `map` / `time` / `scatter` / `bubble` / `mix` / `mount`。收到这些类型时
+渲染「该图表类型尚未移植：xxx」，不画一张错的图。清单在 core 的
+`UNSUPPORTED_CHART_TYPES`，由 `SUPPORTED_CHART_TYPES` 与 `CHART_ALL_TYPES` 派生。
+
+### 关键决定
+
+- **渲染模型选 SVG**。React 存量是 canvas，但契约测试要能断言几何（柱子的 x/y/宽高、
+  扇区路径）。canvas 只能比像素，一处坐标偏差很难定位到哪一步算错。
+- **几何计算抽进 core，输出形状描述**。四框架只把 `{ kind: 'rect' | 'path' | 'circle', ... }`
+  映射成自己的 SVG 节点。core 因此能用纯数字断言，不必断言 DOM。
+- **无效应丢弃而非补零**。`null` 与非有限数直接跳过，折线在缺口处断开、分类轴仍保留
+  槽位。上游把 `null` 画成 0，「这根柱子是 0 还是没数据」就分不清了。
+- **宽度实测 + `width` 逃生口**。SVG 坐标是像素，卡片宽度是 CSS 决定的百分比，
+  真实使用必须靠 ResizeObserver。但 SSR 首帧与测试环境没有布局，`width` 让这两处
+  不必依赖测量时序 —— 常规用法不该传它。
+
+### 修掉的 bug
+
+饼图图例点掉一项后**无法恢复**。根因在 core：图例是拿「过滤后的数据点」建的，
+被隐藏的那项从图例里一起消失了，用户再也没有入口点回来。修法是图例始终从未过滤的
+数据建，只在绘图时过滤。三个 worker 都独立报告了这个问题，说明它是照抄参考实现时
+必然复现的 —— 参考实现本身有同一处缺陷。
+
+顺带统一了两处：`hiddenSeriesIndexes` 拆成 `hiddenIndexes`（series 与 item 分开），
+四框架不再各自维护一份「把 `item:N` 换成 null 占位」的 mask 逻辑。
+
+### 踩到的坑
+
+1. **Solid 构建报 `Export has already been declared`**。`index.ts` 追加导出时重复写了
+   一次 `SUPPORTED_CHART_TYPES`，rolldown 在打包阶段才报，typecheck 看不出来。
+   表现是 `dist/chart` 根本没产出，四个 Playwright project 全部 30 秒超时。
+2. **文档站的 order 必须连续**。`build-docs-data.mjs` 校验组内 order 是 `0..N`，
+   给 Chart 写 `20` 会让整组校验失败。
+3. **DOM 顺序是「系列优先」**。多系列图里同分类的柱子不相邻（A0 A1 B0 B1），
+   断言堆叠相邻与淡化范围时不能想当然取相邻的两个。
+4. **jsdom 的 `SVGElement` 没有 `focus()`**。键盘导航测试要补一个只记录
+   `document.activeElement` 的实现，四个框架的测试都一样。
+
+### 验证
+
+```
+core 单测                     → 284 passed（新增 chart 52）
+test:component chart          → 单测 25/27/25/29（react/vue/solid/svelte）+ spec 76（19×4）
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+check:contracts / :exports    → 同步（44 个组件、57 个运行时导出）
+check:ledger / docs:data:check → 同步
+全量 test:components          → react 444 / vue 434 / solid 435 / svelte 412
+视觉基线                      → 152 passed（38 场景 × 4）
+文档站 typecheck / build      → 0 errors / 184 页
+```
+
+五个 Chart 视觉场景在四框架下的截图哈希完全相同（每组 4 份 md5 一致），
+说明形状描述到像素的映射没有框架差异。
+
+### 遗留
+
+- 14 种类型未实现，见上文的清单。
+- 无入场动画（契约 decision 已写明）。
+- 未跑 `test:contracts` 全量矩阵（其余 43 个组件的 spec），本轮只跑 chart。
+- 实测宽度路径（ResizeObserver）只有浏览器视觉测试覆盖，单测统一传 `width`。
+
+---
+
+## Chart：剩余 14 种类型（2026-12-05）
+
+首轮只交付了 5 种基础类型，这一轮把剩下的 14 种补齐，19/19 全部可用。
+
+### 分族而不是堆在一个文件里
+
+三种族各有自己的几何模型，硬塞进一个 `computeChartLayout` 会让它变成六个 `if`
+套着不同的边距常量。拆成三个文件：
+
+| 文件 | 类型 | 共用的是什么 |
+| --- | --- | --- |
+| `chart.ts` | column / bar / line / area / mount / mix / scatter / bubble / candle / time | 坐标轴、刻度、列命中 |
+| `chart-radial.ts` | pie / ring / rose / radar / arcbar / gauge | 角度与半径 |
+| `chart-specialty.ts` | funnel / word / map | 无共同坐标，各写各的 |
+
+`chart-geometry.ts` 单独一层放纯函数（`polar` / `arc` / `sector` / `linePath` /
+刻度）。拆出来是为了打断循环：三族都要用它，而布局入口又要调三族。
+
+### 两个新的结构概念
+
+**`ChartMarkLayout.extra`**：一个数据点由多个形状组成时，附加形状放这里。
+K 线是影线 + 实体，仪表盘是弧段 + 指针 + 读数，漏斗是梯形 + 阶段名。它们共享
+同一个交互身份 —— 拆成多个 mark 会让一次悬停命中三次、键盘要按两下才越过一根 K 线。
+
+**`ChartLayout.background`**：装饰层（网格、雷达环、仪表轨道、中心合计、地图的无数据区域）。
+不参与命中，也不随图例淡化。装饰线不写颜色，带 `data-role`（grid / zero / axis /
+track / needle），颜色交给样式层 —— core 只算几何，换主题不用重算布局。
+
+### 各种类型的判断，以及为什么
+
+- **K 线校验 OHLC**：`low > min(open, close)` 或 `high < max(open, close)` 的整根丢弃。
+  画出来是「影线穿过实体」，比不画更容易误读。
+- **数值横轴必须有真实坐标**：散点 / 气泡 / 时序缺 `x` 或 `y` 就丢弃，不补 0 ——
+  否则和「x 真的是 0」混在一起。
+- **气泡权重必须为正**：0 或负数算不出面积。
+- **雷达全系列共用一个值域**：每个指标各自归一化会让「10 分」和「100 分」画得一样长。
+  少于三个维度直接空布局，线段读不出面积。
+- **玫瑰图等角分区、半径按平方根**：面积才与数值成正比。等角度是它与饼图的唯一区别。
+- **词云不用随机数**：阿基米德螺旋逐点试探矩形是否相交，同样输入两次得到同一结果。
+  随机初值会让 SSR 与客户端画出两张词云，视觉基线也没法比。
+- **地图纵轴取反**：平面坐标约定 y 向上，SVG 向下。没有数据的区域仍然画出来，
+  否则地图会缺一块，看起来像绘图失败。
+- **漏斗保留输入顺序**：阶段顺序本身就是业务含义（曝光 → 点击 → 下单），
+  不重排成递减序列。末段按自身的 75% 收口，否则漏斗底端是个矩形。
+- **mix 不堆叠**：线与柱堆在一起没有可读的含义。
+
+### 修掉的两个真问题
+
+1. **React 的 `useMemo` 依赖数组缺 `series`**。数据换了但布局不重算 —— 表现为
+   「改了 series，图还是旧的那张」。`regions` 也在依赖里补上了。
+2. **`regions` 没传进布局**。map 永远是空布局。三个 worker 里有两个独立报了同一件事。
+
+顺带统一了内容：`SUPPORTED_CHART_TYPES` 现在等于全部 19 种，`UNSUPPORTED_CHART_TYPES`
+为空但保留 —— 它是「加新类型时不必改组件」的机制：把类型加进 `CHART_ALL_TYPES`
+但先不进 `SUPPORTED`，四个框架就会自动给出准确的提示。
+
+### 踩到的坑
+
+1. **`'role' in shape` 才能安全读 role**。`rect` / `circle` 没有这个字段，
+   直接 `shape.role` 在联合类型上不合法。
+2. **背景组的类名**。只写 `data-part` 不够，契约里它是 part，类名是
+   `animal-chart__background`。React 的 JSX 里要写 `className` 不是 `class`。
+3. **装饰线改 role 后，core 单测的三个颜色断言失效**。改断言比改实现对：
+   测试该断言「这是轨道」，不是「轨道是 #eae2ce」。
+4. **四个 fixture 的数据必须同源**。抽成 `tests/fixtures/chart-data.ts` ——
+   否则「某个框架的 map 画不出来」会被误判成实现问题，其实是夹具喂错了数据。
+
+### 验证
+
+```
+core 单测                     → 319 passed（chart 87）
+test:component chart          → 单测 39/43/39/43（react/vue/solid/svelte）+ spec 136（34×4）
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+check:contracts / :exports    → 同步（44 个组件、57 个运行时导出）
+check:ledger / docs:data:check → 同步
+全量 test:components          → react 458 / vue 450 / solid 449 / svelte 426
+视觉基线                      → 208 passed（52 场景 × 4）
+文档站 typecheck / build      → 0 errors / 184 页
+```
+
+**19 个 Chart 视觉场景在四框架下的截图哈希完全相同（19 组 × 4 份 md5 一致）。**
+形状描述到像素的映射没有任何框架差异 —— 这是「几何放 core」这个决定最直接的证据。
+
+### 遗留
+
+- 未跑 `test:contracts` 全量矩阵（其余 43 个组件的 spec），本轮只跑 chart。
+- 新类型的提示内容（tooltip）、图例联动、键盘导航只在旧类型上覆盖；
+  新类型验证的是渲染与几何，交互路径四者共用一套代码，但没有逐类型断言。
+- 无入场动画（契约 decision 已写明）。

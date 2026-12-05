@@ -47,13 +47,28 @@ import {
   Form,
   FormItem,
   type FormField,
+  Chart,
+  SUPPORTED_CHART_TYPES,
+  UNSUPPORTED_CHART_TYPES,
 } from '@animal-island/vue';
 import { createApp, defineComponent, h, onMounted, ref } from 'vue';
+
+import {
+  UNKNOWN_TYPE,
+  chartCategoriesFor,
+  chartRangeFor,
+  chartRegionsFor,
+  chartSeriesFor,
+} from '../chart-data.js';
 
 /**
  * Vue fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
  * 例：/vue/?c=button&type=primary&size=small&danger=1
  */
+// 这两个清单在 chart 场景里用来判断是否走空态；引用一次避免 tree-shake 掉类型断言。
+void SUPPORTED_CHART_TYPES;
+void UNSUPPORTED_CHART_TYPES;
+
 const params = new URLSearchParams(location.search);
 const component = params.get('c') ?? 'button';
 const flag = (key: string) => params.get(key) === '1';
@@ -508,6 +523,45 @@ const FormFixture = defineComponent({
         finished.value ? h('output', { 'data-part': 'result' }, finished.value) : null,
         failed.value ? h('output', { 'data-part': 'failed' }, failed.value) : null,
       ]);
+  },
+});
+
+
+/** Chart —— 契约夹具，数据与其余三个框架共用 tests/fixtures/chart-data.ts。 */
+const ChartFixture = defineComponent({
+  setup() {
+    const clicked = ref('');
+
+    return () => {
+      const type = flag('unsupported') ? UNKNOWN_TYPE : text('type', 'column');
+      const range = chartRangeFor(type);
+
+      return h('div', { style: { padding: '20px' } }, [
+        h(Chart, {
+          type,
+          series: flag('empty') ? [] : chartSeriesFor(type, params.get('preset')),
+          categories: chartCategoriesFor(type),
+          title: '月度统计',
+          description: '按月的访问与下单',
+          width: 420,
+          height: 260,
+          regions: chartRegionsFor(type),
+          min: range.min,
+          max: range.max,
+          legend: !flag('noLegend'),
+          tooltip: !flag('noTooltip'),
+          showAxes: !flag('noAxes'),
+          showLabels: flag('labels'),
+          stacked: flag('stacked'),
+          smooth: flag('smooth'),
+          loading: flag('loading'),
+          onDatumClick: (datum: { name: string; value: number }) => {
+            clicked.value = `${datum.name}:${datum.value}`;
+          },
+        }),
+        clicked.value ? h('output', { 'data-part': 'clicked' }, clicked.value) : null,
+      ]);
+    };
   },
 });
 
@@ -1202,13 +1256,15 @@ const App =
             ? DrawerFixture
             : component === 'select'
               ? SelectFixture
-              : component === 'form'
-                ? FormFixture
-                : component === 'time-picker'
-                  ? TimePickerFixture
-                  : component === 'notification'
-                    ? NotificationFixture
-                    : ButtonFixture;
+              : component === 'chart'
+                ? ChartFixture
+                : component === 'form'
+                  ? FormFixture
+                  : component === 'time-picker'
+                    ? TimePickerFixture
+                    : component === 'notification'
+                      ? NotificationFixture
+                      : ButtonFixture;
 
 async function bootstrap() {
   if (!flag('nostyles')) await import('../styles.js');

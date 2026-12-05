@@ -46,8 +46,17 @@ import {
   Upload,
   Form,
   FormItem,
+  Chart,
 } from '@animal-island/react';
 import React, { useEffect, useRef, useState } from 'react';
+
+import {
+  UNKNOWN_TYPE,
+  chartCategoriesFor,
+  chartRangeFor,
+  chartRegionsFor,
+  chartSeriesFor,
+} from '../chart-data.js';
 import { createRoot } from 'react-dom/client';
 
 /**
@@ -1043,6 +1052,48 @@ function FormFixture() {
   );
 }
 
+
+/**
+ * Chart —— 契约夹具。
+ *
+ * 宽度固定 420：视觉测试要确定性，不能依赖 ResizeObserver 的时序。
+ * 数据形状按 `type` 从共享模块取，四个框架用同一份（tests/fixtures/chart-data.ts）。
+ */
+function ChartFixture() {
+  const [clicked, setClicked] = useState<string | null>(null);
+
+  const type = flag('unsupported') ? UNKNOWN_TYPE : text('type', 'column');
+  const series = flag('empty') ? [] : chartSeriesFor(type, params.get('preset'));
+  const range = chartRangeFor(type);
+
+  return (
+    <div style={{ padding: '20px' }}>
+      <Chart
+        data-part="root"
+        type={type as 'column'}
+        series={series}
+        categories={chartCategoriesFor(type)}
+        title="月度统计"
+        description="按月的访问与下单"
+        width={420}
+        height={260}
+        regions={chartRegionsFor(type)}
+        min={range.min}
+        max={range.max}
+        legend={!flag('noLegend')}
+        tooltip={!flag('noTooltip')}
+        showAxes={!flag('noAxes')}
+        showLabels={flag('labels')}
+        stacked={flag('stacked')}
+        smooth={flag('smooth')}
+        loading={flag('loading')}
+        onDatumClick={(datum) => setClicked(`${datum.name}:${datum.value}`)}
+      />
+      {clicked ? <output data-part="clicked">{clicked}</output> : null}
+    </div>
+  );
+}
+
 function App() {
   if (component === 'badge') return <BadgeFixture />;
   if (component === 'cursor') return <CursorFixture />;
@@ -1085,6 +1136,7 @@ function App() {
   if (component === 'calendar') return <CalendarFixture />;
   if (component === 'upload') return <UploadFixture />;
   if (component === 'form') return <FormFixture />;
+  if (component === 'chart') return <ChartFixture />;
   return <ButtonFixture />;
 }
 

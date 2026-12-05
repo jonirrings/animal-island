@@ -36,6 +36,15 @@ export const zhCN = {
     resumeAutoplay: '继续自动播放',
     slideLabel: '第 {index} 张，共 {total} 张',
   },
+  chart: {
+    ariaLabel: '统计图',
+    empty: '暂无数据',
+    hidden: '已隐藏',
+    legend: '图例',
+    loading: '加载中',
+    total: '合计',
+    unsupported: '该图表类型尚未移植：{type}',
+  },
   checkbox: {},
   'code-block': {
     copied: '已复制',

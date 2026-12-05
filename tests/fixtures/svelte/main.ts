@@ -48,6 +48,7 @@ import DatePickerFixture from './DatePickerFixture.svelte';
 import CalendarFixture from './CalendarFixture.svelte';
 import UploadFixture from './UploadFixture.svelte';
 import FormFixture from './FormFixture.svelte';
+import ChartFixture from './ChartFixture.svelte';
 
 /**
  * Svelte fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -692,6 +693,22 @@ async function bootstrap() {
       controlled: params.has('open'),
       open: flag('open'),
       ariaLabel: text('ariaLabel', '选择时间'),
+    },
+  });
+} else if (component === 'chart') {
+  mount(ChartFixture, {
+    target,
+    props: {
+      type: params.get('unsupported') === '1' ? 'unknown' : text('type', 'column'),
+      preset: params.get('preset') ?? undefined,
+      empty: flag('empty'),
+      loading: flag('loading'),
+      noAxes: flag('noAxes'),
+      noLegend: flag('noLegend'),
+      noTooltip: flag('noTooltip'),
+      labels: flag('labels'),
+      stacked: flag('stacked'),
+      smooth: flag('smooth'),
     },
   });
 } else if (component === 'form') {

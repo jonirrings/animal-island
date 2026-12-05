@@ -1069,4 +1069,47 @@ export default {
       );
   },
 }`,
+  chart: `import { Chart } from '@animal-island/vue';
+import { h } from 'vue';
+
+const months = ['一月', '二月', '三月', '四月'];
+
+export default {
+  setup() {
+    return () =>
+      h('div', null, [
+        // 柱状图：分类 + 单系列
+        h(Chart, {
+          series: [{ name: '访问量', data: [120, 200, 150, 280] }],
+          categories: months,
+          title: '月度访问',
+        }),
+
+        // 折线 + 多系列：悬停按分类聚合
+        h(Chart, {
+          type: 'line',
+          series: [
+            { name: '访问量', data: [120, 200, 150, 280] },
+            { name: '下单量', data: [40, 90, 70, 130] },
+          ],
+          categories: months,
+        }),
+
+        // 饼图：图例按数据项
+        h(Chart, {
+          type: 'pie',
+          series: [
+            {
+              name: '占比',
+              data: [
+                { name: '苹果', value: 38 },
+                { name: '梨', value: 24 },
+                { name: '桃', value: 38 },
+              ],
+            },
+          ],
+        }),
+      ]);
+  },
+}`,
 };

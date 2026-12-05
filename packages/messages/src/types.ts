@@ -37,6 +37,15 @@ export interface Messages {
     resumeAutoplay: string;
     slideLabel: string;
   };
+  chart: {
+    ariaLabel: string;
+    empty: string;
+    hidden: string;
+    legend: string;
+    loading: string;
+    total: string;
+    unsupported: string;
+  };
   checkbox: Record<string, never>;
   'code-block': {
     copied: string;

@@ -193,3 +193,15 @@ export {
   type UploadProps,
   type UploadShowUploadList,
 } from './upload/index.js';
+
+export {
+  Chart,
+  SUPPORTED_CHART_TYPES,
+  UNSUPPORTED_CHART_TYPES,
+  type ChartDatumEvent,
+  type ChartPointInput,
+  type ChartProps,
+  type ChartSeries,
+  type ChartTooltipOptions,
+  type ChartType,
+} from './chart/index.js';

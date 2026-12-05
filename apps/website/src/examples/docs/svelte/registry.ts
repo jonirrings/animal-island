@@ -25,6 +25,7 @@ export const EXAMPLES = {
   'drawer': () => import('./drawer.svelte'),
   'footer': () => import('./footer.svelte'),
   'form': () => import('./form.svelte'),
+  'chart': () => import('./chart.svelte'),
   'image': () => import('./image.svelte'),
   'input': () => import('./input.svelte'),
   'loading': () => import('./loading.svelte'),

@@ -1,0 +1,649 @@
+<script setup lang="ts">
+import {
+  computeChartLayout,
+  fillTemplate,
+  percentOf,
+  relatedMarks,
+  type ChartLayout,
+  type ChartMarkLayout,
+  type ChartShape,
+} from '@animal-island/core';
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useAttrs,
+  type ClassValue,
+  type PropType,
+  type StyleValue,
+  type VNodeChild,
+} from 'vue';
+
+import { useScopedMessages } from '../internal/environment.js';
+import { nodeRenderer } from '../internal/render.js';
+import {
+  SUPPORTED_CHART_TYPES,
+  type ChartDatumEvent,
+  type ChartProps,
+} from './types.js';
+
+defineOptions({ name: 'Chart', inheritAttrs: false });
+
+const props = withDefaults(defineProps<ChartProps>(), {
+  type: 'column',
+  categories: undefined,
+  title: undefined,
+  description: undefined,
+  height: 300,
+  width: undefined,
+  colors: undefined,
+  legend: true,
+  tooltip: true,
+  highlight: true,
+  selectable: true,
+  stacked: false,
+  smooth: false,
+  showAxes: true,
+  showLabels: false,
+  min: undefined,
+  max: undefined,
+  regions: undefined,
+  valueFormatter: undefined,
+  loading: false,
+  emptyText: undefined,
+  messages: undefined,
+  ariaLabel: undefined,
+  className: undefined,
+  style: undefined,
+  onDatumClick: undefined,
+});
+
+const MIN_HEIGHT = 180;
+
+const attrs = useAttrs();
+const text = useScopedMessages('chart', () => props.messages);
+
+const plotRef = ref<HTMLElement | null>(null);
+const measured = ref(0);
+const hidden = ref<string[]>([]);
+const activeKey = ref<string | null>(null);
+const selectedKey = ref<string | null>(null);
+
+/** 本轮支持的类型；其余类型渲染「尚未移植」的空态。 */
+const supported = computed(() => SUPPORTED_CHART_TYPES.includes(props.type));
+const chartHeight = computed(() => Math.max(MIN_HEIGHT, props.height));
+const width = computed(() => props.width ?? measured.value);
+const format = computed<(value: number) => string>(
+  () => props.valueFormatter ?? ((value: number) => String(value)),
+);
+
+const layout = computed<ChartLayout | null>(() => {
+  if (!supported.value || width.value <= 0) return null;
+  return computeChartLayout({
+    options: {
+      type: props.type,
+      series: props.series,
+      categories: props.categories,
+      colors: props.colors,
+      stacked: props.stacked,
+      smooth: props.smooth,
+      showAxes: props.showAxes,
+      showLabels: props.showLabels,
+      min: props.min,
+      max: props.max,
+      regions: props.regions,
+    },
+    width: width.value,
+    height: chartHeight.value,
+    format: format.value,
+    hidden: hidden.value,
+  });
+});
+
+const marks = computed<ChartMarkLayout[]>(() => layout.value?.marks ?? []);
+const empty = computed(() => marks.value.length === 0);
+
+/** 当前要展示的图形：锁定的优先于悬停的。 */
+const activeMark = computed<ChartMarkLayout | undefined>(() => {
+  const selected = marks.value.find((mark) => mark.key === selectedKey.value);
+  if (selected) return selected;
+  return marks.value.find((mark) => mark.key === activeKey.value);
+});
+
+const tipEnabled = computed(() => props.tooltip !== false);
+const tipOptions = computed(() =>
+  typeof props.tooltip === 'object' && props.tooltip !== null ? props.tooltip : {},
+);
+
+const relatedKeys = computed<Set<string>>(() => {
+  const active = activeMark.value;
+  const current = layout.value;
+  if (!active || !current) return new Set();
+  if ((tipOptions.value.trigger ?? 'axis') === 'item' || props.type === 'pie') {
+    return new Set([active.key]);
+  }
+  return new Set(relatedMarks(current.marks, active).map((mark) => mark.key));
+});
+
+const tipItems = computed<ChartMarkLayout[]>(() => {
+  const active = activeMark.value;
+  if (!active) return [];
+  if (relatedKeys.value.size > 0 && props.type !== 'pie') {
+    return marks.value.filter((mark) => relatedKeys.value.has(mark.key));
+  }
+  return [active];
+});
+
+const pieTotal = computed(() =>
+  marks.value.reduce((sum, mark) => sum + Math.max(0, mark.point.value), 0),
+);
+
+const tipTitle = computed(() => activeMark.value?.point.name ?? '');
+
+/** 十字准线：分类图在活动列上画一条竖线，饼图没有「列」。 */
+const crosshairLine = computed<{ x: number; y1: number; y2: number } | null>(() => {
+  const active = activeMark.value;
+  const current = layout.value;
+  if (!tipEnabled.value || tipOptions.value.crosshair === false) return null;
+  if (!active || !current || props.type === 'pie') return null;
+  return { x: active.axisPosition, y1: current.plot.top, y2: current.plot.bottom };
+});
+
+const emptyContent = computed<VNodeChild>(() => {
+  if (props.loading) return null;
+  if (!supported.value) return fillTemplate(text.value.unsupported, { type: props.type });
+  return props.emptyText ?? text.value.empty;
+});
+
+const showEmpty = computed(
+  () =>
+    !props.loading &&
+    (!supported.value ||
+      empty.value ||
+      hidden.value.length === layout.value?.legend.length),
+);
+
+const hasHeader = computed(
+  () => props.title !== undefined || props.description !== undefined,
+);
+
+const rootLabel = computed(
+  () =>
+    props.ariaLabel ??
+    (typeof props.title === 'string' ? props.title : text.value.ariaLabel),
+);
+const svgLabel = computed(() => props.ariaLabel ?? text.value.ariaLabel);
+
+const rootClass = computed<ClassValue>(() => [
+  'animal-chart',
+  `animal-chart--${props.type}`,
+  props.className,
+  attrs['class'] as ClassValue,
+]);
+
+const rootStyle = computed<StyleValue>(() => [
+  props.style as StyleValue,
+  attrs['style'] as StyleValue,
+]);
+
+/**
+ * `class` / `style` 已单独合并；`style` 若是显式 prop 就不会出现在 attrs 里，
+ * 这里再删一次，避免使用方两种写法都传时重复。
+ */
+const passedAttrs = computed(() => {
+  const rest = { ...attrs };
+  delete rest['class'];
+  delete rest['style'];
+  return rest;
+});
+
+const TitleContent = nodeRenderer(() => props.title);
+const DescriptionContent = nodeRenderer(() => props.description);
+const EmptyContent = nodeRenderer(emptyContent);
+
+// 实测容器宽度。jsdom 与 SSR 没有 ResizeObserver，回退到 getBoundingClientRect。
+let observer: ResizeObserver | null = null;
+
+onMounted(() => {
+  const element = plotRef.value;
+  if (!element) return;
+
+  const read = (): void => {
+    measured.value = Math.max(0, Math.round(element.getBoundingClientRect().width));
+  };
+
+  read();
+
+  if (typeof ResizeObserver === 'undefined') return;
+  observer = new ResizeObserver(read);
+  observer.observe(element);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
+});
+
+function activate(mark: ChartMarkLayout) {
+  activeKey.value = mark.key;
+}
+
+function deactivate(mark: ChartMarkLayout) {
+  if (activeKey.value === mark.key) activeKey.value = null;
+}
+
+function clearActive() {
+  activeKey.value = null;
+}
+
+function select(mark: ChartMarkLayout) {
+  if (!props.selectable) return;
+  selectedKey.value = selectedKey.value === mark.key ? null : mark.key;
+  activeKey.value = mark.key;
+  const datum: ChartDatumEvent = {
+    type: props.type,
+    seriesIndex: mark.point.seriesIndex,
+    dataIndex: mark.point.dataIndex,
+    seriesName: mark.point.seriesName,
+    name: mark.point.name,
+    value: mark.point.value,
+  };
+  props.onDatumClick?.(datum);
+}
+
+function toggleLegend(key: string) {
+  hidden.value = hidden.value.includes(key)
+    ? hidden.value.filter((item) => item !== key)
+    : [...hidden.value, key];
+}
+
+function isHidden(key: string) {
+  return hidden.value.includes(key);
+}
+
+function isSelected(mark: ChartMarkLayout) {
+  return mark.key === selectedKey.value;
+}
+
+function isActive(mark: ChartMarkLayout) {
+  return mark.key === activeKey.value || mark.key === selectedKey.value;
+}
+
+function isMuted(mark: ChartMarkLayout) {
+  return Boolean(
+    props.highlight && activeMark.value !== undefined && !relatedKeys.value.has(mark.key),
+  );
+}
+
+/** 整条折线 / 面积路径随联动淡化：活动图形所属系列保持不透明。 */
+function isLayerMuted(seriesIndex: number) {
+  const active = activeMark.value;
+  return Boolean(
+    active &&
+      props.highlight &&
+      relatedKeys.value.size > 0 &&
+      active.point.seriesIndex !== seriesIndex,
+  );
+}
+
+function markLabel(mark: ChartMarkLayout) {
+  return `${mark.point.seriesName} ${mark.point.name} ${format.value(mark.point.value)}`;
+}
+
+/** 提示里的数值；饼图额外附占比。 */
+function tipValue(mark: ChartMarkLayout) {
+  const value = format.value(mark.point.value);
+  return props.type === 'pie'
+    ? `${value} · ${percentOf(mark.point.value, pieTotal.value)}%`
+    : value;
+}
+
+// 键盘导航：按 DOM 顺序在图形之间移动，两端不循环。
+function handleKeyDown(event: KeyboardEvent) {
+  const nodes = Array.from(
+    plotRef.value?.querySelectorAll<SVGElement>('[data-mark]') ?? [],
+  );
+  if (nodes.length === 0) return;
+
+  const index = nodes.findIndex((node) => node === document.activeElement);
+
+  const focusAt = (next: number): void => {
+    const target = nodes[Math.max(0, Math.min(nodes.length - 1, next))];
+    (target as SVGElement & { focus: () => void } | undefined)?.focus();
+  };
+
+  switch (event.key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+      event.preventDefault();
+      focusAt(index + 1);
+      break;
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      event.preventDefault();
+      focusAt(index - 1);
+      break;
+    case 'Home':
+      event.preventDefault();
+      focusAt(0);
+      break;
+    case 'End':
+      event.preventDefault();
+      focusAt(nodes.length - 1);
+      break;
+    case 'Enter':
+    case ' ':
+      event.preventDefault();
+      if (index >= 0) {
+        const node = nodes[index];
+        const mark = marks.value.find((item) => item.key === node.dataset['key']);
+        if (mark) select(mark);
+      }
+      break;
+    case 'Escape':
+      event.preventDefault();
+      selectedKey.value = null;
+      activeKey.value = null;
+      break;
+    default:
+      break;
+  }
+}
+
+/** 把一个形状描述渲染成 SVG 节点（rect / circle / path / polygon / text 五选一）。 */
+const ChartShapeNode = defineComponent({
+  name: 'ChartShapeNode',
+  props: {
+    shape: { type: Object as PropType<ChartShape>, required: true },
+  },
+  setup(shapeProps) {
+    return () => {
+      const shape = shapeProps.shape;
+      // rect / circle 没有 role 字段，必须先判断再读。
+      const role = 'role' in shape && shape.role ? { 'data-role': shape.role } : {};
+
+      if (shape.kind === 'rect') {
+        return h('rect', {
+          x: shape.x,
+          y: shape.y,
+          width: shape.width,
+          height: shape.height,
+          rx: shape.rx,
+          fill: shape.fill,
+        });
+      }
+      if (shape.kind === 'circle') {
+        return h('circle', {
+          cx: shape.cx,
+          cy: shape.cy,
+          r: shape.r,
+          fill: shape.fill,
+          'fill-opacity': shape.fillOpacity,
+          stroke: shape.stroke,
+          'stroke-width': shape.strokeWidth,
+        });
+      }
+      if (shape.kind === 'polygon') {
+        return h('polygon', {
+          points: shape.points,
+          fill: shape.fill,
+          'fill-opacity': shape.fillOpacity,
+          stroke: shape.stroke,
+          'stroke-width': shape.strokeWidth,
+          ...role,
+        });
+      }
+      if (shape.kind === 'text') {
+        return h(
+          'text',
+          {
+            x: shape.x,
+            y: shape.y,
+            'text-anchor': shape.anchor ?? 'middle',
+            // 与 React 一致：文字在给定坐标上垂直居中，避免不同基线导致偏移。
+            'dominant-baseline': 'central',
+            fill: shape.fill,
+            'font-size': shape.fontSize,
+            'font-weight': shape.fontWeight,
+            ...(shape.role ? { 'data-role': shape.role } : {}),
+          },
+          shape.text,
+        );
+      }
+      return h('path', {
+        d: shape.d,
+        fill: shape.fill,
+        'fill-opacity': shape.fillOpacity,
+        stroke: shape.stroke,
+        'stroke-width': shape.strokeWidth,
+        // 虚线属于几何描述（网格线的 `3 6`），颜色仍然交给样式层。
+        'stroke-dasharray': shape.dash,
+        'stroke-linecap': shape.stroke ? 'round' : undefined,
+        'stroke-linejoin': shape.stroke ? 'round' : undefined,
+        ...role,
+      });
+    };
+  },
+});
+</script>
+
+<template>
+  <div
+    v-bind="passedAttrs"
+    :class="rootClass"
+    :style="rootStyle"
+    role="figure"
+    :aria-label="rootLabel"
+    :data-loading="supported && loading ? '' : undefined"
+    :data-empty="supported ? (showEmpty ? '' : undefined) : ''"
+  >
+    <div v-if="hasHeader" class="animal-chart__header" data-part="header">
+      <div v-if="title !== undefined" class="animal-chart__title" data-part="title">
+        <TitleContent />
+      </div>
+      <div
+        v-if="description !== undefined"
+        class="animal-chart__description"
+        data-part="description"
+      >
+        <DescriptionContent />
+      </div>
+    </div>
+
+    <div
+      ref="plotRef"
+      class="animal-chart__plot"
+      data-part="plot"
+      :data-horizontal="type === 'bar' ? '' : undefined"
+      :style="{ minHeight: `${chartHeight}px` }"
+    >
+      <template v-if="supported">
+        <svg
+          v-if="layout && width > 0"
+          class="animal-chart__svg"
+          data-part="svg"
+          :width="width"
+          :height="chartHeight"
+          :viewBox="`0 0 ${width} ${chartHeight}`"
+          role="group"
+          :aria-label="svgLabel"
+          @keydown="handleKeyDown"
+          @pointerleave="clearActive"
+        >
+          <!-- 装饰层：网格、零线、雷达环、中心合计、地图的无数据区域。
+               颜色由样式层按 data-role 决定，core 只给几何。 -->
+          <g v-if="layout.background.length" data-part="background" aria-hidden="true">
+            <ChartShapeNode
+              v-for="(shape, index) in layout.background"
+              :key="`bg-${index}`"
+              :shape="shape"
+            />
+          </g>
+
+          <g
+            v-if="layout.ticks.length > 0 || layout.categories.length > 0"
+            data-part="axis-label"
+            aria-hidden="true"
+          >
+            <text
+              v-for="(tick, index) in layout.ticks"
+              :key="`tick-${index}`"
+              class="animal-chart__axis-label"
+              :x="tick.textX"
+              :y="tick.textY"
+              :text-anchor="tick.anchor"
+            >
+              {{ tick.text }}
+            </text>
+            <text
+              v-for="(label, index) in layout.categories"
+              :key="`cat-${index}`"
+              class="animal-chart__axis-label"
+              :x="label.x"
+              :y="label.y"
+              :text-anchor="label.anchor"
+            >
+              {{ label.text }}
+            </text>
+          </g>
+
+          <!-- 折线 / 面积的整条路径：不参与命中，随联动淡化 -->
+          <g
+            v-for="layer in layout.layers"
+            :key="`layer-${layer.seriesIndex}`"
+            aria-hidden="true"
+            :opacity="isLayerMuted(layer.seriesIndex) ? 0.24 : 1"
+          >
+            <ChartShapeNode
+              v-for="(shape, index) in layer.shapes"
+              :key="`s-${index}`"
+              :shape="shape"
+            />
+          </g>
+
+          <!-- 十字准线：分类图在活动列上画一条竖线，饼图没有「列」 -->
+          <line
+            v-if="crosshairLine"
+            class="animal-chart__crosshair"
+            data-part="crosshair"
+            aria-hidden="true"
+            :x1="crosshairLine.x"
+            :y1="crosshairLine.y1"
+            :x2="crosshairLine.x"
+            :y2="crosshairLine.y2"
+          />
+
+          <!-- 数据图形 -->
+          <g
+            v-for="mark in marks"
+            :key="mark.key"
+            data-mark=""
+            :data-key="mark.key"
+            :data-active="isActive(mark) ? '' : undefined"
+            :data-selected="isSelected(mark) ? '' : undefined"
+            :data-muted="isMuted(mark) ? '' : undefined"
+            role="img"
+            tabindex="0"
+            :aria-label="markLabel(mark)"
+            @pointerenter="activate(mark)"
+            @pointerleave="deactivate(mark)"
+            @focus="activate(mark)"
+            @blur="deactivate(mark)"
+            @click="select(mark)"
+          >
+            <ChartShapeNode :shape="mark.shape" />
+            <ChartShapeNode
+              v-for="(shape, index) in mark.extra || []"
+              :key="`extra-${index}`"
+              :shape="shape"
+            />
+            <text
+              v-if="mark.label"
+              class="animal-chart__value-label"
+              data-part="value-label"
+              :x="mark.label.x"
+              :y="mark.label.y"
+              text-anchor="middle"
+              aria-hidden="true"
+            >
+              {{ mark.label.text }}
+            </text>
+          </g>
+        </svg>
+
+        <!-- 提示 -->
+        <div
+          v-if="tipEnabled && activeMark"
+          class="animal-chart__tooltip"
+          data-part="tooltip"
+          role="status"
+          :style="{ left: `${activeMark.x}px`, top: `${activeMark.y - 10}px` }"
+        >
+          <div class="animal-chart__tooltip-title" data-part="tooltip-title">
+            {{ tipTitle }}
+          </div>
+          <div
+            v-for="item in tipItems"
+            :key="item.key"
+            class="animal-chart__tooltip-item"
+            data-part="tooltip-item"
+          >
+            <span
+              class="animal-chart__swatch"
+              data-part="swatch"
+              :style="{ background: item.point.color }"
+              aria-hidden="true"
+            />
+            <span v-if="type !== 'pie'">{{ item.point.seriesName }}</span>
+            <span class="animal-chart__tooltip-value" data-part="tooltip-value">{{
+              tipValue(item)
+            }}</span>
+          </div>
+        </div>
+
+        <div v-if="showEmpty" class="animal-chart__empty" data-part="empty">
+          <EmptyContent />
+        </div>
+
+        <div v-if="loading" class="animal-chart__loading" data-part="loading">
+          {{ text.loading }}
+        </div>
+      </template>
+
+      <!-- 未移植的类型：不画任何图形，但仍保留标题与说明 -->
+      <template v-else>
+        <div class="animal-chart__empty" data-part="empty">
+          <EmptyContent />
+        </div>
+      </template>
+    </div>
+
+    <ul
+      v-if="supported && legend && layout && layout.legend.length > 0"
+      class="animal-chart__legend"
+      data-part="legend"
+      :aria-label="text.legend"
+    >
+      <li v-for="entry in layout.legend" :key="entry.key">
+        <button
+          type="button"
+          class="animal-chart__legend-item"
+          data-part="legend-item"
+          :data-hidden="isHidden(entry.key) ? '' : undefined"
+          :aria-pressed="!isHidden(entry.key)"
+          @click="toggleLegend(entry.key)"
+        >
+          <span
+            class="animal-chart__swatch"
+            data-part="swatch"
+            :style="{ background: entry.color }"
+            aria-hidden="true"
+          />{{ entry.name }}
+        </button>
+      </li>
+    </ul>
+  </div>
+</template>

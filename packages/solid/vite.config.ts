@@ -54,6 +54,7 @@ export default defineConfig({
         'calendar/index': 'src/calendar/index.ts',
         'upload/index': 'src/upload/index.ts',
         'form/index': 'src/form/index.ts',
+        'chart/index': 'src/chart/index.ts',
         'notification/index': 'src/notification/index.ts',
       },
       formats: ['es'],

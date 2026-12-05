@@ -25,6 +25,7 @@ export const EXAMPLES = {
   'drawer': () => import('./drawer'),
   'footer': () => import('./footer'),
   'form': () => import('./form'),
+  'chart': () => import('./chart'),
   'image': () => import('./image'),
   'input': () => import('./input'),
   'loading': () => import('./loading'),

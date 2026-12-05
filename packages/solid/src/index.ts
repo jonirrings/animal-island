@@ -187,3 +187,15 @@ export {
   type ValidateInfo,
   type ValidateStatus,
 } from './form/index.js';
+
+export {
+  Chart,
+  SUPPORTED_CHART_TYPES,
+  UNSUPPORTED_CHART_TYPES,
+  type ChartDatumEvent,
+  type ChartPointInput,
+  type ChartProps,
+  type ChartSeries,
+  type ChartTooltipOptions,
+  type ChartType,
+} from './chart/index.js';

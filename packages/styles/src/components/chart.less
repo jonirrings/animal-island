@@ -1,0 +1,274 @@
+@layer animal.components {
+    // ============================================
+    // Chart
+    //
+    // 类名取自契约 tools/contracts/contracts/chart.ts：
+    //   - root / __header / __title / __description / __plot / __svg
+    //   - __grid / __zero / __axis-label / __value-label
+    //   - __legend / __legend-item / __swatch
+    //   - __tooltip / __tooltip-title / __tooltip-item / __tooltip-value
+    //   - __empty / __loading
+    // 变体：root 的 `--column|--bar|--line|--area|--pie`
+    // 状态：plot 的 data-horizontal；图例按钮的 data-hidden；
+    //       图形与图例的 data-active / data-selected；root 的 data-loading / data-empty
+    //
+    // 视觉基线取自 Vue 存量的 chart 样式，颜色换成设计 token。
+    // 数据图形不单独成 part，统一带 data-mark，便于命中测试与淡化。
+    // ============================================
+
+    .animal-chart {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+        color: var(--animal-text-color);
+        font-family: var(--animal-font-family);
+        background: #fffdf7;
+        border: 2px solid var(--animal-border-color-light);
+        border-radius: 20px;
+    }
+
+    // ---------- 头部 ----------
+    .animal-chart__header {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .animal-chart__title {
+        font-weight: 800;
+        font-size: 15px;
+        line-height: 1.4;
+    }
+
+    .animal-chart__description {
+        color: var(--animal-text-color-secondary);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    // ---------- 绘图区 ----------
+    .animal-chart__plot {
+        position: relative;
+        width: 100%;
+    }
+
+    .animal-chart__svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // ---------- 装饰层 ----------
+    //
+    // 组本身不设样式：所有视觉都由组内元素按 `data-role` 决定。
+    // 单独留一个选择器是为了让「这一层存在」在样式表里可见，
+    // 也方便使用方覆盖某个角色（如把网格线改成实线）。
+    .animal-chart__background {
+        pointer-events: none;
+    }
+
+    //
+    // core 只给几何，`data-role` 说明这条线是什么。颜色与虚线都由这里决定 ——
+    // 换主题、改配色都只动样式，不必重算布局。
+    [data-role='grid'] {
+        stroke: var(--animal-border-color-light);
+        stroke-dasharray: 3 6;
+        stroke-width: 1;
+    }
+
+    [data-role='zero'] {
+        stroke: var(--animal-text-color-disabled);
+        stroke-width: 1.5;
+    }
+
+    [data-role='axis'] {
+        stroke: var(--animal-text-color-disabled);
+        stroke-width: 2;
+    }
+
+    [data-role='track'] {
+        stroke: #eae2ce;
+    }
+
+    [data-role='needle'] {
+        stroke: var(--animal-text-color);
+        stroke-width: 4;
+        stroke-linecap: round;
+    }
+
+    // 轴标签与数值标签是契约 part，用类名；上面的 grid / zero / axis / track /
+    // needle 只是装饰语义，用 data-role。划分一致：part → 类名，装饰 → data-role。
+    .animal-chart__axis-label {
+        fill: var(--animal-text-color-secondary);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .animal-chart__value-label {
+        fill: var(--animal-text-color);
+        pointer-events: none;
+    }
+
+    .animal-chart__crosshair {
+        stroke: var(--animal-text-color-secondary);
+        stroke-width: 1;
+        stroke-dasharray: 4 5;
+        stroke-opacity: 0.55;
+        pointer-events: none;
+    }
+
+    // ---------- 数据图形 ----------
+    [data-mark] {
+        cursor: pointer;
+        outline: none;
+        transition:
+            opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+            filter 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-mark]:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+        outline-offset: 4px;
+    }
+
+    // 高亮态：同分类的其他图形在组件层标 data-muted
+    [data-mark][data-muted] {
+        opacity: 0.24;
+    }
+
+    [data-mark][data-active] {
+        filter: drop-shadow(0 2px 3px rgb(61 52 40 / 18%));
+    }
+
+    // ---------- 图例 ----------
+    .animal-chart__legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .animal-chart__legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 32px;
+        padding: 5px 10px;
+        color: var(--animal-text-color);
+        font: inherit;
+        font-size: 12px;
+        background: var(--animal-bg-color-secondary);
+        border: 0;
+        border-radius: 50px;
+        cursor: pointer;
+        transition:
+            background 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .animal-chart__legend-item:hover {
+        background: var(--animal-border-color-light);
+        transform: translateY(-1px);
+    }
+
+    .animal-chart__legend-item:active {
+        transform: translateY(0);
+    }
+
+    .animal-chart__legend-item:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+        outline-offset: 2px;
+    }
+
+    // 隐藏态用 opacity + 删除线，而不是 display:none —— 按钮还在 Tab 序列里，
+    // 否则用户关掉一个图例后就再也打不开了。
+    .animal-chart__legend-item[data-hidden] {
+        opacity: 0.5;
+        text-decoration: line-through;
+    }
+
+    .animal-chart__swatch {
+        flex-shrink: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    // ---------- 提示 ----------
+    .animal-chart__tooltip {
+        position: absolute;
+        z-index: 2;
+        box-sizing: border-box;
+        min-width: 96px;
+        max-width: 240px;
+        padding: 8px 10px;
+        color: var(--animal-text-color);
+        font-size: 12px;
+        background: #fffdf7;
+        border: 2px solid var(--animal-border-color-light);
+        border-radius: 12px;
+        box-shadow: var(--animal-shadow-sm);
+        pointer-events: none;
+        transform: translate(-50%, -100%);
+    }
+
+    .animal-chart__tooltip-title {
+        margin-bottom: 4px;
+        font-weight: 700;
+    }
+
+    .animal-chart__tooltip-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        line-height: 1.7;
+    }
+
+    .animal-chart__tooltip-value {
+        margin-left: auto;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // ---------- 空态 / 加载 ----------
+    .animal-chart__empty,
+    .animal-chart__loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        color: var(--animal-text-color-secondary);
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .animal-chart__loading {
+        background: rgb(255 253 247 / 72%);
+    }
+
+    // 减少动态效果：关掉悬停位移与过渡，但保留淡化（它是状态，不是装饰）
+    @media (prefers-reduced-motion: reduce) {
+        [data-mark],
+        .animal-chart__legend-item {
+            transition: none;
+        }
+
+        .animal-chart__legend-item:hover {
+            transform: none;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .animal-chart {
+            padding: 12px;
+        }
+    }
+}

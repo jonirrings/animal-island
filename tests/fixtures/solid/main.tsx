@@ -47,9 +47,18 @@ import {
   Form,
   FormItem,
   type FormField,
+  Chart,
 } from '@animal-island/solid';
 import { For, createSignal, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
+
+import {
+  UNKNOWN_TYPE,
+  chartCategoriesFor,
+  chartRangeFor,
+  chartRegionsFor,
+  chartSeriesFor,
+} from '../chart-data.js';
 
 /**
  * Solid fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
@@ -463,6 +472,42 @@ function ImageFixture() {
 
 
 /** Form —— 契约夹具，场景与 React 版逐字一致（见 tests/specs/form.spec.ts）。 */
+
+/** Chart —— 契约夹具，数据与其余三个框架共用 tests/fixtures/chart-data.ts。 */
+function ChartFixture() {
+  const [clicked, setClicked] = createSignal('');
+
+  const type = () => (flag('unsupported') ? UNKNOWN_TYPE : text('type', 'column'));
+  const range = () => chartRangeFor(type());
+
+  return (
+    <div style={{ padding: '20px' }}>
+      <Chart
+        data-part="root"
+        type={type() as 'column'}
+        series={flag('empty') ? [] : chartSeriesFor(type(), params.get('preset'))}
+        categories={chartCategoriesFor(type())}
+        title="月度统计"
+        description="按月的访问与下单"
+        width={420}
+        height={260}
+        regions={chartRegionsFor(type())}
+        min={range().min}
+        max={range().max}
+        legend={!flag('noLegend')}
+        tooltip={!flag('noTooltip')}
+        showAxes={!flag('noAxes')}
+        showLabels={flag('labels')}
+        stacked={flag('stacked')}
+        smooth={flag('smooth')}
+        loading={flag('loading')}
+        onDatumClick={(datum) => setClicked(`${datum.name}:${datum.value}`)}
+      />
+      {clicked() ? <output data-part="clicked">{clicked()}</output> : null}
+    </div>
+  );
+}
+
 function FormFixture() {
   const [finished, setFinished] = createSignal<string | null>(null);
   const [failed, setFailed] = createSignal<string | null>(null);
@@ -1096,6 +1141,8 @@ const App =
       ? TypewriterFixture
       : component === 'badge'
         ? BadgeFixture
+    : component === 'chart'
+      ? ChartFixture
     : component === 'form'
       ? FormFixture
     : component === 'collapse'

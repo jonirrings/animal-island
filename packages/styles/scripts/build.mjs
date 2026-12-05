@@ -73,6 +73,7 @@ const COMPONENTS = [
   'calendar',
   'upload',
   'form',
+  'chart',
 ];
 
 const entries = [

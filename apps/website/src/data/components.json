@@ -68,7 +68,8 @@
         "carousel",
         "time",
         "countdown",
-        "count-up"
+        "count-up",
+        "chart"
       ]
     }
   ],
@@ -1552,6 +1553,416 @@
         "svelte": "<script lang=\"ts\">\n  import { Carousel } from '@animal-island/svelte';\n\n  const items = ['第一张', '第二张', '第三张'];\n</script>\n\n<!-- 自动播放，悬停暂停 -->\n<Carousel {items} autoplay interval={3000} />\n\n<!-- 不循环、隐藏箭头 -->\n<Carousel {items} loop={false} showArrows={false} />"
       },
       "hasExample": true
+    },
+    {
+      "slug": "chart",
+      "name": "Chart",
+      "title": "Chart 图表",
+      "titleColor": "app-pink",
+      "desc": "柱状 / 条形 / 折线 / 面积 / 饼图；几何在 core，四框架渲染同一份形状描述。",
+      "category": "data",
+      "level": "L2",
+      "props": {
+        "type": "'column' | 'bar' | 'line' | 'area' | 'mount' | 'mix' | 'scatter' | 'bubble' | 'pie' | 'ring' | 'rose' | 'radar' | 'arcbar' | 'gauge' | 'funnel' | 'word' | 'candle' | 'map' | 'time' = 'column'",
+        "series": "ChartSeries[]",
+        "categories": "string[]?",
+        "title": "node",
+        "description": "node",
+        "height": "number = 300",
+        "width": "number?",
+        "colors": "string[]?",
+        "legend": "boolean = true",
+        "tooltip": "boolean | ChartTooltipOptions = true",
+        "highlight": "boolean = true",
+        "selectable": "boolean = true",
+        "stacked": "boolean = false",
+        "smooth": "boolean = false",
+        "showAxes": "boolean = true",
+        "showLabels": "boolean = false",
+        "min": "number?",
+        "max": "number?",
+        "valueFormatter": "callback?",
+        "regions": "ChartMapRegion[]?",
+        "loading": "boolean = false",
+        "emptyText": "node",
+        "messages": "DeepPartial<Messages.chart>?",
+        "ariaLabel": "string?",
+        "className": "string?",
+        "style": "style?"
+      },
+      "propDocs": {
+        "type": "图表类型，19 种全部可用；按笛卡尔 / 极坐标 / 特殊三类组织",
+        "series": "数据系列；饼图只读第一个系列",
+        "categories": "分类标签；缺省时取数据点自带的名字，再缺省用从 1 开始的序号",
+        "title": "标题",
+        "description": "辅助说明",
+        "height": "绘图区高度，最小 180",
+        "width": "绘图区宽度；缺省时实测容器宽度，仅在无布局环境（SSR 首帧、测试）需要显式传",
+        "colors": "配色组；系列色与单点色优先于此值",
+        "legend": "是否显示可点击图例",
+        "tooltip": "数据提示开关；对象形式可关掉十字准线或改触发方式",
+        "highlight": "高亮当前数据或图例并淡化其他图形",
+        "selectable": "点击 / Enter / Space 锁定读数，Escape 解除",
+        "stacked": "柱状 / 条状图采用正负分开的堆叠",
+        "smooth": "折线 / 面积使用平滑曲线",
+        "showAxes": "显示坐标轴与网格",
+        "showLabels": "在图形上标数值",
+        "min": "数值轴下限",
+        "max": "数值轴上限",
+        "valueFormatter": "刻度、提示与数值中心共用的格式化",
+        "regions": "地图轮廓，仅 map 使用；组件不内置也不请求任何地理数据",
+        "loading": "加载状态",
+        "emptyText": "空态内容",
+        "messages": "文案覆盖（§6.6 三层合并的第一层）",
+        "ariaLabel": "无可见标题时的无障碍名",
+        "className": "使用方类名，追加在 root 类名之后",
+        "style": "内联样式，作用在 root"
+      },
+      "propRows": [
+        {
+          "name": "ariaLabel",
+          "desc": "无可见标题时的无障碍名",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "categories",
+          "desc": "分类标签；缺省时取数据点自带的名字，再缺省用从 1 开始的序号",
+          "type": "string[]?",
+          "defaultValue": null
+        },
+        {
+          "name": "className",
+          "desc": "使用方类名，追加在 root 类名之后",
+          "type": "string?",
+          "defaultValue": null
+        },
+        {
+          "name": "colors",
+          "desc": "配色组；系列色与单点色优先于此值",
+          "type": "string[]?",
+          "defaultValue": null
+        },
+        {
+          "name": "description",
+          "desc": "辅助说明",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "emptyText",
+          "desc": "空态内容",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "height",
+          "desc": "绘图区高度，最小 180",
+          "type": "number",
+          "defaultValue": "300"
+        },
+        {
+          "name": "highlight",
+          "desc": "高亮当前数据或图例并淡化其他图形",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "legend",
+          "desc": "是否显示可点击图例",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "loading",
+          "desc": "加载状态",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "max",
+          "desc": "数值轴上限",
+          "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "messages",
+          "desc": "文案覆盖（§6.6 三层合并的第一层）",
+          "type": "DeepPartial<Messages.chart>?",
+          "defaultValue": null
+        },
+        {
+          "name": "min",
+          "desc": "数值轴下限",
+          "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "regions",
+          "desc": "地图轮廓，仅 map 使用；组件不内置也不请求任何地理数据",
+          "type": "ChartMapRegion[]?",
+          "defaultValue": null
+        },
+        {
+          "name": "selectable",
+          "desc": "点击 / Enter / Space 锁定读数，Escape 解除",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "series",
+          "desc": "数据系列；饼图只读第一个系列",
+          "type": "ChartSeries[]",
+          "defaultValue": null
+        },
+        {
+          "name": "showAxes",
+          "desc": "显示坐标轴与网格",
+          "type": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "showLabels",
+          "desc": "在图形上标数值",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "smooth",
+          "desc": "折线 / 面积使用平滑曲线",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "stacked",
+          "desc": "柱状 / 条状图采用正负分开的堆叠",
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "style",
+          "desc": "内联样式，作用在 root",
+          "type": "style?",
+          "defaultValue": null
+        },
+        {
+          "name": "title",
+          "desc": "标题",
+          "type": "node",
+          "defaultValue": null
+        },
+        {
+          "name": "tooltip",
+          "desc": "数据提示开关；对象形式可关掉十字准线或改触发方式",
+          "type": "boolean | ChartTooltipOptions",
+          "defaultValue": "true"
+        },
+        {
+          "name": "type",
+          "desc": "图表类型，19 种全部可用；按笛卡尔 / 极坐标 / 特殊三类组织",
+          "type": "'column' | 'bar' | 'line' | 'area' | 'mount' | 'mix' | 'scatter' | 'bubble' | 'pie' | 'ring' | 'rose' | 'radar' | 'arcbar' | 'gauge' | 'funnel' | 'word' | 'candle' | 'map' | 'time'",
+          "defaultValue": "'column'"
+        },
+        {
+          "name": "valueFormatter",
+          "desc": "刻度、提示与数值中心共用的格式化",
+          "type": "callback?",
+          "defaultValue": null
+        },
+        {
+          "name": "width",
+          "desc": "绘图区宽度；缺省时实测容器宽度，仅在无布局环境（SSR 首帧、测试）需要显式传",
+          "type": "number?",
+          "defaultValue": null
+        }
+      ],
+      "parts": {
+        "root": "animal-chart",
+        "header": "animal-chart__header",
+        "title": "animal-chart__title",
+        "description": "animal-chart__description",
+        "plot": "animal-chart__plot",
+        "svg": "animal-chart__svg",
+        "background": "animal-chart__background",
+        "axisLabel": "animal-chart__axis-label",
+        "valueLabel": "animal-chart__value-label",
+        "crosshair": "animal-chart__crosshair",
+        "legend": "animal-chart__legend",
+        "legendItem": "animal-chart__legend-item",
+        "swatch": "animal-chart__swatch",
+        "tooltip": "animal-chart__tooltip",
+        "tooltipTitle": "animal-chart__tooltip-title",
+        "tooltipItem": "animal-chart__tooltip-item",
+        "tooltipValue": "animal-chart__tooltip-value",
+        "empty": "animal-chart__empty",
+        "loading": "animal-chart__loading"
+      },
+      "state": {
+        "loading": [
+          "data-loading"
+        ],
+        "empty": [
+          "data-empty"
+        ],
+        "hidden": [
+          "data-hidden"
+        ],
+        "active": [
+          "data-active"
+        ],
+        "selected": [
+          "data-selected"
+        ],
+        "horizontal": [
+          "data-horizontal"
+        ]
+      },
+      "messages": {
+        "ariaLabel": "统计图",
+        "empty": "暂无数据",
+        "loading": "加载中",
+        "legend": "图例",
+        "hidden": "已隐藏",
+        "unsupported": "该图表类型尚未移植：{type}",
+        "total": "合计"
+      },
+      "keyboard": [
+        "绘图区是 role=group：Tab 进入后按 DOM 顺序聚焦第一个数据图形",
+        "ArrowRight / ArrowDown 移动到下一个数据点，ArrowLeft / ArrowUp 移动回上一个，两端不循环",
+        "Home / End 跳到第一个 / 最后一个数据点",
+        "Enter 与 Space 锁定当前读数，再次激活或 Escape 解除锁定",
+        "图例项是原生 button：Enter 与 Space 切换该系列或数据项的显隐",
+        "数据图形是 role=img，aria-label 依次给出系列名、分类名与数值；图形本身可聚焦"
+      ],
+      "structure": {
+        "root": [
+          "header",
+          "plot",
+          "legend"
+        ],
+        "header": [
+          "title",
+          "description"
+        ],
+        "plot": [
+          "svg",
+          "tooltip",
+          "empty",
+          "loading"
+        ],
+        "svg": [
+          "background",
+          "axisLabel"
+        ],
+        "legend": [
+          "legendItem"
+        ],
+        "legendItem": [
+          "swatch"
+        ],
+        "tooltip": [
+          "tooltipTitle",
+          "tooltipItem"
+        ],
+        "tooltipItem": [
+          "tooltipValue"
+        ],
+        "order": "root（div）> header?（title + description?）+ plot（div > svg + tooltip? + empty? + loading?）+ legend?（ul > li > button > swatch + 文本）；数据图形在 svg 内，不单独成为 part，用 `data-mark` 标记以便命中与断言",
+        "wrapper": "root 的 `--<type>` 是静态修饰符；plot 在横向条形图（bar）上带 `data-horizontal`；legend item 被隐藏时按钮带 `data-hidden`；当前悬停 / 聚焦的图形与图例带 `data-active`，锁定后带 `data-selected`。装饰层（网格、刻度、雷达环、中心文字）在 svg 内单独成组，带 `data-part=\"background\"`，不参与命中也不随图例淡化。"
+      },
+      "decisions": [
+        {
+          "topic": "渲染模型：canvas 还是 SVG",
+          "verdict": "SVG（**breaking**，React 存量是 canvas）",
+          "reason": "契约测试要能断言几何：柱子的 x/y/宽高、扇区路径、刻度位置。canvas 只能比像素，一处坐标偏差在像素图上很难定位到是哪一步算错。SVG 还能让屏幕阅读器与键盘访问落到具体图形上。绘制量在图表这个尺寸下不构成性能问题。",
+          "breaking": true
+        },
+        {
+          "topic": "几何计算的归属",
+          "verdict": "`@animal-island/core` 的 `chart.ts` 输出形状描述，四框架只负责渲染",
+          "reason": "刻度步长、柱宽、分组偏移、缺测断点这些必须逐字一致；写在组件里必然四份漂移。形状描述（rect / path / circle + 坐标）不带任何框架类型，四框架各自映射成 SVG 节点，core 也因此能用纯数字断言。",
+          "breaking": false
+        },
+        {
+          "topic": "19 种类型的组织方式",
+          "verdict": "按笛卡尔 / 极坐标 / 特殊三族分文件，共用同一套形状描述管线",
+          "reason": "十种笛卡尔图共用坐标轴、刻度与列命中，差异只在「每个点画成什么」；五种极坐标图共用角度与半径；funnel / word / map 各自独立。三族都输出同一种 `ChartShape`（rect / path / circle / polygon / text），四框架因此只写一份渲染器，加新类型不必改四个包。",
+          "breaking": false
+        },
+        {
+          "topic": "一个数据点由多个形状组成",
+          "verdict": "`ChartMarkLayout.extra` 承载附加形状（K 线影线 + 实体、仪表盘弧段 + 指针 + 读数）",
+          "reason": "这些形状共享同一个交互身份与提示锚点。拆成多个 mark 会让一次悬停命中三次、键盘要按两下才越过一根 K 线。",
+          "breaking": false
+        },
+        {
+          "topic": "装饰层的归属",
+          "verdict": "网格、刻度、雷达环、中心合计放进 `background`，不参与命中也不随图例淡化",
+          "reason": "它们不是数据。放进 marks 会让提示在同一条网格线上冒出来，图例点击时也会跟着变淡。",
+          "breaking": false
+        },
+        {
+          "topic": "数据点的无效值",
+          "verdict": "null 与非有限数一律丢弃，不补零（**breaking**，React 存量把 null 画成 0）",
+          "reason": "「这根柱子是 0 还是没数据」在业务上是两件事。缺测要能被看见：折线在缺测处断开，分类轴仍然保留那个槽位（`dataIndex` 不重排）。",
+          "breaking": true
+        },
+        {
+          "topic": "状态表达",
+          "verdict": "隐藏 / 激活 / 锁定走 `data-hidden` / `data-active` / `data-selected`，类型走 `--<type>`（**breaking**）",
+          "reason": "§5.3：状态一律 data-*。存量的 `chart-mark-active`、`is-hidden` 是第二套类名。类型是静态变体，仍用修饰符。",
+          "breaking": true
+        },
+        {
+          "topic": "类名",
+          "verdict": "存量的 `chart-*` 前缀改为 `animal-chart` + BEM（**breaking**）",
+          "reason": "§5.2：所有组件统一 `animal-` 前缀。存量的类名没有作用域，容易与业务样式撞车。",
+          "breaking": true
+        },
+        {
+          "topic": "文案的来源",
+          "verdict": "空态、加载中、图例、合计、未支持类型全部进 messages（**breaking**）",
+          "reason": "§6.6：组件内不出现硬编码 UI 文案。存量的「暂无数据」「加载中」写在实现里。",
+          "breaking": true
+        },
+        {
+          "topic": "提示的触发与锁定",
+          "verdict": "悬停 / 聚焦显示，点击或 Enter 锁定，Escape 解除；锁定后移动指针不改变读数",
+          "reason": "触摸屏没有悬停，必须靠点击；键盘用户需要不依赖指针的路径。锁定是为了「读完再对比」：不锁定时鼠标一移开数字就没了，没法抄下来。",
+          "breaking": false
+        },
+        {
+          "topic": "axis 与 item 两种提示",
+          "verdict": "分类图默认 axis（同分类的全部系列一起列出），饼图固定 item",
+          "reason": "悬停一根柱子时想知道「这个月所有系列各是多少」，逐个系列去悬停太慢。饼图同分类没有意义（每个扇区就是一项），固定 item。",
+          "breaking": false
+        },
+        {
+          "topic": "图例点击的语义",
+          "verdict": "切换该系列 / 数据项的显隐，隐藏项在提示与数值范围里都不参与",
+          "reason": "隐藏后必须重算数值范围，否则「隐藏了最大的一项，柱子还是贴着顶部」看起来像 bug。全部隐藏时走空态。",
+          "breaking": false
+        },
+        {
+          "topic": "动画",
+          "verdict": "本轮不做入场动画",
+          "reason": "上游有 fade-in，但它与减少动态效果设置、SSR 首帧、视觉基线的稳定性都有交互，而入场动画不承载信息。等类型铺开后再统一处理。",
+          "breaking": false
+        },
+        {
+          "topic": "尺寸的来源",
+          "verdict": "宽度优先取 `width` prop，缺省时实测容器宽度；高度取 `height` prop（最小 180）",
+          "reason": "图表必须铺满父容器，CSS 的百分比宽度无法在 SVG 里换算成坐标，所以真实使用时靠 ResizeObserver 实测。但 SSR 首帧与测试环境没有布局：图表宽度是 0，算出来的柱宽也是 0。`width` 因此是「无布局环境」的逃生口，不是常规用法 —— 常规用法传了它反而会在容器变窄时溢出。",
+          "breaking": false
+        }
+      ],
+      "usage": {
+        "react": "import { Chart } from '@animal-island/react';\n\nconst months = ['一月', '二月', '三月', '四月'];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 柱状图：分类 + 单系列 */}\n      <Chart\n        series={[{ name: '访问量', data: [120, 200, 150, 280] }]}\n        categories={months}\n        title=\"月度访问\"\n      />\n\n      {/* 折线 + 多系列：悬停按分类聚合 */}\n      <Chart\n        type=\"line\"\n        series={[\n          { name: '访问量', data: [120, 200, 150, 280] },\n          { name: '下单量', data: [40, 90, 70, 130] },\n        ]}\n        categories={months}\n      />\n\n      {/* 饼图：图例按数据项 */}\n      <Chart\n        type=\"pie\"\n        series={[\n          {\n            name: '占比',\n            data: [\n              { name: '苹果', value: 38 },\n              { name: '梨', value: 24 },\n              { name: '桃', value: 38 },\n            ],\n          },\n        ]}\n      />\n    </div>\n  );\n}",
+        "vue": "import { Chart } from '@animal-island/vue';\nimport { h } from 'vue';\n\nconst months = ['一月', '二月', '三月', '四月'];\n\nexport default {\n  setup() {\n    return () =>\n      h('div', null, [\n        // 柱状图：分类 + 单系列\n        h(Chart, {\n          series: [{ name: '访问量', data: [120, 200, 150, 280] }],\n          categories: months,\n          title: '月度访问',\n        }),\n\n        // 折线 + 多系列：悬停按分类聚合\n        h(Chart, {\n          type: 'line',\n          series: [\n            { name: '访问量', data: [120, 200, 150, 280] },\n            { name: '下单量', data: [40, 90, 70, 130] },\n          ],\n          categories: months,\n        }),\n\n        // 饼图：图例按数据项\n        h(Chart, {\n          type: 'pie',\n          series: [\n            {\n              name: '占比',\n              data: [\n                { name: '苹果', value: 38 },\n                { name: '梨', value: 24 },\n                { name: '桃', value: 38 },\n              ],\n            },\n          ],\n        }),\n      ]);\n  },\n}",
+        "solid": "import { Chart } from '@animal-island/solid';\n\nconst months = ['一月', '二月', '三月', '四月'];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 柱状图：分类 + 单系列 */}\n      <Chart\n        series={[{ name: '访问量', data: [120, 200, 150, 280] }]}\n        categories={months}\n        title=\"月度访问\"\n      />\n\n      {/* 折线 + 多系列：悬停按分类聚合 */}\n      <Chart\n        type=\"line\"\n        series={[\n          { name: '访问量', data: [120, 200, 150, 280] },\n          { name: '下单量', data: [40, 90, 70, 130] },\n        ]}\n        categories={months}\n      />\n\n      {/* 饼图：图例按数据项 */}\n      <Chart\n        type=\"pie\"\n        series={[\n          {\n            name: '占比',\n            data: [\n              { name: '苹果', value: 38 },\n              { name: '梨', value: 24 },\n              { name: '桃', value: 38 },\n            ],\n          },\n        ]}\n      />\n    </div>\n  );\n}",
+        "svelte": "<script lang=\"ts\">\n  import { Chart } from '@animal-island/svelte';\n\n  const months = ['一月', '二月', '三月', '四月'];\n</script>\n\n<!-- 柱状图：分类 + 单系列 -->\n<Chart\n  series={[{ name: '访问量', data: [120, 200, 150, 280] }]}\n  categories={months}\n  title=\"月度访问\"\n/>\n\n<!-- 折线 + 多系列：悬停按分类聚合 -->\n<Chart\n  type=\"line\"\n  series={[\n    { name: '访问量', data: [120, 200, 150, 280] },\n    { name: '下单量', data: [40, 90, 70, 130] },\n  ]}\n  categories={months}\n/>\n\n<!-- 饼图：图例按数据项 -->\n<Chart\n  type=\"pie\"\n  series={[\n    {\n      name: '占比',\n      data: [\n        { name: '苹果', value: 38 },\n        { name: '梨', value: 24 },\n        { name: '桃', value: 38 },\n      ],\n    },\n  ]}\n/>"
+      },
+      "hasExample": false
     },
     {
       "slug": "checkbox",
