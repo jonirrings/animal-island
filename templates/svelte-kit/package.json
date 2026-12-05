@@ -1,5 +1,28 @@
 {
   "name": "@animal-island/svelte-kit",
   "version": "1.0.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "sync": "svelte-kit sync"
+  },
+  "dependencies": {
+    "@animal-island/svelte": "workspace:*",
+    "@animal-island/svelte-icons": "workspace:*",
+    "@animal-island/styles": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-auto": "^6.1.0",
+    "@sveltejs/kit": "^2.48.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "svelte": "^5.33.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^7.1.0",
+    "vite-plus": "catalog:"
+  }
 }

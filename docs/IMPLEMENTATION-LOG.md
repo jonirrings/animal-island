@@ -2442,7 +2442,7 @@ L2 名单已满，Chart 19/19 种类型全部可用。契约组件 44 个。
 > `tools/contracts/contracts/calendar.ts` 标的是 L1，Calendar 已于 12-05 完成。
 > Form 随后同日落地，快照随之改为 10/11。
 
-四个级别的组件与 Chart 的全部类型均已交付。后续是 P4（模板接入与发布）。
+四个级别的组件、Chart 的全部类型、P4 的文档与发布均已交付。
 
 ---
 
@@ -2693,3 +2693,99 @@ check:ledger / docs:data:check → 同步
 - 新类型的提示内容（tooltip）、图例联动、键盘导航只在旧类型上覆盖；
   新类型验证的是渲染与几何，交互路径四者共用一套代码，但没有逐类型断言。
 - 无入场动画（契约 decision 已写明）。
+
+---
+
+## P4：文档与发布（2026-12-05）
+
+组件与 Chart 全部交付后，补齐「能用起来」这一层：README、四个可跑模板、发布流程。
+
+### 八个包的 README
+
+根 README 与七个包的 README（中文为主，首段附一行英文作为 npm 门面）。
+四份组件包 README 结构一致，但**「与旧版的关系」一节各不相同**，因为它必须准确：
+
+| 包 | 接续什么 | 关键说明 |
+| --- | --- | --- |
+| react | `animal-island-ui` 4.x | `Form.Item` → 平级 `FormItem`；类名与状态全变 |
+| vue | `animal-island-vue` 2.x | 同上，另加「Input 受控值是 `modelValue`」 |
+| solid | 无前身，视觉取自 4.x | 只有函数式 children |
+| svelte | 无前身，视觉取自 4.x | 只有带参数的 snippet |
+
+### 四个模板真的跑起来了
+
+`templates/{next-js,nuxt,solid-start,svelte-kit}` 原本只有三行 `package.json`。
+现在四个都能 `build` + `typecheck`，并且**实测渲染出组件**：
+
+| 模板 | 方案 | 验证方式 |
+| --- | --- | --- |
+| next-js | Next 16.5 + App Router，Turbopack | SSR 产物 `.next/server/app/index.html` 里含 `animal-form` / `animal-chart` 与标题文字 |
+| nuxt | Nuxt 4.7（Nitro 出 node-server） | `node .output/server/index.mjs` 后 curl，HTTP 200，SSR HTML 含标题与表单 |
+| solid-start | **Solid 2 + 最小 Vite 应用** | `vp preview` + curl 抓 JS，含 `animal-title` / `animal-form` / `animal-chart` |
+| svelte-kit | SvelteKit 2.70 | dev server + curl，SSR HTML 含 `animal-title__ribbon-text` 与表单 |
+
+SolidStart 为什么没上：`@solidjs/start` 所有版本的 peer 都是 `solid-js ^1.9`，
+与组件包的 `^2.0.0` 冲突，硬装会得到两套 Solid 运行时。目录名保留，内容换成
+`@solidjs/vite-plugin@3` + `@solidjs/web` 的纯客户端 SPA。
+
+### 两个真实缺陷
+
+**1. Svelte 包没有类型声明。** `vp build` 只产出 `.js`，而 `package.json` 的
+`types` 指向 `dist/<组件>/index.d.ts` —— 发布后 TypeScript 用户拿到的全是 `any`。
+这个缺陷在 `check:package-exports` 写出来之前没人发现。
+
+修的过程中撞到更根本的问题：先补了「用 svelte-package 生成 .d.ts 再合并进 vp build 的
+产物」，`templates/svelte-kit` 立刻报 `dollar_binding_invalid` —— 编译后的 `.svelte.js`
+里有 `import * as $ from 'svelte/internal/client'`，使用方的 Svelte 插件看到 `.svelte`
+扩展名会再编译一次，撞上 `$` 这个保留名。**结论：Svelte 包不能发 vite 的编译产物**，
+改用 `svelte-package`（官方工具）发布 `.svelte` + `.js` + `.d.ts`。这与另外三个包
+「只发编译产物」不同，是框架要求，写进了 RELEASING 和包 README。
+
+**2. `<Title label="…" />` 不存在。** 契约里 Title 只有 `children`。我在四份 README
+和 svelte-kit 模板里都写了 `label`，两个模板 worker 独立报了同一件事。Svelte 版
+会把 `label` 当普通属性透传到 DOM（类型层面不允许，运行时静默），所以标题渲染成空。
+全部改为 `<Title>…</Title>`。
+
+### 新的发布校验
+
+`tools/scripts/verify-package-exports.mjs`（`pnpm check:package-exports`）。
+与 `check:exports` 分工互补：
+
+| 检查 | 看什么 | 需要构建 | 拦得住什么 |
+| --- | --- | --- | --- |
+| `check:exports` | `src/index.ts` 的导出名 | 否 | 某框架漏导出组件 |
+| `check:package-exports` | `dist` 真实文件 + `exports` 映射 | 是 | 导出对齐但产物没生成、`exports` 指向不存在的文件、`files` 混进 `src`、包还是 `private` |
+
+两条判据值得记下来：
+
+- **组件清单取自契约，不是 `readdir(dist)`**。`dist` 里有 `messages` 这类打包器拆出的
+  共享 chunk，按目录名遍历会当成缺产物的组件。
+- **伴生组件按源码结构判定**。`avatar-group` 在契约里单列，但挂在 `avatar/` 下、
+  没有独立目录，因此不该有 `./avatar-group` 子路径。判据是 `src/<name>/index.ts`
+  是否存在，而不是猜。
+
+RELEASING.md 重写为「组件包 + 图标包」两部分：组件包的构建顺序、七个包的版本
+耦合关系（六包同步、styles 独立）、Svelte 发源码的原因、两个 exports 检查的差异。
+
+### 验证
+
+```
+pnpm build:components         → 七个包全部构建
+pnpm check:package-exports    → 43 组件 × 4 框架的 ./* 通配全命中，七个包元信息齐全
+pnpm check:contracts / :exports / :ledger → 同步
+四框架 typecheck              → 0 errors（svelte-check 0 warning）
+全量 test:components          → react 458 / vue 450 / solid 449 / svelte 426
+templates/next-js             → build ✓ / typecheck ✓，SSR HTML 含表单与图表
+templates/nuxt                → build ✓ / typecheck ✓，SSR HTTP 200 含标题与表单
+templates/solid-start         → build ✓ / typecheck ✓，preview 产物含组件类名
+templates/svelte-kit          → build ✓ / typecheck ✓，SSR HTML 含标题文字
+试打包 react / svelte          → tarball 只含 dist + package.json + README + LICENSE
+```
+
+### 遗留
+
+- 模板的 `pnpm install` 会改动根 `pnpm-lock.yaml`（`workspace:*` 需要解析），这是预期行为。
+- Next 16 每次 build 会把 tsconfig 的 `jsx` 从 `preserve` 改写为 `react-jsx`，
+  这是 Next 的强制行为，不是配置项。
+- Chart 在 Next / Nuxt 的 SSR 首帧是空态（服务端没有容器宽度），hydrate 后立即绘制。
+  `width` prop 是逃生口，但会让图表失去响应式，模板未采用。
