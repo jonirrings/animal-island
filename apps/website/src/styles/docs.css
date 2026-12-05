@@ -562,6 +562,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
+  /*
+   * 与下方内容留出间距。
+   *
+   * 这个行容器常用来放「切换按钮」（如 Table 的斑马纹开关），紧跟一张表或一段
+   * 示例；此前没有下边距，按钮直接贴着表格。12px 与 `.docs-demo__label` 的上边距
+   * 一致，而它后面通常就是下一个 label —— 相邻块级元素的上下 margin 会合并，
+   * 因此不会让段落间距翻倍。
+   */
+  margin-bottom: 12px;
 }
 
 .docs-preview__note {
