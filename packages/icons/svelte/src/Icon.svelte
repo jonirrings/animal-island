@@ -1,58 +1,19 @@
 <script lang="ts">
-  import IconNodes from './IconNodes.svelte';
-  import {
-    BASE_STROKE_WIDTH,
-    NAIVE_PALETTE,
-    pickStrokeWidth,
-    resolveStrokeWidth,
-    safeDimension,
-  } from '@animal-island/icon-core';
+  // 动态 Icon：节点树由数据决定，无法在编译期写成静态标签，这里用 action 走
+  // createElementNS（见 buildIconNodes.ts）。注意子节点只在客户端出现，
+  // 服务端渲染的 HTML 里 <g> 是空的 —— 需要 SSR 时请用具体图标组件
+  // （StarIcon 等），它们是静态标记，服务端和客户端都完整。
+  import { iconNodes } from './buildIconNodes';
+  import { resolveIconSvg } from './iconProps';
   import type { IconData, IconProps } from './types';
 
-  let {
-    icon,
-    size,
-    width,
-    height,
-    color,
-    fill,
-    strokeWidth,
-    'stroke-width': kebabStrokeWidth,
-    title,
-    class: className,
-    children,
-    ...rest
-  }: IconProps & { icon: IconData } = $props();
+  let { icon, children, ...rest }: IconProps & { icon: IconData } = $props();
 
-  const rawStroke = $derived(
-    pickStrokeWidth({ strokeWidth, 'stroke-width': kebabStrokeWidth }),
-  );
-  const resolved = $derived(safeDimension(size, 24));
-  const factor = $derived(resolveStrokeWidth(rawStroke) / BASE_STROKE_WIDTH);
-  const hasA11y = $derived(
-    title != null ||
-      children != null ||
-      Object.entries(rest).some(
-        ([key, value]) => (key.startsWith('aria-') || key === 'role') && value != null,
-      ),
-  );
+  const resolved = $derived(resolveIconSvg(rest as IconProps, icon, children != null));
 </script>
 
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox={icon.viewBox}
-  width={safeDimension(width, resolved)}
-  height={safeDimension(height, resolved)}
-  {...icon.root}
-  stroke={color ?? NAIVE_PALETTE.ink}
-  fill={fill ?? 'none'}
-  stroke-width={resolveStrokeWidth(rawStroke)}
-  role={title ? 'img' : undefined}
-  aria-hidden={hasA11y ? undefined : 'true'}
-  class={className}
-  {...rest}
->
-  {#if title != null}<title>{title}</title>{/if}
-  <IconNodes nodes={icon.node} factor={factor} />
+<svg {...resolved.svg}>
+  {#if resolved.title != null}<title>{resolved.title}</title>{/if}
+  <g use:iconNodes={{ nodes: icon.node, factor: resolved.factor }}></g>
   {@render children?.()}
 </svg>
