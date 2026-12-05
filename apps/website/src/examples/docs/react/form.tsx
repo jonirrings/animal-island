@@ -20,7 +20,7 @@ import {
   type FormField,
   type RadioOption,
 } from '@animal-island/react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { label } from './shared';
 
 const HOBBIES: CheckboxOption[] = [
@@ -42,6 +42,17 @@ const LIKE: CheckboxOption[] = [
 ];
 
 const formStyle = { maxWidth: 320 } as const;
+
+/**
+ * 表单示例的容器。
+ *
+ * Input 的底色是 #fffbe7、页面底色是 #f8f8f0，两者都浅；没有边框时输入框的
+ * 边界看不出来。原版 demo 用 Card 包住表单，这里用文档站已有的「底色 + 圆点 +
+ * 边框」容器，同一个用意。
+ */
+const Frame = ({ children }: { children: ReactNode }) => (
+  <div className="docs-demo__surface docs-demo__surface--form">{children}</div>
+);
 const noteStyle = { fontSize: 12, color: '#a08060' } as const;
 
 export default function FormExample() {
@@ -67,6 +78,7 @@ export default function FormExample() {
   return (
     <>
       {label('基础用法 — 登录表单：required / min、max / 自定义 validator')}
+      <Frame>
       <Form
         layout="vertical"
         requiredMark
@@ -109,10 +121,12 @@ export default function FormExample() {
           </Button>
         </FormItem>
       </Form>
+      </Frame>
       {loginResult ? <p className="docs-preview__note">onFinish: {loginResult}</p> : null}
 
       {label('三种布局 — horizontal / vertical / inline')}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Frame>
+      <div className="docs-demo__form-layouts">
         <div>
           <p className="docs-preview__note">layout="horizontal"</p>
           <Form
@@ -155,9 +169,11 @@ export default function FormExample() {
           </Form>
         </div>
       </div>
+      </Frame>
       {layoutResult ? <p className="docs-preview__note">onFinish: {layoutResult}</p> : null}
 
       {label('useForm 实例 + 命令式 API — setFieldsValue / resetFields')}
+      <Frame>
       <Form
         form={form}
         layout="vertical"
@@ -198,9 +214,11 @@ export default function FormExample() {
           </div>
         </FormItem>
       </Form>
+      </Frame>
       {instanceResult ? <p className="docs-preview__note">onFinish: {instanceResult}</p> : null}
 
       {label('onValuesChange — 实时同步字段值')}
+      <Frame>
       <Form
         layout="vertical"
         requiredMark
@@ -227,11 +245,13 @@ export default function FormExample() {
           )}
         </FormItem>
       </Form>
+      </Frame>
       <p className="docs-preview__note" style={noteStyle}>
         liveValues: {JSON.stringify(liveValues)}
       </p>
 
       {label('校验规则 — type / min、max / pattern / 自定义 async')}
+      <Frame>
       <Form
         layout="vertical"
         requiredMark
@@ -285,6 +305,7 @@ export default function FormExample() {
           </Button>
         </FormItem>
       </Form>
+      </Frame>
       {ruleResult ? <p className="docs-preview__note">onFinish: {ruleResult}</p> : null}
     </>
   );

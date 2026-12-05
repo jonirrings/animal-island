@@ -119,6 +119,25 @@
     context.form.setFieldValue(name, next);
   }
 
+  /**
+   * 无 name 时的空字段。
+   *
+   * Svelte 的 snippet 不透明：只要声明了 `children`，它就是一份带参数的 snippet，
+   * 无法像 React 那样「有 field 就注入、没有就把普通元素原样渲染」。而「不带 name
+   * 的 FormItem」是契约允许的用法（放提交按钮这类纯展示内容），所以这里给一份
+   * 空字段兜底 —— 子节点照常渲染，误用 `field.value` 也不会崩。
+   */
+  const EMPTY_FIELD: FormField = {
+    id: '',
+    name: '',
+    value: undefined,
+    onChange: () => {},
+    status: '',
+    disabled: false,
+    size: 'middle',
+    'aria-errormessage': undefined,
+  };
+
   const field = $derived.by((): FormField | undefined => {
     if (fieldKey === null || name === undefined) return undefined;
     return {
@@ -152,8 +171,8 @@
 </script>
 
 {#snippet controlInput()}
-  {#if children && field}
-    {@render children(field)}
+  {#if children}
+    {@render children(field ?? EMPTY_FIELD)}
   {/if}
 {/snippet}
 

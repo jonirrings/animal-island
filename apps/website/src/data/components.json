@@ -1968,7 +1968,7 @@
         "solid": "import { Chart } from '@animal-island/solid';\n\nconst months = ['一月', '二月', '三月', '四月'];\n\nexport default function App() {\n  return (\n    <div>\n      {/* 柱状图：分类 + 单系列 */}\n      <Chart\n        series={[{ name: '访问量', data: [120, 200, 150, 280] }]}\n        categories={months}\n        title=\"月度访问\"\n      />\n\n      {/* 折线 + 多系列：悬停按分类聚合 */}\n      <Chart\n        type=\"line\"\n        series={[\n          { name: '访问量', data: [120, 200, 150, 280] },\n          { name: '下单量', data: [40, 90, 70, 130] },\n        ]}\n        categories={months}\n      />\n\n      {/* 饼图：图例按数据项 */}\n      <Chart\n        type=\"pie\"\n        series={[\n          {\n            name: '占比',\n            data: [\n              { name: '苹果', value: 38 },\n              { name: '梨', value: 24 },\n              { name: '桃', value: 38 },\n            ],\n          },\n        ]}\n      />\n    </div>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Chart } from '@animal-island/svelte';\n\n  const months = ['一月', '二月', '三月', '四月'];\n</script>\n\n<!-- 柱状图：分类 + 单系列 -->\n<Chart\n  series={[{ name: '访问量', data: [120, 200, 150, 280] }]}\n  categories={months}\n  title=\"月度访问\"\n/>\n\n<!-- 折线 + 多系列：悬停按分类聚合 -->\n<Chart\n  type=\"line\"\n  series={[\n    { name: '访问量', data: [120, 200, 150, 280] },\n    { name: '下单量', data: [40, 90, 70, 130] },\n  ]}\n  categories={months}\n/>\n\n<!-- 饼图：图例按数据项 -->\n<Chart\n  type=\"pie\"\n  series={[\n    {\n      name: '占比',\n      data: [\n        { name: '苹果', value: 38 },\n        { name: '梨', value: 24 },\n        { name: '桃', value: 38 },\n      ],\n    },\n  ]}\n/>"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "checkbox",
@@ -3990,6 +3990,12 @@
           "breaking": false
         },
         {
+          "topic": "无 name 的 FormItem",
+          "verdict": "子节点照常渲染，字段上下文是一份空值（id 为空串、value 为 undefined）",
+          "reason": "「不带 name 的 FormItem」是契约允许的用法 —— 放提交按钮、放一行说明都靠它。Svelte 的 snippet 不透明：只要声明了 children，它就是一份带参数的 snippet，没法像 React 那样「有 field 就注入、没有就把普通元素原样渲染」。早先的实现直接在无 field 时跳过渲染，表现为表单底部只剩一个空的 control-input、按钮消失。现在给一份空字段兜底：子节点正常渲染，误用 field.value 也不崩。React / Vue / Solid 无此问题，它们本来就渲染普通子节点。",
+          "breaking": false
+        },
+        {
           "topic": "dependencies 的语义",
           "verdict": "列出的字段值变化时，清空本字段的错误与 touched",
           "reason": "存量把 `dependencies` 写进了类型里却没有实现。常见用法是「确认密码」随密码变化重置，如果保留旧错误，用户改完密码会看到一条已经不成立的报错。只清错误、不主动重新校验：依赖项的 rules 可能依赖异步 IO，隐式重校验会让提交时机变得不可预测。",
@@ -4008,7 +4014,7 @@
         "solid": "import { Button, Form, FormItem, Input } from '@animal-island/solid';\n\nexport default function App() {\n  return (\n    <Form\n      requiredMark\n      labelCol={{ span: 6 }}\n      wrapperCol={{ span: 14 }}\n      onFinish={(values) => console.log(values)}\n    >\n      {/* Solid 的 children 是已求值的元素，用函数式 children 拿字段对象 */}\n      <FormItem name=\"username\" label=\"用户名\" rules={[{ required: true }]}>\n        {(field) => (\n          <Input\n            id={field.id}\n            value={String(field.value ?? '')}\n            status={field.status === 'error' ? 'error' : undefined}\n            onChange={(value) => field.onChange(value)}\n          />\n        )}\n      </FormItem>\n\n      <FormItem\n        name=\"age\"\n        label=\"年龄\"\n        rules={[{ type: 'number', min: 18, message: '需年满 18 岁' }]}\n      >\n        {(field) => (\n          <Input\n            id={field.id}\n            value={String(field.value ?? '')}\n            status={field.status === 'error' ? 'error' : undefined}\n            onChange={(value) => field.onChange(value)}\n          />\n        )}\n      </FormItem>\n\n      <FormItem wrapperCol={{ offset: 6, span: 14 }}>\n        <Button type=\"primary\" htmlType=\"submit\">提交</Button>\n      </FormItem>\n    </Form>\n  );\n}",
         "svelte": "<script lang=\"ts\">\n  import { Button, Form, FormItem, Input } from '@animal-island/svelte';\n</script>\n\n<Form\n  requiredMark\n  labelCol={{ span: 6 }}\n  wrapperCol={{ span: 14 }}\n  onFinish={(values) => console.log(values)}\n>\n  <!-- snippet 的形参就是字段对象 -->\n  <FormItem name=\"username\" label=\"用户名\" rules={[{ required: true }]}>\n    {#snippet children(field)}\n      <Input\n        id={field.id}\n        value={String(field.value ?? '')}\n        status={field.status === 'error' ? 'error' : undefined}\n        onChange={(value) => field.onChange(value)}\n      />\n    {/snippet}\n  </FormItem>\n\n  <FormItem\n    name=\"age\"\n    label=\"年龄\"\n    rules={[{ type: 'number', min: 18, message: '需年满 18 岁' }]}\n  >\n    {#snippet children(field)}\n      <Input\n        id={field.id}\n        value={String(field.value ?? '')}\n        status={field.status === 'error' ? 'error' : undefined}\n        onChange={(value) => field.onChange(value)}\n      />\n    {/snippet}\n  </FormItem>\n\n  <FormItem wrapperCol={{ offset: 6, span: 14 }}>\n    <Button type=\"primary\" htmlType=\"submit\">提交</Button>\n  </FormItem>\n</Form>"
       },
-      "hasExample": false
+      "hasExample": true
     },
     {
       "slug": "image",

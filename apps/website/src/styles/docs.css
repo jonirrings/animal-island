@@ -675,6 +675,29 @@
   --surface-border: #b8d890;
 }
 
+/*
+ * 表单示例的容器：底色 + 圆点 + 边框，与原版 demo 用 Card 包表单是同一个用意。
+ *
+ * 为什么需要它：Input 的背景是 #fffbe7、页面底色是 #f8f8f0，两者都浅，
+ * 没有边框时输入框的边界看不出来 —— 表单示例读起来像一堆漂浮的文字。
+ * 内边距比通用 surface 小一点，因为表单本身已经占了 320px 宽。
+ */
+.docs-demo__surface--form {
+  --surface-bg: #fdf3d8;
+  --dot-a: rgb(220 180 80 / 15%);
+  --dot-b: rgb(240 210 120 / 10%);
+  --surface-border: #e8d090;
+
+  padding: 24px;
+}
+
+/* 三种布局并排时，每个小表单各自一块底会显得碎，共用一层但留出分隔。 */
+.docs-demo__surface--form .docs-demo__form-layouts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 /* 并排的几栏，每栏一个说明 + 一块底（尺寸对比用）。 */
 .docs-demo__columns {
   display: flex;

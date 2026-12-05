@@ -226,6 +226,18 @@ export const form = defineContract({
       breaking: false,
     },
     {
+      topic: '无 name 的 FormItem',
+      verdict: '子节点照常渲染，字段上下文是一份空值（id 为空串、value 为 undefined）',
+      reason:
+        '「不带 name 的 FormItem」是契约允许的用法 —— 放提交按钮、放一行说明都靠它。' +
+        'Svelte 的 snippet 不透明：只要声明了 children，它就是一份带参数的 snippet，' +
+        '没法像 React 那样「有 field 就注入、没有就把普通元素原样渲染」。早先的实现直接' +
+        '在无 field 时跳过渲染，表现为表单底部只剩一个空的 control-input、按钮消失。' +
+        '现在给一份空字段兜底：子节点正常渲染，误用 field.value 也不崩。' +
+        'React / Vue / Solid 无此问题，它们本来就渲染普通子节点。',
+      breaking: false,
+    },
+    {
       topic: 'dependencies 的语义',
       verdict: '列出的字段值变化时，清空本字段的错误与 touched',
       reason:

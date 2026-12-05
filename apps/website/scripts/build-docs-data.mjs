@@ -173,51 +173,88 @@ const toComponentName = (slug) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');
 
-/** 文档站有实时预览的组件。新增一个示例时把它加进来。 */
-const WITH_EXAMPLE = new Set([
-  'title',
-  'button',
-  'divider',
-  'tag',
-  'scrollbar',
-  'background',
-  'footer',
-  'back-top',
-  'code-block',
-  'input',
-  'checkbox',
-  'radio',
-  'switch',
-  'rate',
-  'modal',
-  'progress',
-  'skeleton',
-  'no-data',
-  'card',
-  'collapse',
-  'tabs',
-  'avatar',
-  'avatar-group',
-  'badge',
-  'cursor',
-  'typewriter',
-  'loading',
-  'countdown',
-  'count-up',
-  'time',
-  'pagination',
-  'carousel',
-  'image',
-  'table',
-  'tooltip',
-  'drawer',
-  'select',
-  'time-picker',
-  'notification',
-  'date-picker',
-  'calendar',
-  'upload',
-]);
+/**
+ * 文档站有实时预览的组件 —— 由 `registry.ts` 派生，不再手写清单。
+ *
+ * 以前这里是一份手写的 slug 集合，而「新增示例」还需要在 `registry.ts` 里登记
+ * 一次。两处清单必然漂移：Form 与 Chart 的示例文件都在、registry 也登记了，
+ * 唯独这里漏了，结果页面上只有契约表、示例代码躺在磁盘上没人用。
+ *
+ * registry 才是唯一必要的登记处（不登记就不会被加载），所以以它为准。
+ */
+const EXAMPLES_ROOT = join(siteRoot, 'src', 'examples', 'docs');
+
+/** 从 `registry.ts` 的 `EXAMPLES` 对象里取出 slug。 */
+async function readExampleSlugs(framework) {
+  const source = await readFile(join(EXAMPLES_ROOT, framework, 'registry.ts'), 'utf8');
+  const start = source.indexOf('export const EXAMPLES');
+  if (start < 0) throw new Error(`[docs-data] ${framework}/registry.ts 里没有 EXAMPLES`);
+
+  const body = source.slice(start, source.indexOf('} as const;', start));
+  return [...body.matchAll(/^\s{2}'([a-z0-9-]+)':/gm)].map((match) => match[1]);
+}
+
+/**
+ * 每个框架的示例文件后缀不同，登记了就要真的有文件 ——
+ * 「registry 有键但文件缺失」会在构建时炸在 import 上，提前在这里拦住更清楚。
+ */
+const EXAMPLE_EXTENSIONS = {
+  react: ['tsx'],
+  vue: ['ts'],
+  solid: ['tsx'],
+  svelte: ['svelte'],
+};
+
+const exampleSlugsByFramework = {};
+for (const framework of Object.keys(EXAMPLE_EXTENSIONS)) {
+  const slugs = await readExampleSlugs(framework);
+  const missingFiles = [];
+
+  for (const slug of slugs) {
+    const candidates = EXAMPLE_EXTENSIONS[framework].map((ext) =>
+      join(EXAMPLES_ROOT, framework, `${slug}.${ext}`),
+    );
+    const found = (await Promise.all(candidates.map(async (file) => {
+      try {
+        await readFile(file);
+        return true;
+      } catch {
+        return false;
+      }
+    }))).some(Boolean);
+
+    if (!found) missingFiles.push(slug);
+  }
+
+  if (missingFiles.length > 0) {
+    console.error(
+      `[docs-data] ${framework}/registry.ts 登记了但找不到示例文件：${missingFiles.join(', ')}`,
+    );
+    process.exit(1);
+  }
+
+  exampleSlugsByFramework[framework] = new Set(slugs);
+}
+
+/** 四框架的示例集合必须一致，否则某个框架的组件页会空一块。 */
+const exampleReference = [...exampleSlugsByFramework.react].sort();
+for (const [framework, slugs] of Object.entries(exampleSlugsByFramework)) {
+  const current = [...slugs].sort();
+  if (current.join(',') !== exampleReference.join(',')) {
+    const missing = exampleReference.filter((slug) => !slugs.has(slug));
+    const extra = current.filter((slug) => !exampleSlugsByFramework.react.has(slug));
+    console.error(
+      `[docs-data] ${framework} 的示例与 react 不一致` +
+        `${missing.length ? `；缺少 ${missing.join(', ')}` : ''}` +
+        `${extra.length ? `；多出 ${extra.join(', ')}` : ''}`,
+    );
+    process.exit(1);
+  }
+}
+
+/** 有实时预览 = 四框架都登记了示例。 */
+const WITH_EXAMPLE = exampleSlugsByFramework.react;
+
 
 const whitelist = JSON.parse(await readFile(CONTRACTS, 'utf8'));
 const contracts = whitelist.components;

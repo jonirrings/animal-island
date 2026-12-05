@@ -21,6 +21,7 @@ import {
   type RadioOption,
 } from '@animal-island/solid';
 import { createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { label } from './shared';
 
 const HOBBIES: CheckboxOption[] = [
@@ -40,6 +41,16 @@ const LIKE: CheckboxOption[] = [
   { label: 'B', value: 'b' },
   { label: 'C', value: 'c' },
 ];
+
+/**
+ * 表单示例的容器。
+ *
+ * Input 的底色是 #fffbe7、页面底色是 #f8f8f0，两者都浅；没有边框时输入框的
+ * 边界看不出来。原版 demo 用 Card 包住表单，这里复用文档站已有的容器类。
+ */
+const Frame = (props: { children: JSX.Element }) => (
+  <div class="docs-demo__surface docs-demo__surface--form">{props.children}</div>
+);
 
 const formStyle = { 'max-width': '320px' } as const;
 const noteStyle = { 'font-size': '12px', color: '#a08060' } as const;
@@ -67,6 +78,7 @@ export default function FormExample() {
   return (
     <>
       {label('基础用法 — 登录表单：required / min、max / 自定义 validator')}
+      <Frame>
       <Form
         layout="vertical"
         requiredMark
@@ -109,10 +121,12 @@ export default function FormExample() {
           </Button>
         </FormItem>
       </Form>
-      {loginResult() ? label(`onFinish: ${loginResult()}`) : null}
+      </Frame>
+      {loginResult() ? <p class="docs-preview__note">onFinish: {loginResult()}</p> : null}
 
       {label('三种布局 — horizontal / vertical / inline')}
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
+      <Frame>
+      <div class="docs-demo__form-layouts">
         <div>
           <p class="docs-preview__note">layout="horizontal"</p>
           <Form
@@ -162,9 +176,11 @@ export default function FormExample() {
           </Form>
         </div>
       </div>
-      {layoutResult() ? label(`onFinish: ${layoutResult()}`) : null}
+      </Frame>
+      {layoutResult() ? <p class="docs-preview__note">onFinish: {layoutResult()}</p> : null}
 
       {label('useForm 实例 + 命令式 API — setFieldsValue / resetFields')}
+      <Frame>
       <Form
         form={form}
         layout="vertical"
@@ -205,9 +221,11 @@ export default function FormExample() {
           </div>
         </FormItem>
       </Form>
-      {instanceResult() ? label(`onFinish: ${instanceResult()}`) : null}
+      </Frame>
+      {instanceResult() ? <p class="docs-preview__note">onFinish: {instanceResult()}</p> : null}
 
       {label('onValuesChange — 实时同步字段值')}
+      <Frame>
       <Form
         layout="vertical"
         requiredMark
@@ -234,11 +252,13 @@ export default function FormExample() {
           )}
         </FormItem>
       </Form>
+      </Frame>
       <p class="docs-preview__note" style={noteStyle}>
         liveValues: {JSON.stringify(liveValues())}
       </p>
 
       {label('校验规则 — type / min、max / pattern / 自定义 async')}
+      <Frame>
       <Form
         layout="vertical"
         requiredMark
@@ -292,7 +312,8 @@ export default function FormExample() {
           </Button>
         </FormItem>
       </Form>
-      {ruleResult() ? label(`onFinish: ${ruleResult()}`) : null}
+      </Frame>
+      {ruleResult() ? <p class="docs-preview__note">onFinish: {ruleResult()}</p> : null}
     </>
   );
 }

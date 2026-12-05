@@ -1222,6 +1222,7 @@ _无状态属性_
 | requiredMark 的 optional | `'optional'` 与 `true` 等价，不额外渲染「可选」字样 | 存量只判断 `!== false`，`optional` 从未有自己的渲染分支。本轮不发明新文案，避免为一个没有设计稿的状态提前冻结 messages 键（§6.6 的键一经发布不可改）。 | 否 |
 | 校验范围 | 只校验已注册字段；`hidden` 的 FormItem 仍注册并参与校验 | 与存量一致：`hidden` 只影响渲染，字段的值照常提交、rules 照常执行（典型用途是「隐藏但必须带上的提单号」）。真正「按需显示」的字段应当条件渲染，不渲染就不会注册，也就不参与校验。 | 否 |
 | scrollToField 的落点 | 查 `[data-field-name="<key>"]` 并 scrollIntoView；找不到就静默返回 | 存量如此。`data-field-name` 因此是公共契约的一部分（写进 structure.wrapper），四个框架都必须输出同一个值。core 里做 `typeof document` 保护，SSR 不报错。 | 否 |
+| 无 name 的 FormItem | 子节点照常渲染，字段上下文是一份空值（id 为空串、value 为 undefined） | 「不带 name 的 FormItem」是契约允许的用法 —— 放提交按钮、放一行说明都靠它。Svelte 的 snippet 不透明：只要声明了 children，它就是一份带参数的 snippet，没法像 React 那样「有 field 就注入、没有就把普通元素原样渲染」。早先的实现直接在无 field 时跳过渲染，表现为表单底部只剩一个空的 control-input、按钮消失。现在给一份空字段兜底：子节点正常渲染，误用 field.value 也不崩。React / Vue / Solid 无此问题，它们本来就渲染普通子节点。 | 否 |
 | dependencies 的语义 | 列出的字段值变化时，清空本字段的错误与 touched | 存量把 `dependencies` 写进了类型里却没有实现。常见用法是「确认密码」随密码变化重置，如果保留旧错误，用户改完密码会看到一条已经不成立的报错。只清错误、不主动重新校验：依赖项的 rules 可能依赖异步 IO，隐式重校验会让提交时机变得不可预测。 | 否 |
 | 校验失败的拒绝值 | reject 一个带 `errorFields` 与 `values` 的 Error | 存量如此，且 Form 的 submit 依赖这两个字段区分「校验失败」与「校验器抛异常」。改成返回结果对象会让 `await form.validateFields()` 的两种失败无法区分。 | 否 |
 

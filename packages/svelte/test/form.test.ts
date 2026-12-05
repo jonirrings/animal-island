@@ -133,6 +133,17 @@ describe('Form', () => {
     expect(helpEl()).toBeNull();
   });
 
+
+  it('无 name 的 FormItem 仍渲染子节点（放按钮这类纯展示内容）', async () => {
+    // 契约允许「无 name 的 FormItem 仅作展示」。Svelte 的 snippet 不透明，
+    // 之前整块子节点被吞掉 —— 表现为表单底部只剩一个空的 control-input。
+    await mount({ name: undefined, label: undefined });
+
+    expect(document.querySelector('.animal-form__item')).not.toBeNull();
+    expect(controlEl()).not.toBeNull();
+    // 空字段兜底：id 是空串，但节点确实存在
+    expect(controlEl().value).toBe('');
+  });
   it('hidden 不渲染，但字段仍注册并参与提交', async () => {
     const onFinish = vi.fn();
     await mount({ hiddenName: 'token', initialValues: { token: 'abc' }, onFinish });

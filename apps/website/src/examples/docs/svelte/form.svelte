@@ -59,6 +59,8 @@
 </script>
 
 <p class="docs-demo__label">基础用法 — 登录表单：required / min、max / 自定义 validator</p>
+<div class="docs-demo__surface docs-demo__surface--form">
+
 <Form
   layout="vertical"
   requiredMark
@@ -103,12 +105,13 @@
     <Button type="primary" htmlType="submit" block>登录</Button>
   </FormItem>
 </Form>
+</div>
 {#if loginResult}
   <p class="docs-preview__note">onFinish: {loginResult}</p>
 {/if}
 
 <p class="docs-demo__label">三种布局 — horizontal / vertical / inline</p>
-<div style="display:flex;flex-direction:column;gap:16px">
+<div class="docs-demo__surface docs-demo__surface--form docs-demo__form-layouts">
   <div>
     <p class="docs-preview__note">layout="horizontal"</p>
     <Form
@@ -167,6 +170,8 @@
 {/if}
 
 <p class="docs-demo__label">useForm 实例 + 命令式 API — setFieldsValue / resetFields</p>
+<div class="docs-demo__surface docs-demo__surface--form">
+
 <Form
   {form}
   layout="vertical"
@@ -213,11 +218,14 @@
     </div>
   </FormItem>
 </Form>
+</div>
 {#if instanceResult}
   <p class="docs-preview__note">onFinish: {instanceResult}</p>
 {/if}
 
 <p class="docs-demo__label">onValuesChange — 实时同步字段值</p>
+<div class="docs-demo__surface docs-demo__surface--form">
+
 <Form
   layout="vertical"
   requiredMark
@@ -244,9 +252,12 @@
     {/snippet}
   </FormItem>
 </Form>
+</div>
 <p class="docs-preview__note">liveValues: {JSON.stringify(liveValues)}</p>
 
 <p class="docs-demo__label">校验规则 — type / min、max / pattern / 自定义 async</p>
+<div class="docs-demo__surface docs-demo__surface--form">
+
 <Form
   layout="vertical"
   requiredMark
@@ -304,6 +315,7 @@
     <Button type="primary" htmlType="submit" block>提交</Button>
   </FormItem>
 </Form>
+</div>
 {#if ruleResult}
   <p class="docs-preview__note">onFinish: {ruleResult}</p>
 {/if}

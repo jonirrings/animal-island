@@ -41,6 +41,18 @@ const LIKE: CheckboxOption[] = [
   { label: 'C', value: 'c' },
 ];
 
+/**
+ * 表单示例的容器：`Frame(Form, props, slots)` 等价于在 Form 外面包一层 div。
+ *
+ * Input 的底色是 #fffbe7、页面底色是 #f8f8f0，两者都浅；没有边框时输入框的
+ * 边界看不出来。原版 demo 用 Card 包住表单，这里复用文档站已有的容器类。
+ */
+const Frame = (
+  component: Parameters<typeof h>[0],
+  props?: Parameters<typeof h>[1],
+  children?: Parameters<typeof h>[2],
+) => h('div', { class: 'docs-demo__surface docs-demo__surface--form' }, [h(component, props, children)]);
+
 const formStyle = { maxWidth: '320px' } as const;
 const note = (text: string): VNode => h('p', { class: 'docs-preview__note' }, text);
 
@@ -69,7 +81,7 @@ export default defineComponent({
 
     return (): (VNode | null)[] => [
       lbl('基础用法 — 登录表单：required / min、max / 自定义 validator'),
-      h(
+      Frame(
         Form,
         {
           layout: 'vertical',
@@ -129,7 +141,7 @@ export default defineComponent({
       loginResult.value ? note(`onFinish: ${loginResult.value}`) : null,
 
       lbl('三种布局 — horizontal / vertical / inline'),
-      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, [
+      h('div', { class: 'docs-demo__surface docs-demo__surface--form docs-demo__form-layouts' }, [
         h('div', null, [
           note('layout="horizontal"'),
           h(
@@ -219,7 +231,7 @@ export default defineComponent({
       layoutResult.value ? note(`onFinish: ${layoutResult.value}`) : null,
 
       lbl('useForm 实例 + 命令式 API — setFieldsValue / resetFields'),
-      h(
+      Frame(
         Form,
         {
           form,
@@ -290,7 +302,7 @@ export default defineComponent({
       instanceResult.value ? note(`onFinish: ${instanceResult.value}`) : null,
 
       lbl('onValuesChange — 实时同步字段值'),
-      h(
+      Frame(
         Form,
         {
           layout: 'vertical',
@@ -333,7 +345,7 @@ export default defineComponent({
       note(`liveValues: ${JSON.stringify(liveValues.value)}`),
 
       lbl('校验规则 — type / min、max / pattern / 自定义 async'),
-      h(
+      Frame(
         Form,
         {
           layout: 'vertical',
