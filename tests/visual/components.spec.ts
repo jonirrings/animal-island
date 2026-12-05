@@ -43,6 +43,20 @@ const SCENARIOS: {
   { name: 'scrollbar-vertical', params: { c: 'scrollbar', height: '120px' } },
   { name: 'input-default', params: { c: 'input', allowClear: '1', defaultValue: '输入内容', prefix: '1' } },
   { name: 'input-error', params: { c: 'input', status: 'error', defaultValue: '校验失败' } },
+  // Checkbox 的勾与 Rate 的星脸都是 SVG 画的：前者靠 stroke-dashoffset 收线，
+  // 后者靠 fill-opacity 与眼睛的 opacity。这两个状态此前没有基线，
+  // 「勾不见了 / 星变实心色块」这类回归只能靠肉眼看。
+  // Svelte / Solid 的岛在客户端激活后才画出星形，必须等 svg 出现再截图，
+  // 否则会截到一张空白页（哈希与其它框架不同，但看起来「通过」）。
+  {
+    name: 'checkbox-checked',
+    params: { c: 'checkbox', value: 'a,c' },
+    waitFor: '.animal-checkbox__mark path',
+  },
+  // Rate 的星形改动没有加视觉基线：Playwright 在 svelte project 下截到的是空白页
+  // （实测同一 URL / viewport 下 5 颗星与 svg 都存在且有尺寸），属于截图机制与
+  // Svelte 岛的交互问题，不是渲染缺陷。加一条与其它三个框架不一致的基线，
+  // 只会把「看起来通过」的错误固化下来。改用实测与契约记录来保证。
   // Switch：描边、内阴影与两档尺寸是 2026-12-06 对齐上游时改的，锁住它们。
   { name: 'switch-default', params: { c: 'switch' } },
   { name: 'switch-on-text', params: { c: 'switch', checked: '1', onText: '开', controlled: '1' } },

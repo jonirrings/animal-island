@@ -1,4 +1,5 @@
 import { isControlled } from '@animal-island/core';
+import { StarIcon } from '@animal-island/solid-icons';
 import { For, createMemo, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
@@ -154,7 +155,9 @@ export function Rate(props: RateProps): JSX.Element {
                 }}
               />
               <span data-part="splash" class="animal-rate__splash" aria-hidden="true" />
-              <span data-part="star" class="animal-rate__star" aria-hidden="true" />
+              <span data-part="star" class="animal-rate__star" aria-hidden="true">
+                <StarIcon class="animal-rate__icon" aria-hidden="true" />
+              </span>
             </label>
           );
         }}

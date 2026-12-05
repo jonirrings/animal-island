@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { isControlled } from '@animal-island/core';
+import { StarIcon } from '@animal-island/vue-icons';
 import { computed, nextTick, ref, useAttrs, type ComponentPublicInstance } from 'vue';
 
 import type { RateEmits, RateProps } from './types.js';
@@ -135,7 +136,9 @@ const isTabStop = (index: number, starValue: number) =>
         @change="commit(starValue)"
         @click="handleStarClick(starValue)"
       />
-      <span data-part="star" class="animal-rate__star" aria-hidden="true" />
+      <span data-part="star" class="animal-rate__star" aria-hidden="true">
+        <StarIcon class="animal-rate__icon" aria-hidden="true" />
+      </span>
     </label>
   </div>
 </template>

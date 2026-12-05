@@ -1,5 +1,6 @@
 <script lang="ts">
   import { isControlled } from '@animal-island/core';
+  import { StarIcon } from '@animal-island/svelte-icons';
 
   import { cx } from '../internal/attrs.js';
   import type { RateProps } from './types.js';
@@ -107,7 +108,9 @@
         }}
       />
       <span data-part="splash" class="animal-rate__splash" aria-hidden="true"></span>
-      <span data-part="star" class="animal-rate__star" aria-hidden="true"></span>
+      <span data-part="star" class="animal-rate__star" aria-hidden="true">
+        <StarIcon class="animal-rate__icon" aria-hidden="true" />
+      </span>
     </label>
   {/each}
 </div>

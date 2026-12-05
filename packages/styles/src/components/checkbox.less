@@ -104,11 +104,25 @@
             outline-offset: 2px;
         }
 
+        // 选中时把圆盒整个填成主色。只描边不填底色的话，白勾会画在
+        // rgb(247 243 223) 的浅米色上，对比度不足一档，肉眼就是「勾没了」。
         // `forwards` 与上游一致：动画结束后停在终态（透明阴影）。
         // 不加的话 box-shadow 会跳回初值，扩散看起来被截断。
         &__item[data-checked] &__input {
+            background: var(--animal-primary-color);
             border-color: var(--animal-primary-color-active);
             animation: animal-checkbox-splash 0.6s ease forwards;
+        }
+
+        // 禁用优先于选中（上游把 disabled 写在 checked 之后）：底色退回灰白，
+        // 勾改用米色描边，避免半透明的主色底加白勾糊成一片。
+        &__item[data-disabled] &__input {
+            background: #f0ece2;
+            border-color: #d4c9b4;
+        }
+
+        &__item[data-disabled] &__mark path {
+            stroke: #c4b89e;
         }
 
         &__mark {
@@ -122,7 +136,11 @@
             transform: translate(-50%, -54%);
         }
 
+        // 勾是靠描边画出来的：路径 itself 没有填充，只给 stroke 就没有可见图形。
+        // dasharray 取路径长度（viewBox 15×14 上约 19），用 dashoffset 从 19 收到 0
+        // 做出「一笔画完」的效果；延迟 0.2s 让底色与扩散先走。
         &__mark path {
+            fill: none;
             stroke: #fff;
             stroke-width: 3;
             stroke-linecap: round;
@@ -139,12 +157,21 @@
         &__label {
             line-height: 1.4;
         }
+
+        // 上游选了之后标签也加深一档，让整行看起来是「活的」。
+        &__item[data-checked] &__label {
+            color: #794f27;
+        }
     }
 
-    // 扩散是纯装饰；关掉它不影响勾选状态的识别。
+    // 扩散与画线都是纯装饰；关掉它们不影响勾选状态的识别。
     @media (prefers-reduced-motion: reduce) {
         .animal-checkbox__item[data-checked] .animal-checkbox__input {
             animation: none;
+        }
+
+        .animal-checkbox__mark path {
+            transition: none;
         }
     }
 }

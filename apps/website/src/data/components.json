@@ -5928,8 +5928,8 @@
         "root": [
           "item"
         ],
-        "order": "root（role=radiogroup）> item（label）> input（radio）+ star；已点亮的 star 带 data-active",
-        "wrapper": "input 视觉隐藏但保留在无障碍树内，星形由 star 绘制"
+        "order": "root（role=radiogroup）> item（label）> input（radio）+ star（内含一个 svg 图标）；点亮的那一颗，其 item 带 data-active",
+        "wrapper": "input 视觉隐藏但保留在无障碍树内；星形的图形由 star 内的 svg 绘制，该 svg 不带 animal- 类名以外的语义，对无障碍树隐藏"
       },
       "decisions": [
         {
@@ -5948,6 +5948,12 @@
           "topic": "readonly 的可访问性",
           "verdict": "root 带 `aria-readonly`，每颗星的 input 设为 disabled",
           "reason": "只读仍要让读屏用户听到当前评分，因此保留 radiogroup 结构；但用 disabled 阻止交互，而不是从无障碍树里移除。",
+          "breaking": false
+        },
+        {
+          "topic": "星形的画法",
+          "verdict": "用图标包的 StarIcon（描边星 + 两只眼睛），不用 clip-path 多边形",
+          "reason": "参考站的星是一枚描边图标，点亮后fill 淡入、两只眼睛出现；用 clip-path 画实心多边形只能得到形状相近的色块，没有描边与眼睛，选中与未选中的差别只剩填充色。图标包已是本仓 peer 依赖（八个组件在用），引入它不增加依赖。代价是 star 内部多一层 svg —— 它不参与布局、不进无障碍树，契约只需说明 star 内含一个 svg，不必把 svg 提成 part。",
           "breaking": false
         },
         {

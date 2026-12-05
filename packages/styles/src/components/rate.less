@@ -3,9 +3,9 @@
     // Rate
     //
     // 类名取自契约 tools/contracts/contracts/rate.ts：
-    //   - root / __item / __input / __star
+    //   - root / __item / __input / __star / __icon
     //   - active / readonly 走 data-*
-    // 星形由 CSS clip-path 绘制，不依赖图标包（§5.6：插画零资源依赖）。
+    // 星形由图标包的 StarIcon 绘制（描边星 + 两只眼睛），与参考站同一个图形。
     // ============================================
 
     @keyframes animal-rate-pop {
@@ -53,22 +53,39 @@
         gap: var(--animal-spacing-xs, 4px);
 
         // ---------- Size ----------
+        // 三档尺寸与间距都对齐参考站：20 / 26 / 34。早先用的 16 / 22 / 30
+        // 整体小一档，小档只有 16px，眼睛与描边挤在一起，看着像「图案歪了」。
+        // 间距也不是统一 4px：小档 xs、中档 6px、大档 sm。
         &--small {
-            --animal-rate-size: 16px;
+            --animal-rate-size: 20px;
+            gap: var(--animal-spacing-xs, 4px);
         }
 
         &--middle {
-            --animal-rate-size: 22px;
+            --animal-rate-size: 26px;
+            gap: 6px;
         }
 
         &--large {
-            --animal-rate-size: 30px;
+            --animal-rate-size: 34px;
+            gap: var(--animal-spacing-sm, 8px);
         }
 
         &__item {
             position: relative;
             display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: var(--animal-rate-size, 26px);
+            height: var(--animal-rate-size, 26px);
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform var(--animal-motion-duration-base) var(--animal-motion-ease);
+        }
+
+        // 参考站悬停时整个 item 上抬 1px。没有这个，鼠标划过星星没有反馈。
+        &__item:hover {
+            transform: translateY(-1px);
         }
 
         &[data-readonly] &__item {
@@ -92,26 +109,48 @@
 
         &__star {
             display: block;
-            width: var(--animal-rate-size, 22px);
-            height: var(--animal-rate-size, 22px);
-            background: #e8e2d6;
-            clip-path: polygon(
-                50% 0%,
-                61% 35%,
-                98% 35%,
-                68% 57%,
-                79% 91%,
-                50% 70%,
-                21% 91%,
-                32% 57%,
-                2% 35%,
-                39% 35%
-            );
-            transition: background var(--animal-motion-duration-base) var(--animal-motion-ease);
+            flex-shrink: 0;
+            width: var(--animal-rate-size, 26px);
+            height: var(--animal-rate-size, 26px);
+        }
+
+        // 星形来自图标包的 StarIcon（描边星 + 两只眼睛），与参考站同一个图形。
+        // 早先这里用 clip-path 画实心多边形：形状接近，但没有描边、没有眼睛，
+        // 选中与未选中的差别只剩一个色块。
+        &__icon {
+            display: block;
+            width: 100%;
+            height: 100%;
+            stroke: var(--animal-text-color-disabled);
+            transition: stroke var(--animal-motion-duration-base) var(--animal-motion-ease);
+
+            path {
+                fill: var(--animal-warning-color);
+                fill-opacity: 0;
+                transition: fill-opacity var(--animal-motion-duration-base) var(--animal-motion-ease);
+            }
+
+            // 两只眼睛只在点亮后出现。
+            circle {
+                fill: var(--animal-text-color);
+                opacity: 0;
+                transition: opacity var(--animal-motion-duration-base) var(--animal-motion-ease);
+            }
+        }
+
+        &__item[data-active] &__icon {
+            stroke: var(--animal-warning-color-active);
+
+            path {
+                fill-opacity: 1;
+            }
+
+            circle {
+                opacity: 1;
+            }
         }
 
         &__item[data-active] &__star {
-            background: #f7cd67;
             animation: animal-rate-pop 0.4s ease;
         }
 
@@ -123,10 +162,11 @@
             left: 50%;
             width: 22px;
             height: 22px;
+            /* 伪元素平移居中后又参与动画，靠 margin 抵消自身的 22px 尺寸 */
             margin: -11px 0 0 -11px;
             border-radius: 50%;
             pointer-events: none;
-            transform: scale(calc(var(--animal-rate-size, 22px) / 22));
+            transform: scale(calc(var(--animal-rate-size, 26px) / 22));
             animation: animal-rate-splash 0.6s ease forwards;
         }
 

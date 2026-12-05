@@ -9,6 +9,8 @@ import {
   type MouseEvent,
 } from 'react';
 
+import { StarIcon } from '@animal-island/react-icons';
+
 import { cx } from '../internal/attrs.js';
 
 export type RateSize = 'small' | 'middle' | 'large';
@@ -136,7 +138,9 @@ export function Rate({
                 if (allowClear && checked === starValue) commit(0);
               }}
             />
-            <span data-part="star" className="animal-rate__star" aria-hidden="true" />
+            <span data-part="star" className="animal-rate__star" aria-hidden="true">
+              <StarIcon className="animal-rate__icon" aria-hidden="true" />
+            </span>
           </label>
         );
       })}

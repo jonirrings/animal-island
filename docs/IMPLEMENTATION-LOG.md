@@ -2877,3 +2877,187 @@ Svelte 示例逐个 compile（54 个文件）                 → 全部通过
 - Form / Chart 页是客户端渲染，首屏 HTML 里没有示例标签 —— 既有行为，非本轮引入。
 - 示例不校验「运行时是否真的渲染出内容」，只校验类型与编译。`{false}` 那个坑说明
   这一层还有盲区。
+
+## 2026-12-06 Checkbox 选中态缺底色
+
+### 问题
+
+Checkbox 勾选后，圆盒里看不到勾。上一条修复把 `<svg>` 勾的描边补上了
+（`stroke: #fff`、`dasharray: 19`、`dashoffset` 收线），DOM 与计算样式都正确，
+但视觉上仍然「没有勾」。
+
+### 根因
+
+勾是白色的，而盒子的底色一直是 `rgb(247 243 223)` 的浅米色。白勾画在浅米色上
+对比度极低，等于看不见。上游 `checkbox.module.less` 里有一条
+
+```less
+.checked .cbx input { background: @primary-color; }
+```
+
+选中时把整个圆盒填成主色 `#19c8b9`，白勾才立得住。上一轮只补了描边，漏了这条
+填色，于是「代码对、渲染对、看不见」。
+
+同类遗漏还有两处：禁用态上游会把底色退回 `#f0ece2`、勾改成米色，并把 label 在
+选中时加深到 `#794f27`。
+
+### 改法
+
+`packages/styles/src/components/checkbox.less`：
+
+- `&__item[data-checked] &__input` 加 `background: var(--animal-primary-color)`。
+- 新增 `&__item[data-disabled] &__input`（`#f0ece2` 底 + `#d4c9b4` 边）与
+  `&__item[data-disabled] &__mark path`（`stroke: #c4b89e`），声明位置放在
+  checked 之后，让禁用态按上游顺序覆盖选中态。
+- 新增 `&__item[data-checked] &__label { color: #794f27 }`。
+- 顺手删掉重复出现两遍的 `&__mark path` 与 `[data-checked] … path` 规则块
+  （后一份完全相同，属复制粘贴残留）。
+
+### 验证
+
+浏览器实测（构建后的站点，四框架 `components/{react,vue,solid,svelte}/checkbox/`）：
+
+```
+checkedBg    rgb(25, 200, 185)   四框架一致，等于 --animal-primary-color
+checkedBorder rgb(80, 185, 171)  等于 upstream @primary-color-active
+disabledBg   rgb(240, 236, 226)  等于 upstream #f0ece2
+```
+
+截图确认：选中项是青绿底 + 白勾，未选中是米色底 + 灰边，整组禁用是灰白底 +
+米色勾。视觉基线 `checkbox-checked` 重新生成后四框架字节一致（`d7eb4b…`）。
+
+```
+pnpm test:component checkbox   → 136 passed
+pnpm check:contracts           → 生成物已同步（4 个文件）
+pnpm check:exports             → 四框架导出一致，契约组件 44 个
+pnpm check:visual              → 224 passed
+```
+
+### 遗留
+
+- 上一轮为 Rate 加视觉基线的尝试仍然没有解决：Playwright 在 svelte project 下截
+  出空白页，而真实浏览器渲染正常。原因未定位，属截图机制而非组件缺陷。
+- 这一轮的教训值得记：描边、动画全部做对，但缺一条 `background` 就等于白做。
+  校验「DOM 里有 svg」证明不了「勾看得见」——必须看像素。
+
+## 2026-12-06 Svelte 版图标一片空白（命名空间）
+
+### 问题
+
+Svelte 文档页里所有用图标的组件——Rate 的星星、NoData 的插画、Collapse 的鱼、
+Upload 的状态图标——全部不显示。标签、文字、布局都在，只是图形消失。
+
+DOM 看起来完全正常：`<svg>` 里有 `<path>`/`<circle>`，`getComputedStyle` 读到
+的 `fill`、`stroke`、`stroke-width`、尺寸也都对，`fill-opacity` 是 1。
+
+### 根因
+
+`path`/`circle` 的 `namespaceURI` 是 `http://www.w3.org/1999/xhtml`，不是 SVG。
+浏览器把这类元素当成未知的 HTML 内联元素：不绘制，也没有 `getBBox`
+（`typeof path.getBBox === 'function'` 是 `false`）。
+
+来源是 `IconNodes.svelte` 里的 `<svelte:element this={tag}>`。Svelte 5 对动态
+标签调用 `document.createElement(tag)`，它只看标签名、不看父元素，于是在
+`<svg>` 内部造出了 XHTML 命名空间的元素。`appendChild` 到 svg 也不会改变
+已有元素的命名空间。
+
+也试过 `{@html}`：Svelte 用 `<template>` 解析字符串再 `cloneNode`，模板内容是
+HTML 解析的，同样产不出 SVG 元素。（原生 `svg.innerHTML = '<path>'` 是可以的，
+浏览器会按父元素命名空间解析——但 Svelte 不走这条路径。）
+
+**为什么测试没抓到**：图标包的单测是 `svelte/server` 的 `render()`，断言的是
+字符串里的属性，字符串没有命名空间信息。契约 spec 只查角色、类名、data-*。
+两边都对，浏览器里什么都没有。
+
+### 改法
+
+不再在运行时决定标签：
+
+- `tools/build-icons/src/emit.mjs` 的 `emitSvelteIcon` 改为生成**静态标记**，
+  `<path>`/`<circle>` 直接写在模板里（编译期就按 SVG 命名空间创建）。
+  共 936 个图标组件重新生成。内部 `stroke-width` 需要按 props 等比缩放，
+  只有这一项留成表达式 `{resolved.scaleStroke('1.8')}`。
+- 新建 `packages/icons/svelte/src/iconProps.ts`：把 props → svg 属性、标题、
+  缩放函数抽成一份，静态生成的组件与手写的 `Icon.svelte` 共用，避免两套解释。
+- 动态 `Icon`（传 `icon` 数据渲染）改用 `buildIconNodes.ts` 的 action，在
+  `<g>` 上用 `createElementNS` 建子树。`<g>` 是静态标签，命名空间天然正确，
+  action 只往里填，不会误删 Svelte 管的 `<title>`。这条路径的子节点只在客户端
+  出现，SSR 时 `<g>` 为空——注释里写明了，需要 SSR 就用具体图标组件。
+- 删除 `IconNodes.svelte` 与试验过的 `serializeNodes.ts`。
+
+### 验证
+
+```
+packages/icons/svelte  test        → 10 passed（SSR 渲染契约，含 stroke 缩放 1.8→3.6）
+pnpm test:icons                    → 四框架 + build-icons 全绿
+pnpm test:components               → react 458 / vue 450 / solid 449 / svelte 427
+pnpm test:contracts                → 1720 passed（含新增的命名空间契约 8 个）
+pnpm test:visual                   → 224 passed
+pnpm typecheck:icons               → 五个包 Done
+```
+
+浏览器实测（四框架 rate 页）：`path.namespaceURI` 都是 `.../2000/svg`，
+`getBBox()` 返回 36×35，每页 55 个 path，四框架一致。
+
+`/icons/` 总览页：1000 个 svg、0 个错误命名空间、999 个可绘制。
+
+5 个 svelte 视觉基线（no-data、collapse ×2、calendar-events、upload-preset）
+需要重录——它们之前录下的正是「图标缺失」的样子。重录后 no-data 与
+calendar-events 四框架字节一致。
+
+### 新增的回归防护
+
+`tests/specs/icon-namespace.spec.ts`：断言图标内部图元的命名空间，并调用
+`getBBox()`（XHTML 元素上会直接抛错）。四框架都跑，8 个用例。
+
+### 遗留
+
+- 动态 `Icon` 的 SSR 输出是空 `<g>`。没有内部消费者，文档站与组件都用具体
+  图标组件，所以不影响；如果将来要 SSR 动态图标，需要另一套序列化到字符串的
+  路径（`svg.innerHTML` 在服务端不可用，得输出原始标记）。
+- 这一轮的教训：**DOM 结构正确、计算样式正确，都不等于画出来了**。图标这种
+  「画在 canvas 上」的东西，只有命名空间（或者说，最终像素）能证明。
+
+## 2026-12-06 Rate 尺寸档位与间距对齐参考站
+
+### 问题
+
+Rate 的星形看着「偏移」：图案不居中、与参考站并排时大小不一致。
+
+### 排查
+
+先量化：单颗星截图与原版做像素差，136×136 里只有 33 个点差异 >8（0.18%），
+最大差异 1 个点 >40。`path` 的 `getBBox()` 是 36×35，`viewBox` 48×48，
+水平中心与容器中心重合。**图形本身没有偏移**——`path` 的 `y` 范围是 6..41，
+上下留白 6 与 7 差 1 个单位，缩放后不到 0.4px，参考站同一个 `path` 同样如此。
+
+真正不一致的是外层几何：
+
+    参考站   small 20 / middle 26 / large 34，间距 xs / 6px / sm
+    本站     small 16 / middle 22 / large 30，间距统一 4px
+
+整体小一档。小档 16px 时，眼睛（半径 1.3 的圆）与 3.5 的描边挤在一起，
+放大看就是「图案糊了、像歪的」。
+
+### 改法
+
+`packages/styles/src/components/rate.less`：
+
+- 三档尺寸改为 20 / 26 / 34，间距按档位分别为 `--animal-spacing-xs`、6px、
+  `--animal-spacing-sm`。
+- `&__item` 补上 `width`/`height`（等于星号尺寸）与 `align-items: center`、
+  `justify-content: center`，与参考站同一套居中方式；即使将来 svg 尺寸与容器
+  不一致，图形也会居中而不是靠左上。
+- 补 `:hover { transform: translateY(-1px) }` 与过渡（参考站有，本站漏了）。
+- `&__star` 补 `flex-shrink: 0`，避免窄容器里被压扁。
+- 修掉文件头过时注释：还写着「星形由 CSS clip-path 绘制」。
+
+### 验证
+
+构建后实测：`--animal-rate-size` 为 34/26/20 时 `gap` 为 8/6/4，`item` 与 `svg`
+的盒都是 34/26/20，`svgDeltaX`/`svgDeltaY` 均为 0。
+
+```
+pnpm test:component rate   → 136 passed
+pnpm test:visual           → 224 passed
+```
