@@ -7,6 +7,19 @@
     //   - checked / disabled 走 data-*，尺寸与方向仍是修饰符
     // ============================================
 
+    // 选中扩散：六个方向的色块向外扩并淡出。
+    // 上游用一个绝对定位的 splash 节点，这里改成挂在 input 上的 box-shadow ——
+    // 效果一致，但不必为它多渲染一个 span（契约的 parts 里也没有这个节点）。
+    @keyframes animal-radio-splash {
+        0% {
+            box-shadow: 0 0 0 0 rgb(25 200 185 / 45%);
+        }
+
+        100% {
+            box-shadow: 0 0 0 10px rgb(25 200 185 / 0%);
+        }
+    }
+
     .animal-radio {
         display: flex;
         flex-wrap: wrap;
@@ -76,8 +89,11 @@
         }
 
         // 选中态直接在 input 上画内圈，省掉一层绝对定位的装饰节点。
+        // 动画由 `data-checked` 的匹配与取消驱动：选中时播放一次，
+        // 取消后选择器不再匹配，再次选中会重新播放（与上游的 :checked 一致）。
         &__item[data-checked] &__input {
             border-color: var(--animal-primary-color-active);
+            animation: animal-radio-splash 0.6s ease;
             background: radial-gradient(
                 circle,
                 var(--animal-primary-color-active) 0 42%,
@@ -92,6 +108,13 @@
 
         &__label {
             line-height: 1.4;
+        }
+    }
+
+    // 扩散是纯装饰；关掉它不影响任何状态识别。
+    @media (prefers-reduced-motion: reduce) {
+        .animal-radio__item[data-checked] .animal-radio__input {
+            animation: none;
         }
     }
 }

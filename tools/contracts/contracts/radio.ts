@@ -79,6 +79,17 @@ export const radio = defineContract({
       breaking: false,
     },
     {
+      topic: '选中扩散动画的实现方式',
+      verdict: '纯 CSS 动画，不加 splash 节点',
+      reason:
+        '上游用一个绝对定位的 span 承载扩散。这里改成挂在 input 上的 box-shadow —— ' +
+        '视觉效果一致，但四份实现不必各自维护一个只为装饰存在的节点，' +
+        '契约的 parts 里也不必为它留位置（与 Rate 的同类裁决一致）。' +
+        '动画由 `data-checked` 的匹配 / 取消驱动：选中时播放一次，取消后选择器不再匹配，' +
+        '再次选中会重新播放。`prefers-reduced-motion: reduce` 下关闭。',
+      breaking: false,
+    },
+    {
       topic: '状态表达',
       verdict: '`data-checked` / `data-disabled`',
       reason: '§5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符。',

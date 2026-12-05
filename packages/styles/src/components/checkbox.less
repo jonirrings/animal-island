@@ -104,9 +104,11 @@
             outline-offset: 2px;
         }
 
+        // `forwards` 与上游一致：动画结束后停在终态（透明阴影）。
+        // 不加的话 box-shadow 会跳回初值，扩散看起来被截断。
         &__item[data-checked] &__input {
             border-color: var(--animal-primary-color-active);
-            animation: animal-checkbox-splash 0.6s ease;
+            animation: animal-checkbox-splash 0.6s ease forwards;
         }
 
         &__mark {
@@ -136,6 +138,13 @@
 
         &__label {
             line-height: 1.4;
+        }
+    }
+
+    // 扩散是纯装饰；关掉它不影响勾选状态的识别。
+    @media (prefers-reduced-motion: reduce) {
+        .animal-checkbox__item[data-checked] .animal-checkbox__input {
+            animation: none;
         }
     }
 }

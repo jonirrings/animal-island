@@ -631,6 +631,7 @@ _无状态属性_
 | --- | --- | --- | --- |
 | 受控 / 非受控 | `value` 给定即受控，否则用 `defaultValue` 起步 | 与 Input / Tabs 一致的受控解析（core 的 isControlled / resolveValue）。 | 否 |
 | 单个选项的禁用 | 选项级 `disabled` 与组级 `disabled` 取或 | 选项级禁用只影响自身，组级禁用是整体关闭，两者语义不冲突。 | 否 |
+| 勾选扩散动画的实现方式 | 纯 CSS 动画，不加 splash 节点 | 上游用一个绝对定位的 span 承载扩散。这里改成挂在 input 上的 box-shadow（0.6s，forwards 与上游一致，否则扩散会被截断）—— 视觉效果一致，但四份实现不必各自维护一个只为装饰存在的节点，契约的 parts 里也不必为它留位置（与 Rate 的同类裁决一致）。动画由 `data-checked` 的匹配 / 取消驱动：选中时播放一次，取消后选择器不再匹配，再次选中会重新播放。`prefers-reduced-motion: reduce` 下关闭。 | 否 |
 | 状态表达 | `data-checked` / `data-disabled`，不输出 `--checked` 类名 | §5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符（`--small`、`--vertical`）。 | 否 |
 
 ## code-block（L1）
@@ -1766,6 +1767,7 @@ _无状态属性_
 | --- | --- | --- | --- |
 | roving tabindex | 整组只有一个 radio 在 Tab 序列里；未选中时是第一项 | 原生 radio group 的既有行为：Tab 进入组，方向键在组内移动。四个框架必须一致，否则键盘用户在不同框架下遇到不同的焦点模型。 | 否 |
 | 方向键是否立即选中 | 立即选中并触发 onChange | 与原生 radio 一致；两版存量都如此。 | 否 |
+| 选中扩散动画的实现方式 | 纯 CSS 动画，不加 splash 节点 | 上游用一个绝对定位的 span 承载扩散。这里改成挂在 input 上的 box-shadow —— 视觉效果一致，但四份实现不必各自维护一个只为装饰存在的节点，契约的 parts 里也不必为它留位置（与 Rate 的同类裁决一致）。动画由 `data-checked` 的匹配 / 取消驱动：选中时播放一次，取消后选择器不再匹配，再次选中会重新播放。`prefers-reduced-motion: reduce` 下关闭。 | 否 |
 | 状态表达 | `data-checked` / `data-disabled` | §5.3 / §5.7：布尔状态走 data-*；尺寸与方向仍是修饰符。 | 否 |
 
 ## rate（L1）
