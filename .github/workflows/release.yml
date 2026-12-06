@@ -1,0 +1,158 @@
+name: release
+
+# 发布组件包与图标包到 npm。
+#
+# 默认是 dry-run：只跑校验并把 tarball 传成 artifact，不发布。要真正发布，
+# 手动触发时把 dry-run 关掉并确认 dist-tag。
+#
+# 首次发布必须用 NPM_TOKEN：npm 的 Trusted Publisher 只能给「已存在」的包配。
+# 包在 npm 上出现之后，逐个去 Settings → Trusted Publisher 填本仓库与
+# 「release.yml」，之后可以删掉 token、完全走 OIDC。
+#
+# 注意 `--provenance` 要求 package.json 的 repository.url 与运行本 workflow 的
+# 仓库一致（当前全部指向 github.com/jonirrings/animal-island）。若把仓库迁到
+# 别的托管平台，去掉这个 flag —— 否则 npm 会拒绝发布。
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist-tag:
+        description: 'npm dist-tag。alpha / beta / rc 不会占用 latest'
+        required: true
+        default: alpha
+        type: choice
+        options: [alpha, beta, rc, latest]
+      dry-run:
+        description: '只校验与打包，不发布'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.dist-tag }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: 校验与打包预演
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          # 与 root package.json 的 packageManager 一致
+          version: 12.26.0
+
+      - uses: actions/setup-node@v4
+        with:
+          # tools/contracts 的 engines 要求 >=26
+          node-version: 26
+          cache: pnpm
+
+      - name: 安装
+        run: pnpm install --frozen-lockfile
+
+      # 组件包源码 import 图标包，先构建图标再构建组件。
+      - name: 构建图标与组件
+        run: |
+          pnpm build:icons
+          pnpm build:components
+
+      # 与 RELEASING.md「发布前检查」逐条对应，顺序即依赖顺序。
+      - name: 发布前检查
+        run: |
+          pnpm typecheck:components
+          pnpm check:contracts
+          pnpm check:exports
+          pnpm check:package-exports
+          pnpm check:ledger
+          pnpm test:components
+
+      - name: 契约与类型（tests 包）
+        working-directory: tests
+        run: |
+          pnpm exec tsc --noEmit
+          pnpm test
+
+      - name: 视觉回归
+        run: pnpm test:visual
+
+      # dist / .svelte-kit / .packs 都在 .gitignore 里；若构建改动了受版本控制的
+      # 文件（例如忘了跑 pnpm contracts），这一步会拦下来。
+      - name: 确认工作区在构建后仍然干净
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+
+      - name: 打包预演
+        run: |
+          pnpm -r \
+            --filter "./packages/*" --filter "./packages/icons/*" \
+            exec pnpm pack --pack-destination "$GITHUB_WORKSPACE/.packs"
+          ls -lh .packs
+
+      - name: 检查 tarball 不含 src
+        run: |
+          set -e
+          for f in .packs/*.tgz; do
+            if tar -tzf "$f" | grep -qE '^package/src/'; then
+              echo "::error::$f 里混进了 src/"
+              exit 1
+            fi
+          done
+          echo "全部 tarball 均不含 src/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packs-${{ inputs.dist-tag }}
+          path: .packs/*.tgz
+          retention-days: 7
+
+  publish:
+    name: 发布（${{ inputs.dist-tag }}）
+    needs: verify
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # provenance，以及后续切 Trusted Publisher
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm build:icons
+          pnpm build:components
+
+      # 每个包都有 prepack，会各自再构建一次；这里先整体构建是为了让
+      # 依赖顺序与本地一致，prepack 只是兜底。
+      #
+      # `-r` 按依赖拓扑排序：core / messages / styles 先于四个框架包，
+      # 图标包先于组件包。
+      #
+      # `--tag` 决定 dist-tag：alpha / beta / rc 不会覆盖 latest。
+      # 漏掉它的后果是把预发布版发成 latest，用户直接 npm i 就装到 alpha。
+      - name: 发布
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          pnpm -r \
+            --filter "./packages/core" --filter "./packages/messages" \
+            --filter "./packages/styles" \
+            --filter "./packages/icons/*" \
+            --filter "./packages/react" --filter "./packages/vue" \
+            --filter "./packages/solid" --filter "./packages/svelte" \
+            publish --access public --tag "${{ inputs.dist-tag }}" --provenance

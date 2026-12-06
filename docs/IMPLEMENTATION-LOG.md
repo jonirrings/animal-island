@@ -3642,3 +3642,88 @@ test:visual          224 passed（Svelte 基线已更新）
 
 同时修掉 `tests/specs/chart.spec.ts` 的两个既有类型错误（未使用变量、
 `Element` 上访问 `style`），`tests` 包 `tsc --noEmit` 恢复通过。
+
+## 2026-12-07 版本号降到 1.0.0-alpha.0，接上 GitHub Actions 发布
+
+### 为什么不是 1.0.0
+
+查过 npm registry：12 个包全部 `Not found`，git 也是 0 个 tag —— 从未发布，
+所以改版本号没有「已发布必须向前」的包袱。三条理由支持先不进 1.0.0：
+
+1. `docs/PORTING-PLAN.md` §8.4 的完成定义第 4 条要求「`a11y.spec.ts` 无 axe
+   violation」，但 `tests/` 下没有任何 a11y 测试，也没装 axe。按自家 DoD，
+   43 个组件一个都不算移植完成。
+2. Chart 仍缺 `candleFeatures` / `defaultCandleFeatures` / `tooltip.showPercentage`，
+   柱状图刻度档位与原版不同（0/30/60/90/120 vs 0/50/100/120）。
+3. 最近的几轮还在修实打实的 bug：进度弧完全没有动画、指针绕 SVG 原点转、
+   Svelte 版所有切换按钮点了没反应、雷达面积轮廓没有入场。
+
+用 `1.0.0-alpha.N` 而不是 `0.x`：组件形态照参考站移植、不是探索性的，
+类名与 `data-*` 已声明为公共 API；缺的是验收项而非设计。
+
+### 改了什么
+
+```
+12 个包 version  1.0.0 -> 1.0.0-alpha.0
+四个框架包 peer   @animal-island/*-icons: ">=1.0.0" -> "^1.0.0-alpha.0"
+七个组件包       + repository（url + directory，与图标包一致）
+四个框架包       + prepack: pnpm run build
+root scripts     + publish:components；publish:icons 补 --tag alpha
+.github/         + workflows/release.yml
+```
+
+**peer 范围是必须一起改的。** 组件源码真的 import 图标包（Button 用
+`DonutIcon`、Rate 用 `StarIcon`），而 semver 默认不把预发布版纳入 `>=1.0.0`
+—— 不改就会出现「装了 alpha 图标包，组件的 peer 仍报不满足」。
+
+**prepack 此前只存在于 `core` / `styles` / `messages`。** `RELEASING.md` 却写着
+「每个包的 `prepack` 都会先跑一次完整构建」，四个框架包只发布 `files: ["dist"]`，
+忘了构建就会发旧产物或空包。补齐后该描述才成立。
+
+**`repository` 此前只有图标包有。** `--provenance` 要求它与运行 CI 的仓库一致，
+否则 npm 拒绝发布。
+
+### release.yml
+
+两个 job，权限分离：
+
+- `verify`（`contents: read`）：安装 → `build:icons` + `build:components` →
+  typecheck / contracts / exports / package-exports / ledger / test:components →
+  tests 包的 tsc 与契约 → test:visual → 确认构建后工作区仍干净 → 打包预演并
+  检查 tarball 不含 `src/` → 上传 artifact。
+- `publish`（`contents: read` + `id-token: write`）：`needs: verify`，
+  仅在 `dry-run=false` 时运行，带 `--tag` 与 `--provenance`。
+
+默认 `dry-run=true`：手动触发不会误发布。
+
+### 首次发布的现实约束
+
+- **npm 的 Trusted Publisher 只能绑已存在的包**，所以首发必须用 `NPM_TOKEN`；
+  12 个包在 npm 上出现后才能各个配 OIDC，然后删 token。
+- **当前 git remote 是 `g.o0x0o.cn`，不是 GitHub。** Trusted Publisher 与
+  provenance 只认 github.com / gitlab.com / bitbucket.org。要真用这个 workflow，
+  需要先推一份到 GitHub（`repository` 字段已按 `jonirrings/animal-island` 补齐）；
+  若改用自建 Gitea，workflow 可复用但要去掉 `--provenance` 且只能用 token。
+
+### 验证
+
+```
+pnpm install --frozen-lockfile      通过（lockfile 不记录 workspace 包自身版本，无需改）
+check:package-exports               七个包全部命中
+check:exports / contracts / ledger  同步
+typecheck:components                0 error
+test:components                     core 338 / react 464 / vue 450 / solid 449 / svelte 427
+pnpm pack（react）                  tarball 内 0 个 src/ 文件，
+                                    version=1.0.0-alpha.0，peer=^1.0.0-alpha.0
+发布 filter                        命中 12 个包，版本均正确
+release.yml                         YAML 解析通过
+```
+
+### 遗留
+
+- **a11y 测试仍未建立。** 这是从 alpha 升到 `1.0.0` 的硬门槛，也是目前
+  DoD 里唯一完全缺位的一条。
+- 未验证真实发布：没有 npm token，也没有 GitHub runner。`verify` job 的步骤在
+  本地逐条跑通过，但 workflow 本身未在 Actions 上执行过。
+- 若后续引入 CHANGELOG，建议接 changesets：现在版本号靠手改 12 个文件，
+  漏改一处就会让 peer 与版本错位。

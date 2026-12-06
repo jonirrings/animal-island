@@ -1,6 +1,11 @@
 {
   "name": "@animal-island/svelte",
-  "version": "1.0.0",
+  "version": "1.0.0-alpha.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonirrings/animal-island.git",
+    "directory": "packages/svelte"
+  },
   "description": "Animal Island 组件库的 Svelte 5 实现：输出契约规定的 DOM、类名与 data-*，不写样式。",
   "license": "MIT",
   "type": "module",
@@ -23,6 +28,7 @@
   ],
   "scripts": {
     "build": "svelte-package --input ./src && svelte-check --tsconfig ./tsconfig.build.json",
+    "prepack": "pnpm run build",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vp test run"
   },
@@ -31,7 +37,7 @@
     "@animal-island/messages": "workspace:*"
   },
   "peerDependencies": {
-    "@animal-island/svelte-icons": ">=1.0.0",
+    "@animal-island/svelte-icons": "^1.0.0-alpha.0",
     "svelte": ">=5.33"
   },
   "devDependencies": {

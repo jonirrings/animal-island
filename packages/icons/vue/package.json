@@ -1,6 +1,6 @@
 {
   "name": "@animal-island/vue-icons",
-  "version": "1.0.0",
+  "version": "1.0.0-alpha.0",
   "description": "Animal Island icons for Vue 3 — 936 hand-drawn 48×48 folk-art SVGs as tree-shakable components.",
   "license": "MIT",
   "type": "module",

@@ -20,7 +20,8 @@ Forty-four components, nine hundred and thirty-six icons, one DOM contract.
 | [`@animal-island/messages`](packages/messages) | 内置中文文案（组件构建期内联，通常不需要单独装） |
 | `@animal-island/{react,vue,solid,svelte}-icons` | 936 个图标，四个框架各一份 |
 
-四个组件包版本同步（当前都是 `1.0.0`），`styles` 独立版本。
+四个组件包版本同步，当前是 `1.0.0-alpha.0` —— 预发布阶段，见
+[`RELEASING.md`](RELEASING.md#预发布版本)。`styles` 独立版本。
 
 ## 安装
 
@@ -117,7 +118,8 @@ pnpm check:ledger            # 两版差异台账是否同步
 - 样式从组件包里拆出，成为独立的 `@animal-island/styles`。
 - 文案不再硬编码，走 `messages` 三层覆盖。
 - 版本从 `1.0.0` 重新起算，不接续 4.x / 2.x 的数字 —— 四个包需要同版本号，
-  而接续旧版本号会让 Vue 的 2.x 显得跳跃。
+  而接续旧版本号会让 Vue 的 2.x 显得跳跃。目前停在 `1.0.0-alpha.0`：
+  组件形态已定，但 a11y 审计与若干 Chart 能力尚未补齐，还没到 `1.0.0`。
 
 逐条差异与裁决依据见 `docs/API-DIFF-LEDGER.md`。
 

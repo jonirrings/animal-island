@@ -1,6 +1,11 @@
 {
   "name": "@animal-island/icon-core",
-  "version": "1.0.0",
+  "version": "1.0.0-alpha.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonirrings/animal-island.git",
+    "directory": "packages/icons/core"
+  },
   "description": "Framework-agnostic icon props logic shared by the four Animal Island icon packages.",
   "license": "MIT",
   "type": "module",

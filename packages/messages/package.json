@@ -1,6 +1,11 @@
 {
   "name": "@animal-island/messages",
-  "version": "1.0.0",
+  "version": "1.0.0-alpha.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonirrings/animal-island.git",
+    "directory": "packages/messages"
+  },
   "description": "Animal Island 组件的内置中文文案表与合并工具，零依赖、无副作用。",
   "license": "MIT",
   "type": "module",

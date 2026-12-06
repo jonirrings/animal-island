@@ -4,10 +4,10 @@
 
 | 批次 | 包 | 数量 | 版本 |
 | --- | --- | --- | --- |
-| 组件 | `react` / `vue` / `solid` / `svelte` | 4 | 同步，当前 `1.0.0` |
+| 组件 | `react` / `vue` / `solid` / `svelte` | 4 | 同步，当前 `1.0.0-alpha.0` |
 | 组件 | `core` / `messages` | 2 | 与组件包同步 |
 | 组件 | `styles` | 1 | 独立 |
-| 图标 | `react-icons` / `vue-icons` / `solid-icons` / `svelte-icons` | 4 | 同步，当前 `1.0.0` |
+| 图标 | `react-icons` / `vue-icons` / `solid-icons` / `svelte-icons` | 4 | 同步，当前 `1.0.0-alpha.0` |
 
 组件包的 `core` 与 `messages` 必须与四个框架包同版本：契约生成的文案表与类型
 是同一个发布物的一部分，版本错位会让「组件期望的文案键」与「messages 提供的键」
@@ -71,8 +71,8 @@ pnpm build:components
 pnpm --filter @animal-island/svelte run build
 ```
 
-每个包的 `prepack` 都会先跑一次完整构建，因此即使忘了 `build:components`
-也不会发空包。
+七个包都有 `prepack`（`pnpm run build`），因此即使只发布单个包、忘了先跑
+`build:components`，也不会发出空包或旧产物。注意 `--ignore-scripts` 会跳过它。
 
 ## 发布前检查
 
@@ -108,13 +108,31 @@ tar -tzf ../../.packs/animal-island-react-1.0.0.tgz | head -20
 
 ## 发布
 
+组件包与图标包一起发（组件 peer 依赖图标包，跳过后安装会报 peer 冲突）：
+
 ```sh
 npm login                    # 需要 @animal-island scope 的权限
-pnpm -r --filter "./packages/react" --filter "./packages/vue" \
-        --filter "./packages/solid" --filter "./packages/svelte" \
-        --filter "./packages/core" --filter "./packages/messages" \
-        --filter "./packages/styles" publish --access public
+pnpm publish:components
 ```
+
+脚本展开成：
+
+```sh
+pnpm -r \
+  --filter "./packages/core" --filter "./packages/messages" \
+  --filter "./packages/styles" \
+  --filter "./packages/icons/*" \
+  --filter "./packages/react" --filter "./packages/vue" \
+  --filter "./packages/solid" --filter "./packages/svelte" \
+  publish --access public --tag alpha
+```
+
+`-r` 按依赖拓扑排序，`core` / `messages` / `styles` 与图标包先于四个框架包。
+`--tag alpha` 已写进脚本 —— 预发布阶段的默认行为必须是安全的，不靠人记得加参数。
+正式发布时手工改成 `--tag latest`。
+
+**`--tag` 不能省。** 当前是预发布阶段，漏掉它会把这些版本发成 `latest`。
+细节见「预发布版本」。
 
 `publishConfig.access: public` 已写在每个包里 —— scoped 包默认 restricted，这一项
 保证是公开包。
@@ -122,8 +140,8 @@ pnpm -r --filter "./packages/react" --filter "./packages/vue" \
 只发某一个（先发依赖）：
 
 ```sh
-pnpm --filter @animal-island/core publish --access public
-pnpm --filter @animal-island/react publish --access public
+pnpm --filter @animal-island/core publish --access public --tag alpha
+pnpm --filter @animal-island/react publish --access public --tag alpha
 ```
 
 ## 版本策略
@@ -152,6 +170,38 @@ pnpm --filter @animal-island/styles exec npm version patch --no-git-tag-version
 版本从 `1.0.0` 起算，不接续前身的 4.x / 2.x。原因写在 PORTING-PLAN 的 D4：
 四个包需要同版本号，而接续 React 的 4.x 会让 Vue 的 2.x 显得跳跃。
 接续关系写在各自的 README 里（「接替 `animal-island-ui` 4.x」）。
+
+### 预发布版本
+
+当前全部包是 `1.0.0-alpha.0`。为什么不是 `1.0.0`：
+
+- `docs/PORTING-PLAN.md` §8.4 的完成定义第 4 条要求「`a11y.spec.ts` 无 axe
+  violation」。仓库目前**没有 a11y 测试**，也没装 axe —— 按自家 DoD，组件还没
+  算「移植完成」。
+- Chart 仍缺 `candleFeatures` / `defaultCandleFeatures` / `tooltip.showPercentage`，
+  柱状图刻度档位与原版不同。
+- 组件形态已定（类名与 `data-*` 已声明为公共 API），缺的是验收项而非设计，
+  所以用 `1.0.0-alpha.N` 而不是 `0.x`：目标是 1.0.0，只差收尾。
+
+alpha 期间仍可能 breaking，但每次都要写进 `docs/IMPLEMENTATION-LOG.md`。
+升到 `1.0.0` 的条件就是上面两条补齐。
+
+**用 `--tag` 隔离。** 预发布版绝不能占用 `latest`，否则 `npm i` 直接装到 alpha：
+
+```sh
+pnpm -r --filter "./packages/*" --filter "./packages/icons/*" \
+        publish --access public --tag alpha
+```
+
+装预发布版时显式指定 tag：
+
+```sh
+pnpm add @animal-island/react@alpha
+```
+
+**peer 范围要跟着预发布走。** 四个框架包 peer 依赖对应图标包，范围是
+`^1.0.0-alpha.0`。写 `>=1.0.0` 时不匹配任何 `1.0.0-alpha.N` —— semver 默认
+不把预发布版纳入范围，这是最容易漏的一处。组件包与图标包必须一起升版本。
 
 ---
 
@@ -235,8 +285,11 @@ tar -tzf .packs/animal-island-react-icons-*.tgz | head
 
 ```sh
 npm login                 # 需要 @animal-island scope 的发布权限
-pnpm publish:icons        # 等价于 pnpm -r --filter "./packages/icons/*" publish --access public
+pnpm publish:icons        # 等价于 pnpm -r --filter "./packages/icons/*" publish --access public --tag alpha
 ```
+
+图标包随 `pnpm publish:components` 一起发；单独发时注意 peer 范围已经指向
+`^1.0.0-alpha.0`，只升图标包不升组件包会让组件的 peer 落空。
 
 `publishConfig.access: public` 已写在每个包里，scoped 包默认 restricted，这一项保证
 是公开包。`prepack` 会先跑一次完整构建，因此即使忘了 `build:icons` 也不会发空包。
@@ -258,6 +311,70 @@ pnpm -r --filter "./packages/icons/*" exec npm version patch --no-git-tag-versio
 `npm version` 不改 git tag（`--no-git-tag-version`），由发布者自己打 tag。
 
 ---
+
+# 通过 GitHub Actions 发布
+
+`.github/workflows/release.yml` 分两个 job：
+
+- `verify`：安装 → 构建 → 跑完「发布前检查」的每一条 → 契约与视觉回归 →
+  打包预演，把 tarball 传成 artifact（保留 7 天）。
+- `publish`：依赖 `verify`，只在 `dry-run` 关掉时运行，带 `--provenance`。
+
+两个 job 分开是为了权限：`verify` 只要 `contents: read`，只有 `publish` 拿
+`id-token: write`。
+
+## 首次发布：必须用 token
+
+npm 的 Trusted Publisher 只能绑定**已经存在**的包。第一次发布时包还不存在，
+所以要用 token：
+
+1. 在 npm 生成 granular access token，权限只勾 `@animal-island` scope 的
+   read + publish，有效期选最短。
+2. 仓库 Settings → Secrets and variables → Actions 新建 `NPM_TOKEN`。
+3. 手动触发 workflow，`dist-tag` 选 `alpha`，`dry-run` 关掉。
+
+> 若在本地首发：`npm login` 后照「发布」一节的手动命令跑，同样带 `--tag alpha`。
+
+## 之后：切 OIDC，不再存 token
+
+12 个包逐个在 npm 的 Settings → Trusted Publisher 里填：
+
+```
+Publisher:   GitHub Actions
+Repository:  jonirrings/animal-island
+Workflow:    release.yml
+Environment: （留空）
+```
+
+配好之后可以删掉 `NPM_TOKEN`：`setup-node` 的 `registry-url` 加
+`id-token: write` 足够让 `npm publish` 走 OIDC。
+
+## provenance 的前提
+
+`--provenance` 要求 `package.json` 的 `repository.url` 与运行 workflow 的仓库
+一致。七个组件包此前没有该字段，现已补成
+`git+https://github.com/jonirrings/animal-island.git` 加
+`directory: packages/<name>`；四个图标包原本就有。
+
+**当前 checkout 的 remote 是 `g.o0x0o.cn`，不是 GitHub。** Trusted Publisher 与
+provenance 都只认 github.com / gitlab.com / bitbucket.org。所以要先把仓库推一份
+到 GitHub 再跑这个 workflow，或者：
+
+- 改用自建 Gitea 的 Actions：workflow 大致可复用，但 `--provenance` 必须去掉，
+  且只能用 `NPM_TOKEN`（没有 OIDC 信任链）。
+- 或者继续本地手动发布。
+
+## dist-tag 与 latest
+
+`--tag` 决定 dist-tag。`alpha` / `beta` / `rc` 不会影响 `latest`。
+只有确认可以正式发布时才用 `latest`，否则用户 `npm i @animal-island/react`
+会装到预发布版。
+
+检查当前 tag：
+
+```sh
+npm dist-tag ls @animal-island/react
+```
 
 # 图标来源
 

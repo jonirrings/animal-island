@@ -1,6 +1,11 @@
 {
   "name": "@animal-island/vue",
-  "version": "1.0.0",
+  "version": "1.0.0-alpha.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonirrings/animal-island.git",
+    "directory": "packages/vue"
+  },
   "description": "Animal Island 组件库的 Vue 3 实现：输出契约规定的 DOM、类名与 data-*，不写样式。",
   "license": "MIT",
   "type": "module",
@@ -21,6 +26,7 @@
   ],
   "scripts": {
     "build": "vp build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "prepack": "pnpm run build",
     "typecheck": "vue-tsc -p tsconfig.build.json --noEmit",
     "test": "vp test run"
   },
@@ -29,7 +35,7 @@
     "@animal-island/messages": "workspace:*"
   },
   "peerDependencies": {
-    "@animal-island/vue-icons": ">=1.0.0",
+    "@animal-island/vue-icons": "^1.0.0-alpha.0",
     "vue": ">=3.5"
   },
   "devDependencies": {
