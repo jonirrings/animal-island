@@ -966,3 +966,306 @@
     transition: none;
   }
 }
+
+/* ---------------------------------------------------- Chart 示例 */
+/*
+ * 参考站把 19 种图表收在一页，顶部一条吸顶的类型切换条：选「全部」看概览，
+ * 选某个类型只渲染那一组演示。下面这些类的尺寸、间距与圆角照参考站的
+ * `demo.module.less` / `gallery.module.less`，颜色改用站内变量。
+ *
+ * 吸顶的定位基准是 `.docs-main`（它是滚动容器），`top: 0` 相对它的 padding
+ * edge —— 桌面停在 32px 内容上沿，移动端停在 72px 固定顶栏之下。
+ */
+.docs-chart-switcher {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--docs-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+/*
+ * 吸顶后切换条上沿与视口之间仍有空隙，滚动内容会从那里穿出。补一层磨砂把
+ * 经过的文字虚化掉。高度比空隙多 2px 并左右各溢出 1px，越过视口边界，
+ * 避免亚像素舍入留下细缝 —— 与参考站同一做法。
+ */
+.docs-chart-switcher::before {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 100%;
+  left: -1px;
+  height: 14px;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+
+.docs-chart-switcher__button {
+  padding: 6px 14px;
+  border: 1.5px solid var(--docs-line);
+  border-radius: 50px;
+  background: #f8f8f0;
+  color: var(--docs-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+  transition:
+    background 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 选中态用 aria-current，不额外加类名 —— 状态走属性，与组件契约一致。 */
+.docs-chart-switcher__button[aria-current='true'] {
+  border-color: var(--animal-primary-color, #19c8b9);
+  background: var(--animal-primary-color, #19c8b9);
+  color: #fff;
+}
+
+.docs-chart-switcher__button:focus-visible {
+  outline: 2px solid var(--animal-primary-color, #19c8b9);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .docs-chart-switcher__button:hover {
+    border-color: var(--animal-primary-color, #19c8b9);
+    color: var(--animal-primary-color, #19c8b9);
+  }
+
+  .docs-chart-switcher__button[aria-current='true']:hover {
+    border-color: #14b6a8;
+    background: #14b6a8;
+    color: #fff;
+  }
+}
+
+/* 段落说明：参考站的 `.note`。 */
+.docs-chart-note {
+  margin: 12px 0 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--docs-ink-soft);
+}
+
+/* 章节标题：参考站的 sectionTitleStyle。 */
+.docs-chart-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--docs-ink);
+}
+
+/* 状态按钮行：参考站的 `.controls`。 */
+.docs-chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+/* 概览页的两张并排图：1.4fr / 1fr，窄屏单列。 */
+.docs-chart-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+/* 样式图集：参考站的 `.gallery`，用容器查询决定列数。 */
+.docs-chart-gallery {
+  margin: 24px 0 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--docs-line);
+  container-type: inline-size;
+}
+
+.docs-chart-gallery__header {
+  margin-bottom: 20px;
+}
+
+.docs-chart-gallery__header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--docs-ink);
+}
+
+.docs-chart-gallery__header p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--docs-ink-soft);
+  text-wrap: pretty;
+}
+
+.docs-chart-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px 20px;
+}
+
+.docs-chart-gallery__item {
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+
+.docs-chart-gallery__actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--docs-ink-soft);
+}
+
+.docs-chart-gallery__actions a {
+  padding: 8px;
+  border-radius: 12px;
+  color: inherit;
+  line-height: 1.6;
+  text-underline-offset: 4px;
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.docs-chart-gallery__actions a:hover {
+  background: #f0e8d8;
+}
+
+.docs-chart-gallery__actions a:focus-visible {
+  outline: 2px solid var(--animal-primary-color, #19c8b9);
+  outline-offset: 2px;
+}
+
+/*
+ * 「查看配置」折叠块。
+ *
+ * 原生 ::marker 落在内边距之外，展开时随内容宽度偏移，点击三角容易落空；
+ * 改用固定尺寸的伪元素箭头，箭头始终在可点击胶囊内部，仅旋转不变位。
+ */
+.docs-chart-gallery__code {
+  min-width: 0;
+  max-width: 100%;
+  interpolate-size: allow-keywords;
+}
+
+.docs-chart-gallery__code summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 8px 12px 8px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  line-height: 1.6;
+  list-style: none;
+  user-select: none;
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.docs-chart-gallery__code summary::-webkit-details-marker {
+  display: none;
+}
+
+.docs-chart-gallery__code summary::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.docs-chart-gallery__code summary:hover {
+  background: #f0e8d8;
+}
+
+.docs-chart-gallery__code summary:focus-visible {
+  outline: 2px solid var(--animal-primary-color, #19c8b9);
+  outline-offset: 2px;
+}
+
+.docs-chart-gallery__code::details-content {
+  height: 0;
+  overflow: hidden;
+  transition:
+    height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    content-visibility 0.3s;
+  transition-behavior: allow-discrete;
+}
+
+.docs-chart-gallery__code[open]::details-content {
+  height: auto;
+}
+
+.docs-chart-gallery__code[open] {
+  width: 100%;
+}
+
+.docs-chart-gallery__code[open] summary {
+  margin-bottom: 8px;
+}
+
+.docs-chart-gallery__code[open] summary::before {
+  transform: translateY(-1px) rotate(45deg);
+}
+
+
+/* 交互细节体验：参考站的 `.interaction-demo`。 */
+.docs-chart-interaction {
+  margin: 32px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--docs-line);
+}
+
+/* 开关标签：参考站的 `.toggle`。 */
+.docs-chart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--docs-ink);
+}
+
+@container (min-width: 1400px) {
+  .docs-chart-gallery__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 719px) {
+  .docs-chart-gallery__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .docs-chart-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-chart-switcher__button,
+  .docs-chart-gallery__actions a,
+  .docs-chart-gallery__code summary,
+  .docs-chart-gallery__code summary::before {
+    transition: none;
+  }
+}

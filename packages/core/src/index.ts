@@ -248,8 +248,10 @@ export {
   UNSUPPORTED_CHART_TYPES,
   type ChartCandleInput,
   type ChartCategoryLabel,
+  type ChartDataRow,
   type ChartDatumInput,
   type ChartDatumPoint,
+  type ChartLayer,
   type ChartLayout,
   type ChartLayoutInput,
   type ChartLegendEntry,
@@ -263,6 +265,7 @@ export {
   type ChartTick,
   type ChartType,
   arc,
+  chartDataRows,
   chartExtent,
   chartLegend,
   chartTicks,
@@ -279,3 +282,15 @@ export {
   sector,
   shortLabel,
 } from './chart.js';
+
+export {
+  applyChartEntry,
+  chartEntryPlan,
+  createChartEntry,
+  staggerRatio,
+  type ChartEntry,
+  type ChartEntryController,
+  type ChartEntryKind,
+  type ChartEntryPhase,
+  type ChartLayoutEntry,
+} from './chart-entry.js';

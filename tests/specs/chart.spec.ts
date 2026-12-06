@@ -388,3 +388,305 @@ test.describe('Chart 契约', () => {
     expect(ds.every((d) => d.endsWith('Z'))).toBe(true);
   });
 });
+
+/**
+ * 入场动画。
+ *
+ * 默认（夹具不传 `animated`）不播，SVG 直接是 `done` —— 视觉基线截的就是这个末态。
+ * 传 `animated=1` 才会经历 `pending` → `running` → `done`。
+ *
+ * 断言的是可观察的三件事：相位属性、每个图形的入场类别、逐项延迟与缩放原点。
+ * 不比对具体矩阵：那是浏览器的插值结果，跨引擎会有微小差异。
+ */
+test.describe('Chart 进场动画', () => {
+  test('默认不播入场，相位直接是 done', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart' });
+
+    await expect(page.locator('.animal-chart__svg')).toHaveAttribute('data-entry-phase', 'done');
+    // 类别仍然标在图形上：它描述「这个图形该怎么长」，与播不播无关。
+    expect(await page.locator(marks).first().getAttribute('data-entry')).toBe('grow-y');
+  });
+
+  test('柱状图：grow-y、同时入场（参考站没有逐项延迟）', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', animated: '1' });
+
+    expect(await page.locator(marks).first().getAttribute('data-entry')).toBe('grow-y');
+    // 延迟以「占入场时长的比例」下发；柱族在参考站没有 transition-delay，
+    // 所以三根柱子全是 0 —— 一起长高，不是一根接一根。
+    const ratios = await page
+      .locator(marks)
+      .evaluateAll((nodes) =>
+        nodes.map(
+          (node) => Number.parseFloat(node.style.getPropertyValue('--chart-entry-delay-ratio')) || 0,
+        ),
+      );
+    expect(ratios).toHaveLength(3);
+    expect(ratios).toEqual([0, 0, 0]);
+  });
+
+  test('条状图横向生长；折线族整组从左往右擦出', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', type: 'bar', animated: '1' });
+    expect(await page.locator(marks).first().getAttribute('data-entry')).toBe('grow-x');
+
+    // 折线 / 面积 / 混合 / 时序 / K 线都是 wipe：内容组带 data-entry-wipe，
+    // 起始态由 `clip-path: inset(0 100% 0 0)` 收到左边。
+    for (const type of ['line', 'area', 'candle']) {
+      await openFixture(page, fw, { c: 'chart', type, animated: '1' });
+      await expect(page.locator('[data-entry-wipe]').first()).toBeAttached();
+    }
+  });
+
+  test('扇形族用 SVG 遮罩沿圆周扫过，中心合计不受影响', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+
+    for (const type of ['pie', 'ring', 'rose']) {
+      await openFixture(page, fw, { c: 'chart', type, animated: '1' });
+      await expect(page.locator('.animal-chart__svg')).toHaveAttribute('data-entry-sweep', '');
+
+      // 遮罩是一条圆：pathLength=1 + dasharray "1 2"，靠 dashoffset 从 1 到 0
+      // 让可见弧段沿圆周增长。用 SVG mask 而非 CSS 遮罩，坐标层与中心合计
+      // 就不会被一起扫掉。
+      const mask = page.locator('.animal-chart__svg defs mask');
+      await expect(mask).toHaveCount(1);
+      const circle = mask.locator('circle');
+      await expect(circle).toHaveAttribute('pathLength', '1');
+      await expect(circle).toHaveAttribute('stroke-dasharray', '1 2');
+
+      // 扇区图形真的引用了这张遮罩
+      const referenced = await page
+        .locator(marks)
+        .first()
+        .evaluate((node) => getComputedStyle(node).mask);
+      expect(referenced).toContain('animal-chart-sweep');
+    }
+  });
+
+  test('环形图的中心合计全程可见，不跟着扇区被扫掉', async ({ page }, testInfo) => {
+    await openFixture(page, frameworkOf(testInfo), { c: 'chart', type: 'ring', animated: '1' });
+    const center = page.locator('.animal-chart__svg text').filter({ hasText: /\d/ }).first();
+    await expect(center).toBeAttached();
+    const opacity = await page.evaluate(() => {
+      const svg = document.querySelector('.animal-chart__svg');
+      svg?.setAttribute('data-entry-phase', 'pending');
+      const node = [...(svg?.querySelectorAll('text') ?? [])].find((n) => /\d/.test(n.textContent ?? ''));
+      return node ? getComputedStyle(node).opacity : null;
+    });
+    expect(opacity).toBe('1');
+  });
+
+  test('折线族图形本身不动，只由整组擦出', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    for (const type of ['line', 'area', 'candle']) {
+      await openFixture(page, fw, { c: 'chart', type, animated: '1' });
+      expect(await page.locator(marks).first().getAttribute('data-entry')).toBe('none');
+    }
+  });
+
+  test('特种图三族用 0.7 倍入场时长', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    // 只按类型遍历：每族的入场类别在下面各自断言，这里的元组第二个元素是文档。
+    const cases: [string, string][] = [
+      ['funnel', 'grow-top'],
+      ['word', 'shrink'],
+      ['map', 'fill'],
+    ];
+    for (const [type] of cases) {
+      await openFixture(page, fw, { c: 'chart', type, animated: '1', duration: '1000' });
+      // 漏斗的缩放与时长都只作用在块本身（`> path`），不是包住文字的 <g>。
+      const target =
+        type === 'funnel'
+          ? page.locator('.animal-chart__svg [data-entry="grow-top"] > path').first()
+          : type === 'map'
+            ? page.locator('.animal-chart__svg [data-entry="fill"] path').first()
+            : page.locator(marks).first();
+      // 过渡时长只在 running 态定义：起始态没有 transition，读不到 0.7 倍。
+      const duration = await target.evaluate((node) => {
+        node.closest('svg')?.setAttribute('data-entry-phase', 'running');
+        return getComputedStyle(node).transitionDuration;
+      });
+      // 1000ms × 0.7 = 0.7s
+      // 词云是 transform + opacity 两条，所以时长会重复两次。
+      expect(duration, `${type} 的入场时长`).toMatch(/^0\.7s/);
+    }
+  });
+
+  test('漏斗与地图的数值标签在起始态隐藏，漏斗块本身只缩放 path', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+
+    await openFixture(page, fw, { c: 'chart', type: 'funnel', animated: '1' });
+    const label = page.locator('.animal-chart__svg [data-role="value-label"]').first();
+    await expect(label).toBeAttached();
+
+    // 缩放只作用于漏斗块：包住文字的 <g> 不能带 transform，否则标签会被压扁。
+    const groupTransform = await page
+      .locator(marks)
+      .first()
+      .evaluate((node) => getComputedStyle(node).transform);
+    expect(groupTransform).toBe('none');
+
+    await openFixture(page, fw, { c: 'chart', type: 'map', animated: '1' });
+    expect(await page.locator(marks).first().getAttribute('data-entry')).toBe('fill');
+  });
+
+  test('指示器族：进度弧归一长度，仪表盘指针带起始角', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+
+    await openFixture(page, fw, { c: 'chart', type: 'arcbar', animated: '1' });
+    await expect(page.locator('.animal-chart__svg')).toHaveAttribute('data-entry-indicator', 'arc');
+    const progress = page.locator('[data-role="progress"]').first();
+    await expect(progress).toBeAttached();
+    const pathLength = await progress.evaluate(
+      (node) => node.getAttribute('pathLength') ?? node.getAttribute('pathlength'),
+    );
+    expect(pathLength).toBe('1');
+
+    await openFixture(page, fw, { c: 'chart', type: 'gauge', animated: '1' });
+    await expect(page.locator('.animal-chart__svg')).toHaveAttribute('data-entry-indicator', 'needle');
+    await expect(page.locator('[data-role="needle"]').first()).toBeAttached();
+    const angle = await page
+      .locator(marks)
+      .first()
+      .evaluate((node) => node.style.getPropertyValue('--chart-entry-start-angle'));
+    expect(angle).toMatch(/-?\d+(\.\d+)?deg/);
+  });
+
+  test('雷达绕画布中心放大；散点绕自身中心', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+
+    // 参考站的 `.radar` 没设 transform-box，默认就是 view-box —— 绕画布中心。
+    await openFixture(page, fw, { c: 'chart', type: 'radar', animated: '1' });
+    const radar = page.locator(marks).first();
+    expect(await radar.getAttribute('data-entry')).toBe('scale');
+    expect(await radar.getAttribute('data-entry-box')).toBe('view');
+    expect(await radar.evaluate((node) => getComputedStyle(node).transformBox)).toBe('view-box');
+
+    // 散点是 `.point`：fill-box + 自身中心，不该带任何 px 原点。
+    await openFixture(page, fw, { c: 'chart', type: 'scatter', animated: '1' });
+    const point = page.locator(marks).first();
+    expect(await point.getAttribute('data-entry-box')).toBeNull();
+    expect(await point.evaluate((node) => getComputedStyle(node).transformBox)).toBe('fill-box');
+    expect(
+      await point.evaluate((node) => node.style.getPropertyValue('--chart-entry-origin')),
+    ).toBe('');
+  });
+
+  test('数值标签在入场起始态独立隐藏，不跟着图形被压扁', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', animated: '1', labels: '1' });
+
+    const label = page.locator('[data-part="value-label"]').first();
+    await expect(label).toBeAttached();
+    // 强制回起始态读计算值：动画太短，靠时间采样抓不稳。
+    const opacity = await page.evaluate(() => {
+      const svg = document.querySelector('.animal-chart__svg');
+      svg?.setAttribute('data-entry-phase', 'pending');
+      for (const node of svg?.querySelectorAll<SVGElement>('*') ?? []) {
+        node.style.transition = 'none';
+      }
+      const el = svg?.querySelector('[data-part="value-label"]');
+      return el ? getComputedStyle(el).opacity : null;
+    });
+    expect(opacity).toBe('0');
+  });
+
+  test('时长通过自定义属性下发；显式 0 等于不播', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', animated: '1', duration: '1200' });
+
+    const duration = await page
+      .locator('.animal-chart__svg')
+      .evaluate((node) => node.style.getPropertyValue('--chart-entry-duration'));
+    expect(duration).toBe('1200ms');
+
+    await openFixture(page, fw, { c: 'chart', animated: '1', duration: '0' });
+    await expect(page.locator('.animal-chart__svg')).toHaveAttribute('data-entry-phase', 'done');
+  });
+});
+
+/**
+ * 数据明细。
+ *
+ * 图能表达的有限：K 线的开收高低、散点的 x/y、被图例隐藏的系列，都只能在这张
+ * 表里读到。所以它必须反映**全量**数据，而不是当前可见的图形。
+ */
+test.describe('Chart 数据明细', () => {
+  test('默认折叠，摘要带行数，表格是 details 的后代', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart' });
+
+    const details = page.locator(part('data'));
+    await expect(details).toBeAttached();
+    // 折叠：不展开时表格不可见，但仍在 DOM 里（可被读屏与搜索到）。
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect(details.locator('summary')).toHaveText('查看数据（3）');
+    await expect(details.locator(part('data-table'))).toBeAttached();
+  });
+
+  test('三列表头与三行数据，顺序与系列一致', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart' });
+
+    const table = page.locator(part('data-table'));
+    expect(await table.locator('thead th').allTextContents()).toEqual(['系列', '项目', '数值']);
+
+    const rows = await table.locator('tbody tr').evaluateAll((nodes) =>
+      nodes.map((node) => [...node.querySelectorAll('td')].map((cell) => cell.textContent?.trim())),
+    );
+    expect(rows).toHaveLength(3);
+    // 夹具首列是系列名，第二列是分类名，第三列是格式化的值（single 的第一项是 10）。
+    expect(rows[0]?.[2]).toBe('10');
+    await expect(table.locator('caption')).toHaveText('月度统计数据明细');
+  });
+
+  test('图例隐藏后明细仍然列出那一组', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', preset: 'multi' });
+
+    const before = await page.locator(`${part('data-table')} tbody tr`).count();
+    await page.locator(`${part('legend-item')}`).first().click();
+
+    // 图形少了，明细不变 —— 关掉图例不该让数字消失。
+    await expect(page.locator(`${part('data-table')} tbody tr`)).toHaveCount(before);
+  });
+
+  test('K 线一行给出开收高低四段', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', type: 'candle' });
+
+    const value = await page
+      .locator(`${part('data-table')} tbody tr td:nth-child(3)`)
+      .first()
+      .textContent();
+    expect(value).toMatch(/^开 .+ \/ 收 .+ \/ 低 .+ \/ 高 .+$/);
+  });
+
+  test('气泡的数据带权重；散点带横纵坐标', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', type: 'bubble' });
+    const bubble = await page
+      .locator(`${part('data-table')} tbody tr td:nth-child(3)`)
+      .first()
+      .textContent();
+    expect(bubble).toMatch(/·.*·\s*权重/);
+
+    await openFixture(page, fw, { c: 'chart', type: 'scatter' });
+    const scatter = await page
+      .locator(`${part('data-table')} tbody tr td:nth-child(3)`)
+      .first()
+      .textContent();
+    expect(scatter).toContain(' · ');
+    expect(scatter).not.toContain('权重');
+  });
+
+  test('空数据与加载中都不渲染明细', async ({ page }, testInfo) => {
+    const fw = frameworkOf(testInfo);
+    await openFixture(page, fw, { c: 'chart', empty: '1' });
+    await expect(page.locator(part('data'))).toHaveCount(0);
+
+    await openFixture(page, fw, { c: 'chart', loading: '1' });
+    await expect(page.locator(part('data'))).toHaveCount(0);
+  });
+});

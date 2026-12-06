@@ -2,17 +2,25 @@
 
 import {
   SUPPORTED_CHART_TYPES,
+  chartDataRows,
   computeChartLayout,
+  createChartEntry,
   fillTemplate,
+  normalizeChartData,
   percentOf,
   relatedMarks,
+  type ChartEntryController,
+  type ChartEntryPhase,
   type ChartLayout,
   type ChartMarkLayout,
+  type ChartOptions,
   type ChartShape,
 } from '@animal-island/core';
 import {
   useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -24,8 +32,23 @@ import { cx } from '../internal/attrs.js';
 import { useScopedMessages } from '../internal/environment.js';
 import type { ChartProps } from './types.js';
 
+/**
+ * SSR 下没有 DOM，`useLayoutEffect` 会告警；此时退化成 `useEffect`。
+ * 模块顶层判断是标准做法：服务端与客户端的 bundle 分别求值，各自的取值都正确。
+ * hook 调用点不在条件分支里，规则不受影响。
+ */
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 const MIN_HEIGHT = 180;
 const DEFAULT_HEIGHT = 300;
+const DEFAULT_ENTRY_DURATION = 800;
+/** 读数更新时长：参考站 gaugeNeedleAnimation / arcbarAnimation 的默认值。 */
+const DEFAULT_UPDATE_DURATION = 350;
+
+/** 非负有限数才算有效时长；NaN / 负数 / 非数字当作没写。 */
+function validDuration(value: number | undefined): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
 
 const defaultFormat = (value: number): string => String(value);
 
@@ -86,7 +109,8 @@ function renderShape(shape: ChartShape, key: string, extra: Record<string, unkno
         x={shape.x}
         y={shape.y}
         textAnchor={shape.anchor ?? 'middle'}
-        dominantBaseline="central"
+        // 只有环形中心与词云写 central；其余用 SVG 默认 baseline，与参考站一致。
+        dominantBaseline={shape.baseline}
         fill={shape.fill}
         fontSize={shape.fontSize}
         fontWeight={shape.fontWeight}
@@ -107,8 +131,20 @@ function renderShape(shape: ChartShape, key: string, extra: Record<string, unkno
       stroke={shape.stroke}
       strokeWidth={shape.strokeWidth}
       strokeDasharray={shape.dash}
+      strokeDashoffset={shape.dashOffset}
+      visibility={shape.hidden ? 'hidden' : undefined}
+      // 指针的角度只走 CSS transform：几何固定，读数更新才有过渡。
+      style={
+        shape.rotate !== undefined
+          ? ({
+              '--animal-chart-needle-angle': `${shape.rotate}deg`,
+              '--animal-chart-needle-origin': `${shape.originX ?? 0}px ${shape.originY ?? 0}px`,
+            } as React.CSSProperties)
+          : undefined
+      }
       strokeLinecap={shape.stroke ? 'round' : undefined}
       strokeLinejoin={shape.stroke ? 'round' : undefined}
+      pathLength={shape.role === 'progress' ? 1 : undefined}
       {...roleAttr}
       {...extra}
     />
@@ -158,6 +194,10 @@ export function Chart(props: ChartProps): ReactNode {
     className,
     style,
     onDatumClick,
+    animated = true,
+    entryDuration,
+    arcbarAnimation,
+    gaugeNeedleAnimation,
   } = props;
 
   const text = useScopedMessages('chart', messages);
@@ -167,6 +207,26 @@ export function Chart(props: ChartProps): ReactNode {
   const [hidden, setHidden] = useState<string[]>([]);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [entryPhase, setEntryPhase] = useState<ChartEntryPhase>('idle');
+
+  // 指示器动画：只有 gauge / arcbar 认自己的开关，其余类型恒为 true。
+  const indicatorAnimation =
+    type === 'gauge' ? gaugeNeedleAnimation : type === 'arcbar' ? arcbarAnimation : true;
+  const motionEnabled = animated && indicatorAnimation !== false;
+  const indicatorDuration =
+    typeof indicatorAnimation === 'object' ? validDuration(indicatorAnimation.duration) : undefined;
+  // 参考站的优先级：entryDuration > 指示器 duration > 默认 800。
+  const entryMs = motionEnabled
+    ? (validDuration(entryDuration) ?? indicatorDuration ?? DEFAULT_ENTRY_DURATION)
+    : 0;
+  // 读数更新时长：显式配置就照用，否则 350；关闭动画时归零 → 读数瞬时切换。
+  const updateMs = motionEnabled ? (indicatorDuration ?? DEFAULT_UPDATE_DURATION) : 0;
+  // 只有指示器族需要这个变量：它决定 done 态「切换读数」的过渡快慢。
+  const chartStyle =
+    type === 'gauge' || type === 'arcbar'
+      ? ({ ...style, '--animal-chart-indicator-duration': `${updateMs}ms` } as React.CSSProperties)
+      : style;
+  const entryRef = useRef<ChartEntryController | null>(null);
 
   // 实测容器宽度。jsdom 与 SSR 没有 ResizeObserver，回退到 getBoundingClientRect。
   useEffect(() => {
@@ -188,50 +248,87 @@ export function Chart(props: ChartProps): ReactNode {
 
   const width = widthProp ?? measured;
   const chartHeight = Math.max(MIN_HEIGHT, height);
+
+  // 扫过遮罩的 id 必须每张图唯一：同页多张饼图共用一个 id 会互相抢 mask。
+  const sweepId = `animal-chart-sweep-${useId().replace(/:/g, '')}`;
   const format = valueFormatter ?? defaultFormat;
   const supported = SUPPORTED_CHART_TYPES.includes(type);
+
+  // 相位机：时长变化时重建（换了时长就该重新走一轮）。
+  useEffect(() => {
+    const controller = createChartEntry({ duration: entryMs, onChange: setEntryPhase });
+    entryRef.current = controller;
+    return () => {
+      controller.dispose();
+      entryRef.current = null;
+    };
+  }, [entryMs]);
+
+  // 首次画出 SVG 之后才开始观测。观测的是绘图区：`pending` 样式作用在
+  // 图形上，但可见性看整块绘图区更稳定（图形本身可能 `scale(0)`）。
+  const hasSvg = supported && width > 0;
+  useEffect(() => {
+    if (!hasSvg) return;
+    entryRef.current?.observe(plotRef.current);
+  }, [hasSvg, entryMs]);
+
+  /** 布局与明细共用的输入。抽出来是为了两处不会各拼一份而逐渐漂移。 */
+  const options = useMemo<ChartOptions>(
+    () => ({
+      type,
+      series,
+      categories,
+      colors,
+      stacked,
+      smooth,
+      showAxes,
+      showLabels,
+      min,
+      max,
+      regions,
+    }),
+    [type, series, categories, colors, stacked, smooth, showAxes, showLabels, min, max, regions],
+  );
 
   const layout = useMemo<ChartLayout | null>(() => {
     if (!supported || width <= 0) return null;
     return computeChartLayout({
-      options: {
-        type,
-        series,
-        categories,
-        colors,
-        stacked,
-        smooth,
-        showAxes,
-        showLabels,
-        min,
-        max,
-        regions,
-      },
+      options,
       width,
       height: chartHeight,
       format,
       hidden,
     });
-  }, [
-    supported,
-    type,
-    series,
-    categories,
-    colors,
-    stacked,
-    smooth,
-    showAxes,
-    showLabels,
-    min,
-    max,
-    regions,
-    width,
-    chartHeight,
-    format,
-    hidden,
-  ]);
+  }, [supported, options, width, chartHeight, format, hidden]);
+
+  /**
+   * 数据明细的行。
+   *
+   * 基于全量数据而不是 `layout.marks`：被图例隐藏的系列仍然要能在明细里查到，
+   * 否则用户关了一个图例就再也看不到那组数字了。
+   */
+  const dataRows = useMemo(
+    () => (supported ? chartDataRows(normalizeChartData(options), type, format) : []),
+    [supported, options, type, format],
+  );
 
   const marks = layout?.marks ?? [];
+
+  // 入场途中读数变化：立刻结束入场，让 done 态的读数过渡接管。
+  // 参考站在 `ChartCanvas` 里做同一件事；不这样的话指针会先走完入场再跳一次。
+  //
+  // 必须用 layout effect，不能用 useEffect：后者在浏览器 paint 之后才跑，
+  // 那时 `transform` 已经按 running 态的 `--chart-entry-duration`（例如 2s）
+  // 启动了过渡，再改相位也不会改这个已开始的过渡 —— 指针要慢悠悠走两秒。
+  // 在 paint 前把相位推到 done，过渡才会按 done 态的 350ms 起跑。
+  const reading = layout ? layout.marks.map((mark) => mark.point.value).join(',') : '';
+  const previousReading = useRef(reading);
+  useIsomorphicLayoutEffect(() => {
+    if (previousReading.current !== reading && entryPhase === 'running') {
+      entryRef.current?.finish();
+    }
+    previousReading.current = reading;
+  }, [reading, entryPhase]);
   const empty = marks.length === 0;
 
   /** 当前要展示的图形：锁定的优先于悬停的。 */
@@ -373,7 +470,7 @@ export function Chart(props: ChartProps): ReactNode {
   return (
     <div
       className={cx('animal-chart', `animal-chart--${type}`, className)}
-      style={style}
+      style={chartStyle}
       data-loading={loading ? '' : undefined}
       data-empty={showEmpty ? '' : undefined}
       role="figure"
@@ -392,14 +489,48 @@ export function Chart(props: ChartProps): ReactNode {
           <svg
             className="animal-chart__svg"
             data-part="svg"
+            data-entry-phase={entryPhase === 'idle' ? undefined : entryPhase}
+            data-entry-sweep={layout.entry?.sweep ? '' : undefined}
+            data-entry-indicator={layout.entry?.indicator}
+            style={entryMs > 0 ? ({ '--chart-entry-duration': `${entryMs}ms` } as React.CSSProperties) : undefined}
             width={width}
             height={chartHeight}
             viewBox={`0 0 ${width} ${chartHeight}`}
             role="group"
             aria-label={ariaLabel ?? text.ariaLabel}
             onKeyDown={handleKeyDown}
+            onPointerDown={() => entryRef.current?.finish()}
+            onFocus={() => entryRef.current?.finish()}
             onPointerLeave={() => setActiveKey(null)}
           >
+            {/* 扇区扫过遮罩：一条粗到填满画布的圆，靠 stroke-dashoffset 沿圆周
+                增长。用 SVG mask 而不是 CSS 遮罩，中心合计与坐标层就不会被一起扫掉。 */}
+            {layout.entry?.sweepCenter ? (
+              <defs>
+                <mask
+                  id={sweepId}
+                  maskUnits="userSpaceOnUse"
+                  x={0}
+                  y={0}
+                  width={width}
+                  height={chartHeight}
+                >
+                  <circle
+                    className="animal-chart__sweep"
+                    cx={layout.entry.sweepCenter.cx}
+                    cy={layout.entry.sweepCenter.cy}
+                    r={layout.entry.sweepCenter.radius}
+                    transform={`rotate(-90 ${layout.entry.sweepCenter.cx} ${layout.entry.sweepCenter.cy})`}
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth={2 * layout.entry.sweepCenter.radius}
+                    pathLength={1}
+                    strokeDasharray="1 2"
+                  />
+                </mask>
+              </defs>
+            ) : null}
+
             {/* 装饰层：网格、零线、雷达环、中心合计、地图的无数据区域。
                 颜色由样式层按 data-role 决定，core 只给几何。 */}
             {layout.background.length > 0 ? (
@@ -435,11 +566,22 @@ export function Chart(props: ChartProps): ReactNode {
             </g>
             ) : null}
 
+            {/* 折线族整组从左往右擦出：包住路径、十字准线与图形，
+                不含背景与轴标签（那两层是静态参照物）。 */}
+            <g data-entry-wipe={layout.entry?.wipe ? '' : undefined}>
             {/* 折线 / 面积的整条路径：不参与命中，随联动淡化 */}
             {layout.layers.map((layer) => (
               <g
                 key={`layer-${layer.seriesIndex}`}
                 aria-hidden="true"
+                // 雷达的面积轮廓随整组放大；其它图层没有 entry，不参与入场。
+                data-entry={layer.entry?.kind}
+                data-entry-box={layer.entry?.box === 'view' ? 'view' : undefined}
+                style={
+                  layer.entry
+                    ? ({ '--chart-entry-delay-ratio': String(layer.entry.delayRatio) } as React.CSSProperties)
+                    : undefined
+                }
                 opacity={
                   activeMark && highlight && relatedKeys.size > 0 &&
                   !marks.some((mark) => mark.key === activeMark.key && mark.point.seriesIndex === layer.seriesIndex)
@@ -475,6 +617,31 @@ export function Chart(props: ChartProps): ReactNode {
                   key={mark.key}
                   data-mark=""
                   data-key={mark.key}
+                  data-entry={mark.entry?.kind}
+                  data-entry-box={mark.entry?.box === 'view' ? 'view' : undefined}
+                  style={
+                    mark.entry
+                      ? ({
+                          ...(layout.entry?.sweepCenter
+                            ? { mask: `url(#${sweepId})` }
+                            : {}),
+                          '--chart-entry-delay-ratio': String(mark.entry.delayRatio),
+                          ...(mark.entry.originX !== undefined && mark.entry.originY !== undefined
+                            ? { '--chart-entry-origin': `${mark.entry.originX}px ${mark.entry.originY}px` }
+                            : {}),
+                          ...(mark.entry.startAngle !== undefined
+                            ? { '--chart-entry-start-angle': `${mark.entry.startAngle}deg` }
+                            : {}),
+                          // 仪表盘从零刻度入场：起始已显出的一段弧，比例按该弧段归一。
+                          ...(mark.entry.arcStart !== undefined && mark.entry.arcStart > 0
+                            ? {
+                                '--chart-entry-arc-start': String(mark.entry.arcStart),
+                                '--chart-entry-arc-visibility': 'visible',
+                              }
+                            : {}),
+                        } as React.CSSProperties)
+                      : undefined
+                  }
                   data-active={hovered || chosen ? '' : undefined}
                   data-selected={chosen ? '' : undefined}
                   data-muted={muted ? '' : undefined}
@@ -495,7 +662,8 @@ export function Chart(props: ChartProps): ReactNode {
                       data-part="value-label"
                       x={mark.label.x}
                       y={mark.label.y}
-                      textAnchor="middle"
+                      // 饼图 / 玫瑰图的外圈标签按左右分侧；其它图缺省居中。
+                      textAnchor={mark.label.anchor ?? 'middle'}
                       aria-hidden="true"
                     >
                       {mark.label.text}
@@ -504,6 +672,7 @@ export function Chart(props: ChartProps): ReactNode {
                 </g>
               );
             })}
+            </g>
           </svg>
         ) : null}
 
@@ -579,6 +748,40 @@ export function Chart(props: ChartProps): ReactNode {
             );
           })}
         </ul>
+      ) : null}
+
+      {/* 数据明细。只放在 root 的最末尾：它是补充材料，不该挡在图与图例之间。 */}
+      {!loading && dataRows.length > 0 ? (
+        <details className="animal-chart__data" data-part="data">
+          <summary>
+            {text.data}（{dataRows.length}）
+          </summary>
+          <div className="animal-chart__data-scroll">
+            <table className="animal-chart__data-table" data-part="data-table">
+              <caption>
+                {fillTemplate(text.dataCaption, {
+                  label: ariaLabel ?? (typeof title === 'string' ? title : text.ariaLabel),
+                })}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{text.dataSeries}</th>
+                  <th scope="col">{text.dataItem}</th>
+                  <th scope="col">{text.dataValue}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dataRows.map((row) => (
+                  <tr key={row.key}>
+                    <td>{row.series}</td>
+                    <td>{row.name}</td>
+                    <td>{row.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       ) : null}
     </div>
   );

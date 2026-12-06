@@ -1,13 +1,32 @@
 import {
+  chartDataRows,
   computeChartLayout,
+  createChartEntry,
   fillTemplate,
+  normalizeChartData,
   percentOf,
   relatedMarks,
+  type ChartEntry,
+  type ChartEntryController,
+  type ChartEntryPhase,
   type ChartLayout,
   type ChartMarkLayout,
+  type ChartOptions,
   type ChartShape,
 } from '@animal-island/core';
-import { For, Show, createMemo, createSignal, onSettled } from 'solid-js';
+import {
+  For,
+  Match,
+  Repeat,
+  Show,
+  Switch,
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  onSettled,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 import { useScopedMessages } from '../internal/environment.js';
@@ -20,10 +39,24 @@ import {
 
 const MIN_HEIGHT = 180;
 const DEFAULT_HEIGHT = 300;
+const DEFAULT_ENTRY_DURATION = 800;
+/** 读数更新时长：参考站 gaugeNeedleAnimation / arcbarAnimation 的默认值。 */
+const DEFAULT_UPDATE_DURATION = 350;
+
+/** 非负有限数才算有效时长；NaN / 负数 / 非数字当作没写。 */
+function validDuration(value: number | undefined): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
 
 const defaultFormat = (value: number): string => String(value);
 
-/** 把一个形状描述渲染成 SVG 节点。装饰形状带 `data-role`，颜色交给样式层。 */
+/**
+ * 把一个形状描述渲染成 SVG 节点。装饰形状带 `data-role`，颜色交给样式层。
+ *
+ * `normalizePath` 只给入场的路径层用：写 `pathLength="1"` 后，
+ * `stroke-dasharray: 1` 就能当「描出的比例」。不能全局加 —— 网格线的
+ * `3 6` 虚线也靠 dash 实现，归一后会被破坏。
+ */
 function renderShape(shape: ChartShape): JSX.Element {
   const role = 'role' in shape && shape.role ? shape.role : undefined;
 
@@ -73,7 +106,7 @@ function renderShape(shape: ChartShape): JSX.Element {
         x={shape.x}
         y={shape.y}
         text-anchor={shape.anchor ?? 'middle'}
-        dominant-baseline="central"
+        dominant-baseline={shape.baseline}
         fill={shape.fill}
         font-size={shape.fontSize === undefined ? undefined : String(shape.fontSize)}
         font-weight={shape.fontWeight}
@@ -92,11 +125,140 @@ function renderShape(shape: ChartShape): JSX.Element {
       stroke={shape.stroke}
       stroke-width={shape.strokeWidth}
       stroke-dasharray={shape.dash}
+      stroke-dashoffset={shape.dashOffset}
+      visibility={shape.hidden ? 'hidden' : undefined}
       stroke-linecap={shape.stroke ? 'round' : undefined}
       stroke-linejoin={shape.stroke ? 'round' : undefined}
+      // 进度弧把长度归一，入场时 `stroke-dasharray: 1` 才能当「描出的比例」。
+      pathLength={role === 'progress' ? 1 : undefined}
       data-role={role}
     />
   );
+}
+
+/**
+ * 形状的响应式渲染。
+ *
+ * `renderShape(shape)` 每次调用都会创建新节点，Solid 的 `insert` 会**替换**
+ * 旧 DOM —— 换读数时整条 `<path>` 重建，`stroke-dashoffset` 的过渡也就没了
+ * （弧瞬间跳到新值）。这里让节点结构稳定、只有属性跟着 accessor 更新。
+ *
+ * `Switch` 按 kind 分支：kind 在一次读数更新里不变，分支不重建。
+ */
+function ShapeView(props: { shape: () => ChartShape }): JSX.Element {
+  const shape = () => props.shape();
+  const role = () => {
+    const value = shape();
+    return 'role' in value && value.role ? value.role : undefined;
+  };
+  return (
+    <Switch>
+      <Match when={shape().kind === 'rect'}>
+        <rect
+          x={(shape() as Extract<ChartShape, { kind: 'rect' }>).x}
+          y={(shape() as Extract<ChartShape, { kind: 'rect' }>).y}
+          width={(shape() as Extract<ChartShape, { kind: 'rect' }>).width}
+          height={(shape() as Extract<ChartShape, { kind: 'rect' }>).height}
+          rx={(shape() as Extract<ChartShape, { kind: 'rect' }>).rx}
+          fill={(shape() as Extract<ChartShape, { kind: 'rect' }>).fill}
+        />
+      </Match>
+      <Match when={shape().kind === 'circle'}>
+        <circle
+          cx={(shape() as Extract<ChartShape, { kind: 'circle' }>).cx}
+          cy={(shape() as Extract<ChartShape, { kind: 'circle' }>).cy}
+          r={(shape() as Extract<ChartShape, { kind: 'circle' }>).r}
+          fill={(shape() as Extract<ChartShape, { kind: 'circle' }>).fill}
+          fill-opacity={(shape() as Extract<ChartShape, { kind: 'circle' }>).fillOpacity}
+          stroke={(shape() as Extract<ChartShape, { kind: 'circle' }>).stroke}
+          stroke-width={(shape() as Extract<ChartShape, { kind: 'circle' }>).strokeWidth}
+        />
+      </Match>
+      <Match when={shape().kind === 'polygon'}>
+        <polygon
+          points={(shape() as Extract<ChartShape, { kind: 'polygon' }>).points}
+          fill={(shape() as Extract<ChartShape, { kind: 'polygon' }>).fill}
+          fill-opacity={(shape() as Extract<ChartShape, { kind: 'polygon' }>).fillOpacity}
+          stroke={(shape() as Extract<ChartShape, { kind: 'polygon' }>).stroke}
+          stroke-width={(shape() as Extract<ChartShape, { kind: 'polygon' }>).strokeWidth}
+          data-role={role()}
+        />
+      </Match>
+      <Match when={shape().kind === 'text'}>
+        <text
+          x={(shape() as Extract<ChartShape, { kind: 'text' }>).x}
+          y={(shape() as Extract<ChartShape, { kind: 'text' }>).y}
+          text-anchor={(shape() as Extract<ChartShape, { kind: 'text' }>).anchor ?? 'middle'}
+          dominant-baseline={(shape() as Extract<ChartShape, { kind: 'text' }>).baseline}
+          fill={(shape() as Extract<ChartShape, { kind: 'text' }>).fill}
+          font-size={(() => {
+            const size = (shape() as Extract<ChartShape, { kind: 'text' }>).fontSize;
+            return size === undefined ? undefined : String(size);
+          })()}
+          font-weight={(shape() as Extract<ChartShape, { kind: 'text' }>).fontWeight}
+          data-role={role()}
+        >
+          {(shape() as Extract<ChartShape, { kind: 'text' }>).text}
+        </text>
+      </Match>
+      <Match when={shape().kind === 'path'}>
+        <path
+          d={(shape() as Extract<ChartShape, { kind: 'path' }>).d}
+          fill={(shape() as Extract<ChartShape, { kind: 'path' }>).fill}
+          fill-opacity={(shape() as Extract<ChartShape, { kind: 'path' }>).fillOpacity}
+          stroke={(shape() as Extract<ChartShape, { kind: 'path' }>).stroke}
+          stroke-width={(shape() as Extract<ChartShape, { kind: 'path' }>).strokeWidth}
+          stroke-dasharray={(shape() as Extract<ChartShape, { kind: 'path' }>).dash}
+          stroke-dashoffset={(shape() as Extract<ChartShape, { kind: 'path' }>).dashOffset}
+          visibility={
+            (shape() as Extract<ChartShape, { kind: 'path' }>).hidden ? 'hidden' : undefined
+          }
+          stroke-linecap={
+            (shape() as Extract<ChartShape, { kind: 'path' }>).stroke ? 'round' : undefined
+          }
+          stroke-linejoin={
+            (shape() as Extract<ChartShape, { kind: 'path' }>).stroke ? 'round' : undefined
+          }
+          pathLength={role() === 'progress' ? 1 : undefined}
+          data-role={role()}
+          style={(() => {
+            const value = shape();
+            if (value.kind !== 'path' || value.rotate === undefined) return undefined;
+            return {
+              '--animal-chart-needle-angle': `${value.rotate}deg`,
+              '--animal-chart-needle-origin': `${value.originX ?? 0}px ${value.originY ?? 0}px`,
+            } as JSX.CSSProperties;
+          })()}
+        />
+      </Match>
+    </Switch>
+  );
+}
+
+/** 把 core 给的入场描述写成自定义属性（延迟比例、缩放原点）。 */
+function entryStyle(
+  // 数据图形与图层共用：两者都只需要 entry，不关心自己是 mark 还是 layer。
+  mark: { entry?: ChartEntry },
+  sweepId: string,
+  sweep: boolean,
+): JSX.CSSProperties | undefined {
+  if (!mark.entry) return undefined;
+  const style: Record<string, string> = {
+    '--chart-entry-delay-ratio': String(mark.entry.delayRatio),
+  };
+  if (sweep) style['mask'] = `url(#${sweepId})`;
+  if (mark.entry.originX !== undefined && mark.entry.originY !== undefined) {
+    style['--chart-entry-origin'] = `${mark.entry.originX}px ${mark.entry.originY}px`;
+  }
+  if (mark.entry.startAngle !== undefined) {
+    style['--chart-entry-start-angle'] = `${mark.entry.startAngle}deg`;
+  }
+  // 仪表盘从零刻度入场：起始已显出的一段弧，比例按该弧段归一。
+  if (mark.entry.arcStart !== undefined && mark.entry.arcStart > 0) {
+    style['--chart-entry-arc-start'] = String(mark.entry.arcStart);
+    style['--chart-entry-arc-visibility'] = 'visible';
+  }
+  return style as JSX.CSSProperties;
 }
 
 /** 数值的无障碍描述：系列名、分类名、数值。 */
@@ -123,8 +285,40 @@ export function Chart(props: ChartProps): JSX.Element {
 
   let plotEl: HTMLDivElement | undefined;
 
+  const [entryPhase, setEntryPhase] = createSignal<ChartEntryPhase>('idle');
+  let entryController: ChartEntryController | null = null;
+
   const type = (): ChartType => props.type ?? 'column';
+
+  /** 指示器动画：只有 gauge / arcbar 认自己的开关，其余类型恒为 true。 */
+  const indicatorAnimation = (): boolean | { duration?: number } | undefined =>
+    type() === 'gauge'
+      ? props.gaugeNeedleAnimation
+      : type() === 'arcbar'
+        ? props.arcbarAnimation
+        : true;
+  const motionEnabled = (): boolean => props.animated !== false && indicatorAnimation() !== false;
+  const indicatorDuration = (): number | undefined => {
+    const animation = indicatorAnimation();
+    return animation !== undefined && typeof animation === 'object'
+      ? validDuration(animation.duration)
+      : undefined;
+  };
+
+  /** 进场时长：`animated={false}` 或指示器动画关闭都不播；优先级同参考站。 */
+  const entryMs = (): number => {
+    if (!motionEnabled()) return 0;
+    return validDuration(props.entryDuration) ?? indicatorDuration() ?? DEFAULT_ENTRY_DURATION;
+  };
+
+  /** 读数更新时长：显式配置就照用，否则 350；关闭动画时归零 → 读数瞬时切换。 */
+  const updateMs = (): number =>
+    motionEnabled() ? (indicatorDuration() ?? DEFAULT_UPDATE_DURATION) : 0;
+
   const chartHeight = (): number => Math.max(MIN_HEIGHT, props.height ?? DEFAULT_HEIGHT);
+
+  // 扫过遮罩的 id 必须每张图唯一：同页多张饼图共用一个 id 会互相抢 mask。
+  const sweepId = `animal-chart-sweep-${createUniqueId()}`;
   const format = (): ((value: number) => string) => props.valueFormatter ?? defaultFormat;
   const supported = (): boolean => SUPPORTED_CHART_TYPES.includes(type());
   const width = (): number => props.width ?? measured();
@@ -147,22 +341,25 @@ export function Chart(props: ChartProps): JSX.Element {
     return () => observer.disconnect();
   });
 
+  /** 布局与明细共用的输入。抽出来是为了两处不会各拼一份而逐渐漂移。 */
+  const options = createMemo<ChartOptions>(() => ({
+    type: type(),
+    series: props.series,
+    categories: props.categories,
+    colors: props.colors,
+    stacked: props.stacked === true,
+    smooth: props.smooth === true,
+    showAxes: props.showAxes !== false,
+    showLabels: props.showLabels === true,
+    min: props.min,
+    max: props.max,
+    regions: props.regions,
+  }));
+
   const layout = createMemo<ChartLayout | null>(() => {
     if (!supported() || width() <= 0) return null;
     return computeChartLayout({
-      options: {
-        type: type(),
-        series: props.series,
-        categories: props.categories,
-        colors: props.colors,
-        stacked: props.stacked === true,
-        smooth: props.smooth === true,
-        showAxes: props.showAxes !== false,
-        showLabels: props.showLabels === true,
-        min: props.min,
-        max: props.max,
-        regions: props.regions,
-      },
+      options: options(),
       width: width(),
       height: chartHeight(),
       format: format(),
@@ -170,8 +367,102 @@ export function Chart(props: ChartProps): JSX.Element {
     });
   });
 
+  /**
+   * 数据明细的行。
+   *
+   * 基于全量数据而不是 `layout().marks`：被图例隐藏的系列仍然要能在明细里查到，
+   * 否则用户关了一个图例就再也看不到那组数字了。
+   */
+  const dataRows = createMemo(() =>
+    supported() ? chartDataRows(normalizeChartData(options()), type(), format()) : [],
+  );
+
+  /** 明细表的 caption：优先用无障碍名，其次标题，最后回退到默认文案。 */
+  const captionText = (): string =>
+    fillTemplate(text().dataCaption, {
+      label:
+        props.ariaLabel ?? (typeof props.title === 'string' ? props.title : text().ariaLabel),
+    });
+
   const marks = (): ChartMarkLayout[] => layout()?.marks ?? [];
+
+  /**
+   * 数据图形按 key 复用「槽位」对象。
+   *
+   * Solid 的 `<For>` 以数组元素的引用为键：换读数会重算 layout、产生全新的
+   * mark 对象，于是每个 `<g data-mark>` 连同里面的 `<path>` 一起被重建 ——
+   * 新节点没有过渡起点，进度弧会从 0 跳变到新值（原版是平滑过渡）。
+   * 槽位对象只在 key 首次出现时创建，内容通过 `read()` 读最新布局。
+   */
+  const markSlots = createMemo<{ key: string; read: () => ChartMarkLayout }[]>((previous) => {
+    const list = layout()?.marks ?? [];
+    const byKey = new Map((previous ?? []).map((slot) => [slot.key, slot]));
+    return list.map((mark) => {
+      const existing = byKey.get(mark.key);
+      if (existing) return existing;
+      return {
+        key: mark.key,
+        read: () => (layout()?.marks ?? []).find((item) => item.key === mark.key) ?? mark,
+      };
+    });
+  });
   const empty = (): boolean => marks().length === 0;
+
+  // 相位机：入场时长变化时重建（换了时长就该重新走一轮）。
+  // Solid 2 的副作用分 compute / apply 两段：依赖在 compute 里读，创建放 apply。
+  //
+  // 必须自己比一次值：compute 读 `props.*`，而父组件每次渲染都会把新的 props
+  // 对象摊进来，compute 因此会重跑 —— 即使算出来的时长一模一样，apply 也会被
+  // 调用。那会新建相位机、把入场重播一遍（切读数时整张图又入場一次）。
+  let lastEntryDuration: number | undefined;
+  createEffect(
+    () => entryMs(),
+    (duration) => {
+      if (duration === lastEntryDuration) return;
+      lastEntryDuration = duration;
+      entryController?.dispose();
+      entryController = createChartEntry({ duration, onChange: setEntryPhase });
+    },
+  );
+  onCleanup(() => {
+    entryController?.dispose();
+    entryController = null;
+  });
+
+  // 首次画出 SVG 之后才开始观测。
+  //
+  // 依赖必须是 **memo 后的布尔**，不能直接写 `layout()`：Solid 的 effect 在
+  // 信号每次变化时都会重跑（不比值），而数据更新会重算 layout。若在这里直接
+  // 读 layout，每次切读数都会重新 `observe`，相位机被重置回 pending，
+  // 入场动画跟着重播一遍（弧先缩回 0 再长）。
+  const hasSvg = createMemo(() => layout() !== null);
+  let lastObserved: [boolean, number] | undefined;
+  createEffect(
+    () => [hasSvg(), entryMs()] as const,
+    ([ready, duration]) => {
+      const same = lastObserved?.[0] === ready && lastObserved?.[1] === duration;
+      lastObserved = [ready, duration];
+      if (same || !ready) return;
+      entryController?.observe(plotEl ?? null);
+    },
+  );
+
+  // 入场途中读数变化：立刻结束入场，让 done 态的读数过渡接管。
+  // 参考站在 `ChartCanvas` 里做同一件事；不这样的话指针会先走完入场再跳一次。
+  let previousReading: string | undefined;
+  createEffect(
+    () =>
+      [
+        layout() ? layout()!.marks.map((mark) => mark.point.value).join(',') : '',
+        entryPhase(),
+      ] as const,
+    ([reading, phase]) => {
+      if (previousReading !== undefined && reading !== previousReading && phase === 'running') {
+        entryController?.finish();
+      }
+      previousReading = reading;
+    },
+  );
 
   /**
    * 图例项按 key 复用上一轮的条目对象：`<For>` 以引用为键，布局重算后如果
@@ -333,10 +624,19 @@ export function Chart(props: ChartProps): JSX.Element {
     </Show>
   );
 
+  const rootStyle = (): JSX.CSSProperties | undefined => {
+    // 只有指示器族需要这个变量：它决定 done 态「切换读数」的过渡快慢。
+    if (type() !== 'gauge' && type() !== 'arcbar') return props.style;
+    return {
+      ...props.style,
+      '--animal-chart-indicator-duration': `${updateMs()}ms`,
+    } as JSX.CSSProperties;
+  };
+
   return (
     <div
       class={rootClass()}
-      style={props.style}
+      style={rootStyle()}
       data-loading={supported() && props.loading ? '' : undefined}
       data-empty={!supported() || showEmpty() ? '' : undefined}
       role="figure"
@@ -357,14 +657,50 @@ export function Chart(props: ChartProps): JSX.Element {
           <svg
             class="animal-chart__svg"
             data-part="svg"
+            data-entry-phase={entryPhase() === 'idle' ? undefined : entryPhase()}
+            data-entry-sweep={layout()!.entry?.sweep ? '' : undefined}
+            data-entry-indicator={layout()!.entry?.indicator}
+            style={entryMs() > 0 ? { '--chart-entry-duration': `${entryMs()}ms` } : undefined}
             width={width()}
             height={chartHeight()}
             viewBox={`0 0 ${width()} ${chartHeight()}`}
             role="group"
             aria-label={props.ariaLabel ?? text().ariaLabel}
             onKeyDown={handleKeyDown}
+            onPointerDown={() => entryController?.finish()}
+            onFocusIn={() => entryController?.finish()}
             onPointerLeave={() => setActiveKey(null)}
           >
+            {/* 扇区扫过遮罩：粗到填满画布的圆，靠 stroke-dashoffset 沿圆周增长。
+                用 SVG mask 而不是 CSS 遮罩，中心合计与坐标层就不会被一起扫掉。 */}
+            <Show when={layout()!.entry?.sweepCenter}>
+              {(center) => (
+                <defs>
+                  <mask
+                    id={sweepId}
+                    maskUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width={width()}
+                    height={chartHeight()}
+                  >
+                    <circle
+                      class="animal-chart__sweep"
+                      cx={center().cx}
+                      cy={center().cy}
+                      r={center().radius}
+                      transform={`rotate(-90 ${center().cx} ${center().cy})`}
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width={2 * center().radius}
+                      pathLength="1"
+                      stroke-dasharray="1 2"
+                    />
+                  </mask>
+                </defs>
+              )}
+            </Show>
+
             {/* 装饰层：网格、零线、雷达环、中心合计、地图的无数据区域。
                 颜色由样式层按 data-role 决定，core 只给几何。 */}
             <Show when={layout()!.background.length > 0}>
@@ -402,11 +738,17 @@ export function Chart(props: ChartProps): JSX.Element {
               </g>
             </Show>
 
+            {/* 折线族整组从左往右擦出：包住路径、十字准线与图形，
+                不含背景与轴标签（那两层是静态参照物）。 */}
+            <g data-entry-wipe={layout()!.entry?.wipe ? '' : undefined}>
             {/* 折线 / 面积的整条路径：不参与命中，随联动淡化 */}
             <For each={layout()!.layers}>
               {(layer) => (
                 <g
                   aria-hidden="true"
+                  data-entry={layer.entry?.kind}
+                  data-entry-box={layer.entry?.box === 'view' ? 'view' : undefined}
+                  style={entryStyle(layer, sweepId, false)}
                   opacity={
                     activeMark() !== undefined &&
                     highlight() &&
@@ -446,46 +788,57 @@ export function Chart(props: ChartProps): JSX.Element {
             </Show>
 
             {/* 数据图形 */}
-            <For each={marks()}>
-              {(mark) => {
+            <For each={markSlots()}>
+              {(slot) => {
+                const mark = () => slot.read();
                 const muted = (): boolean =>
-                  highlight() && activeMark() !== undefined && !relatedKeys().has(mark.key);
-                const chosen = (): boolean => mark.key === selectedKey();
-                const hovered = (): boolean => mark.key === activeKey();
+                  highlight() && activeMark() !== undefined && !relatedKeys().has(slot.key);
+                const chosen = (): boolean => slot.key === selectedKey();
+                const hovered = (): boolean => slot.key === activeKey();
                 return (
                   <g
                     data-mark=""
-                    data-key={mark.key}
+                    data-key={slot.key}
+                    data-entry={mark().entry?.kind}
+                    data-entry-box={mark().entry?.box === 'view' ? 'view' : undefined}
+                    style={entryStyle(mark(), sweepId, Boolean(layout()!.entry?.sweepCenter))}
                     data-active={hovered() || chosen() ? '' : undefined}
                     data-selected={chosen() ? '' : undefined}
                     data-muted={muted() ? '' : undefined}
                     role="img"
                     tabindex={0}
-                    aria-label={markLabel(mark, format())}
-                    onPointerEnter={() => activate(mark)}
-                    onPointerLeave={() => deactivate(mark)}
-                    onFocus={() => activate(mark)}
-                    onBlur={() => deactivate(mark)}
-                    onClick={() => select(mark)}
+                    aria-label={markLabel(mark(), format())}
+                    onPointerEnter={() => activate(mark())}
+                    onPointerLeave={() => deactivate(mark())}
+                    onFocus={() => activate(mark())}
+                    onBlur={() => deactivate(mark())}
+                    onClick={() => select(mark())}
                   >
-                    {renderShape(mark.shape)}
-                    <For each={mark.extra ?? []}>{(shape) => renderShape(shape)}</For>
-                    <Show when={mark.label}>
+                    <ShapeView shape={() => mark().shape} />
+                    {/* extra 顺序固定（进度弧 / 指针 / 轴心 / 读数），用 Repeat 按
+                        位置复用节点：For 以引用为键，换读数会重建整条进度弧。 */}
+                    <Repeat count={(mark().extra ?? []).length}>
+                      {(index) => (
+                        <ShapeView shape={() => (mark().extra ?? [])[index]} />
+                      )}
+                    </Repeat>
+                    <Show when={mark().label}>
                       <text
                         class="animal-chart__value-label"
                         data-part="value-label"
-                        x={mark.label!.x}
-                        y={mark.label!.y}
-                        text-anchor="middle"
+                        x={mark().label!.x}
+                        y={mark().label!.y}
+                        text-anchor={mark().label!.anchor ?? 'middle'}
                         aria-hidden="true"
                       >
-                        {mark.label!.text}
+                        {mark().label!.text}
                       </text>
                     </Show>
                   </g>
                 );
               }}
             </For>
+            </g>
           </svg>
         </Show>
 
@@ -566,6 +919,38 @@ export function Chart(props: ChartProps): JSX.Element {
             }}
           </For>
         </ul>
+      </Show>
+
+      {/* 数据明细。只放在 root 的最末尾：它是补充材料，不该挡在图与图例之间。 */}
+      <Show when={!props.loading && dataRows().length > 0}>
+        <details class="animal-chart__data" data-part="data">
+          <summary>
+            {text().data}（{dataRows().length}）
+          </summary>
+          <div class="animal-chart__data-scroll">
+            <table class="animal-chart__data-table" data-part="data-table">
+              <caption>{captionText()}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{text().dataSeries}</th>
+                  <th scope="col">{text().dataItem}</th>
+                  <th scope="col">{text().dataValue}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <For each={dataRows()}>
+                  {(row) => (
+                    <tr>
+                      <td>{row.series}</td>
+                      <td>{row.name}</td>
+                      <td>{row.value}</td>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+            </table>
+          </div>
+        </details>
       </Show>
     </div>
   );

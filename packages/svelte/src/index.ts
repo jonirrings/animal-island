@@ -202,6 +202,8 @@ export {
   type ChartPointInput,
   type ChartProps,
   type ChartSeries,
+  type ChartArcbarAnimationOptions,
+  type ChartGaugeNeedleAnimationOptions,
   type ChartTooltipOptions,
   type ChartType,
 } from './chart/index.js';

@@ -101,12 +101,24 @@ import '@animal-island/styles/animal.css';
 # 首次需要先生成图标组件（dist 不进 git）
 pnpm build:icons
 
-# 启动开发服务器
+# 在仓库根目录启动：会先构建组件包，再起 astro dev
+pnpm dev
+
+# 或分两步
+pnpm build:components
 pnpm --filter @animal-island/website dev
 ```
 
 `dev` / `build` 都会先跑 `scripts/build-data.mjs`，把 `icons/*.svg` +
 `icons/*.json` + `categories/*.json` 合成 `src/data/icons.json`。
+
+> **组件包必须先构建。** `@animal-island/{core,styles,react,vue,solid,svelte}` 的
+> `exports` 全部指向 `dist`，网站页面读的是构建产物，不是 `src`。跳过
+> `build:components` 会静默用旧产物 —— 典型症状是 Chart 的指针与进度弧与
+> 数据对不上（新 core 输出的字段旧渲染器不认识，被丢掉了）。
+>
+> 改了 `packages/*/src` 之后要重新构建并重启 dev server：`astro dev` 只监听
+> 网站目录，不会替你重建组件包。可以用 `pnpm build:components` 单独重建。
 
 ## 构建
 

@@ -67,6 +67,13 @@ export function sectorLayout(input: RadialLayoutInput): ChartLayout {
   const inner = type === 'ring' ? radius * 0.66 : 0;
   const max = Math.max(...data.map((point) => point.value));
 
+  // 外圈标签的可用宽度：半径公式已为左右各留 (width/2 - radius) 的空间，
+  // 标签画在外圈之外 15px。按 12px 字号估算能放几个字；装不下就整条不画，
+  // 否则文字会被 viewBox 裁掉（参考站同款估算）。
+  const LABEL_FONT_SIZE = 12;
+  const labelRoom = Math.max(0, width / 2 - radius - 15);
+  const labelMaxChars = Math.min(7, Math.floor(labelRoom / LABEL_FONT_SIZE) - 1);
+
   let angle = 0;
   for (const point of data) {
     const span =
@@ -96,17 +103,15 @@ export function sectorLayout(input: RadialLayoutInput): ChartLayout {
       y: labelY,
       axisPosition: labelX,
       shape: { kind: 'path', d, fill: point.color, stroke: '#fffdf7', strokeWidth: 3 },
+      // 扇区外标签显示**名称**（不是数值），按左右分侧朝外排；y 直接用极坐标
+      // 算出的点，不再 +4 —— 那是给图内居中标签用的基线补偿，外圈标签不需要。
       label:
-        options.showLabels === true
+        options.showLabels === true && labelMaxChars > 0
           ? {
               x: tagX,
-              y: tagY + 4,
-              text: shortLabel(
-                type === 'rose'
-                  ? point.name
-                  : `${format(point.value)} · ${percentOf(point.value, total)}%`,
-                12,
-              ),
+              y: tagY,
+              text: shortLabel(point.name, labelMaxChars),
+              anchor: tagX < cx ? 'end' : 'start',
             }
           : undefined,
     });
@@ -118,13 +123,18 @@ export function sectorLayout(input: RadialLayoutInput): ChartLayout {
       {
         kind: 'text',
         x: cx,
-        y: cy - 6,
+        // 参考站是 `cy - 8`；此前写成 -6，配合 central 又多偏 2px。
+        y: cy - 8,
         text: shortLabel(format(total), 12),
         fill: '#794f27',
         fontSize: 24,
         fontWeight: 900,
         anchor: 'middle',
-        role: 'value-label',
+        // 中心大字是「合计 / 读数」，不是数据点旁的数值标签：参考站里它是
+        // `.chart-center-value`，入场全程可见，所以单独用 center-value。
+        role: 'center-value',
+        // 环形中心的两行文字在参考站用 `dominantBaseline="central"`。
+        baseline: 'central',
       },
       {
         kind: 'text',
@@ -136,6 +146,7 @@ export function sectorLayout(input: RadialLayoutInput): ChartLayout {
         fontWeight: 600,
         anchor: 'middle',
         role: 'axis-label',
+        baseline: 'central',
       },
     );
   }
@@ -279,6 +290,18 @@ export function radarLayout(input: RadialLayoutInput): ChartLayout {
 }
 
 /**
+ * 仪表盘顶部刻度（50%）相对轨道的额外上移量（px）。
+ *
+ * 参考站三个刻度都在 `radius + 16`，而 gauge 轨道宽 18px，外缘到文字底边
+ * 只剩 1px，顶部那个正对弧顶，视觉上最挤。0% / 100% 在斜下方、外侧是空白，
+ * 保持原位即可。
+ *
+ * 这是**有意偏离参考站**的一处：只抬高顶部刻度，另外两个不动。
+ * （移植时曾整体下沉 3.5px，那是 bug，已修；本常量是修好之后额外拉开的间距。）
+ */
+const GAUGE_TOP_TICK_LIFT = 3;
+
+/**
  * 弧段族：arcbar（半圆弧进度）与 gauge（仪表盘）。
  *
  * 两者的读数都取「每个系列的第一项」。区别是 gauge 只用一个系列、带刻度与指针；
@@ -311,6 +334,9 @@ export function gaugeLayout(input: RadialLayoutInput): ChartLayout {
 
   const [low, high] = chartExtent([], options.min ?? 0, options.max ?? 100);
   const span = high - low;
+  // 仪表盘指针从「零刻度」入场（参考站的 `progressAt(0)`），不是量程起点。
+  // min < 0 时两者不同：从 0 转过去才是原版的轨迹。
+  const initialProgress = gauge && span !== 0 ? Math.max(0, Math.min(1, (0 - low) / span)) : 0;
 
   const start = -Math.PI * 0.75;
   const end = Math.PI * 0.75;
@@ -346,10 +372,12 @@ export function gaugeLayout(input: RadialLayoutInput): ChartLayout {
 
       [low, (low + high) / 2, high].forEach((value, tick) => {
         const [x, y] = polar(cx, cy, radius + 16, start + ((end - start) * tick) / 2);
+        // tick === 1 是半圆正上方那个刻度；只抬高它，见 GAUGE_TOP_TICK_LIFT。
+        const lift = tick === 1 ? GAUGE_TOP_TICK_LIFT : 0;
         layout.background.push({
           kind: 'text',
           x,
-          y: y + 4,
+          y: y + 4 - lift,
           text: shortLabel(format(value), 8),
           fill: '#9f927d',
           fontSize: 11,
@@ -363,21 +391,43 @@ export function gaugeLayout(input: RadialLayoutInput): ChartLayout {
     const fraction = span === 0 ? 0 : Math.max(0, Math.min(1, (point.value - low) / span));
     const extra: ChartShape[] = [];
 
-    if (fraction > 0) {
-      extra.push({
-        kind: 'path',
-        d: arc(cx, cy, radius, start, start + fraction * (end - start)),
-        fill: 'none',
-        stroke: point.color,
-        strokeWidth,
-      });
-    }
+    // 进度弧固定画整条轨道，比例交给 `stroke-dashoffset`（`pathLength=1` 已
+    // 把长度归一）。这样入场与读数更新都是**同一个属性的过渡**：
+    //   入场     dashoffset 1 → 1 - fraction
+    //   读数更新 dashoffset 1 - fraction → 1 - fraction'
+    // 把比例画进 `d` 会让这两处都变成瞬变 —— `d` 不能被 CSS 过渡。
+    extra.push({
+      kind: 'path',
+      d: arc(cx, cy, radius, start, end),
+      fill: 'none',
+      stroke: point.color,
+      strokeWidth,
+      dash: '1 2',
+      dashOffset: 1 - fraction,
+      // `dashoffset=1` 时弧身为 0，但圆头线帽会留下一个点，所以额外隐藏。
+      hidden: fraction <= 0,
+      // 进度弧单独成 role：入场时从空轨道增长，与指针是两条不同的动画。
+      role: 'progress',
+    });
 
     if (gauge) {
       // 指针 + 轴心
-      const [needleX, needleY] = polar(cx, cy, radius - 34, start + fraction * (end - start));
+      //
+      // 指针几何固定成「从中心竖直向上」，角度只放在 rotate 上 —— 与参考站
+      // 同构（那边是 `<line x2=cx y2=cy-len>` + `rotate(var(--gauge-needle-angle))`）。
+      // 这样读数更新时只有 transform 变，CSS 才能做出 350ms 的平滑转动；
+      // 把角度画进 `d` 的话 `d` 无法被 CSS 过渡，指针会在新旧读数间瞬跳。
+      const needleLength = Math.max(6, radius - 34);
+      const angle = ((start + fraction * (end - start)) * 180) / Math.PI;
       extra.push(
-        { kind: 'path', d: `M${cx},${cy} L${needleX},${needleY}`, role: 'needle' },
+        {
+          kind: 'path',
+          d: `M${cx},${cy} L${cx},${cy - needleLength}`,
+          role: 'needle',
+          rotate: angle,
+          originX: cx,
+          originY: cy,
+        },
         { kind: 'circle', cx, cy, r: 7, fill: '#725d42' },
       );
     }
@@ -393,7 +443,9 @@ export function gaugeLayout(input: RadialLayoutInput): ChartLayout {
         fontSize: 24,
         fontWeight: 900,
         anchor: 'middle',
-        role: 'value-label',
+        // 中心大字是「合计 / 读数」，不是数据点旁的数值标签：参考站里它是
+        // `.chart-center-value`，入场全程可见，所以单独用 center-value。
+        role: 'center-value',
       },
       {
         kind: 'text',
@@ -414,6 +466,21 @@ export function gaugeLayout(input: RadialLayoutInput): ChartLayout {
       x: cx,
       y: cy,
       axisPosition: cx,
+      // 轴心是 (cx, cy)，不是画布中心：cy = height / 2 + 20，比中线低 20px。
+      //
+      // 指针几何现在固定在 0°（指向右侧），入场起始角就是**绝对的视觉角**：
+      // 零刻度在量程里的位置。样式在 pending 里覆写成这个角度，running 时
+      // 过渡回元素自己的 rotate。
+      entryHint: gauge
+        ? {
+            startAngle: ((start + initialProgress * (end - start)) * 180) / Math.PI,
+            originX: cx,
+            originY: cy,
+            // 进度弧现在画的是整条轨道，所以起始比例就是 `initialProgress`
+            // 本身（不再需要按弧段长度换算）。
+            arcStart: initialProgress,
+          }
+        : undefined,
       shape: {
         kind: 'circle',
         cx,

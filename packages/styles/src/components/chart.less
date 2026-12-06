@@ -16,16 +16,20 @@
     // 数据图形不单独成 part，统一带 data-mark，便于命中测试与淡化。
     // ============================================
 
+    // 外壳尺寸与参考站 `.chart` 对齐：
+    //   padding 20px、border 1.5px、背景用 `--animal-bg-color`（#f8f8f0）。
+    // 之前写成 16px / 2px / 硬编码 #fffdf7，绘图区因此宽出约 1.7%，
+    // 卡片底色也偏白 —— 21 种图共用的外壳，一处偏差会全体放大。
     .animal-chart {
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        padding: 16px;
+        padding: 20px;
         color: var(--animal-text-color);
         font-family: var(--animal-font-family);
-        background: #fffdf7;
-        border: 2px solid var(--animal-border-color-light);
+        background: var(--animal-bg-color, #f8f8f0);
+        border: 1.5px solid var(--animal-border-color-light);
         border-radius: 20px;
     }
 
@@ -107,8 +111,16 @@
         font-weight: 600;
     }
 
+    // 与参考站 `.chart-value-label` 一致：12px / 700。
+    //
+    // 这三项缺一不可 —— 少了 font-size 会继承根字号（16px），饼图 / 玫瑰图的
+    // 扇区标签、地图的区域名都会明显偏大；少了 font-weight 会变成常规字重。
+    // core 里显式给字号的地方（漏斗 12px、中心读数 24px、刻度 11px）不受影响：
+    // 它们要么同值，要么走别的 role 类。
     .animal-chart__value-label {
         fill: var(--animal-text-color);
+        font-size: 12px;
+        font-weight: 700;
         pointer-events: none;
     }
 
@@ -254,10 +266,343 @@
         background: rgb(255 253 247 / 72%);
     }
 
+    // ---------- 进场动画 ----------
+    //
+    // 起始态（pending）与目标态（running）由 `data-entry-phase` 表达，
+    // 两者之间靠 CSS 过渡拉开。相位机在 core（`createChartEntry`），
+    // 「哪个图形怎么长」由 core 标在 `data-entry` 上，样式只负责执行。
+    //
+    // 只写在 `no-preference` 里：系统开了减少动效时，`pending` 的样式根本
+    // 不该存在 —— 否则首帧会是一张「什么都没画」的空图。
+    @media (prefers-reduced-motion: no-preference) {
+        [data-entry] {
+            transform-box: fill-box;
+            transform-origin: var(--chart-entry-origin, center);
+        }
+
+        // 仪表盘指针的坐标系与轴心必须**始终**成立：它写在 running 里只覆盖
+        // transition，若把 `transform-origin` 留在 pending 块里，进入 running 后
+        // 规则不再匹配，轴心会回退到 SVG 原点 (0, 0) —— 指针会绕左上角飞出去。
+        // 参考站是把 `transformOrigin` 内联在元素上，与相位无关。
+        // 指针的角度只走 transform：几何固定成「从中心指向右侧」，
+        // 角度放在 `--animal-chart-needle-angle` 上。这样 done 态的读数更新
+        // 能被 CSS 过渡到新角度；写进 `d` 只能瞬跳。
+        [data-role='needle'] {
+            transform-box: view-box;
+            transform-origin: var(
+                --animal-chart-needle-origin,
+                var(--chart-entry-origin, 50% 50%)
+            );
+            transform: rotate(var(--animal-chart-needle-angle, 0deg));
+        }
+
+        // `transform-box: view-box` 的族：柱 / 条 / 山峰 / 雷达 / 仪表指针。
+        // 原点由布局按族给出 —— 柱与山峰是基线、条是零刻度线、雷达与指针才是
+        // 画布中心。不写死 50% 50%：那会让柱子从画布中线向两头张开，
+        // 而参考站是从底部升起。
+        [data-entry-box='view'] {
+            transform-box: view-box;
+            transform-origin: var(--chart-entry-origin, 50% 50%);
+        }
+
+        // 漏斗从顶边向下展开，只作用于漏斗块本身。
+        // 不能缩包住文字的 `<g>`：那样标签会被纵向压扁，而参考站里文字只淡入。
+        [data-entry='grow-top'] > path {
+            transform-box: fill-box;
+            transform-origin: center top;
+        }
+
+        .animal-chart__svg[data-entry-phase='pending'] {
+            [data-entry='grow-y'] {
+                transform: scaleY(0);
+            }
+
+            [data-entry='grow-x'] {
+                transform: scaleX(0);
+            }
+
+            [data-entry='grow-top'] > path {
+                transform: scaleY(0);
+            }
+
+            [data-entry='scale'] {
+                transform: scale(0);
+            }
+
+            // 词云：原版是 0.55 倍，不是完全隐藏 —— 完全没有字反而看不出「词在长大」。
+            [data-entry='shrink'] {
+                transform: scale(0.55);
+                opacity: 0;
+            }
+
+            [data-entry='fade'] {
+                opacity: 0;
+            }
+
+            // 数值标签单独淡入：它挂在图形里，但图形在 pending 时被压成一条线，
+            // 不给它独立的 opacity，文字会跟着被拉扁。
+            //
+            // 两种属性都要匹配：普通图表的标签由 mark.label 渲染成 `data-part`，
+            // 漏斗 / 地图的标签走 `renderShape` 渲染成 `data-role`。
+            [data-entry] [data-part='value-label'],
+            [data-entry] [data-role='value-label'] {
+                opacity: 0;
+            }
+
+            // 地图：从底的沙色过渡到实际填充色。`fill` 属性被 CSS 覆盖，
+            // running 时不写 fill，就会回到属性里的实际色。
+            [data-entry='fill'] path {
+                fill: var(--animal-border-color-light);
+                fill-opacity: 1;
+            }
+
+            // 擦出：整个内容组从左往右展开（clip-path 不需要唯一 id）。
+            [data-entry-wipe] {
+                clip-path: inset(0 100% 0 0);
+            }
+
+
+            // 圆弧进度：从空轨道增长。
+            //
+            // `pathLength="1"` 把长度归一，`stroke-dasharray` 由元素自带（`1 2`），
+            // 这里**只覆盖 dashoffset** —— 覆盖 dasharray 会让 dash 模式在
+            // running 时消失（pending 规则不再匹配，退回 none），dashoffset 的
+            // 过渡就变成「数值在动、像素不动」，入场成了瞬变。
+            //
+            // `--chart-entry-arc-start` 是弧尖的起始位置占该弧段的比例：
+            // 仪表盘从零刻度而不是量程起点入场（参考站 `--arc-start-offset`）。
+            // 只有 min < 0 时才会大于 0，默认 0 与原来完全一样。
+            [data-role='progress'] {
+                stroke-dashoffset: calc(1 - var(--chart-entry-arc-start, 0));
+                visibility: var(--chart-entry-arc-visibility, hidden);
+            }
+
+            // 仪表盘指针：从零刻度转到位。
+            [data-role='needle'] {
+                transform: rotate(var(--chart-entry-start-angle, -135deg));
+                transition: none;
+            }
+        }
+
+        // 扇区：从 12 点顺时针扫过。
+        //
+        // 用 SVG `<mask>` 里的一条圆（`pathLength="1"` + `stroke-dasharray="1 2"`），
+        // 两端靠 `stroke-dashoffset` 从 1 走到 0 —— 可见弧段沿圆周增长。
+        // 这与参考站完全同构：只有扇区被扫，中心合计与坐标层不受影响。
+        [data-entry-phase='pending'] .animal-chart__sweep {
+            stroke-dashoffset: 1;
+            // 首帧必须就是 1，不能顺着上一轮的过渡滑回来。
+            transition: none;
+        }
+
+        [data-entry-phase='running'] .animal-chart__sweep {
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset var(--chart-entry-duration, 800ms)
+                var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+        }
+
+        .animal-chart__svg[data-entry-phase='running'] {
+            [data-entry] {
+                transition: transform var(--chart-entry-duration, 800ms)
+                    var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                    calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0));
+            }
+
+            [data-entry='fade'] {
+                transition-property: opacity;
+            }
+
+            [data-entry='shrink'] {
+                transition-property: transform, opacity;
+            }
+
+            [data-entry] [data-part='value-label'],
+            [data-entry] [data-role='value-label'] {
+                transition: opacity var(--chart-entry-duration, 800ms)
+                    var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                    calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0));
+            }
+
+            [data-entry='fill'] path {
+                transition:
+                    fill var(--chart-entry-duration, 800ms)
+                        var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0)),
+                    fill-opacity var(--chart-entry-duration, 800ms)
+                        var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0));
+            }
+
+            [data-entry-wipe] {
+                clip-path: inset(0 0 0 0);
+                transition: clip-path var(--chart-entry-duration, 800ms)
+                    var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+            }
+
+
+            [data-role='progress'] {
+                transition:
+                    stroke-dashoffset var(--chart-entry-duration, 800ms)
+                        var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0)),
+                    visibility var(--chart-entry-duration, 800ms) linear
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0));
+            }
+
+            // 特种图三族（漏斗 / 词云 / 地图）在参考站只用 0.7 倍时长：
+            // `transition-duration: calc(var(--chart-entry-duration) * 0.7)`。
+            // 它们逐项错开出现，比整组擦出要「快半拍」，这个比例不能省。
+            [data-entry='grow-top'] > path {
+                transition:
+                    transform calc(var(--chart-entry-duration, 800ms) * 0.7)
+                        var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0));
+            }
+
+            // 词云是 transform + opacity 两条一起走，时长同样 0.7 倍。
+            [data-entry='shrink'] {
+                transition:
+                    transform calc(var(--chart-entry-duration, 800ms) * 0.7)
+                        var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0)),
+                    opacity calc(var(--chart-entry-duration, 800ms) * 0.7)
+                        var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1))
+                        calc(var(--chart-entry-duration, 800ms) * var(--chart-entry-delay-ratio, 0));
+            }
+
+            [data-entry='fill'] path {
+                transition-duration: calc(var(--chart-entry-duration, 800ms) * 0.7);
+            }
+
+            // 特种图三族的数值标签也用 0.7 倍时长：参考站的
+            // `.funnel-stage > text` / `.region > text` 与图形共用同一组
+            // `transition-duration`。少了这条，标签会按整倍时长淡入，
+            // 与图形错开半拍。
+            [data-entry='grow-top'] [data-part='value-label'],
+            [data-entry='grow-top'] [data-role='value-label'],
+            [data-entry='shrink'] [data-part='value-label'],
+            [data-entry='shrink'] [data-role='value-label'],
+            [data-entry='fill'] [data-part='value-label'],
+            [data-entry='fill'] [data-role='value-label'] {
+                transition-duration: calc(var(--chart-entry-duration, 800ms) * 0.7);
+            }
+
+            // `none` 族：图形本身不动，只让数值标签与整组机制出场。
+            [data-entry='none'] {
+                transition: none;
+            }
+
+            [data-role='needle'] {
+                transition: transform var(--chart-entry-duration, 800ms)
+                    var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+            }
+        }
+    }
+
+    // ---------- 数据明细 ----------
+    //
+    // 图表下方一个折叠表：展开能看到每个点的原值。图上能表达的有限，
+    // 尤其是数值横轴与 K 线 —— 那些图只靠提示读不全。
+    //
+    // 与参考站同一做法：`details` + `::details-content` 过渡。不支持的浏览器
+    // 直接展开，功能不受影响。
+    .animal-chart__data {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--animal-text-color-secondary);
+        interpolate-size: allow-keywords;
+    }
+
+    .animal-chart__data summary {
+        width: fit-content;
+        padding: 4px;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    .animal-chart__data summary:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+    }
+
+    .animal-chart__data::details-content {
+        height: 0;
+        overflow: hidden;
+        transition:
+            height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            content-visibility 0.3s;
+        transition-behavior: allow-discrete;
+    }
+
+    .animal-chart__data[open]::details-content {
+        height: auto;
+    }
+
+    // 表格可能很长（K 线 30 行），自己滚而不把整页拉长。
+    //
+    // 滚动放在外层 div 而不是 table 上：给 table 加 `display: block` 会让它不再
+    // 参与表格布局，列宽退化成“按内容收缩”、表头下边框也铺不满。
+    .animal-chart__data-scroll {
+        max-height: 280px;
+        margin-top: 10px;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--animal-text-color-disabled) transparent;
+    }
+
+    .animal-chart__data-table {
+        width: 100%;
+        // 不用 `border-collapse: collapse`：表头是 sticky 的，合并边框会跟着
+        // 表头一起滑走，看起来像缺一条线。
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .animal-chart__data-table caption {
+        padding: 8px 12px;
+        color: var(--animal-text-color);
+        text-align: left;
+    }
+
+    .animal-chart__data-table th,
+    .animal-chart__data-table td {
+        padding: 8px 12px;
+        color: var(--animal-text-color);
+        border-bottom: 1px solid var(--animal-border-color-light);
+        white-space: nowrap;
+    }
+
+    .animal-chart__data-table th {
+        position: sticky;
+        top: 0;
+        // 表头黏在滚动区顶部：K 线 30 行时往下滚仍知道哪列是什么。
+        background: #fffdf7;
+    }
+
+    // ---------- 读数更新 ----------
+    //
+    // 入场结束后，仪表盘指针与圆弧进度在**数据变化**时用 350ms 过渡 ——
+    // 与参考站的 `gaugeNeedleAnimation` / `arcbarAnimation` 默认值一致。
+    //
+    // 入场时用的是 `--chart-entry-duration`（上面那条规则）；这里只补 done 态，
+    // 让「切换读数」也有动画，而不是瞬间跳过去。
+    .animal-chart__svg[data-entry-phase='done'] [data-role='progress'] {
+        transition: stroke-dashoffset var(--animal-chart-indicator-duration, 350ms)
+            var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+
+    .animal-chart__svg[data-entry-phase='done'] [data-role='needle'] {
+        transition: transform var(--animal-chart-indicator-duration, 350ms)
+            var(--animal-motion-ease, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+
     // 减少动态效果：关掉悬停位移与过渡，但保留淡化（它是状态，不是装饰）
     @media (prefers-reduced-motion: reduce) {
         [data-mark],
-        .animal-chart__legend-item {
+        .animal-chart__legend-item,
+        [data-role='progress'],
+        [data-role='needle'] {
             transition: none;
         }
 

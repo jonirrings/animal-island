@@ -602,3 +602,111 @@ describe('Chart — 笛卡尔扩展', () => {
   });
 });
 });
+
+/**
+ * 动画相关的 DOM 契约：延迟只以「比例」出现、柱族同时入场、指示器绕真实
+ * 轴心并从零刻度出发。这几条是参考站与移植版最容易悄悄漂开的地方。
+ */
+describe('Chart 入场与指示器动画', () => {
+  const ratioOf = (mark: Element) =>
+    Number((mark as HTMLElement).style.getPropertyValue('--chart-entry-delay-ratio'));
+
+  it('柱状图同时入场：写延迟比例 0，不写毫秒延迟', () => {
+    render(<Chart type="column" series={series} width={400} />);
+
+    for (const mark of marks()) {
+      expect(ratioOf(mark)).toBe(0);
+      expect((mark as HTMLElement).style.getPropertyValue('--chart-entry-delay')).toBe('');
+    }
+  });
+
+  it('漏斗逐项错开：比例从 0 递增到入场时长的 0.3 倍', () => {
+    render(
+      <Chart
+        type="funnel"
+        series={[
+          {
+            name: 's',
+            data: [
+              { name: 'a', value: 3 },
+              { name: 'b', value: 2 },
+              { name: 'c', value: 1 },
+            ],
+          },
+        ]}
+        width={400}
+      />,
+    );
+
+    expect(marks().map(ratioOf)).toEqual([0, 0.15, 0.3]);
+  });
+
+  it('仪表盘指针绕真实轴心转，并从零刻度入场', () => {
+    render(
+      <Chart
+        type="gauge"
+        series={[{ name: '水位', data: [50] }]}
+        min={-100}
+        max={100}
+        width={400}
+      />,
+    );
+
+    const mark = marks()[0] as HTMLElement;
+    // cy = height / 2 + 20 = 170，不是画布垂心中线。
+    expect(mark.style.getPropertyValue('--chart-entry-origin')).toBe('200px 170px');
+    // min=-100、max=100：零刻度在半圆正中，视觉角 0deg。
+    expect(mark.style.getPropertyValue('--chart-entry-start-angle')).toBe('0deg');
+    expect(mark.style.getPropertyValue('--chart-entry-arc-start')).not.toBe('');
+  });
+
+  it('gaugeNeedleAnimation=false 关闭入场，读数更新时长归零', () => {
+    render(
+      <Chart
+        type="gauge"
+        series={[{ name: '水位', data: [50] }]}
+        gaugeNeedleAnimation={false}
+        width={400}
+      />,
+    );
+
+    const root = document.querySelector('.animal-chart') as HTMLElement;
+    expect(root.style.getPropertyValue('--animal-chart-indicator-duration')).toBe('0ms');
+    // 入场关闭：不写时长变量，相位机直接进 done。
+    expect(document.querySelector('svg.animal-chart__svg')!.getAttribute('style')).toBeFalsy();
+  });
+
+  it('指示器的 duration 同时作为读数更新与未指定 entryDuration 时的入场时长', () => {
+    render(
+      <Chart
+        type="arcbar"
+        series={[{ name: '进度', data: [40] }]}
+        arcbarAnimation={{ duration: 900 }}
+        width={400}
+      />,
+    );
+
+    const root = document.querySelector('.animal-chart') as HTMLElement;
+    expect(root.style.getPropertyValue('--animal-chart-indicator-duration')).toBe('900ms');
+    const svg = document.querySelector('svg.animal-chart__svg') as SVGElement;
+    expect(svg.style.getPropertyValue('--chart-entry-duration')).toBe('900ms');
+  });
+
+  it('entryDuration 优先于指示器的 duration', () => {
+    render(
+      <Chart
+        type="gauge"
+        series={[{ name: '水位', data: [50] }]}
+        gaugeNeedleAnimation={{ duration: 900 }}
+        entryDuration={1200}
+        width={400}
+      />,
+    );
+
+    const svg = document.querySelector('svg.animal-chart__svg') as SVGElement;
+    expect(svg.style.getPropertyValue('--chart-entry-duration')).toBe('1200ms');
+    const root = document.querySelector('.animal-chart') as HTMLElement;
+    // 读数更新仍按指示器配置 900，不被 entryDuration 覆盖。
+    expect(root.style.getPropertyValue('--animal-chart-indicator-duration')).toBe('900ms');
+  });
+});

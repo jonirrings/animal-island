@@ -13,6 +13,7 @@
  *   - 特殊（funnel / word / map）在 `chart-specialty.ts`。
  */
 
+import { applyChartEntry, type ChartEntry, type ChartLayoutEntry } from './chart-entry.js';
 import { chartExtent, chartTicks, finite, linePath, shortLabel } from './chart-geometry.js';
 import { gaugeLayout, radarLayout, sectorLayout } from './chart-radial.js';
 import { funnelLayout, mapLayout, wordLayout } from './chart-specialty.js';
@@ -209,13 +210,35 @@ export type ChartShape =
       fillOpacity?: number;
       stroke?: string;
       strokeWidth?: number;
-      /** SVG stroke-dasharray，如网格线的 `'3 6'` */
+      /** SVG stroke-dasharray，如网格线的 `'3 6'`；进度弧用 `'1 2'` 配 pathLength=1 */
       dash?: string;
+      /**
+       * SVG stroke-dashoffset。进度弧用它表达「显示多少」：`1 - 比例`。
+       *
+       * 为什么不用几何：`d` 属性无法被 CSS 过渡，把比例画进 path 会让入场与
+       * 读数更新都变成瞬变。参考站就是固定画整条轨道、只动 dashoffset。
+       */
+      dashOffset?: number;
+      /**
+       * 元素整体隐藏（进度弧比例为 0 时）。`dashoffset=1` 已经看不见弧身，
+       * 但 `stroke-linecap: round` 仍会留一个圆点，所以另外置 hidden。
+       */
+      hidden?: boolean;
+      /**
+       * 绕 (originX, originY) 旋转的角度（度，顺时针为正）。
+       *
+       * 仪表盘指针用它：几何固定成「从中心指向右侧」，角度只走 CSS transform。
+       * 把角度画进 `d` 会让读数更新无法过渡（`d` 不能被 CSS 动画），
+       * 指针只能瞬跳 —— 参考站就是靠 `--gauge-needle-angle` + transition。
+       */
+      rotate?: number;
+      originX?: number;
+      originY?: number;
       /**
        * 语义角色。装饰线（网格 / 零线 / 雷达轴 / 仪表轨道）不写颜色，交给样式层：
        * 颜色是主题的事，core 只算几何。
        */
-      role?: 'grid' | 'zero' | 'axis' | 'track' | 'needle';
+      role?: 'grid' | 'zero' | 'axis' | 'track' | 'needle' | 'progress';
     }
   | {
       kind: 'circle';
@@ -246,9 +269,35 @@ export type ChartShape =
       fontSize?: number;
       fontWeight?: number;
       anchor?: 'start' | 'middle' | 'end';
-      /** 语义类名，四框架映射到契约里的 part（如 value-label / axis-label） */
-      role?: 'value-label' | 'axis-label';
+      /**
+       * 语义类名。`value-label` 是数据点旁的数值标签（入场时淡入）；
+       * `center-value` 是环形合计 / 圆弧读数（入场全程可见，不参与淡入）。
+       */
+      role?: 'value-label' | 'axis-label' | 'center-value';
+      /**
+       * 垂直对齐方式。**默认不设**（SVG 默认 baseline），与参考站一致。
+       *
+       * 只有三处需要 `central`：环形图中心的两行合计、词云文字 —— 参考站
+       * 就是在这些元素上写 `dominantBaseline="central"`，其余文字一律用默认
+       * baseline。四个框架统一给所有文字加 central 会让整体下移约 3.5px，
+       * 仪表盘刻度因此贴到轨道上。不能按 role 推断：gauge 的中心读数与环形
+       * 合计同为 `center-value`，但一个用 baseline、一个用 central。
+       */
+      baseline?: 'central';
     };
+
+/**
+ * 按系列整组绘制的图层：折线 / 面积的路径、雷达的面积轮廓。
+ *
+ * 多数图层不参与入场（折线靠整组擦出，本身不动）；雷达例外 —— 参考站的
+ * `.radar` 类同时挂在面积 polygon 与数据点 circle 上，两者一起从中心放大。
+ */
+export interface ChartLayer {
+  seriesIndex: number;
+  shapes: ChartShape[];
+  /** 整组入场；缺省表示这一层不随入场缩放 */
+  entry?: ChartEntry;
+}
 
 /** 可聚焦的数据图形 + 提示锚点。 */
 export interface ChartMarkLayout {
@@ -267,7 +316,26 @@ export interface ChartMarkLayout {
    */
   extra?: ChartShape[];
   /** 图形上的数值标签 */
-  label?: { x: number; y: number; text: string };
+  /**
+   * 图形上的数值标签。
+   *
+   * `anchor` 缺省时渲染成 `middle`（柱状图、折线等图内标签）。饼图 / 玫瑰图
+   * 的外圈标签按左右分侧：左侧 `end`、右侧 `start`，这样文字都朝外延伸，
+   * 不会压回扇区。参考站就是这么做的。
+   */
+  label?: { x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end' };
+  /**
+   * 入场几何提示：只有「怎么动取决于数据量程或轴心」的图形需要。
+   *
+   * 仪表盘的指针绕真实轴心 (cx, cy) 转、且从零刻度而不是量程起点出发；
+   * 这些都不是入场策略能自己推出来的，必须由布局告知。
+   */
+  entryHint?: { startAngle?: number; originX?: number; originY?: number; arcStart?: number };
+  /**
+   * 入场方式与逐项延迟。由 `applyChartEntry` 统一标上，四个组件只负责把值
+   * 写到 `data-entry` 与两个自定义属性上，不各自决定「柱状图该怎么长」。
+   */
+  entry?: ChartEntry;
 }
 
 export interface ChartTick {
@@ -316,7 +384,7 @@ export interface ChartLayout {
   /** 零基线；只有跨零时才给 */
   zeroLine?: { x1: number; y1: number; x2: number; y2: number };
   /** 折线 / 面积的整条路径，用于图例联动时的整体淡化 */
-  layers: { seriesIndex: number; shapes: ChartShape[] }[];
+  layers: ChartLayer[];
   /** 装饰层：网格、刻度、中心文字、雷达环。不参与交互，也不随图例淡化 */
   background: ChartShape[];
   /** 逐个数据点 / 扇区 */
@@ -327,6 +395,11 @@ export interface ChartLayout {
    * 组件层通常不读它（靠图形自身事件），`hitTestChart` 需要。
    */
   polarPlot?: { cx: number; cy: number; radius: number; count: number };
+  /**
+   * 整个绘图区的入场编排（擦出 / 扫过 / 指示器）。与每个图形的入场是两件事，
+   * 可以同时存在。由 `applyChartEntry` 统一标上。
+   */
+  entry?: ChartLayoutEntry;
 }
 
 /** 布局输入。`hidden` 用于图例点击后隐藏对应系列或数据项。 */
@@ -341,6 +414,75 @@ export interface ChartLayoutInput {
 // ============================================
 // 数据标准化
 // ============================================
+
+/**
+ * 数据明细的一行。
+ *
+ * 面板要展示的是「原始数据长什么样」，不是「图上画成什么样」：因此它基于
+ * `normalizeChartData` 的全量点（含被图例隐藏的），而不是布局里的 `marks`。
+ */
+export interface ChartDataRow {
+  /** 稳定的行标识，形如 `0-2`（系列下标-数据下标） */
+  key: string;
+  series: string;
+  name: string;
+  /** 已格式化的数值描述；K 线与数值横轴类型是多段拼接 */
+  value: string;
+}
+
+/**
+ * 把数据点整理成表格行。
+ *
+ * 放在 core 而不是在各组件里拼：同一个点的描述必须四个框架一致。K 线的
+ * 「开 / 收 / 低 / 高」、散点的「x · y」、气泡的权重后缀，任何一份写错都会让
+ * 同一张图在不同框架里给出不同的明细。
+ *
+ * 时序图的 x 按 **UTC** 格式化而不是本地时区：本站示例是 SSR 的，构建机与
+ * 浏览器时区不同时，本地格式化会让服务端与客户端生成两份不同的文本 —— 那正是
+ * 上一轮踩过的 hydration mismatch。`toISOString` 与运行环境无关。
+ */
+export function chartDataRows(
+  points: readonly ChartDatumPoint[],
+  type: ChartType,
+  format: (value: number) => string,
+): ChartDataRow[] {
+  return points.map((point) => ({
+    key: `${point.seriesIndex}-${point.dataIndex}`,
+    series: point.seriesName,
+    name: point.name,
+    value: describeDatum(point, type, format),
+  }));
+}
+
+/** 一个数据点的可读描述。 */
+function describeDatum(
+  point: ChartDatumPoint,
+  type: ChartType,
+  format: (value: number) => string,
+): string {
+  if (point.candle) {
+    const { open, close, low, high } = point.candle;
+    return `开 ${format(open)} / 收 ${format(close)} / 低 ${format(low)} / 高 ${format(high)}`;
+  }
+
+  if (type === 'scatter' || type === 'bubble' || type === 'time') {
+    const x = type === 'time' ? formatTimestamp(point.x) : format(point.x);
+    const base = `${x} · ${format(point.value)}`;
+    return type === 'bubble' ? `${base} · 权重 ${format(point.size)}` : base;
+  }
+
+  return format(point.value);
+}
+
+/** UTC 时间戳；越界时回退到原值，不让一个坏数据点抛异常。 */
+function formatTimestamp(value: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  try {
+    return new Date(value).toISOString().replace('T', ' ').slice(0, 19);
+  } catch {
+    return String(value);
+  }
+}
 
 /**
  * 把输入标准化成绘图点。
@@ -498,7 +640,17 @@ export function computeChartLayout(input: ChartLayoutInput): ChartLayout {
   const legend = chartLegend(options, normalizedPoints);
   const radial = { ...input, points: allPoints, legend };
 
-  // 各族分派。笛卡尔族（含默认）留在下面，因为它们共用坐标轴框架。
+  return applyChartEntry(familyLayout(type, radial, input, allPoints, legend), type);
+}
+
+/** 按族分派。笛卡尔族（含默认）留在下面，因为它们共用坐标轴框架。 */
+function familyLayout(
+  type: ChartType,
+  radial: ChartLayoutInput & { points: ChartDatumPoint[]; legend: ChartLegendEntry[] },
+  input: ChartLayoutInput,
+  allPoints: ChartDatumPoint[],
+  legend: ChartLegendEntry[],
+): ChartLayout {
   if (SECTOR_TYPES.has(type)) return sectorLayout(radial);
   if (type === 'radar') return radarLayout(radial);
   if (type === 'arcbar' || type === 'gauge') return gaugeLayout(radial);
@@ -879,6 +1031,20 @@ function cartesianLayout(
         };
       }
 
+      /**
+       * 柱 / 条 / 山峰的入场原点：参考站是 `transform-origin: 0 ${base}px`
+       * （柱、山峰）与 `${barX(0)}px 0`（条），也就是从基线 / 零刻度线缩放，
+       * 而不是绕画布中心向两头张开。这两个值只有布局知道。
+       */
+      const entryHint =
+        mode === 'mount'
+          ? { originX: 0, originY: base }
+          : mode === 'column' || type === 'column' || mode === 'bar' || type === 'bar'
+            ? horizontal
+              ? { originX: barX(0), originY: 0 }
+              : { originX: 0, originY: base }
+            : undefined;
+
       layout.marks.push({
         key: `${seriesIndex}-${point.dataIndex}`,
         point,
@@ -887,6 +1053,7 @@ function cartesianLayout(
         axisPosition: horizontal
           ? top + ((point.dataIndex + 0.5) * plotHeight) / categoryCount
           : x,
+        entryHint,
         shape,
         extra,
         label:

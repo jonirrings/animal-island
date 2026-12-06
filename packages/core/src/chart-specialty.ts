@@ -186,6 +186,8 @@ export function wordLayout(input: SpecialtyLayoutInput): ChartLayout {
         fontWeight: 800,
         anchor: 'middle',
         role: 'value-label',
+        // 词云在参考站用 `dominantBaseline="central"`。
+        baseline: 'central',
       },
     });
   }
@@ -292,13 +294,15 @@ export function mapLayout(input: SpecialtyLayoutInput): ChartLayout {
         stroke: '#fffdf7',
         strokeWidth: 3,
       },
-      label: options.showLabels
-        ? {
-            x,
-            y,
-            text: shortLabel(region.name, 8),
-          }
-        : undefined,
+      // 区域名默认常驻：参考站的地图统计一直标着地区名，只有显式关掉才隐藏。
+      label:
+        options.showLabels !== false
+          ? {
+              x,
+              y,
+              text: shortLabel(region.name, 8),
+            }
+          : undefined,
     });
   });
 

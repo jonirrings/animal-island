@@ -12,9 +12,10 @@
     size?: 'small' | 'middle' | 'large';
     status?: 'error' | 'warning';
     controlled?: boolean;
+    /** `open` 是否受控；与 `value` 的受控分开判定。 */
+    openControlled?: boolean;
     open?: boolean;
     showToday?: boolean;
-    panelValue?: string;
     ariaLabel?: string;
   }
 
@@ -29,9 +30,9 @@
     size = 'middle',
     status,
     controlled = false,
+    openControlled = false,
     open = false,
     showToday = true,
-    panelValue,
     ariaLabel = '选择日期',
   }: Props = $props();
 
@@ -39,9 +40,6 @@
   let innerValue = $state<DatePickerValue>(value ?? null);
   // svelte-ignore state_referenced_locally
   let innerOpen = $state(open);
-  // 面板月份是受控的：翻月必须回写，否则翻不动。
-  // svelte-ignore state_referenced_locally
-  let innerPanel = $state<string | undefined>(panelValue);
 </script>
 
 <div style="padding: 60px">
@@ -55,15 +53,11 @@
     {allowClear}
     {size}
     {status}
-    open={controlled ? innerOpen : undefined}
+    open={openControlled ? innerOpen : undefined}
     onOpenChange={(next) => {
       innerOpen = next;
     }}
     {showToday}
-    panelValue={innerPanel}
-    onPanelChange={(next) => {
-      innerPanel = next;
-    }}
     {ariaLabel}
     onChange={(next) => {
       innerValue = next;

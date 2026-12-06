@@ -38,6 +38,11 @@ export const zhCN = {
   },
   chart: {
     ariaLabel: '统计图',
+    data: '查看数据',
+    dataCaption: '{label}数据明细',
+    dataItem: '项目',
+    dataSeries: '系列',
+    dataValue: '数值',
     empty: '暂无数据',
     hidden: '已隐藏',
     legend: '图例',

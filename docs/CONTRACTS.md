@@ -489,6 +489,8 @@ _无状态属性_
 | `axisLabel` | `animal-chart__axis-label` |
 | `background` | `animal-chart__background` |
 | `crosshair` | `animal-chart__crosshair` |
+| `data` | `animal-chart__data` |
+| `dataTable` | `animal-chart__data-table` |
 | `description` | `animal-chart__description` |
 | `empty` | `animal-chart__empty` |
 | `header` | `animal-chart__header` |
@@ -510,12 +512,16 @@ _无状态属性_
 
 | prop | 类型 | 说明 |
 | --- | --- | --- |
+| `animated` | `boolean = true` | 首次可见时的入场动画；系统开启减少动效时自动关闭 |
+| `arcbarAnimation` | `boolean \| ChartArcbarAnimationOptions = true` | arcbar 进度弧从空轨道过渡到当前进度；对象形式可改读数更新时长，false 关闭 |
 | `ariaLabel` | `string?` | 无可见标题时的无障碍名 |
 | `categories` | `string[]?` | 分类标签；缺省时取数据点自带的名字，再缺省用从 1 开始的序号 |
 | `className` | `string?` | 使用方类名，追加在 root 类名之后 |
 | `colors` | `string[]?` | 配色组；系列色与单点色优先于此值 |
 | `description` | `node` | 辅助说明 |
 | `emptyText` | `node` | 空态内容 |
+| `entryDuration` | `number?` | 入场时长（毫秒），默认 800；显式传 0 跳过动画 |
+| `gaugeNeedleAnimation` | `boolean \| ChartGaugeNeedleAnimationOptions = true` | gauge 指针首次从零刻度转到目标，之后随读数平滑转动；对象形式可改读数更新时长，false 关闭 |
 | `height` | `number = 300` | 绘图区高度，最小 180 |
 | `highlight` | `boolean = true` | 高亮当前数据或图例并淡化其他图形 |
 | `legend` | `boolean = true` | 是否显示可点击图例 |
@@ -543,6 +549,7 @@ _无状态属性_
 | --- | --- |
 | `active` | `data-active` |
 | `empty` | `data-empty` |
+| `entry` | `data-entry-phase` |
 | `hidden` | `data-hidden` |
 | `horizontal` | `data-horizontal` |
 | `loading` | `data-loading` |
@@ -560,6 +567,11 @@ _无状态属性_
 ### messages
 
 - `chart.ariaLabel` → 统计图
+- `chart.data` → 查看数据
+- `chart.dataCaption` → {label}数据明细
+- `chart.dataItem` → 项目
+- `chart.dataSeries` → 系列
+- `chart.dataValue` → 数值
 - `chart.empty` → 暂无数据
 - `chart.hidden` → 已隐藏
 - `chart.legend` → 图例
@@ -583,7 +595,7 @@ _无状态属性_
 | 提示的触发与锁定 | 悬停 / 聚焦显示，点击或 Enter 锁定，Escape 解除；锁定后移动指针不改变读数 | 触摸屏没有悬停，必须靠点击；键盘用户需要不依赖指针的路径。锁定是为了「读完再对比」：不锁定时鼠标一移开数字就没了，没法抄下来。 | 否 |
 | axis 与 item 两种提示 | 分类图默认 axis（同分类的全部系列一起列出），饼图固定 item | 悬停一根柱子时想知道「这个月所有系列各是多少」，逐个系列去悬停太慢。饼图同分类没有意义（每个扇区就是一项），固定 item。 | 否 |
 | 图例点击的语义 | 切换该系列 / 数据项的显隐，隐藏项在提示与数值范围里都不参与 | 隐藏后必须重算数值范围，否则「隐藏了最大的一项，柱子还是贴着顶部」看起来像 bug。全部隐藏时走空态。 | 否 |
-| 动画 | 本轮不做入场动画 | 上游有 fade-in，但它与减少动态效果设置、SSR 首帧、视觉基线的稳定性都有交互，而入场动画不承载信息。等类型铺开后再统一处理。 | 否 |
+| 动画 | `animated` / `entryDuration` 控制入场，`gaugeNeedleAnimation` / `arcbarAnimation` 控制指示器；相位走 `data-entry-phase`，图形入场类别走 `data-entry` | 进场动画不承载信息，但能让读者看出「哪根柱是新长出来的」。三件事必须同时正确：只在首次可见时播（否则长页面上半屏以外的图会提前播完）、减少动效时立刻结束、入场中途交互就提前结束（否则动画盖住用户正在读的图形）。这三处时序写成四份必然漂移，所以相位机 `createChartEntry` 与「哪个图形怎么长」的编排都在 core，四框架只负责把 `data-entry-phase`、`data-entry` 与两个自定义属性写到 DOM 上。“怎么长”按图形族定，且与参考站同构：柱 / 条 / 山峰绕画布中心缩放（`transform-box: view-box`，不是绕自身底部）；折线族整组从左擦出而图形本身不动（只有数值标签淡入）；扇区族用 SVG `<mask>` 里 `pathLength=1` 的圆靠 `stroke-dashoffset` 沿圆周扫过，中心合计与坐标层因此不会被一起扫掉；散点与气泡绕自身中心放大；漏斗从顶边展开；词云放到 0.55 倍；地图填充色渐变。柱 / 条 / 折线 / 扇区 / 散点 / 雷达 / 指示器全部同时入场（参考站没有逐项延迟）；只有漏斗 / 词云 / 地图逐项错开，跨度是入场时长的 0.3 倍、每项只用 0.7 倍时长。仪表盘指针绕真实轴心（`cx`, `cy`）转、从零刻度而不是量程起点出发。读数（环形合计、圆弧数字）标 `center-value`，入场全程可见。`gaugeNeedleAnimation` / `arcbarAnimation` 传 `false` 时指示器不播入场；`animated={false}` 时入场与读数更新都归零。有一处**有意偏离**参考站：仪表盘 50% 刻度在参考站只距轨道外缘 1px，这里上移 3px（`GAUGE_TOP_TICK_LIFT`），0% / 100% 不动。 | 否 |
 | 尺寸的来源 | 宽度优先取 `width` prop，缺省时实测容器宽度；高度取 `height` prop（最小 180） | 图表必须铺满父容器，CSS 的百分比宽度无法在 SVG 里换算成坐标，所以真实使用时靠 ResizeObserver 实测。但 SSR 首帧与测试环境没有布局：图表宽度是 0，算出来的柱宽也是 0。`width` 因此是「无布局环境」的逃生口，不是常规用法 —— 常规用法传了它反而会在容器变窄时溢出。 | 否 |
 
 ## checkbox（L1）

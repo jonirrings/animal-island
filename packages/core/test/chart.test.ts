@@ -21,6 +21,7 @@ import {
   sector,
   shortLabel,
 } from '../src/chart.js';
+import { createChartEntry, staggerRatio } from '../src/chart-entry.js';
 
 const series = (...data: (number | null)[]) => [{ name: '访问量', data }];
 const format = (value: number) => String(value);
@@ -802,7 +803,7 @@ describe('computeChartLayout — arcbar / gauge', () => {
     });
 
     const readout = (layout.marks[0].extra ?? []).find(
-      (shape) => shape.kind === 'text' && shape.role === 'value-label',
+      (shape) => shape.kind === 'text' && shape.role === 'center-value',
     );
     // 显示原始值，不显示钳制后的值
     expect(readout?.kind === 'text' ? readout.text : '').toBe('150');
@@ -1293,4 +1294,307 @@ describe('装饰层', () => {
     expect(layout.background).toHaveLength(0);
   });
 });
+});
+
+describe('进场动画', () => {
+  const base = {
+    width: 480,
+    height: 300,
+    format: (value: number) => String(value),
+  };
+
+  const layoutOf = (options: Record<string, unknown>) =>
+    computeChartLayout({ ...base, options } as never);
+
+  it('柱状图的标记从底部生长，且同时入场（参考站无逐项延迟）', () => {
+    const layout = layoutOf({
+      type: 'column',
+      categories: ['一', '二', '三'],
+      series: [{ name: '访问', data: [10, 20, 30] }],
+    });
+
+    expect(layout.marks.map((mark) => mark.entry?.kind)).toEqual(['grow-y', 'grow-y', 'grow-y']);
+    // reference 站的 cartesian-entry 没有 `transition-delay`：所有柱一起长高。
+    for (const mark of layout.marks) expect(mark.entry!.delayRatio).toBe(0);
+  });
+
+  it('只有漏斗 / 词云 / 地图逐项错开，跨度是入场时长的 0.3 倍', () => {
+    const funnel = layoutOf({
+      type: 'funnel',
+      series: [{ name: 's', data: [{ name: 'a', value: 3 }, { name: 'b', value: 2 }, { name: 'c', value: 1 }] }],
+    });
+    expect(funnel.marks.map((mark) => mark.entry!.delayRatio)).toEqual([0, 0.15, 0.3]);
+
+    // 其余族一律 0，哪怕项数很多。
+    const scatter = layoutOf({
+      type: 'scatter',
+      series: [{ name: 's', data: Array.from({ length: 8 }, (_, i) => ({ name: `p${i}`, value: i, x: i, y: i })) }],
+    });
+    for (const mark of scatter.marks) expect(mark.entry!.delayRatio).toBe(0);
+  });
+
+  it('柱 / 山峰从基线缩放，条从零刻度线缩放（不是画布中心）', () => {
+    // 480×300、默认量程：left=62，plot 宽度 = 480-62-8 → 这里只断言「原点在
+    // 左边 + 纵轴基线上」，也就是 x=0、y=底部刻度对应的 y。
+    const column = layoutOf({
+      type: 'column',
+      categories: ['一', '二'],
+      series: [{ name: 's', data: [10, 20] }],
+    });
+    for (const mark of column.marks) {
+      expect(mark.entryHint?.originX).toBe(0);
+      // 基线是 0 刻度的 y（height=300 时画到 256）。
+      expect(mark.entryHint?.originY).toBeCloseTo(256, 0);
+    }
+
+    const bar = layoutOf({
+      type: 'bar',
+      categories: ['甲', '乙'],
+      series: [{ name: 's', data: [1, 2] }],
+    });
+    for (const mark of bar.marks) {
+      // 零点在数值轴 0 刻度（横条图左侧留了刻度文字的位置，left=90）。
+      expect(mark.entryHint?.originX).toBeCloseTo(90, 0);
+      expect(mark.entryHint?.originY).toBe(0);
+    }
+
+    const mount = layoutOf({
+      type: 'mount',
+      categories: ['甲', '乙'],
+      series: [{ name: 's', data: [1, 2] }],
+    });
+    expect(mount.marks[0]!.entryHint?.originY).toBeCloseTo(256, 0);
+  });
+
+  it('mix 的柱子随整组擦出，本身不缩放', () => {
+    const layout = layoutOf({
+      type: 'mix',
+      categories: ['一', '二'],
+      series: [
+        { name: '柱', type: 'column', data: [1, 2] },
+        { name: '线', type: 'line', data: [2, 1] },
+      ],
+    });
+    expect(layout.entry?.wipe).toBe(true);
+    for (const mark of layout.marks) expect(mark.entry!.kind).toBe('none');
+  });
+
+  it('条状图横向生长；折线与面积的路径层是描出来', () => {
+    const bar = layoutOf({ type: 'bar', categories: ['甲', '乙'], series: [{ name: 's', data: [1, 2] }] });
+    expect(bar.marks[0]!.entry!.kind).toBe('grow-x');
+
+    const line = layoutOf({ type: 'line', categories: ['甲', '乙'], series: [{ name: 's', data: [1, 2] }] });
+    // 折线族是整组擦出，不是描线：图形本身淡入，缩到 0 会与擦出的线脱节。
+    expect(line.entry?.wipe).toBe(true);
+    // 图形本身不动：参考站的折线只有 `.label` 淡入，图形由整组擦出显现。
+    expect(line.marks[0]!.entry!.kind).toBe('none');
+  });
+
+  it('扇区族整组扫过，图形本身只淡入', () => {
+    const layout = layoutOf({ type: 'pie', series: [{ name: 's', data: [{ name: 'a', value: 1 }, { name: 'b', value: 2 }] }] });
+    expect(layout.entry?.sweep).toBe(true);
+    // 两级动画会打架：sweep 已经在「显现」了，图形再缩放就是双重效果。
+    for (const mark of layout.marks) expect(mark.entry!.kind).toBe('none');
+    // 遮罩圆要罩满整张画布：半径是「中心到角落」的一半，不是数据半径。
+    const center = layout.entry!.sweepCenter!;
+    expect(center.radius).toBeCloseTo(Math.hypot(center.cx, center.cy) / 2, 6);
+  });
+
+  it('雷达的面积轮廓与数据点一起入场（参考站同一个 .radar 类）', () => {
+    const layout = layoutOf({
+      type: 'radar',
+      categories: ['a', 'b', 'c'],
+      series: [{ name: 's', data: [1, 2, 3] }],
+    });
+    // 数据点：从画布中心放大
+    expect(layout.marks[0]!.entry!.kind).toBe('scale');
+    expect(layout.marks[0]!.entry!.box).toBe('view');
+    // 面积轮廓：同一个入场，绕画布中心 —— 少了它，入场时轮廓会「一开场就完整」
+    expect(layout.layers).toHaveLength(1);
+    expect(layout.layers[0]!.entry?.kind).toBe('scale');
+    expect(layout.layers[0]!.entry?.box).toBe('view');
+  });
+
+  it('折线 / 面积的路径图层不参与缩放（只靠整组擦出）', () => {
+    const line = layoutOf({
+      type: 'line',
+      categories: ['a', 'b'],
+      series: [{ name: 's', data: [1, 2] }],
+    });
+    expect(line.entry?.wipe).toBe(true);
+    for (const layer of line.layers) expect(layer.entry).toBeUndefined();
+  });
+
+  it('雷达从中心放大；漏斗从顶边；词云不全隐藏；地图填充渐变', () => {
+    expect(layoutOf({ type: 'radar', categories: ['a', 'b', 'c'], series: [{ name: 's', data: [1, 2, 3] }] }).marks[0]!.entry!.kind).toBe('scale');
+    expect(layoutOf({ type: 'funnel', series: [{ name: 's', data: [{ name: 'a', value: 3 }, { name: 'b', value: 1 }] }] }).marks[0]!.entry!.kind).toBe('grow-top');
+    expect(layoutOf({ type: 'word', series: [{ name: 's', data: [{ name: 'a', value: 3 }] }] }).marks[0]!.entry!.kind).toBe('shrink');
+  });
+
+  it('进度弧画整条轨道，比例走 stroke-dashoffset（d 属性无法过渡）', () => {
+    const arc = layoutOf({ type: 'arcbar', series: [{ name: 's', data: [25] }], min: 0, max: 100 });
+    const progress = arc.marks[0]!.extra!.find((shape) => shape.role === 'progress')!;
+    if (progress.kind !== 'path') throw new Error('进度弧应是 path');
+
+    // 几何必须是整条轨道：两端角度与量程起止一致。
+    const track = arc.background.find((shape) => shape.role === 'track');
+    if (track?.kind !== 'path') throw new Error('轨道应是 path');
+    expect(progress.d).toBe(track.d);
+
+    expect(progress.dash).toBe('1 2');
+    // 读 25% → 显示 25% → dashoffset 0.75
+    expect(progress.dashOffset).toBeCloseTo(0.75, 6);
+    expect(progress.hidden).toBe(false);
+
+    // 读数为 0 时不删元素（删了就没有过渡），而是 dashoffset=1 + hidden。
+    const zero = layoutOf({ type: 'arcbar', series: [{ name: 's', data: [0] }], min: 0, max: 100 });
+    const zeroProgress = zero.marks[0]!.extra!.find((shape) => shape.role === 'progress')!;
+    if (zeroProgress.kind !== 'path') throw new Error('进度弧应是 path');
+    expect(zeroProgress.dashOffset).toBe(1);
+    expect(zeroProgress.hidden).toBe(true);
+  });
+
+  it('仪表盘指针固定几何 + rotate（角度画进 d 就无法过渡）', () => {
+    const gauge = layoutOf({ type: 'gauge', series: [{ name: 's', data: [40] }], min: 0, max: 100 });
+    const needle = gauge.marks[0]!.extra!.find((shape) => shape.role === 'needle')!;
+    if (needle.kind !== 'path') throw new Error('指针应是 path');
+
+    // 几何必须是「从中心竖直向上」，与参考站的 <line> 同构。
+    const cx = gauge.marks[0]!.x;
+    const cy = gauge.marks[0]!.y;
+    expect(needle.d.startsWith(`M${cx},${cy} L${cx},`)).toBe(true);
+
+    // 角度在 rotate 上：40% → -135 + 0.4 * 270 = -27deg。
+    expect(needle.rotate).toBeCloseTo(-27, 4);
+    expect(needle.originX).toBe(cx);
+    expect(needle.originY).toBe(cy);
+  });
+
+  it('指示器族标出 arc / needle；指针绕真实轴心且从零刻度出发', () => {
+    const arc = layoutOf({ type: 'arcbar', series: [{ name: 's', data: [40] }], min: 0, max: 100 });
+    expect(arc.entry?.indicator).toBe('arc');
+    const gauge = layoutOf({ type: 'gauge', series: [{ name: 's', data: [40] }], min: 0, max: 100 });
+    expect(gauge.entry?.indicator).toBe('needle');
+    // 指针几何固定在竖直向上，入场起始角是绝对视觉角：零刻度在量程的 0% 处。
+    expect(gauge.marks[0]!.entry!.startAngle).toBeCloseTo(-135, 4);
+    // 轴心是 (width/2, height/2 + 20)，不是画布中心。
+    expect(gauge.marks[0]!.entry!.originX).toBe(240);
+    expect(gauge.marks[0]!.entry!.originY).toBe(170);
+  });
+
+  it('扇区外标签显示名称并按左右分侧，不是数值', () => {
+    const layout = layoutOf({
+      type: 'pie',
+      showLabels: true,
+      series: [
+        {
+          name: '面积',
+          data: [
+            { name: '果园', value: 38 },
+            { name: '海岸', value: 27 },
+            { name: '营地', value: 21 },
+            { name: '花田', value: 14 },
+          ],
+        },
+      ],
+    });
+
+    // 参考站的扇区标签是名称，不是「数值 · 百分比」
+    expect(layout.marks.map((mark) => mark.label?.text)).toEqual(['果园', '海岸', '营地', '花田']);
+
+    const cx = layout.polarPlot!.cx;
+    for (const mark of layout.marks) {
+      const label = mark.label!;
+      // 左侧贴 end、右侧贴 start：文字朝外延伸，不压回扇区
+      expect(label.anchor).toBe(label.x < cx ? 'end' : 'start');
+      // y 用极坐标原值，不做 +4 基线补偿（那是图内居中标签用的）
+      expect(Number.isFinite(label.y)).toBe(true);
+    }
+  });
+
+  it('玫瑰图同样显示名称；关闭 showLabels 时没有外圈标签', () => {
+    const rose = layoutOf({
+      type: 'rose',
+      showLabels: true,
+      series: [
+        { name: 's', data: [{ name: '春', value: 4 }, { name: '夏', value: 3 }, { name: '秋', value: 2 }] },
+      ],
+    });
+    expect(rose.marks.map((mark) => mark.label?.text)).toEqual(['春', '夏', '秋']);
+
+    const off = layoutOf({
+      type: 'pie',
+      series: [{ name: 's', data: [{ name: 'a', value: 1 }, { name: 'b', value: 2 }] }],
+    });
+    for (const mark of off.marks) expect(mark.label).toBeUndefined();
+  });
+
+  it('仪表盘只抬高顶部刻度，0% / 100% 保持原位', () => {
+    const layout = layoutOf({ type: 'gauge', series: [{ name: 's', data: [40] }], min: 0, max: 100 });
+    const ticks = layout.background.filter(
+      (shape) => shape.kind === 'text' && shape.role === 'axis-label',
+    ) as Extract<ChartShape, { kind: 'text' }>[];
+
+    const labels = ticks.map((shape) => shape.text);
+    // 测试里的 format 是 String(value)
+    expect(labels).toEqual(['0', '50', '100']);
+
+    // 三个刻度在同一个半径上，y 差异只来自角度与顶部那 3px 抬升。
+    const [low, mid, high] = ticks;
+
+    // 0% 与 100% 关于竖直轴对称：y 相同，且都不抬升。
+    expect(low!.y).toBeCloseTo(high!.y, 6);
+    expect(low!.x).toBeLessThan(mid!.x);
+    expect(high!.x).toBeGreaterThan(mid!.x);
+
+    // 从 0% 刻度反推圆心与标签半径（polar 用 y 向上的数学坐标）：
+    //   0% 在 -135°，故 cx - low.x = R·cos45°，low.y = cy + R·sin45° + 4
+    const cx = mid!.x;
+    const R = (cx - low!.x) / Math.SQRT1_2;
+    const cy = low!.y - 4 - R * Math.SQRT1_2;
+
+    // 顶部刻度在 0°：未抬升应是 cy - R + 4，实际再高 3px。
+    expect(mid!.y).toBeCloseTo(cy - R + 4 - 3, 6);
+    // 0% / 100% 未抬升
+    expect(low!.y).toBeCloseTo(cy + R * Math.SQRT1_2 + 4, 6);
+  });
+
+  it('仪表盘 min < 0 时从零刻度入场，而不是量程起点', () => {
+    // min=-100, max=100：零刻度在半圆正中，视觉角 0deg。
+    const gauge = layoutOf({ type: 'gauge', series: [{ name: 's', data: [50] }], min: -100, max: 100 });
+    expect(gauge.marks[0]!.entry!.startAngle).toBeCloseTo(0, 4);
+    // 进度弧画整条轨道，起始比例就是零刻度在量程里的位置：50%。
+    expect(gauge.marks[0]!.entry!.arcStart).toBeCloseTo(0.5, 6);
+  });
+
+  it('延迟比例为 0 或只有一项时不错开', () => {
+    expect(staggerRatio(0, 1, 0.3)).toBe(0);
+    expect(staggerRatio(3, 8, 0)).toBe(0);
+    expect(staggerRatio(7, 8, 0.3)).toBe(0.3);
+    expect(staggerRatio(1, 8, 0.3)).toBeCloseTo(0.0429, 4);
+  });
+
+  it('duration <= 0 直接结束，不进入待播态', () => {
+    const phases: string[] = [];
+    const controller = createChartEntry({ duration: 0, onChange: (phase) => phases.push(phase) });
+    // 必须给一个真实元素：没有元素时是「还没挂载」，不该开始播。
+    controller.observe(document.createElement('div'));
+    expect(phases.at(-1)).toBe('done');
+    controller.finish();
+    expect(phases.at(-1)).toBe('done');
+    controller.dispose();
+  });
+
+  it('finish 把待播态推到完成，dispose 后不再回调', () => {
+    const phases: string[] = [];
+    const controller = createChartEntry({ duration: 5000, onChange: (phase) => phases.push(phase) });
+    controller.observe(document.createElement('div'));
+    // 无论 IO 是否存在，finish 都要能把「待播 / 播放中」收口到完成。
+    controller.finish();
+    expect(phases.at(-1)).toBe('done');
+    controller.dispose();
+    const before = phases.length;
+    controller.finish();
+    expect(phases.length).toBe(before);
+  });
 });

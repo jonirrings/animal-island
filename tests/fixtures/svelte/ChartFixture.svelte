@@ -24,6 +24,8 @@
     labels?: boolean;
     stacked?: boolean;
     smooth?: boolean;
+    animated?: boolean;
+    entryDuration?: number;
   }
 
   let {
@@ -37,6 +39,8 @@
     labels = false,
     stacked = false,
     smooth = false,
+    animated = false,
+    entryDuration = 800,
   }: Props = $props();
 
   const resolved = $derived(type === UNKNOWN_TYPE ? UNKNOWN_TYPE : type);
@@ -64,6 +68,8 @@
     {stacked}
     {smooth}
     {loading}
+    {animated}
+    {entryDuration}
     onDatumClick={(datum) => (clicked = `${datum.name}:${datum.value}`)}
   />
   {#if clicked}

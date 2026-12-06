@@ -3206,3 +3206,439 @@ reset 的颜色规则收窄了：此前每个 `animal-*` 节点都被强制 `--a
   对不齐，值得后续单独处理。
 - 站点仍然只引入 `animal.css` + `reset.css` 两个入口，没有换成 `animal-full.css`;
   guide 页对两个入口的说明仍然准确。
+
+## 2026-12-06 Chart 示例改成参考站的布局与切换方式
+
+### 原来是什么
+
+Chart 的示例是一长串 `label()` 分段：19 个 `<Chart>` 顺序排下来，同一个类型
+的 loading、空态、缺测散落在不同位置，读者要滚很久才能找到某个类型，也看不出
+「一共有哪些类型」。
+
+参考站是另一种组织：顶部一条吸顶的类型切换条（「全部」+ 19 个类型），选「全部」
+看三张代表图，选某个类型只渲染那一组演示——数据切换、空态、加载态、堆叠/曲线
+四个按钮，加一段边界示例，再加交互说明。
+
+### 改法
+
+**类型目录抽成一份。** 新增 `apps/website/src/examples/docs/chart-catalog.ts`：
+19 种类型的 label / 英文名 / 说明 / 演示数据 / 该类型能切换什么（堆叠还是曲线）/
+是否需要边界示例。四个框架的示例文件只负责渲染。
+
+理由不是「少写几遍」，而是**数据漂移不可见**：四份手写数据里只要有一份写错一个
+数，同一个类型在四个框架里就会画出不同的图，而这种不一致在页面切换时几乎不会被
+发现。现在四份实现读同一个 `CHART_CASES`。
+
+「切换数据」不另写一套备用数据，而是把现有一组按 1.35 等比缩放。这样 19 种类型
+都能立刻有一个明显不同的变体，且内部关系自洽——K 线等比缩放不改变
+low ≤ open/close ≤ high 的序关系；散点只缩放 y 与气泡大小，x 的位置不动（时序图
+的 x 是毫秒时间戳，缩放会让「间隔」变成另一段时间）。
+
+**四个框架的切换状态各自归位。** 换类型时上一张图点开的空态不该带过来：
+
+- React：`<CaseView key={selected}>`，key 变化即重建。
+- Vue：`ChartCaseView` 必须是真正的 `defineComponent`。第一版写成了返回 `VNode[]`
+  的普通函数，那等于在父组件的渲染函数里执行，`ref` 每帧重建，「切换数据」点了
+  也不会变。改成组件并用 `key` 绑定类型。
+- Solid：`<Show when={selected()} keyed>`，keyed 让子树重建。`'all'` 直接分支到
+  概览，而不是拿一个默认类型兜底——那样会先闪一张不该出现的柱状图。
+- Svelte：没有 key 重建脚本变量的机制，在 `select()` 里显式把五个 `$state` 归位。
+
+**深链用 `replaceState`，不用 `location.hash`。** 参考站写 hash 后靠自己的
+hashchange 监听切页；本站启用了 Astro 的 ClientRouter，它监听 popstate 换页面。
+直接改 `location.hash` 会压入历史并触发事件，切个图表类型就整页重载。
+`replaceState` 两个都不触发，hash 仍然可分享：`#/chart-pie` 能直达饼图。
+
+**样式**加在 `docs.css`：切换条 `position: sticky; top: 0`。定位基准是
+`.docs-main`（滚动容器），`top: 0` 相对它的 padding edge——桌面停在 32px 内容
+上沿，移动端停在 72px 固定顶栏之下，不用为断点各写一份。选中态用
+`aria-current="true"`，不额外加类名，与组件契约「状态走属性」一致。
+
+### 验证
+
+四个框架逐项实测（本地 127.0.0.1 预览 + Playwright）：
+
+```
+初始        20 个切换按钮（全部 + 19）、选中「全部」、3 张概览图、position=sticky
+切到柱状图  选中态更新、标题「柱状图 · 岛屿统计」、4 个按钮、2 张图、
+            边界示例出现、hash=#/chart-column
+点空态      图表显示「暂无数据」、按钮变「恢复数据」
+再切折线    空态已归位、按钮回到「查看空态」、hash=#/chart-line
+回「全部」  3 张概览图、hash=#/charts
+深链        #/chart-pie 直接落在饼图
+报错        四个框架 pageerror 均为空
+```
+
+`pnpm --filter @animal-island/website run typecheck` → 0 errors
+`... run build` → 184 页
+`pnpm test:visual` → 224 passed（fixtures 独立于站点示例，基线不变）
+`docs:data:check` / `check:contracts` → 同步
+
+**字体。** 新文案引入了 20 个此前没出现过的字（丘、盈、嗅、纵、纲、毫…），两份
+字体子集都过期了。重跑 `subset-fonts.py` 与 `subset-docs-fonts.py`：Yozai
+1479 → 1572 字，Noto 1627 → 1691 字，两个 `--check` 均通过。「搋」（plunger
+图标名）仍然是源字体本身就没有的那一个，回退系统字体。
+
+### 遗留
+
+- 参考站在每种类型下还有「按真实配置生成的可复制代码块」和独立的交互演示段落。
+  本站已有 usage 代码块（来自契约），没有再复制第二份——重复的代码示例反而会与
+  契约漂移。若需要，可以在 catalog 上加一个 `code` 字段。
+- 深链只在页面已加载时验证过：island 是 `client:*` 挂载的，hash 在挂载时读到，
+  能正确选中。站内跳转带 hash 的路径（依赖 ClientRouter 传递）没有专门验证。
+
+## 2026-12-06 Chart 示例内容与布局对齐参考站
+
+### 目标
+
+此前只做到「同一种组织方式」：类型切换条 + 概览 + 单类型演示，但示例内容
+（每个类型展示哪几组图、叫什么、用什么数据）是自己编的。这一轮改成与参考站
+逐项一致，两边并排就能对齐比较。
+
+### 数据拆成七个文件
+
+参照参考站的文件划分，把数据从一个大文件拆开，方便逐文件对读：
+
+```
+chart/types.ts          公共类型
+chart/shared.ts         四组色板、三个内联底色、示例工厂、格式化函数
+chart/cartesian.ts      column / bar / line / area / mount / mix
+chart/polar.ts          pie / ring / rose / radar / arcbar / gauge
+chart/specialty.ts      scatter / bubble / funnel / word / candle / time / map
+chart/props.ts          exampleProps、地图轮廓、山峰对照、精选清单
+chart/pages.ts          19 种类型的名称与说明
+chart/candle-market.ts  30 个交易日的行情示例
+chart/index.ts          合并成「类型 → 4 组示例」
+```
+
+`chart-catalog.ts` 保留为纯转发的兼容入口，不存数据，避免两处定义漂移。
+
+### 布局
+
+单类型页的段落顺序与参考站 `ChartTypeDemo` 一致：标题与说明 → [山峰] 圆润对照
+→ [K 线] 30 日行情 → [圆弧/仪表] 读数切换 → 样式与场景（4 组）→ 基础示例与
+状态切换 → [柱/条/折线/面积] 边界示例 → 代码块 → 交互细节体验。
+
+概览页同参考站 `ChartOverviewDemo`：说明 + 样式精选（8 组）+ 基础概览
+（面积 1.4fr / 环形 1fr）+ 柱状。样式照 `demo.module.less` 与
+`gallery.module.less` 抄尺寸；「查看配置」的胶囊折叠用伪元素箭头代替
+`::marker`，避免展开时点击区偏移。
+
+### 一个 SSR 坑：代码块不能用 `toString()`
+
+「查看配置」的代码文本原来由 `valueFormatter.toString()` 生成。构建产物会重命名
+函数、压缩器会重写箭头参数，服务端与客户端因此得到两份不同源码，触发
+hydration 不匹配。改为在 `chart/shared.ts` 里为三个格式化函数各登记一份手写
+源码，`formatterSource(fn)` 按引用查表，查不到才回退 `toString()` 并告警。
+
+### 验证
+
+```
+与原版三元组逐项比对     19 个类型、76 组示例的 id / 标题 / 说明一致
+浏览器（四框架 × 19 类） 切换条 20 个按钮、每类画廊 4 组、
+                        candle/gauge/arcbar 各多一组、山峰多一段对照
+                        pageerror 与控制台警告均为空
+website typecheck        0 errors
+website build            184 页
+```
+
+### 遗留
+
+- 新文案引入了 69 个新汉字，字体子集已重跑（`fonts` / `fonts:docs`）。
+- 站点新增的 Chart 卡片底色（`#f8f8f0`、`#f0e8d8`）复用了站内变量；换配色时要一起改。
+
+## 2026-12-06 Chart 进场动画
+
+Chart 的入场动画一共迭代了五轮，每轮都以「上一轮的结论被实测推翻」收尾。把
+演进留在一条里，是因为单独看任何一轮都会得出错误结论。
+
+### 轮次与结论
+
+| 轮 | 依据 | 结论 | 后来 |
+| --- | --- | --- | --- |
+| 1 | 直觉分四类 | 生长 / 放大 / 淡入 / 描线 | 逐族对不上，重做 |
+| 2 | 参考站源码 | 折线擦出、扇区扫过、漏斗从顶边、词云 0.55 倍、地图填色 | 方向对，细节错 |
+| 3 | 源码逐条核对 | 柱/条/山峰/雷达**绕画布中心**缩放；`fill-box` 下不能传 px 原点 | 原点结论**错**，见轮 5 |
+| 4 | 原版 dev server 逐元素读 computed | 图形本身 `none`（别再加淡入）、扇区用 SVG mask、0.7 倍时长、`center-value` 不淡入 | 基本正确 |
+| 5 | 原版 dev server **逐帧**采样 | 柱/条/山峰**从基线**长；雷达面积轮廓也要入场；指针绕真实轴心 | 见下一条日志 |
+
+轮 3 的错误值得记下来：参考站柱族确实写 `transform-box: view-box`，但**同时**内联了
+`transform-origin: 0 {基线}px`。只读 CSS 文件会漏掉内联样式，于是得出「绕画布
+中心」的错误结论。轮 5 改用 dev server 读 `getComputedStyle` 才看到。
+教训是：核对渲染行为时，源码只能给出「写了什么」，给不出「实际渲染成什么样」。
+
+### 稳定下来的实现
+
+**两层模型。** 单个图形（`mark.entry.kind`）与整个绘图区（`layout.entry`）分开：
+折线图既「整组擦出」又「点淡入」，是一件事的两个面。
+
+- `ChartEntryKind`：`grow-y` / `grow-x` / `grow-top` / `scale` / `shrink` /
+  `fill` / `fade` / `none`。`none` 表示图形本身不动，交给整组机制。
+- `ChartLayoutEntry`：`wipe`（整组擦出）/ `sweep`（扇区扫过）/ `indicator`
+  （圆弧与指针）。
+
+**相位机放 core。** `createChartEntry` 管 `idle → pending → running → done`。
+有三处容易写错（双 rAF、IntersectionObserver、计时器清理），四份实现必然漂移，
+而漂移的表现是「某个框架的图不出现」——很难发现。
+
+**扇区用 SVG `<mask>`。** 一条 `pathLength="1"` + `stroke-dasharray="1 2"` 的圆，
+`stroke-dashoffset` 从 1 走到 0。中途试过 CSS `conic-gradient` + `@property`，
+但它会把环形图中心的「合计」一起扫掉，且依赖角度插值的浏览器支持。
+
+**不带唯一 id 的擦出。** 参考站用 `<clipPath>`，需要 per-instance id，SSR 下
+有 id 顺序不一致的风险。改用 `clip-path: inset(0 100% 0 0)` → `inset(0)`。
+
+**踩过的坑：`var()` 的 fallback 在变量已定义时不生效。** `@property` 给了初始值，
+`var(--x, 360deg)` 就永远取初始值，两端都停在「没扫」。必须显式赋值。
+
+**踩过的坑：后代选择器匹配不到 svg 自己。** `data-entry-sweep` 标在 `<svg>` 上，
+写成 `[data-entry-phase='pending'] [data-entry-sweep]` 就永远不匹配。改成同级规则。
+
+### 验证
+
+```
+原版 dev server 并排比对     7 类型起始态逐元素一致
+chart 契约                   208 passed（含相位、类别、遮罩、中心合计、
+                             标签隐藏、0.7 倍时长等 × 4 框架）
+core 327 / react 458 / vue 450 / solid 449 / svelte 427
+test:visual                  224 passed
+typecheck                    五包 + 站点 0 error
+```
+
+**流程漏洞**：这几轮只跑了 `test:components`（包内单测），没跑 `tests/specs`
+的 Playwright 契约测试。结果有一条契约断言「柱状图逐项延迟递增」——那是按错误
+实现写的，实际参考站柱族没有 `transition-delay`。后来补跑才发现。改组件行为后
+必须同时跑 `pnpm --filter @animal-island/tests test`。
+
+## 2026-12-06 Chart 数据明细
+
+### 背景
+
+图上能表达的有限：K 线的开收高低只能靠提示一条条读、散点要悬停才知道坐标、
+被图例隐藏的系列更是完全看不到数字。参考站在图表下方放了一个折叠表
+「查看数据（N）」，展开是「系列 / 项目 / 数值」三列。
+
+### 实现
+
+**行内容由 core 拼。** 新增 `chartDataRows(points, type, format)`，返回
+`{ key, series, name, value }`。放 core 而不是各组件里拼，理由和进场动画一样：
+同一个点的描述必须四框架一致。K 线的「开 X / 收 X / 低 X / 高 X」、散点的
+「x · y」、气泡的权重后缀，任何一份写错都会让同一张图给出不同的明细。
+
+时序图的 x 按 **UTC** 格式化（`toISOString`）：本站示例是 SSR 的，构建机与浏览器
+时区不同时本地格式化会生成两份文本，与上面代码块 `toString()` 是同一类问题。
+
+**基于全量数据，不是可见图形。** 明细用 `normalizeChartData(options)` 而不是
+`layout.marks`：关掉一个图例不该让那组数字从表里消失。
+
+**契约**加了两个 part（`data`、`data-table`）与五条文案。文案进 messages 而不是
+硬编码 —— 参考站是硬编码中文的，我们的 §6.6 要求文案集中管理。
+
+### 两个自己引入又修掉的坑
+
+- 第一版把滚动加在 `<table>` 上（`display: block; overflow: auto`）。表格不再参与
+  表格布局，列宽退化成按内容收缩、表头下边框只铺到内容宽度。改成外层 `div` 滚动。
+- `border-collapse` 从 `collapse` 改成 `separate`：表头是 `position: sticky` 的，
+  合并边框会跟着表头一起滑走，看起来像缺一条线。
+
+### 验证
+
+```
+概览页      11 个明细，摘要「查看数据（4）」
+展开        表格 395px、caption「彩色单柱 · 果园收成数据明细」、表头三列齐全
+K 线        30 行，滚动区 1119px 高于 280px 上限，按预期滚动
+四框架      pageerror 全空
+```
+
+### 未做
+
+- K 线的「成交量」「MA5」两列取决于 `candleFeatures`，与「K 线工具集合未移植」同一件事。
+
+## 2026-12-06 Chart 示例控件：改用组件库的 Select
+
+样式示例第一组的入场控制原来用原生 `<select>`，顺序是「下拉 → 重播 → 查看配置」。
+参考站用自家 `Select`，顺序是「查看配置 → 时长 → 重播」。
+
+- 四框架改用 `@animal-island/{react,vue,solid,svelte}` 的 `Select`，选项与
+  参考站 `entryDurations` 逐字一致（`入场 · 默认` / `1.2 秒` / `2 秒`，
+  键是字符串，`default` 表示不传 `entryDuration`）。
+- 重播仍是「改 key 强制重建」：`{#key}` / 键控 `Show` / vnode `key` / React `key`。
+  相位机在挂载时才开始观测，重建即重新入场 —— 比四框架各写一遍 `restart()`
+  命令式接口少四处可错的地方。
+- Vue 与 Svelte 原先各有一个只渲染「图表 + 控件」的 `ReplayableChart`，actions 在
+  外部拼接，两块状态分家。改成整卡片组件（Vue 的 `GalleryItem`、
+  Svelte 的 `ChartGalleryItem.svelte`）。
+
+### 验证
+
+```
+actions 顺序   DETAILS → DIV.animal-select → BUTTON.animal-btn
+是组件库实现    .animal-select 存在，页面无原生 <select>
+选「2 秒」     标签变、--chart-entry-duration=2000ms、相位回到 running
+pageerror      四框架全空
+```
+
+## 2026-12-07 Chart 动画逐帧对齐与组件外壳修正
+
+上一轮以「起始态逐元素一致」收尾，但对齐的是**某一帧**。这一轮改用逐帧采样与
+精确 seek，查出并修掉了一批时序问题与历史偏差。
+
+### 方法：两种更硬的证据
+
+1. **逐帧采样**：页面内 `requestAnimationFrame` 循环，每帧读 computed 值
+   （transform 矩阵、`clip-path`、`stroke-dashoffset`、`opacity`、`fill`），
+   以「相位进入 running 的那一帧」为 t0，插值到 0–800ms，按终值归一化成 0→1
+   曲线，两边逐点相减。
+2. **精确 seek**：`document.getAnimations()` 拿过渡对象，`pause()` 后设
+   `currentTime`，两边 seek 到同一毫秒再读值/截图。去掉调度抖动（rAF 采样有
+   ±15ms 噪声，看起来像曲线错位）。
+
+关键教训：**采样器本身会骗人**。第一版采样器读 `dashoffset` 的数值就判定
+「曲线一致」，但那时 `stroke-dasharray` 已经丢了 —— 数值在动、像素不动。
+
+### 修掉的问题
+
+**1. 逐项延迟是多余的。** 参考站只有漏斗 / 词云 / 地图有 `--entry-stagger`
+（跨度 = 0.3 × 入场时长），柱 / 条 / 折线 / 扇区 / 散点 / 雷达 / 指示器全部
+同时入场。移植版给七族都加了 stagger，视觉上「一根接一根」而原版是一起长。
+`ChartEntry.delay` 改成 `delayRatio`（比例，随入场时长缩放），只有三族非零。
+
+**2. 柱 / 条 / 山峰的入场原点。** 参考站从基线长（`transform-origin: 0 {base}px`），
+条从零刻度线长。样式里 `[data-entry-box='view']` 硬编码了 `50% 50%`，把布局
+给的 `--chart-entry-origin` 顶掉，柱子从画布中线向两头张开。
+
+**3. 雷达的面积轮廓没有入场。** 参考站 `.radar` 同时挂在面积 polygon 与数据点
+circle 上；移植版只给 mark 标了 entry，`layout.layers` 没有 —— 轮廓一开场就
+完整存在。`ChartLayer` 加可选 `entry`，编排给雷达标 `layer: true`。
+
+**4. 进度弧的入场与读数更新都是瞬变。** 移植版把比例画进 `d`（只画到读数位置），
+`d` 不能被 CSS 过渡；同时 `stroke-dasharray` 只在 `pending` 相位里设，进
+`running` 后规则失效退回 `none`。改为参考站同构：**固定画整条轨道**，比例放
+`stroke-dashoffset`（`1 - 比例`，`pathLength=1` 归一），`dasharray` 由元素自带 `1 2`。
+
+**5. 仪表盘指针瞬跳 + 绕错轴心。** 指针 `d` 直接指向目标角度（无法过渡），
+且 `transform-origin` 只写在 `pending` 块里，进 `running` 后回退到 SVG 原点
+(0,0)。改为几何固定「竖直向上」+ CSS `rotate(var(--animal-chart-needle-angle))`，
+轴心与坐标系移到相位外。起始角是绝对视觉角（零刻度位置），不是「几何角补差」。
+
+**6. 入场中途切读数，React 用入场时长慢慢转。** `useEffect` 在 paint 之后才
+把相位推到 `done`，那时 2 秒的过渡已按 running 态启动，再改 `transition-duration`
+不会重启它。改用 `useLayoutEffect`（SSR 下退化为 `useEffect` 的同构别名）。
+
+**7. 三个框架层缺陷**（不只影响 Chart）：
+- Svelte 的 `control` snippet 写成 `{onClick}`，Svelte 5 只认 `onclick` ——
+  所有「切换数据 / 切换读数」按钮点了没反应。
+- Solid 的 `createEffect(compute, apply)` 在 compute 重算时总会调 apply，父组件
+  每次传新 props 就重建相位机、重播入场。加值比较。
+- Solid 的 `<For>` 以引用为键、`renderShape()` 每次返回新节点：换读数会重建整棵
+  标记，过渡起点丢失。改为按键复用槽位 + `ShapeView`（稳定节点、响应式属性）
+  + `Repeat` 按索引渲染 extra。
+
+### 补齐的组件能力
+
+- `gaugeNeedleAnimation` / `arcbarAnimation`：`false` 关闭；`{ duration }` 同时作为
+  读数更新时长与「未指定 `entryDuration` 时」的入场时长；`entryDuration` 优先。
+  四框架同签名，类型已从四个包导出。
+- `animated={false}` 现在会把读数更新也归零（此前只关入场，读数仍过渡）。
+- 入场途中读数变化就 `finish()`，让 done 态的读数过渡接管。
+- 示例层恢复参考站的控件：candle 页给行情大图带「入场时长 + 重播」；gauge /
+  arcbar 页恢复「读数更新 · 350ms / 900ms / 关闭」；「查看配置」跟随当前时长；
+  同一页不出现两套入场控件。
+
+### 顺带修的视觉偏差
+
+**1. 所有文字下沉 3.5px。** 四框架统一给所有 `<text>` 写
+`dominant-baseline="central"`，而参考站只有三处这么写（环形中心两行、词云）。
+结果 50% 刻度包围盒从 35–50 变成 38.5–53.5，轨道外缘在 49 —— 文字下半截被压住。
+`ChartShape.text` 加可选 `baseline`，core 只在三处标注。
+
+**2. `.animal-chart__value-label` 缺字号。** 没有 `font-size` / `font-weight`，
+文字继承根字号 16px，而参考站是 12px / 700。饼图 / 玫瑰图扇区标签、地图区域名
+因此大一圈。
+
+**3. 扇区外标签显示数值而非名称。** 参考站是 `shortLabel(p.name, N)` 且按左右
+分侧（左 `end`、右 `start`）；移植版是 `format(value) · percent%`、恒为 `middle`、
+y 多 +4（那是图内居中标签的基线补偿）。`label` 加可选 `anchor`，三处一起改。
+
+**4. 卡片外壳。** `.animal-chart` 的 padding 16px / border 2px / 背景 #fffdf7，
+参考站是 20px / 1.5px / `--animal-bg-color`。绘图区因此宽出 1.7%（606 vs 596），
+底色偏白。21 种图共用这个外壳，一处偏差全体放大。
+
+**5. 雷达面积轮廓缩放原点**（与上面第 3 条同源）：布局给的 origin 被 `50% 50%`
+顶掉，改为用变量。
+
+### 一处有意偏离参考站
+
+仪表盘 50% 刻度在参考站距轨道外缘只有 1px。按用户要求只把顶部刻度上移 3px
+（`GAUGE_TOP_TICK_LIFT`），0% / 100% 不动。这是全仓库唯一一处有意偏离的视觉
+参数，代码里有常量注释，改成 0 即回到参考站行为。
+
+### 逐帧结论
+
+19 类归一化进度曲线最大偏差 ≤0.02（多数 ≤0.005）：
+
+```
+column 0.001  bar 0.002  line 0.005  area 0.001  mount 0.002  mix 0.003
+pie 0.003     ring 0.004 rose 0.003  radar 0.002 scatter 0.001 bubble 0.001
+arcbar 0.001  gauge 0.002 funnel 0.001 word 0.017 candle 0.008 map 0.001 time 0.003
+```
+
+仪表盘 Svelte vs React：精确 seek 到同一时刻后，角度与弧长逐位相同，
+截图 PSNR = inf（像素完全相同）。
+
+### 验证
+
+```
+core 338 / react 464 / vue 450 / solid 449 / svelte 427
+tests/specs chart 契约     208 passed
+test:visual                224 passed
+typecheck                  五包 + 站点 0 error
+contracts / exports / ledger / chart-parity   全部同步
+```
+
+### 遗留
+
+- 逐帧曲线只跑了 React 对 React；Vue / Solid / Svelte 抽查了 DOM 变量与关键帧，
+  没有各自跑完整曲线。四者共用 core 布局与同一套样式。
+- 部分指标未对齐，属组件能力缺失：柱状图/条形图刻度档位（原版 0/50/100/120，
+  我们 0/30/60/90/120）、K 线的 `candleFeatures` 工具集合。
+- header 排版与参考站仍有差异（标题 15px vs 17px、行高 1.4 vs 默认、
+  标题→描述用 flex gap 2px 而非 margin-top 6px、header→绘图区 8px vs 12px）。
+  与外壳属同一组样式，未在本轮改动。
+
+## 2026-12-07 date-picker-open 视觉基线失败
+
+多轮被归为「与本轮无关」，这轮查清了：**Svelte fixture 的受控判定写错，
+把 `defaultValue` 弄丢了。**
+
+```
+spec 参数：c=date-picker, defaultValue=2026-06-15, open=1（不传 value）
+```
+
+| | React / Vue / Solid | Svelte（修前） |
+| --- | --- | --- |
+| `controlled` | `params.has('value')` → false | `params.has('open')` → true |
+| 传给组件的 `value` | `undefined`（非受控） | `innerValue` = `null`（受控） |
+| `defaultValue` | 生效 → 面板 6 月 | 被受控 `null` 覆盖 → 当前月 |
+
+面板回退到「今天」所在月，基线锁的是生成那天（2026-12-06）的「6 号」高亮；
+第二天移到 7 号，190 像素差异。**这条基线从建立那天起就只在那一天能通过。**
+
+修法：Svelte fixture 拆开两个受控判定（`controlled` 看 `value`、
+`openControlled` 看 `open`），与另外三框架一致。
+
+顺带清掉一个误导性死参数：fixture 一直给 DatePicker 传 `panelValue`，但
+**DatePicker 没有这个 prop**（那是 Calendar 的），传了被静默忽略。原注释写着
+「固定面板月份」，实际固定月份的是 `defaultValue`。spec 里那项也删了。
+
+### 验证
+
+```
+四框架 date-picker   8 项全过，连跑三次不抖
+注入未来时钟 2027-03-15  两边仍显示 2026 年 6 月 —— 不再依赖「今天」
+Svelte vs React      PSNR = inf（像素相同）
+test:visual          224 passed（Svelte 基线已更新）
+```
+
+同时修掉 `tests/specs/chart.spec.ts` 的两个既有类型错误（未使用变量、
+`Element` 上访问 `style`），`tests` 包 `tsc --noEmit` 恢复通过。

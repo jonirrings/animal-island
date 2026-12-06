@@ -41,6 +41,8 @@ export const chart = defineContract({
     tooltipValue: 'animal-chart__tooltip-value',
     empty: 'animal-chart__empty',
     loading: 'animal-chart__loading',
+    data: 'animal-chart__data',
+    dataTable: 'animal-chart__data-table',
   },
 
   state: {
@@ -50,6 +52,7 @@ export const chart = defineContract({
     active: ['data-active'],
     selected: ['data-selected'],
     horizontal: ['data-horizontal'],
+    entry: ['data-entry-phase'],
   },
 
   props: {
@@ -81,6 +84,10 @@ export const chart = defineContract({
     ariaLabel: 'string?',
     className: 'string?',
     style: 'style?',
+    animated: 'boolean = true',
+    entryDuration: 'number?',
+    arcbarAnimation: 'boolean | ChartArcbarAnimationOptions = true',
+    gaugeNeedleAnimation: 'boolean | ChartGaugeNeedleAnimationOptions = true',
   },
   propDocs: {
     type: '图表类型，19 种全部可用；按笛卡尔 / 极坐标 / 特殊三类组织',
@@ -109,6 +116,10 @@ export const chart = defineContract({
     ariaLabel: '无可见标题时的无障碍名',
     className: '使用方类名，追加在 root 类名之后',
     style: '内联样式，作用在 root',
+    animated: '首次可见时的入场动画；系统开启减少动效时自动关闭',
+    entryDuration: '入场时长（毫秒），默认 800；显式传 0 跳过动画',
+    arcbarAnimation: 'arcbar 进度弧从空轨道过渡到当前进度；对象形式可改读数更新时长，false 关闭',
+    gaugeNeedleAnimation: 'gauge 指针首次从零刻度转到目标，之后随读数平滑转动；对象形式可改读数更新时长，false 关闭',
   },
 
   messages: {
@@ -119,6 +130,11 @@ export const chart = defineContract({
     hidden: '已隐藏',
     unsupported: '该图表类型尚未移植：{type}',
     total: '合计',
+    data: '查看数据',
+    dataCaption: '{label}数据明细',
+    dataSeries: '系列',
+    dataItem: '项目',
+    dataValue: '数值',
   },
 
   keyboard: [
@@ -131,7 +147,7 @@ export const chart = defineContract({
   ],
 
   structure: {
-    root: ['header', 'plot', 'legend'],
+    root: ['header', 'plot', 'legend', 'data'],
     header: ['title', 'description'],
     plot: ['svg', 'tooltip', 'empty', 'loading'],
     svg: ['background', 'axisLabel'],
@@ -139,9 +155,10 @@ export const chart = defineContract({
     legendItem: ['swatch'],
     tooltip: ['tooltipTitle', 'tooltipItem'],
     tooltipItem: ['tooltipValue'],
+    data: ['dataTable'],
     order:
       'root（div）> header?（title + description?）+ plot（div > svg + tooltip? + empty? + loading?）' +
-      '+ legend?（ul > li > button > swatch + 文本）；数据图形在 svg 内，' +
+      '+ legend?（ul > li > button > swatch + 文本）+ data?（details > table）；数据图形在 svg 内，' +
       '不单独成为 part，用 `data-mark` 标记以便命中与断言',
     wrapper:
       'root 的 `--<type>` 是静态修饰符；plot 在横向条形图（bar）上带 `data-horizontal`；' +
@@ -249,10 +266,27 @@ export const chart = defineContract({
     },
     {
       topic: '动画',
-      verdict: '本轮不做入场动画',
+      verdict:
+        '`animated` / `entryDuration` 控制入场，`gaugeNeedleAnimation` / `arcbarAnimation` 控制指示器；相位走 `data-entry-phase`，图形入场类别走 `data-entry`',
       reason:
-        '上游有 fade-in，但它与减少动态效果设置、SSR 首帧、视觉基线的稳定性都有交互，' +
-        '而入场动画不承载信息。等类型铺开后再统一处理。',
+        '进场动画不承载信息，但能让读者看出「哪根柱是新长出来的」。三件事必须同时正确：' +
+        '只在首次可见时播（否则长页面上半屏以外的图会提前播完）、减少动效时立刻结束、' +
+        '入场中途交互就提前结束（否则动画盖住用户正在读的图形）。这三处时序写成四份' +
+        '必然漂移，所以相位机 `createChartEntry` 与「哪个图形怎么长」的编排都在 core，' +
+        '四框架只负责把 `data-entry-phase`、`data-entry` 与两个自定义属性写到 DOM 上。' +
+        '“怎么长”按图形族定，且与参考站同构：柱 / 条 / 山峰绕画布中心缩放' +
+        '（`transform-box: view-box`，不是绕自身底部）；折线族整组从左擦出而图形本身不动' +
+        '（只有数值标签淡入）；扇区族用 SVG `<mask>` 里 `pathLength=1` 的圆靠 ' +
+        '`stroke-dashoffset` 沿圆周扫过，中心合计与坐标层因此不会被一起扫掉；' +
+        '散点与气泡绕自身中心放大；漏斗从顶边展开；词云放到 0.55 倍；地图填充色渐变。' +
+        '柱 / 条 / 折线 / 扇区 / 散点 / 雷达 / 指示器全部同时入场（参考站没有逐项延迟）；' +
+        '只有漏斗 / 词云 / 地图逐项错开，跨度是入场时长的 0.3 倍、每项只用 0.7 倍时长。' +
+        '仪表盘指针绕真实轴心（`cx`, `cy`）转、从零刻度而不是量程起点出发。' +
+        '读数（环形合计、圆弧数字）标 `center-value`，入场全程可见。' +
+        '`gaugeNeedleAnimation` / `arcbarAnimation` 传 `false` 时指示器不播入场；' +
+        '`animated={false}` 时入场与读数更新都归零。' +
+        '有一处**有意偏离**参考站：仪表盘 50% 刻度在参考站只距轨道外缘 1px，' +
+        '这里上移 3px（`GAUGE_TOP_TICK_LIFT`），0% / 100% 不动。',
       breaking: false,
     },
     {

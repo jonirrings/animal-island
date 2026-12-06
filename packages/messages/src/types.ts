@@ -39,6 +39,11 @@ export interface Messages {
   };
   chart: {
     ariaLabel: string;
+    data: string;
+    dataCaption: string;
+    dataItem: string;
+    dataSeries: string;
+    dataValue: string;
     empty: string;
     hidden: string;
     legend: string;

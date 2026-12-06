@@ -709,6 +709,9 @@ async function bootstrap() {
       labels: flag('labels'),
       stacked: flag('stacked'),
       smooth: flag('smooth'),
+      // 视觉基线截末态：默认不播入场，`?animated=1` 才开。
+      animated: flag('animated'),
+      entryDuration: Number(text('duration', '800')),
     },
   });
 } else if (component === 'form') {
@@ -831,12 +834,23 @@ function mountDatePicker(target: HTMLElement) {
       allowClear: flag('allowClear'),
       size: text('size', 'middle') as 'middle',
       status: (params.get('status') as 'error' | undefined) ?? undefined,
-      controlled: params.has('open'),
+      // `value` 与 `open` 的受控是两件独立的事，与另外三个框架的 fixture 一致：
+      //
+      //   React / Vue / Solid: controlled = params.has('value')，
+      //                        open 受控看 flag('open')
+      //
+      // 此前这里写成 `params.has('open')`，于是「只传 open 不传 value」的
+      // 视觉场景（date-picker-open）会把 value 也变成受控的 `null`，
+      // 覆盖掉 defaultValue，面板回退到当前月 —— 基线锁定「今天」的高亮，
+      // 日期一过就失败。
+      controlled: params.has('value'),
+      openControlled: params.has('open'),
       open: flag('open'),
       showToday: !flag('noToday'),
-      // 固定面板月份：不传会回退到「当前月」，视觉基线每天都会因为
-      // 「今天」高亮移动而失败。
-      panelValue: params.get('panelValue') ?? '2026-06-01',
+      // 面板初始月份由 defaultValue 决定（打开时定位到已选值所在月）——
+      // DatePicker 没有 panelValue prop（那是 Calendar 的），传了会被忽略。
+      // 所以视觉场景必须传 defaultValue，否则面板回退到当前月，
+      // 基线会锁定「今天」的高亮，日期一过就失败。
       ariaLabel: text('ariaLabel', '选择日期'),
     },
   });

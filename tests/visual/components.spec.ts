@@ -72,9 +72,14 @@ const SCENARIOS: {
   },
   { name: 'date-picker-closed', params: { c: 'date-picker', defaultValue: '2026-06-15' } },
   // 弹层向下展开，需要让 fixture 的 60px 内边距 + 面板都在视口内。
+  //
+  // 面板月份由 `defaultValue` 决定（打开时定位到已选值所在月）。DatePicker
+  // 没有 `panelValue`（那是 Calendar 的），此前在这里传了也不会生效 ——
+  // Svelte fixture 又把它错当成「受控」的开关，导致 defaultValue 被覆盖、
+  // 面板回退到当前月，基线锁死了「今天」的高亮，过一天就失败。
   {
     name: 'date-picker-open',
-    params: { c: 'date-picker', defaultValue: '2026-06-15', panelValue: '2026-06-01', open: '1' },
+    params: { c: 'date-picker', defaultValue: '2026-06-15', open: '1' },
     viewport: { width: 560, height: 780 },
   },
   { name: 'upload-preset', params: { c: 'upload', preset: '1' } },
@@ -94,114 +99,152 @@ const SCENARIOS: {
     params: { c: 'chart', type: 'column' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-bar',
     params: { c: 'chart', type: 'bar' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-line',
     params: { c: 'chart', type: 'line', preset: 'multi' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-area',
     params: { c: 'chart', type: 'area', smooth: '1' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-mount',
     params: { c: 'chart', type: 'mount', smooth: '1' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-mix',
     params: { c: 'chart', type: 'mix' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-scatter',
     params: { c: 'chart', type: 'scatter' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-bubble',
     params: { c: 'chart', type: 'bubble' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-pie',
     params: { c: 'chart', type: 'pie' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-ring',
     params: { c: 'chart', type: 'ring' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-rose',
     params: { c: 'chart', type: 'rose' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-radar',
     params: { c: 'chart', type: 'radar' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-arcbar',
     params: { c: 'chart', type: 'arcbar' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-gauge',
     params: { c: 'chart', type: 'gauge' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-funnel',
     params: { c: 'chart', type: 'funnel' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-word',
     params: { c: 'chart', type: 'word' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-candle',
     params: { c: 'chart', type: 'candle' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-map',
     params: { c: 'chart', type: 'map' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
   {
     name: 'chart-time',
     params: { c: 'chart', type: 'time' },
     viewport: { width: 560, height: 480 },
     waitFor: 'g[data-mark]',
+    // 入场动画结束后再截：中途截图会因帧时机不同而跨框架不一致。
+    settle: '.animal-chart__svg[data-entry-phase="done"]',
   },
 ];
 

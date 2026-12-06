@@ -11,6 +11,8 @@ export type {
   ChartProps,
   ChartSeries,
   ChartSeriesInput,
+  ChartArcbarAnimationOptions,
+  ChartGaugeNeedleAnimationOptions,
   ChartTooltipOptions,
   ChartType,
 } from './types.js';

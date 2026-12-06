@@ -35,6 +35,18 @@ export interface ChartTooltipOptions {
   crosshair?: boolean;
 }
 
+/** gauge 指针动画配置。`false` 关闭；对象里的 duration 同时是读数更新时长。 */
+export interface ChartGaugeNeedleAnimationOptions {
+  /** 指针更新时长（毫秒），默认 350；显式设置时也作为未指定 entryDuration 的入场时长 */
+  duration?: number;
+}
+
+/** arcbar 进度弧动画配置。`false` 关闭；对象里的 duration 同时是读数更新时长。 */
+export interface ChartArcbarAnimationOptions {
+  /** 进度更新时长（毫秒），默认 350；显式设置时也作为未指定 entryDuration 的入场时长 */
+  duration?: number;
+}
+
 export interface ChartDatumEvent {
   type: ChartType;
   seriesIndex: number;
@@ -99,4 +111,12 @@ export interface ChartProps {
   style?: JSX.CSSProperties;
   /** 点击数据图形时触发 */
   onDatumClick?: (datum: ChartDatumEvent) => void;
+  /** 首次可见时的入场动画，默认开启 */
+  animated?: boolean;
+  /** 入场时长（毫秒），默认 800；`animated={false}` 或传 0 都不播 */
+  entryDuration?: number;
+  /** arcbar 进度弧从空轨道过渡到当前进度，默认 true */
+  arcbarAnimation?: boolean | ChartArcbarAnimationOptions;
+  /** gauge 指针首次从零刻度转到目标，之后随读数平滑转动，默认 true */
+  gaugeNeedleAnimation?: boolean | ChartGaugeNeedleAnimationOptions;
 }
