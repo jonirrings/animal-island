@@ -7,8 +7,13 @@ import { DatePicker } from '../src/date-picker/index.js';
 const part = (name: string) => document.querySelector<HTMLElement>(`[data-part="${name}"]`);
 const parts = (name: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`[data-part="${name}"]`));
-const cell = (label: string) =>
-  document.querySelector<HTMLElement>(`[data-part="cell"][aria-label="${label}"]`);
+const cell = (iso: string) => {
+  // 无障碍名是「2026年6月22日」这种含可见数字的自然语言日期，不是 ISO。
+  const [year, month, day] = iso.split('-').map(Number);
+  return document.querySelector<HTMLElement>(
+    `[data-part="cell"][aria-label="${year}年${month}月${day}日"]`,
+  );
+};
 
 const mountPicker = (props: Record<string, unknown> = {}) => render(DatePicker, { props });
 
@@ -45,9 +50,9 @@ describe('DatePicker', () => {
     expect(part('panel')!.getAttribute('role')).toBe('dialog');
     expect(parts('cell')).toHaveLength(42);
     expect(parts('weekCell')).toHaveLength(7);
-    expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026-05-31');
+    expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026年5月31日');
     expect(parts('cell')[0]!.hasAttribute('data-outside')).toBe(true);
-    expect(parts('cell')[1]!.getAttribute('aria-label')).toBe('2026-06-01');
+    expect(parts('cell')[1]!.getAttribute('aria-label')).toBe('2026年6月1日');
   });
 
   it('点选只改待选值，点确定才提交', async () => {
@@ -61,7 +66,7 @@ describe('DatePicker', () => {
     expect(seen).toHaveLength(0);
     expect(
       document.querySelector('[data-part="cell"][data-selected]')!.getAttribute('aria-label'),
-    ).toBe('2026-06-20');
+    ).toBe('2026年6月20日');
 
     await fireEvent.click(part('confirm')!);
     await tick();

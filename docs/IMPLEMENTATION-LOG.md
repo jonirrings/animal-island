@@ -3727,3 +3727,119 @@ release.yml                         YAML 解析通过
   本地逐条跑通过，但 workflow 本身未在 Actions 上执行过。
 - 若后续引入 CHANGELOG，建议接 changesets：现在版本号靠手改 12 个文件，
   漏改一处就会让 peer 与版本错位。
+
+## 2026-12-07 建立 a11y 测试，修掉 calendar 的结构性无障碍缺陷
+
+### 背景
+
+`PORTING-PLAN` §8.4 的完成定义第 4 条要求「`a11y.spec.ts` 无 axe violation」，
+而仓库此前**一条 a11y 测试都没有**，也没装 axe —— 这是 1.0.0 之前唯一完全
+缺位的一条。
+
+### 与参考站的做法不同：跑真实浏览器
+
+参考站在 jsdom 里跑 axe，因此必须关掉 `color-contrast`（jsdom 不做布局、
+不解析 CSS）。这套海岛配色是浅米底 + 半透明描边，对比度恰恰最容易出问题。
+这里改用 `@axe-core/playwright` 在真实 Chromium 上跑，样式真实加载，
+**`color-contrast` 保留**。
+
+代价是慢：43 组件 × 4 框架 = 172 条，约 55 秒。可以接受。
+
+### 结构：一个文件而不是 43 个
+
+原计划是「每组件一个 `specs/<component>.a11y.spec.ts`」。实际改成单个
+`specs/a11y.spec.ts` 里的用例表：43 个组件的检查步骤完全相同（渲染典型用法
+→ 跑 axe → 断言），拆成 43 个文件只是把同一段代码复制 43 遍。表里的每项
+就是一份「典型用法」参数。
+
+### 查出并修掉的三处真缺陷
+
+**1. calendar 的 ARIA 角色层级是错的（critical）。**
+`role="grid"` 挂在根节点上，而根节点里还有 header / nav —— axe 报
+`aria-required-children`。同时 `gridcell` 外面没有 `role="row"` 中间层，
+报 `aria-required-parent`（42 处）。参考站是
+`table[role=grid] > tr[role=row] > td`，结构完整，**这个问题是移植时引入的**。
+
+修法：root → `role="group"`，日期容器 → `role="grid"`，每周 → `role="row"`。
+契约里本来就声明了 `week` 这一层，只是实现时没写 role。
+
+**2. 日格子的无障碍名是 `YYYY-MM-DD`（serious）。**
+可见文本是「1」，而 `2026-06-01` 里只有 `01`，没有独立的 `1` —— axe 的
+`label-content-name-mismatch` 判定「可见文本没出现在名称里」。语音控制用户
+念「点击 1」时匹配不到。
+
+修法：core 新增 `formatDayLabel(date, locale)`，中文「2026年6月1日」、
+英文「June 1, 2026」。Calendar 与 DatePicker 共用（DatePicker 有自己独立的面板
+实现，一开始漏了，是测试跑红才发现的）。
+
+**3. React 的 Switch 没有 `ariaLabel`。**
+Vue / Solid / Svelte 都接受 `ariaLabel` + `ariaLabelledby`，React 只能走原生的
+`aria-label` —— 四框架 API 不一致，且 `ariaLabel` 传给 React 会被当未知 prop
+丢掉。开关没有可见文字时因此完全没有可访问名（`button-name`, critical）。
+修法：React Switch 补上两个 prop，契约同步改成 `ariaLabel` / `ariaLabelledby`。
+
+### 对比度：记录而不擅自改
+
+12 个组件共 15 个节点有对比度缺口，例如：
+
+```
+avatar            1.92   tab 选中标签 2.15   title 绶带 2.14
+pagination        1.96   time 星期/月日 1.92 / 2.79
+tag               3.90   footer 4.11
+```
+
+**这些配色直接来自参考站的 token**（`@primary-color: #19c8b9`、
+`@text-color-secondary: #9f927d`、`@bg-color: #f8f8f0`）。在参考站的页面上跑
+同一套 axe 规则能查到同样的违规（实测原版 title 绶带 2.14、tag 3.90，与本仓库
+完全一致）。改它们等于改视觉，属于体验变更 —— 按既定原则不在移植里做。
+
+处理方式：`a11y.spec.ts` 里按组件记 `knownContrastNodes`，并加了两道防腐：
+
+- 实际多出节点 → 失败（新问题不被掩盖）
+- 实际少于记录 → 失败，提示「请把该组件从清单里删掉」（豁免不会长期挂着）
+
+两个方向都实测验证过。
+
+### fixture 的两处修正
+
+- **Switch 缺可访问名**：夹具现在默认给 `ariaLabel: '启用通知'`。真实用法一定
+  会提供 label，夹具给默认值是为了让用例覆盖「正常使用」而不是「全删 props」。
+- **back-top 的滚动容器**：夹具自己造的 `[data-testid=scroller]` 没有
+  `tabIndex`，触发 `scrollable-region-focusable`。补上 —— 真实页面里可滚动
+  区域同样需要能键盘到达。
+
+### 顺带抓到一个自己引入的 bug
+
+在 React Calendar 的 JSX **子元素区**写了 `//` 注释，它被渲染成了页面文本，
+把日历挤乱了两份。a11y 测试没报（多余文本不影响 axe），**视觉回归报了**。
+改成 `{/* */}`。
+
+这说明两类测试互补：axe 查语义，截图查像素。
+
+### 接入
+
+- `tests/package.json` 加 `test:a11y`；根 `package.json` 加同名转发脚本。
+- `release.yml` 的 `verify` job 加「无障碍检查」一步，并补上**此前漏掉的
+  `playwright install --with-deps chromium`** —— 契约、a11y、视觉三条都跑在真实
+  浏览器上，而 runner 默认没有浏览器。上一轮的 workflow 在这点上是错的。
+
+### 验证
+
+```
+a11y                172 passed（43 组件 × 4 框架）
+回归保护            临时移除 grid 的 role → aria-required-parent 报红；
+                    清单多加 1 → 「对比度新增」报红；
+                    清单多记 1 → 「已知缺口过期」报红
+tests/specs 全量    1968 passed
+test:visual         224 passed
+test:components     338 / 464 / 450 / 449 / 427
+契约与一致性        contracts / exports / ledger 全部同步
+```
+
+### 遗留
+
+- 对比度缺口（12 组件 15 处）只记录未修。要不要改由产品决定；改完必须同步
+  更新 `knownContrastNodes`，否则用例会因为「实际比预期少」而红。
+- a11y 只覆盖「默认状态」：弹层打开、禁用态、错误态有各自的对比度与角色。
+  目前每个组件只渲染一份典型用法。
+- 未做 axe 的 `best-practice` 规则集，只跑 WCAG 2.1 A + AA。

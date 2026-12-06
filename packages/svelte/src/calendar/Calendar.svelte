@@ -3,6 +3,7 @@
       addDays,
     addMonths,
     formatDateValue,
+    formatDayLabel,
     gridStartOf,
     isBetweenDay,
     isControlled,
@@ -282,7 +283,7 @@
   bind:this={rootEl}
   data-part="root"
   class={rootClass}
-  role="grid"
+  role="group"
   aria-label={ariaLabel ?? text.ariaLabel}
   aria-labelledby={ariaLabelledby}
   data-dragging={drag ? '' : undefined}
@@ -347,9 +348,9 @@
     {/each}
   </div>
 
-  <div data-part="grid" class="animal-calendar__grid">
+  <div data-part="grid" class="animal-calendar__grid" role="grid">
     {#each cellRows as cells, weekIndex (weekIndex)}
-      <div data-part="week" class="animal-calendar__week">
+      <div data-part="week" class="animal-calendar__week" role="row">
         {#each cells as cell (cell.key)}
           <button
             type="button"
@@ -358,7 +359,7 @@
             role="gridcell"
             tabindex={cell.active ? 0 : -1}
             aria-selected={cell.selected}
-            aria-label={cell.key}
+            aria-label={formatDayLabel(cell.date, locale)}
             data-outside={cell.outside ? '' : undefined}
             data-today={cell.today ? '' : undefined}
             data-selected={cell.selected ? '' : undefined}

@@ -7,8 +7,13 @@ import { Calendar } from '../src/calendar/index.js';
 const part = (name: string) => document.querySelector<HTMLElement>(`[data-part="${name}"]`);
 const parts = (name: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`[data-part="${name}"]`));
-const cell = (label: string) =>
-  document.querySelector<HTMLElement>(`[data-part="cell"][aria-label="${label}"]`);
+const cell = (iso: string) => {
+  // 无障碍名是「2026年6月22日」这种含可见数字的自然语言日期，不是 ISO。
+  const [year, month, day] = iso.split('-').map(Number);
+  return document.querySelector<HTMLElement>(
+    `[data-part="cell"][aria-label="${year}年${month}月${day}日"]`,
+  );
+};
 
 const EVENTS = [
   { title: '早市', start: '2026-06-03' },
@@ -27,7 +32,10 @@ describe('Calendar', () => {
   it('root 是 grid，6 周 × 7 列', () => {
     render(Calendar, { props: base });
 
-    expect(part('root')!.getAttribute('role')).toBe('grid');
+    // root 里还有 header / weekRow，不能是 grid；grid 在日期容器上。
+    expect(part('root')!.getAttribute('role')).toBe('group');
+    expect(part('grid')!.getAttribute('role')).toBe('grid');
+    expect(part('week')!.getAttribute('role')).toBe('row');
     expect(part('root')!.getAttribute('aria-label')).toBe('日历');
     expect(parts('week')).toHaveLength(6);
     expect(parts('weekCell')).toHaveLength(7);
@@ -77,7 +85,7 @@ describe('Calendar', () => {
 
   it('网格起点是当月 1 日所在周的周日', () => {
     render(Calendar, { props: base });
-    expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026-05-31');
+    expect(parts('cell')[0]!.getAttribute('aria-label')).toBe('2026年5月31日');
     expect(parts('cell')[0]!.hasAttribute('data-outside')).toBe(true);
   });
 
@@ -142,7 +150,7 @@ describe('Calendar', () => {
 
     expect(part('title')!.textContent).toBe('2026年7月');
     expect(document.activeElement?.getAttribute('data-part')).toBe('cell');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('2026-07-15');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('2026年7月15日');
   });
 
   it('非法日期被跳过', () => {

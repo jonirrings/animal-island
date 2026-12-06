@@ -4,6 +4,7 @@ import {
   addDays,
   addMonths,
   formatDateValue,
+  formatDayLabel,
   gridStartOf,
   isBetweenDay,
   isControlled,
@@ -284,7 +285,11 @@ export function Calendar({
       ref={rootRef}
       data-part="root"
       className={cx('animal-calendar', className)}
-      role="grid"
+      // 根节点是「日历」这个整体（含导航与周标题），用 group；
+      // 真正的 grid 是下面的日期格子容器。此前把 grid 挂在根上，
+      // 导致 grid 的直接子元素里混着 header / nav，axe 报
+      // aria-required-children（critical）。
+      role="group"
       aria-label={ariaLabel ?? text.ariaLabel}
       aria-labelledby={ariaLabelledby}
       {...(drag ? { 'data-dragging': '' } : {})}
@@ -362,11 +367,19 @@ export function Calendar({
         ))}
       </div>
 
-      <div data-part="grid" className="animal-calendar__grid">
+      {/* grid 需要 row 中间层，否则 gridcell 找不到 ARIA 父级
+          （axe: aria-required-parent，critical）。
+          这里必须用 JSX 块注释：写在子元素区的 `//` 会变成文本节点渲染出来。 */}
+      <div data-part="grid" className="animal-calendar__grid" role="grid">
         {Array.from({ length: 6 }, (_, weekIndex) => {
           const cells = weeks.slice(weekIndex * 7, (weekIndex + 1) * 7);
           return (
-            <div key={weekIndex} data-part="week" className="animal-calendar__week">
+            <div
+              key={weekIndex}
+              data-part="week"
+              className="animal-calendar__week"
+              role="row"
+            >
               {cells.map((cell) => {
                 const isSelected = Boolean(selectedDate && sameDay(cell.date, selectedDate));
                 const isActive = sameDay(cell.date, focusDate);
@@ -379,7 +392,7 @@ export function Calendar({
                     role="gridcell"
                     tabIndex={isActive ? 0 : -1}
                     aria-selected={isSelected}
-                    aria-label={cell.key}
+                    aria-label={formatDayLabel(cell.date, locale)}
                     data-outside={cell.outside ? '' : undefined}
                     data-today={today && sameDay(cell.date, today) ? '' : undefined}
                     data-selected={isSelected ? '' : undefined}

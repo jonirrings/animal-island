@@ -148,6 +148,19 @@ export function formatDateValue(date: Date, format: string, locale: TimeLocale =
   return formatTime(date, format, locale);
 }
 
+/**
+ * 日格子的**无障碍名**。
+ *
+ * 不能直接用 `YYYY-MM-DD`：格子上可见的是「1」这样的数字，而 `2026-06-01`
+ * 里只有 `01`，没有独立的 `1` —— axe 的 label-content-name-mismatch 会判定
+ * 「可见文本没出现在名称里」，语音控制用户念「点击 1」时匹配不到这个格子。
+ *
+ * 中文用「2026年6月1日」，英文用「June 1, 2026」：两种都含可见数字。
+ */
+export function formatDayLabel(date: Date, locale: TimeLocale = 'zh-cn'): string {
+  return formatDateValue(date, locale === 'zh-cn' ? 'YYYY年M月D日' : 'MMMM D, YYYY', locale);
+}
+
 const ZH_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const EN_WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 

@@ -137,6 +137,8 @@ async function bootstrap() {
     // 自制滚动容器：fixture 页面本身不滚动，必须给 BackTop 一个能滚的目标。
     const scroller = document.createElement('div');
     scroller.dataset.testid = 'scroller';
+    // 可滚动区域要能键盘到达（axe: scrollable-region-focusable）
+    scroller.tabIndex = 0;
     scroller.style.height = '160px';
     scroller.style.overflow = 'auto';
     for (let index = 1; index <= 30; index += 1) {
@@ -201,6 +203,8 @@ async function bootstrap() {
         defaultChecked: flag('controlled') ? undefined : flag('checked'),
         checkedChildren: text('onText', ''),
         unCheckedChildren: text('offText', ''),
+        // 无可见文字时必须给可访问名（axe: button-name）。
+        ariaLabel: text('ariaLabel', '启用通知'),
         onChange: recordFormValue,
       },
     });

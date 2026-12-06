@@ -131,6 +131,7 @@ export {
   createDate,
   dayNumber,
   formatDateValue,
+  formatDayLabel,
   fromDayNumber,
   gridStartOf,
   isAfterDay,

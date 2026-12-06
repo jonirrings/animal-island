@@ -11,15 +11,26 @@ const cells = '[data-part="cell"]';
 const events = '[data-part="event"]';
 const weeks = '[data-part="week"]';
 
+/** 日格子的选择器：无障碍名是「2026年6月22日」这种含可见数字的自然语言日期。 */
+const dayCell = (iso: string): string => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `[data-part="cell"][aria-label="${year}年${month}月${day}日"]`;
+};
+
 test.describe('Calendar 契约', () => {
-  test('root 是 grid，带无障碍名；6 周 × 7 列', async ({ page }, testInfo) => {
+  test('root 是 group，grid 在日期容器上；6 周 × 7 列', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar' });
 
     const root = page.locator('[data-part="root"]');
     expect(await classOf(page, '[data-part="root"]')).toBe('animal-calendar');
-    await expect(root).toHaveAttribute('role', 'grid');
+    // root 里还有 header / weekRow，不能是 grid（grid 的直接子元素只允许 row）。
+    // 真正的 grid 是日期容器，week 是 row —— 缺 row 时 axe 报
+    // aria-required-parent（critical），见 a11y.spec.ts。
+    await expect(root).toHaveAttribute('role', 'group');
     await expect(root).toHaveAttribute('aria-label', '日历');
+    await expect(page.locator('[data-part="grid"]')).toHaveAttribute('role', 'grid');
+    await expect(page.locator(weeks).first()).toHaveAttribute('role', 'row');
 
     await expect(page.locator(weeks)).toHaveCount(6);
     await expect(page.locator('[data-part="weekCell"]')).toHaveCount(7);
@@ -31,9 +42,11 @@ test.describe('Calendar 契约', () => {
     await openFixture(page, fw, { c: 'calendar' });
 
     await expect(page.locator(cells).nth(0)).toHaveAttribute('role', 'gridcell');
-    await expect(page.locator(cells).nth(0)).toHaveAttribute('aria-label', '2026-05-31');
+    // 无障碍名必须含可见数字（「31」/「1」），不能是 YYYY-MM-DD：
+    // 语音控制用户念的是格子上的数字（axe: label-content-name-mismatch）。
+    await expect(page.locator(cells).nth(0)).toHaveAttribute('aria-label', '2026年5月31日');
     await expect(page.locator(cells).nth(0)).toHaveAttribute('data-outside', '');
-    await expect(page.locator(cells).nth(1)).toHaveAttribute('aria-label', '2026-06-01');
+    await expect(page.locator(cells).nth(1)).toHaveAttribute('aria-label', '2026年6月1日');
   });
 
   test('选中日期带 data-selected，且只有一格进入 Tab 序列', async ({ page }, testInfo) => {
@@ -43,7 +56,7 @@ test.describe('Calendar 契约', () => {
     await expect(page.locator('[data-part="cell"][data-selected]')).toHaveCount(1);
     await expect(page.locator('[data-part="cell"][data-selected]')).toHaveAttribute(
       'aria-label',
-      '2026-06-15',
+      '2026年6月15日',
     );
     await expect(page.locator('[data-part="cell"][tabindex="0"]')).toHaveCount(1);
   });
@@ -62,7 +75,7 @@ test.describe('Calendar 契约', () => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar', value: '2026-06-15' });
 
-    await page.locator('[data-part="cell"][aria-label="2026-06-22"]').click();
+    await page.locator(dayCell('2026-06-22')).click();
     expect(
       await page.evaluate(() => (window as unknown as { __calendarValue?: string }).__calendarValue),
     ).toBe('2026-06-22');
@@ -100,6 +113,10 @@ test.describe('Calendar 契约', () => {
     // 6 月网格的末尾几格是 7 月的补位格，带 data-outside。
     const outside = page.locator('[data-part="cell"][data-outside]').last();
     const label = await outside.getAttribute('aria-label');
+    // 无障碍名是「2026年7月11日」，值本身仍是 ISO —— 反解回来再比较。
+    const picked = /^(\d{4})年(\d{1,2})月(\d{1,2})日$/.exec(label!);
+    if (!picked) throw new Error(`意外的 aria-label: ${label}`);
+    const pickedIso = `${picked[1]}-${String(picked[2]).padStart(2, '0')}-${String(picked[3]).padStart(2, '0')}`;
     await outside.click();
 
     // 面板翻到该日期所在月份，值、选中态、onPanelChange 三者都要跟上。
@@ -110,10 +127,10 @@ test.describe('Calendar 契约', () => {
     );
     expect(
       await page.evaluate(() => (window as unknown as { __calendarValue?: string }).__calendarValue),
-    ).toBe(label);
+    ).toBe(pickedIso);
     expect(
       await page.evaluate(() => (window as unknown as { __panelMonth?: string }).__panelMonth),
-    ).toBe(label!.slice(0, 7));
+    ).toBe(pickedIso.slice(0, 7));
   });
 
   test('点选本月日期不翻月', async ({ page }, testInfo) => {
@@ -124,7 +141,7 @@ test.describe('Calendar 契约', () => {
       defaultValue: '2026-06-15',
     });
 
-    await page.locator('[data-part="cell"][aria-label="2026-06-22"]').click();
+    await page.locator(dayCell('2026-06-22')).click();
     await expect(page.locator('[data-part="title"]')).toHaveText('2026年6月');
   });
 
@@ -137,8 +154,8 @@ test.describe('Calendar 契约', () => {
       draggable: '1',
     });
 
-    const start = page.locator('[data-part="cell"][aria-label="2026-06-30"]');
-    const end = page.locator('[data-part="cell"][aria-label="2026-07-02"]');
+    const start = page.locator(dayCell('2026-06-30'));
+    const end = page.locator(dayCell('2026-07-02'));
     await start.scrollIntoViewIfNeeded();
     const a = (await start.boundingBox())!;
     const c = (await end.boundingBox())!;
@@ -180,7 +197,7 @@ test.describe('Calendar 契约', () => {
     expect(
       await page.evaluate(() => (window as unknown as { __panelMonth?: string }).__panelMonth),
     ).toBe('2026-07');
-    await expect(page.locator(cells).nth(0)).toHaveAttribute('aria-label', '2026-06-28');
+    await expect(page.locator(cells).nth(0)).toHaveAttribute('aria-label', '2026年6月28日');
   });
 
   test('单日事项落在对应格子的第一行', async ({ page }, testInfo) => {
@@ -290,8 +307,8 @@ test.describe('Calendar 契约', () => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'calendar', draggable: '1' });
 
-    const start = page.locator('[data-part="cell"][aria-label="2026-06-10"]');
-    const end = page.locator('[data-part="cell"][aria-label="2026-06-14"]');
+    const start = page.locator(dayCell('2026-06-10'));
+    const end = page.locator(dayCell('2026-06-14'));
 
     await start.hover();
     await page.mouse.down();
@@ -327,7 +344,7 @@ test.describe('Calendar 契约', () => {
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
       'aria-label',
-      '2026-06-16',
+      '2026年6月16日',
     );
 
     await page.keyboard.press('PageDown');
@@ -348,7 +365,7 @@ test.describe('Calendar 契约', () => {
     await expect(page.locator('[data-part="title"]')).toHaveText('2026年7月');
     await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
       'aria-label',
-      '2026-07-15',
+      '2026年7月15日',
     );
     expect(await page.evaluate(() => document.activeElement?.getAttribute('data-part'))).toBe(
       'cell',
@@ -358,7 +375,7 @@ test.describe('Calendar 契约', () => {
     await expect(page.locator('[data-part="title"]')).toHaveText('2026年8月');
     await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
       'aria-label',
-      '2026-08-15',
+      '2026年8月15日',
     );
     expect(await page.evaluate(() => document.activeElement?.getAttribute('data-part'))).toBe(
       'cell',
@@ -368,7 +385,7 @@ test.describe('Calendar 契约', () => {
     await page.keyboard.press('PageUp');
     await expect(page.locator('[data-part="title"]')).toHaveText('2026年6月');
     expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe(
-      '2026-06-15',
+      '2026年6月15日',
     );
   });
 

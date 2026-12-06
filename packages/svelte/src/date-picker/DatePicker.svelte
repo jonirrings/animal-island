@@ -7,6 +7,7 @@
     computeTimePanelPlacement,
     createDate,
     formatDateValue,
+  formatDayLabel,
     isControlled,
     monthLabels,
     monthMatrix,
@@ -379,7 +380,7 @@
           inRange: rangeState.inRange,
           active: sameDay(cell.date, focusDate),
           disabled: isCellDisabled(cell.date),
-          label: formatDateValue(cell.date, 'YYYY-MM-DD', locale),
+          label: formatDayLabel(cell.date, locale),
         };
       }),
     ),

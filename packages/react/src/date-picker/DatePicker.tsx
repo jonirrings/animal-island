@@ -8,6 +8,7 @@ import {
   computeTimePanelPlacement,
   createDate,
   formatDateValue,
+  formatDayLabel,
   isControlled,
   monthLabels,
   monthMatrix,
@@ -616,7 +617,7 @@ export function DatePicker({
         tabIndex={isActive ? 0 : -1}
         aria-selected={isSelected || rangeState.isStart || rangeState.isEnd}
         aria-disabled={cellDisabled || undefined}
-        aria-label={formatDateValue(cell.date, 'YYYY-MM-DD', locale)}
+        aria-label={formatDayLabel(cell.date, locale)}
         data-outside={cell.outside ? '' : undefined}
         data-today={today && sameDay(cell.date, today) ? '' : undefined}
         data-selected={isSelected ? '' : undefined}

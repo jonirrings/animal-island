@@ -7,6 +7,7 @@ import {
   computeTimePanelPlacement,
   createDate,
   formatDateValue,
+  formatDayLabel,
   isControlled,
   monthLabels,
   monthMatrix,
@@ -392,7 +393,7 @@ const grids = computed<CellView[][]>(() =>
         inRange: rangeState.inRange,
         active: sameDay(cell.date, focusDate.value),
         disabled: isCellDisabled(cell.date),
-        label: formatDateValue(cell.date, 'YYYY-MM-DD', props.locale),
+        label: formatDayLabel(cell.date, props.locale),
       };
     }),
   ),

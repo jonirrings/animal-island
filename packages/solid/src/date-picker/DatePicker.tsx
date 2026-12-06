@@ -6,6 +6,7 @@ import {
   computeTimePanelPlacement,
   createDate,
   formatDateValue,
+  formatDayLabel,
   isControlled,
   monthLabels,
   monthMatrix,
@@ -586,7 +587,7 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
                                   : 'false'
                               }
                               aria-disabled={isCellDisabled(date) ? 'true' : undefined}
-                              aria-label={formatDateValue(date, 'YYYY-MM-DD', locale())}
+                              aria-label={formatDayLabel(date, locale())}
                               data-outside={cell.outside ? '' : undefined}
                               data-today={
                                 today() && sameDay(date, today()!) ? '' : undefined

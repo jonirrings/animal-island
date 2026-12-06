@@ -3,6 +3,7 @@ import {
   addDays,
   addMonths,
   formatDateValue,
+  formatDayLabel,
   gridStartOf,
   isBetweenDay,
   isControlled,
@@ -293,7 +294,7 @@ const title = computed(() =>
     ref="rootRef"
     data-part="root"
     :class="rootClass"
-    role="grid"
+    role="group"
     :aria-label="ariaLabel ?? text.ariaLabel"
     :aria-labelledby="ariaLabelledby"
     :data-dragging="drag ? '' : undefined"
@@ -369,11 +370,12 @@ const title = computed(() =>
       </div>
     </div>
 
-    <div data-part="grid" class="animal-calendar__grid">
+    <div data-part="grid" class="animal-calendar__grid" role="grid">
       <div
         v-for="(cells, weekIndex) in cellRows"
         :key="weekIndex"
         data-part="week"
+        role="row"
         class="animal-calendar__week"
       >
         <button
@@ -385,7 +387,7 @@ const title = computed(() =>
           role="gridcell"
           :tabindex="cell.active ? 0 : -1"
           :aria-selected="cell.selected"
-          :aria-label="cell.key"
+          :aria-label="formatDayLabel(cell.date, locale)"
           :data-outside="cell.outside ? '' : undefined"
           :data-today="cell.today ? '' : undefined"
           :data-selected="cell.selected ? '' : undefined"

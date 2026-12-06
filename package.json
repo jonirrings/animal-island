@@ -21,6 +21,7 @@
     "sync:icons": "python3 tools/build-icons/scripts/sync-icons.py --source ../naive-icons",
     "sync:icons:apply": "python3 tools/build-icons/scripts/sync-icons.py --source ../naive-icons --write",
     "test:components": "pnpm --filter @animal-island/contracts --filter @animal-island/messages --filter @animal-island/core --filter @animal-island/react --filter @animal-island/vue --filter @animal-island/solid --filter @animal-island/svelte run test",
+    "test:a11y": "pnpm --filter @animal-island/tests run test:a11y",
     "test:component": "node tools/scripts/test-component.mjs",
     "test:contracts": "pnpm --filter @animal-island/tests run test",
     "test:icons": "pnpm -r --filter \"./packages/icons/*\" run test && pnpm --filter @animal-island/build-icons run test && pnpm --filter @animal-island/tests run test:icons",

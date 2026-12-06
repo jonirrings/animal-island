@@ -663,6 +663,9 @@ function BackTopFixture() {
       <div
         ref={scroller}
         data-testid="scroller"
+        // 可滚动区域必须能通过键盘到达（axe: scrollable-region-focusable）。
+        // 这是夹具造的滚动容器，但真实页面同样需要 tabIndex。
+        tabIndex={0}
         style={{ height: '160px', overflow: 'auto' }}
       >
         {Array.from({ length: 30 }, (_, index) => (
@@ -736,6 +739,10 @@ function SwitchFixture() {
       defaultChecked={flag('controlled') ? undefined : flag('checked')}
       checkedChildren={text('onText', '')}
       unCheckedChildren={text('offText', '')}
+      // 开关没有任何可见文字时，必须有可访问名，否则屏幕阅读器读不出它是
+      // 什么（axe: button-name, critical）。真实用法一定会给 label，
+      // 夹具给一个默认值以便 a11y 用例覆盖到「正常使用」。
+      ariaLabel={text('ariaLabel', '启用通知')}
       onChange={(checked) => {
         (window as unknown as { __formValue?: unknown }).__formValue = checked;
       }}

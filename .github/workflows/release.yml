@@ -55,6 +55,10 @@ jobs:
       - name: 安装
         run: pnpm install --frozen-lockfile
 
+      # 契约、a11y、视觉三条都跑在真实 Chromium 上；runner 默认没有浏览器。
+      - name: 安装浏览器
+        run: pnpm --filter @animal-island/tests exec playwright install --with-deps chromium
+
       # 组件包源码 import 图标包，先构建图标再构建组件。
       - name: 构建图标与组件
         run: |
@@ -76,6 +80,9 @@ jobs:
         run: |
           pnpm exec tsc --noEmit
           pnpm test
+
+      - name: 无障碍检查
+        run: pnpm test:a11y
 
       - name: 视觉回归
         run: pnpm test:visual

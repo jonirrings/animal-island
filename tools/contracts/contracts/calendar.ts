@@ -112,8 +112,15 @@ export const calendar = defineContract({
   structure: {
     root: ['header', 'weekRow', 'grid'],
     order:
-      'root（div，role=grid）> header（nav（prevYear + prev）+ title + nav（today + next + nextYear））+ ' +
-      'weekRow（weekCell × 7）+ grid（week × 6 > cell × 7 + events（event × n + overflow?））',
+      'root（div，role=group）> header（nav（prevYear + prev）+ title + nav（today + next + nextYear））+ ' +
+      'weekRow（weekCell × 7）+ grid（div，role=grid；week（div，role=row）× 6 > cell × 7 + events（event × n + overflow?））',
+    a11y:
+      'role 的三层是必需的：grid 里只能放 row，row 里只能放 gridcell。' +
+      '此前把 role=grid 挂在 root 上（root 里还有 header / nav），' +
+      'axe 报 aria-required-children / aria-required-parent（critical）。' +
+      'cell 是 button，无障碍名用「2026年6月1日」这类含可见数字的自然语言日期，' +
+      '不能用 YYYY-MM-DD —— 可见文本是「1」，而 2026-06-01 里没有独立的「1」，' +
+      '语音控制用户说「点击 1」会匹配不到（axe: label-content-name-mismatch）。',
     wrapper:
       '每个 week 是一行，内部 7 个 cell 均分宽度、绝对定位的事项层覆盖整行；' +
       '事项条以 left / width 的百分比定位，跨列由 span 决定。' +

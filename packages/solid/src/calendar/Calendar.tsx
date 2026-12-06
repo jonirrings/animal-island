@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   formatDateValue,
+  formatDayLabel,
   gridStartOf,
   isBetweenDay,
   isControlled,
@@ -321,7 +322,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
       ref={rootEl}
       data-part="root"
       class={cls('animal-calendar', props.class)}
-      role="grid"
+      role="group"
       aria-label={props.ariaLabel ?? text().ariaLabel}
       aria-labelledby={props.ariaLabelledby}
       data-dragging={drag() ? '' : undefined}
@@ -396,10 +397,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
         </For>
       </div>
 
-      <div data-part="grid" class="animal-calendar__grid">
+      <div data-part="grid" class="animal-calendar__grid" role="grid">
         <For each={weekRows()}>
           {(cells, weekIndex) => (
-            <div data-part="week" class="animal-calendar__week">
+            <div data-part="week" class="animal-calendar__week" role="row">
               <For each={cells}>
                 {(cell) => {
                   const date = cell.date;
@@ -411,7 +412,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
                       role="gridcell"
                       tabindex={isActive(date) ? 0 : -1}
                       aria-selected={isSelected(date) ? 'true' : 'false'}
-                      aria-label={cell.key}
+                      aria-label={formatDayLabel(cell.date, locale())}
                       data-outside={cell.outside ? '' : undefined}
                       data-today={isToday(date) ? '' : undefined}
                       data-selected={isSelected(date) ? '' : undefined}

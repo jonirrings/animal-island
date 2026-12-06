@@ -620,7 +620,7 @@ packages/{react,vue,solid,svelte}       产物不新增运行时依赖
 tests/
   fixtures/react/  vue/  solid/  svelte/     每组件一个用例文件，props 由 URL 参数驱动
   specs/<component>.spec.ts                  行为：单一 spec，跑四个 project
-  specs/<component>.a11y.spec.ts             axe
+  specs/a11y.spec.ts                         全组件 axe（见 §8.4 第 4 条）
   specs/<component>.ssr.spec.ts              SSR 首屏快照
   visual/<component>.spec.ts                 截图基线（试点与样式抽包阶段）
 ```
@@ -655,7 +655,19 @@ Playwright projects：`react`、`vue`、`solid`、`svelte`（+ `*-ssr`）。
 1. 契约文件存在且字段完整（parts/props/state/messages/keyboard）；
 2. 四个框架包都有实现，且都能在 playground 里跑起来；
 3. 四份 fixture + 四个 project 的 `spec.ts` 全绿；
-4. `a11y.spec.ts` 无 axe violation；
+4. `specs/a11y.spec.ts` 里该组件的用例无 axe violation（WCAG 2.1 A + AA）。
+
+   实现说明：用例集中在一个文件而不是「每组件一个 `.a11y.spec.ts`」。43 个组件
+   的检查步骤完全相同（渲染典型用法 → 跑 axe → 断言），拆成 43 个文件只是把
+   同一段代码复制 43 遍。用例表里的每一项就是一份「典型用法」参数。
+
+   跑在真实 Chromium 上而不是 jsdom：jsdom 不做布局、不解析 CSS，`color-contrast`
+   必须关掉 —— 而那恰恰是这套浅米配色最容易出问题的规则。代价是慢（约 55 秒
+   跑完 172 条），换来对比度可以真的被检查。
+
+   已知的对比度缺口按组件记在 `a11y.spec.ts` 的 `knownContrastNodes` 里，全部
+   源自参考站的配色 token（在参考站页面上跑同一套规则能复现）。清单会自己
+   腐烂：某条被修好后用例会因为「实际比预期少」而失败，逼着更新。
 5. 样式分片文件存在，且组件在没有样式时 DOM 结构仍然正确（裸 DOM 可读）；
 6. 文档页有 props 表与四个框架的引入示例；
 7. 没有 `Math.random()` 生成的 id（§5.8）；

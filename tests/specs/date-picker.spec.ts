@@ -11,6 +11,12 @@ const panel = '[data-part="panel"]';
 const cells = '[data-part="cell"]';
 const bodies = '[data-part="body"]';
 
+/** 日格子的选择器：无障碍名是「2026年6月22日」这种含可见数字的自然语言日期。 */
+const dayCell = (iso: string): string => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `[data-part="cell"][aria-label="${year}年${month}月${day}日"]`;
+};
+
 test.describe('DatePicker 契约', () => {
   test('closed 时是 combobox，显示占位文案，无面板', async ({ page }, testInfo) => {
     const fw = frameworkOf(testInfo);
@@ -61,9 +67,9 @@ test.describe('DatePicker 契约', () => {
     await expect(page.locator(bodies)).toHaveCount(1);
 
     // 6 月 1 日是周一：网格起点 5-31，因此第 2 格是 6-01。
-    await expect(page.locator(cells).nth(0)).toHaveAttribute('aria-label', '2026-05-31');
+    await expect(page.locator(cells).nth(0)).toHaveAttribute('aria-label', '2026年5月31日');
     await expect(page.locator(cells).nth(0)).toHaveAttribute('data-outside', '');
-    await expect(page.locator(cells).nth(1)).toHaveAttribute('aria-label', '2026-06-01');
+    await expect(page.locator(cells).nth(1)).toHaveAttribute('aria-label', '2026年6月1日');
   });
 
   test('当前值带 data-selected', async ({ page }, testInfo) => {
@@ -74,7 +80,7 @@ test.describe('DatePicker 契约', () => {
     await expect(page.locator('[data-part="cell"][data-selected]')).toHaveCount(1);
     await expect(page.locator('[data-part="cell"][data-selected]')).toHaveAttribute(
       'aria-label',
-      '2026-06-15',
+      '2026年6月15日',
     );
   });
 
@@ -83,7 +89,7 @@ test.describe('DatePicker 契约', () => {
     await openFixture(page, fw, { c: 'date-picker', defaultValue: '2026-06-15' });
 
     await page.locator(trigger).click();
-    await page.locator('[data-part="cell"][aria-label="2026-06-20"]').click();
+    await page.locator(dayCell('2026-06-20')).click();
 
     // 还没确定：值仍是原来的，但待选格已高亮。
     expect(await page.evaluate(() => (window as unknown as { __dateValue?: unknown }).__dateValue)).toBe(
@@ -91,7 +97,7 @@ test.describe('DatePicker 契约', () => {
     );
     await expect(page.locator('[data-part="cell"][data-selected]')).toHaveAttribute(
       'aria-label',
-      '2026-06-20',
+      '2026年6月20日',
     );
 
     await page.locator('[data-part="confirm"]').click();
@@ -187,13 +193,13 @@ test.describe('DatePicker 契约', () => {
     await expect(page.locator(panel)).toHaveCount(1);
     await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
       'aria-label',
-      '2026-06-15',
+      '2026年6月15日',
     );
 
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('[data-part="cell"][data-active]')).toHaveAttribute(
       'aria-label',
-      '2026-06-16',
+      '2026年6月16日',
     );
   });
 

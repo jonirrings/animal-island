@@ -2016,8 +2016,8 @@ _无状态属性_
 
 | prop | 类型 | 说明 |
 | --- | --- | --- |
-| `aria-label` | `string?` | 开关的无障碍名称 |
-| `aria-labelledby` | `string?` | 指向外部可见标题的 id |
+| `ariaLabel` | `string?` | 开关的无障碍名称；开关没有可见文字时必须给，否则屏幕阅读器读不出它是什么 |
+| `ariaLabelledby` | `string?` | 指向外部可见标题的 id；与 ariaLabel 二选一 |
 | `checked` | `boolean` | 是否选中（受控） |
 | `checkedChildren` | `node` | 选中时文案 |
 | `className` | `string?` | 使用方类名，追加在内置类名之后 |

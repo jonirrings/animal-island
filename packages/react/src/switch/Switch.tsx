@@ -22,6 +22,16 @@ export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   checkedChildren?: ReactNode;
   /** 未选中时文案 */
   unCheckedChildren?: ReactNode;
+  /**
+   * 无障碍名称。
+   *
+   * 开关没有可见文字时必须给，否则屏幕阅读器读不出它是什么。
+   * 名字与另外三个框架一致（它们都接受 `ariaLabel`）；此前 React 只认
+   * 原生的 `aria-label`，四框架 API 因此不一致。
+   */
+  ariaLabel?: string;
+  /** 指向外部可见标题的 id；与 `ariaLabel` 二选一 */
+  ariaLabelledby?: string;
   /** 变化回调 */
   onChange?: (checked: boolean) => void;
 }
@@ -40,6 +50,8 @@ export function Switch({
   loading = false,
   checkedChildren,
   unCheckedChildren,
+  ariaLabel,
+  ariaLabelledby,
   onChange,
   className,
   ...rest
@@ -57,6 +69,10 @@ export function Switch({
   return (
     <button
       {...rest}
+      // `ariaLabel` / `ariaLabelledby` 优先于原生 `aria-*`；两者都没传时
+      // 保留调用方经 rest 透传的写法。
+      aria-label={ariaLabel ?? (rest['aria-label'] as string | undefined)}
+      aria-labelledby={ariaLabelledby ?? (rest['aria-labelledby'] as string | undefined)}
       data-part="root"
       data-checked={isChecked ? '' : undefined}
       data-disabled={disabled ? '' : undefined}

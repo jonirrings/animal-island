@@ -847,7 +847,13 @@ const BackTopFixture = defineComponent({
     return () => [
       h(
         'div',
-        { ref: scroller, 'data-testid': 'scroller', style: { height: '160px', overflow: 'auto' } },
+        // 可滚动区域要能键盘到达（axe: scrollable-region-focusable）
+        {
+          ref: scroller,
+          'data-testid': 'scroller',
+          tabindex: 0,
+          style: { height: '160px', overflow: 'auto' },
+        },
         Array.from({ length: 30 }, (_, index) =>
           h('div', { key: index, style: { height: '40px' } }, `第 ${index + 1} 行`),
         ),
@@ -924,6 +930,8 @@ const SwitchFixture = defineComponent({
         defaultChecked: flag('controlled') ? undefined : flag('checked'),
         checkedChildren: text('onText', ''),
         unCheckedChildren: text('offText', ''),
+        // 无可见文字时必须给可访问名（axe: button-name）。
+        ariaLabel: text('ariaLabel', '启用通知'),
         onChange: recordFormValue,
       });
   },

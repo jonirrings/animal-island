@@ -617,7 +617,8 @@
           "weekRow",
           "grid"
         ],
-        "order": "root（div，role=grid）> header（nav（prevYear + prev）+ title + nav（today + next + nextYear））+ weekRow（weekCell × 7）+ grid（week × 6 > cell × 7 + events（event × n + overflow?））",
+        "order": "root（div，role=group）> header（nav（prevYear + prev）+ title + nav（today + next + nextYear））+ weekRow（weekCell × 7）+ grid（div，role=grid；week（div，role=row）× 6 > cell × 7 + events（event × n + overflow?））",
+        "a11y": "role 的三层是必需的：grid 里只能放 row，row 里只能放 gridcell。此前把 role=grid 挂在 root 上（root 里还有 header / nav），axe 报 aria-required-children / aria-required-parent（critical）。cell 是 button，无障碍名用「2026年6月1日」这类含可见数字的自然语言日期，不能用 YYYY-MM-DD —— 可见文本是「1」，而 2026-06-01 里没有独立的「1」，语音控制用户说「点击 1」会匹配不到（axe: label-content-name-mismatch）。",
         "wrapper": "每个 week 是一行，内部 7 个 cell 均分宽度、绝对定位的事项层覆盖整行；事项条以 left / width 的百分比定位，跨列由 span 决定。cell 是 button，带 data-today / data-outside / data-selected / data-active；拖拽经过的格子带 data-in-range，root 在拖拽期间带 data-dragging，并且按当前区间渲染一条带 data-preview 的预览事项 —— 它只是视觉反馈，不进 events、不参与布局缓存。"
       },
       "decisions": [
@@ -3913,8 +3914,8 @@
         "checkedChildren": "node",
         "unCheckedChildren": "node",
         "onChange": "callback?",
-        "aria-label": "string?",
-        "aria-labelledby": "string?",
+        "ariaLabel": "string?",
+        "ariaLabelledby": "string?",
         "className": "string?",
         "style": "style?"
       },
@@ -3927,8 +3928,8 @@
         "checkedChildren": "选中时文案",
         "unCheckedChildren": "未选中时文案",
         "onChange": "变化回调",
-        "aria-label": "开关的无障碍名称",
-        "aria-labelledby": "指向外部可见标题的 id",
+        "ariaLabel": "开关的无障碍名称；开关没有可见文字时必须给，否则屏幕阅读器读不出它是什么",
+        "ariaLabelledby": "指向外部可见标题的 id；与 ariaLabel 二选一",
         "className": "使用方类名，追加在内置类名之后",
         "style": "内联样式"
       },
