@@ -3843,3 +3843,79 @@ test:components     338 / 464 / 450 / 449 / 427
 - a11y 只覆盖「默认状态」：弹层打开、禁用态、错误态有各自的对比度与角色。
   目前每个组件只渲染一份典型用法。
 - 未做 axe 的 `best-practice` 规则集，只跑 WCAG 2.1 A + AA。
+
+## 2026-12-07 调整配色 token，消除全部 15 处对比度缺口
+
+上一轮建立 a11y 测试时查出 12 个组件共 15 处对比度低于 WCAG AA。当时判断
+「配色照搬参考站、改它等于改视觉」，记录成 `knownContrastNodes` 清单没有动。
+产品确认要做，这一轮统一处理。
+
+### 分层：能改 token 的不改组件
+
+| 层 | 改动 | 影响面 |
+| --- | --- | --- |
+| token | `@text-color-secondary` #9f927d → **#6f6657** | 全库次级文字（6 处违规） |
+| token | 新增 `@primary-color-strong` **#0d7d73** | 只用于「主色作前景 + 浅青底」 |
+| 组件 | 各组件内硬编码的浅色文字 | 逐处，见下 |
+| 主色 | `@primary-color` **不动** | — |
+
+**`@primary-color` 刻意没动。** 它作背景时（按钮、开关、进度条）前景是浅色，
+那是另一组配对；把它压深会让整套控件的观感明显变重。真正有问题的是
+「用主色作**文字**、底色是 `@primary-color-bg`」这一种组合（头像文字、时间卡
+星期），1.92:1 与 1.84:1。为这一种组合新增 `--animal-primary-color-strong`，
+同色相压深到 4.58:1。
+
+**`@text-color-disabled` 也刻意没动。** 但检查发现它（#c4b89e）被误用在
+**非禁用**场景：分页省略号、跳转输入框 placeholder、时间选择器占位。这些不是
+禁用控件，WCAG 的 disabled 豁免不适用。这几处改为 `--animal-text-color-secondary`，
+真正的 `[data-disabled]` 规则保持原值。
+
+### 逐处清单
+
+```
+场景                        fg        bg        改前    改后    手段
+avatar 文字                #19c8b9   #e6f9f6   1.92 → 4.58  primary-color-strong
+avatar 占位                #19c8b9   #e6f9f6   1.92 → 4.58  同上
+头像组 "+N"                #9f927d   #f0e8d8   2.51 → 4.64  text-color-secondary
+图表说明 ×2 / Tab 面板      #9f927d   #f8f8f0   2.86 → 5.30  同上
+Tab 选中背景               #fff9e3   #0cc0b5   2.16 → 4.93  #0cc0b5 → #097a72
+时间卡星期                 #2bccbf   #e8f9f7   1.84 → 4.60  primary-color-strong
+时间卡月日                 #a79b87   #e8f9f7   2.52 → 5.20  text-color-secondary
+页脚                       #807d75   #ffffff   4.11 → 4.60  #78756e
+标签文字 ×4                #8f734f   #f5f0e6   3.91 → 4.62  #816847
+标题绶带                   #ffffff   #27d039   2.07 → 3.50  #27d039 → #219e2e（需 3:1）
+上传空态                   #b3a493   #ffffff   2.43 → 5.65  text-color-secondary
+下拉占位 / 箭头 / 空结果    #a09080   #ffffff   3.09 → 5.65  同上
+分页省略号 / 共 N 条 / 箭头  #c4b89e   #ffffff   1.96 → 5.65  同上
+时间选择器占位 / 清除 / 列标题 同上                          同上
+```
+
+### 副作用
+
+- **全库次级文字都变深了。** 这是 `@text-color-secondary` 的直接后果：从
+  #9f927d（偏灰褐）到 #6f6657（深灰褐），色相未变但明显加重。视觉基线更新
+  12 项（avatar-text / avatar-group / tabs-default × 4 框架），其余场景差异
+  低于截图阈值未触发。
+- 视觉对比图留在 `/tmp/theme/`（改前 / 改后各 10 个组件 + form 页）。
+
+### 防腐机制按设计生效
+
+清空 `knownContrastNodes` 不是手工判断，是上一轮加的断言逼出来的：配色改好
+之后，12 条用例全部因为「实际比预期少」而报错，提示「请把该组件从清单里
+删掉」。逐个删完才转绿。
+
+### 验证
+
+```
+a11y                176 passed（43 组件 × 4 框架，含 color-contrast）
+tests/specs 全量    1968 passed
+test:visual         224 passed（基线已更新）
+test:components     338 / 464 / 450 / 449 / 427
+typecheck           5 包 + tests 包
+```
+
+### 遗留
+
+- 配色已不再与原站逐像素一致 —— 这是有意的偏离，记在下面。
+- 主题切换（`--animal-*` 覆盖）的文档没有同步说明新增的
+  `--animal-primary-color-strong`，需要补到主题说明里。

@@ -178,9 +178,8 @@ pnpm --filter @animal-island/styles exec npm version patch --no-git-tag-version
 - `docs/PORTING-PLAN.md` §8.4 的完成定义第 4 条要求「`a11y.spec.ts` 无 axe
   violation」。这条现在**已满足**：`tests/specs/a11y.spec.ts` 覆盖 43 个组件 ×
   4 框架，跑在真实 Chromium 上（连 `color-contrast` 也检查）。
-  但其中 12 个组件存在从参考站继承来的对比度缺口，记在
-  `knownContrastNodes` 里 —— 结构性问题已经修掉（calendar 的 ARIA 角色层级、
-  switch 缺可访问名），**配色问题没有动**，因为改它等于改视觉。
+  44 个组件的用例全部无违规，包括 `color-contrast`：结构性问题（calendar 的
+  ARIA 角色层级、switch 缺可访问名）与配色问题都已修掉。
 - Chart 仍缺 `candleFeatures` / `defaultCandleFeatures` / `tooltip.showPercentage`，
   柱状图刻度档位与原版不同。
 - 组件形态已定（类名与 `data-*` 已声明为公共 API），缺的是验收项而非设计，

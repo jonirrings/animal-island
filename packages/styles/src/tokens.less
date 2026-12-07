@@ -1,9 +1,14 @@
 @import './variables.less';
 
 // ============================================
-// Token 层：54 个 --animal-* 变量
+// Token 层：55 个 --animal-* 变量
 //
 // 这是唯一的主题入口（PORTING-PLAN §5.4）。切换主题只覆盖变量，不重写规则。
+//
+// 55 = 原 React 48 + 原 Vue 独有 6 + 新增 1。
+// 新增的是 `--animal-primary-color-strong`：用于「主色作文字、底色是
+// `--animal-primary-color-bg`」的场合。主色本身在原站作文字时对比度只有 1.92:1，
+// 但这个 token 只服务那一种组合，不动主色本身（见 variables.less 的说明）。
 // ============================================
 
 :root {
@@ -12,6 +17,7 @@
     --animal-primary-color-hover: @primary-color-hover;
     --animal-primary-color-active: @primary-color-active;
     --animal-primary-color-bg: @primary-color-bg;
+    --animal-primary-color-strong: @primary-color-strong;
 
     --animal-success-color: @success-color;
     --animal-success-color-hover: @success-color-hover;

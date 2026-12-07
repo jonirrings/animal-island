@@ -1,7 +1,7 @@
 // ============================================
 // Animal Island Design Tokens (Less 源)
 //
-// 54 个 CSS 变量：React 版 48 个 + Vue 版独有的 6 个。
+// 55 个 CSS 变量：React 版 48 个 + Vue 版独有的 6 个 + 无障碍修正新增 1 个。
 // PORTING-PLAN §5.4 写的是「保留现有 48 个」，但实测两版并不相同：
 //   React 独有：--animal-mask-bg、--animal-text-color-muted
 //   Vue 独有：  --animal-bg-color-input、--animal-shadow-color-light、
@@ -18,6 +18,12 @@
 @primary-color-hover: #3dd4c6;
 @primary-color-active: #50b9ab;
 @primary-color-bg: #e6f9f6;
+// 浅青底（@primary-color-bg）上的文字：主色本身在浅青上只有 1.92:1，
+// 远低于 AA 的 4.5:1。这个深青保持同一色相，达 4.58:1。
+// 只用于「主色作为文字色」、且底色是 @primary-color-bg 的场合（头像文字、
+// 时间卡星期）。主色 @primary-color 本身不动 —— 它作背景（按钮、开关）时
+// 前景是浅色，那组配对的对比度是另一套规则。
+@primary-color-strong: #0d7d73;
 
 @success-color: #6fba2c;
 @success-color-hover: #85cc45;
@@ -33,7 +39,10 @@
 
 // ---------- Neutral ----------
 @text-color: #794f27;
-@text-color-secondary: #9f927d;
+// 次级文字：原 #9f927d 在浅米底上只有 2.51–3.05:1，低于 AA 的 4.5:1。
+// 压深到 #6f6657（同色相），在四种常用底色上都 ≥4.64:1。
+// 受影响的可见处：图表说明、Tab 面板、头像组 "+N"、占位符等全库次级文字。
+@text-color-secondary: #6f6657;
 // React 版把 muted 直接映射到 @text-color（不是独立色值），保持原样以免改视觉。
 @text-color-muted: #794f27;
 @text-color-disabled: #c4b89e;

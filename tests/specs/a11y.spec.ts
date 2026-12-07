@@ -11,12 +11,13 @@ import { analyzeA11y, formatViolations, type ViolationSummary } from './a11y-hel
  * 同一份用例跑四个框架：四份实现输出同一份 DOM，无障碍问题也应该一模一样；
  * 某一框架漏写 `aria-*` 会在这里单独红出来。
  *
- * 对比度为什么不是全绿：这些配色**直接来自参考站**（`@primary-color`、
- * `@text-color-secondary`、`@bg-color` 等 token，原样照搬）。在参考站的页面上
- * 跑同一套 axe 规则能查到同样的违规，说明不是移植引入的。改它们等于改视觉，
- * 属于体验变更，需要单独决定 —— 所以这里记录成显式清单，而不是悄悄调色。
- * 清单会自己腐烂：某个问题被修掉之后，用例会因为「实际比预期少」而失败，
- * 逼着更新清单。
+ * 对比度：全绿。2026-12-07 调整过一轮配色 token。原本照搬参考站时这里有
+ * 15 处不达标（在参考站页面上跑同一套规则同样能复现，所以不是移植引入的），
+ * 当时按组件记成 `knownContrastNodes` 清单并带双向防腐。产品确认后统一压深了
+ * 配色，清单随之清空 —— 防腐机制逼着做了这一步，没有留下过期的豁免。
+ *
+ * 若将来因为加新组件或新状态又出现对比度缺口，请恢复同样的模式：显式列在
+ * 用例里 + 双向防腐，而不是放宽规则或整体关掉 `color-contrast`。
  */
 
 interface Case {
@@ -25,10 +26,10 @@ interface Case {
   /** fixture 查询参数 */
   params: Record<string, string>;
   /**
-   * 已知对比度缺口：规则 → 违规节点数。
+   * 已知对比度缺口：违规节点数。
    *
-   * 只放 `color-contrast`，且每一项都来自参考站配色。任何新规则、任何超出的
-   * 节点数都会失败。
+   * 保持字段是为了在「暂时不能改配色」时仍能记录——但必须带上数量，两条断言
+   * （多出即失败、少于此数也失败）会防止清单腐烂。当前全部为 0/缺省。
    */
   knownContrastNodes?: number;
 }
@@ -40,8 +41,8 @@ interface Case {
  * 这是真实用法的最低要求，不是为了让测试通过而加的特例。
  */
 const CASES: Case[] = [
-  { name: 'avatar', params: { c: 'avatar', label: 'AB' }, knownContrastNodes: 1 },
-  { name: 'avatar-group', params: { c: 'avatar-group', maxCount: '2' }, knownContrastNodes: 1 },
+  { name: 'avatar', params: { c: 'avatar', label: 'AB' } },
+  { name: 'avatar-group', params: { c: 'avatar-group', maxCount: '2' } },
   { name: 'background', params: { c: 'background', type: 'grid' } },
   { name: 'back-top', params: { c: 'back-top', visibilityHeight: '100' } },
   { name: 'badge', params: { c: 'badge', count: '5', label: '消息' } },
@@ -49,7 +50,7 @@ const CASES: Case[] = [
   { name: 'calendar', params: { c: 'calendar' } },
   { name: 'card', params: { c: 'card' } },
   { name: 'carousel', params: { c: 'carousel' } },
-  { name: 'chart', params: { c: 'chart' }, knownContrastNodes: 2 },
+  { name: 'chart', params: { c: 'chart' } },
   { name: 'checkbox', params: { c: 'checkbox', value: 'a,c' } },
   { name: 'code-block', params: { c: 'code-block', code: '<Button>Hi</Button>' } },
   { name: 'collapse', params: { c: 'collapse' } },
@@ -59,7 +60,7 @@ const CASES: Case[] = [
   { name: 'date-picker', params: { c: 'date-picker', defaultValue: '2026-06-15' } },
   { name: 'divider', params: { c: 'divider' } },
   { name: 'drawer', params: { c: 'drawer', open: '1' } },
-  { name: 'footer', params: { c: 'footer' }, knownContrastNodes: 1 },
+  { name: 'footer', params: { c: 'footer' } },
   { name: 'form', params: { c: 'form' } },
   { name: 'image', params: { c: 'image' } },
   { name: 'input', params: { c: 'input', placeholder: '搜索' } },
@@ -67,23 +68,23 @@ const CASES: Case[] = [
   { name: 'modal', params: { c: 'modal' } },
   { name: 'no-data', params: { c: 'no-data' } },
   { name: 'notification', params: { c: 'notification', message: '保存成功' } },
-  { name: 'pagination', params: { c: 'pagination' }, knownContrastNodes: 1 },
+  { name: 'pagination', params: { c: 'pagination' } },
   { name: 'progress', params: { c: 'progress', percent: '42' } },
   { name: 'radio', params: { c: 'radio' } },
   { name: 'rate', params: { c: 'rate', value: '3' } },
   { name: 'scrollbar', params: { c: 'scrollbar' } },
-  { name: 'select', params: { c: 'select', ariaLabel: '选择岛屿' }, knownContrastNodes: 1 },
+  { name: 'select', params: { c: 'select', ariaLabel: '选择岛屿' } },
   { name: 'skeleton', params: { c: 'skeleton' } },
   { name: 'switch', params: { c: 'switch' } },
   { name: 'table', params: { c: 'table' } },
-  { name: 'tabs', params: { c: 'tabs' }, knownContrastNodes: 2 },
-  { name: 'tag', params: { c: 'tag', label: '标签' }, knownContrastNodes: 1 },
-  { name: 'time', params: { c: 'time' }, knownContrastNodes: 2 },
-  { name: 'time-picker', params: { c: 'time-picker', ariaLabel: '选择时间' }, knownContrastNodes: 1 },
-  { name: 'title', params: { c: 'title', label: '章节' }, knownContrastNodes: 1 },
+  { name: 'tabs', params: { c: 'tabs' } },
+  { name: 'tag', params: { c: 'tag', label: '标签' } },
+  { name: 'time', params: { c: 'time' } },
+  { name: 'time-picker', params: { c: 'time-picker', ariaLabel: '选择时间' } },
+  { name: 'title', params: { c: 'title', label: '章节' } },
   { name: 'tooltip', params: { c: 'tooltip' } },
   { name: 'typewriter', params: { c: 'typewriter', noAutoPlay: '1' } },
-  { name: 'upload', params: { c: 'upload' }, knownContrastNodes: 1 },
+  { name: 'upload', params: { c: 'upload' } },
 ];
 
 /** 把违规节点数按规则汇总。 */
