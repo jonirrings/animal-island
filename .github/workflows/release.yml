@@ -150,8 +150,10 @@ jobs:
       # `-r` 按依赖拓扑排序：core / messages / styles 先于四个框架包，
       # 图标包先于组件包。
       #
-      # `--tag` 决定 dist-tag：alpha / beta / rc 不会覆盖 latest。
-      # 漏掉它的后果是把预发布版发成 latest，用户直接 npm i 就装到 alpha。
+      # `--tag` 决定 dist-tag：alpha / beta / rc 不会覆盖**已存在的** latest。
+      # 但首次发布是例外 —— npm 不允许「没有 latest」的状态，所以一个从未
+      # 发布过的包即使带了 `--tag alpha`，latest 也会被创建并指向 alpha。
+      # 这不是配置错误，正式版发布后自然覆盖。
       - name: 发布
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -163,3 +165,10 @@ jobs:
             --filter "./packages/react" --filter "./packages/vue" \
             --filter "./packages/solid" --filter "./packages/svelte" \
             publish --access public --tag "${{ inputs.dist-tag }}" --provenance
+
+      # 发布命令跑完不等于发布成功：2026-12-07 那次 12 个包里只有 7 个真的上线，
+      # 缺的 5 个在 registry 上留了静默可装的空占位包，而终端没有任何错误。
+      # 这里回查 registry，把「哪些包没发上去」变成 CI 失败。
+      - name: 回查 registry
+        if: ${{ always() }}
+        run: node tools/scripts/verify-publish.mjs --tag "${{ inputs.dist-tag }}"

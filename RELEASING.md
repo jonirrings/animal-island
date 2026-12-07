@@ -111,9 +111,14 @@ tar -tzf ../../.packs/animal-island-react-1.0.0.tgz | head -20
 组件包与图标包一起发（组件 peer 依赖图标包，跳过后安装会报 peer 冲突）：
 
 ```sh
-npm login                    # 需要 @animal-island scope 的权限
+pnpm login                   # 需要 @animal-island scope 的权限
 pnpm publish:components
+pnpm run verify:publish      # 回查 registry，确认真上线了
 ```
+
+用 `pnpm login` 而不是 `npm login`：仓库根的 `devEngines` 要求 pnpm，npm 11 在根目录
+会直接以 `EBADDEVENGINES` 拒绝执行；而且 pnpm 把凭证写在 `~/.config/pnpm/auth.ini`，
+npm 读的是 `~/.npmrc`，两边的登录态是分开的。
 
 脚本展开成：
 
@@ -131,8 +136,28 @@ pnpm -r \
 `--tag alpha` 已写进脚本 —— 预发布阶段的默认行为必须是安全的，不靠人记得加参数。
 正式发布时手工改成 `--tag latest`。
 
-**`--tag` 不能省。** 当前是预发布阶段，漏掉它会把这些版本发成 `latest`。
-细节见「预发布版本」。
+**`--tag` 不能省。** 对已经发布过的包，漏掉它会把新版本发成 `latest`。
+首次发布是例外，见「dist-tag 与 latest」。
+
+### 发完必须回查
+
+发布命令的退出码不代表发成功了。2026-12-07 那次，命令跑完、终端没有任何错误，
+但 12 个包里只有 7 个真的上线：缺的 5 个在 registry 上留了一个 346 字节的
+`0.0.0-stage` 占位包，`npm i` 不报错、静默装上空的。缺的里面还有 `core`，
+于是四个框架包全部装不上，而单看 `react@alpha` 却是「已发布」。
+
+```sh
+pnpm run verify:publish          # 核对 alpha
+pnpm run verify:publish --tag rc
+pnpm run verify:publish --json   # 机器可读
+```
+
+它查四件事，缺一件都退出 1：仓库里声明的版本是否真的在 registry 上（而不是只有
+占位包）、`alpha` 这个 tag 是否指向它、包声明的 `@animal-island/*` 依赖是否也真的
+发布了、`latest` 有没有指向占位包。失败时直接给出按依赖顺序排好的补发命令。
+
+CI 里发布 job 的最后一步已经调用它（`if: always()`），所以「发了一半」会让流水线
+变红，而不是安静地成功。
 
 `publishConfig.access: public` 已写在每个包里 —— scoped 包默认 restricted，这一项
 保证是公开包。
@@ -371,9 +396,17 @@ provenance 都只认 github.com / gitlab.com / bitbucket.org。所以要先把�
 
 ## dist-tag 与 latest
 
-`--tag` 决定 dist-tag。`alpha` / `beta` / `rc` 不会影响 `latest`。
-只有确认可以正式发布时才用 `latest`，否则用户 `npm i @animal-island/react`
+`--tag` 决定 dist-tag。对**已经发布过**的包，`alpha` / `beta` / `rc` 不会影响
+`latest`。只有确认可以正式发布时才用 `latest`，否则用户 `npm i @animal-island/react`
 会装到预发布版。
+
+**首次发布是例外。** npm 不允许一个包处于「没有任何 `latest`」的状态，所以一个
+从未发布过的包，即使发的时候带了 `--tag alpha`，`latest` 也会被创建并指向这个
+预发布版本。2026-12-07 的 alpha 首发就是这样：12 个包的 `latest` 全是
+`1.0.0-alpha.0`。这不是配置错误，不需要修 —— 正式版发布后 `latest` 会被覆盖。
+
+`verify:publish` 会把这一项列为提醒（不阻塞），因为「首发必然如此」与「配置写错了」
+需要人能分辨。判据：如果是新包首发，忽略；如果包早就发过，那说明漏了 `--tag`。
 
 检查当前 tag：
 

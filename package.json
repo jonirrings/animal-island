@@ -17,6 +17,8 @@
     "pack:icons": "pnpm -r --filter \"./packages/icons/*\" exec pnpm pack --pack-destination ../../../.packs",
     "publish:components": "pnpm -r --filter \"./packages/core\" --filter \"./packages/messages\" --filter \"./packages/styles\" --filter \"./packages/icons/*\" --filter \"./packages/react\" --filter \"./packages/vue\" --filter \"./packages/solid\" --filter \"./packages/svelte\" publish --access public --tag alpha",
     "publish:icons": "pnpm -r --filter \"./packages/icons/*\" publish --access public --tag alpha",
+    "verify:publish": "node tools/scripts/verify-publish.mjs",
+    "test:scripts": "node --test \"tools/scripts/*.test.mjs\"",
     "sync:icon-meta": "python3 tools/build-icons/scripts/import-naive-meta.py --source ../naive-icons",
     "sync:icons": "python3 tools/build-icons/scripts/sync-icons.py --source ../naive-icons",
     "sync:icons:apply": "python3 tools/build-icons/scripts/sync-icons.py --source ../naive-icons --write",
