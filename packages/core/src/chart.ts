@@ -35,6 +35,36 @@ export {
 // ============================================
 
 /** 图表类型。19 种全部实现，名称沿用上游（与 uCharts 一致）。 */
+/** MA5 均线的颜色（与参考站一致，深金褐，在绿红 K 线之间可辨）。 */
+const CANDLE_MA_COLOR = '#97703e';
+
+/**
+ * 成交量刻度的紧凑写法：`1.2万` / `3.4亿`。
+ *
+ * 成交量动辄五六位数，原样写会把纵轴撑宽、把绘图区挤小。
+ */
+function formatVolume(value: number): string {
+  if (!finite(value)) return '';
+  if (Math.abs(value) >= 1e8) return `${trimZero(value / 1e8)}亿`;
+  if (Math.abs(value) >= 1e4) return `${trimZero(value / 1e4)}万`;
+  return String(Math.round(value));
+}
+
+/** 保留一位小数并去掉 `.0`：`1.0万` 读起来不如 `1万`。 */
+function trimZero(value: number): string {
+  return (Math.round(value * 10) / 10).toString();
+}
+
+/** K 线可选的三种工具。 */
+export type ChartCandleFeature = 'volume' | 'movingAverage' | 'drawing';
+
+/** 全部工具，顺序即工具栏顺序。 */
+export const CANDLE_FEATURES: readonly ChartCandleFeature[] = [
+  'volume',
+  'movingAverage',
+  'drawing',
+];
+
 export type ChartType =
   | 'column'
   | 'bar'
@@ -114,6 +144,14 @@ const SECTOR_TYPES = new Set<ChartType>(['pie', 'ring', 'rose']);
 
 /** 数值横轴的类型：按 x 的真实数值排布，不按分类等距。 */
 const NUMERIC_X_TYPES = new Set<ChartType>(['scatter', 'bubble', 'time']);
+/** 时间戳的本地「时:分」，时序图横轴与提示的缺省格式。 */
+export function hourMinute(value: number): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const pad = (part: number): string => String(part).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 
 /** 采用横向条形的类型。 */
 const HORIZONTAL_TYPES = new Set<ChartType>(['bar']);
@@ -139,6 +177,8 @@ export interface ChartCandleInput {
   close: number;
   low: number;
   high: number;
+  /** 成交量；只有开启「成交量」工具时用到 */
+  volume?: number;
 }
 
 /** 地图区域：同一平面坐标系，纵轴向上；一个区域可以有多个闭合轮廓。 */
@@ -176,6 +216,18 @@ export interface ChartOptions {
   max?: number;
   /** 地图轮廓；仅 map 使用，不内置也不请求任何地理数据 */
   regions?: readonly ChartMapRegionInput[];
+  /**
+   * K 线的工具集合：成交量副图、MA5 均线、手绘趋势线。
+   * 只在 `type: 'candle'` 下生效，默认空数组（纯 K 线）。
+   */
+  candleFeatures?: readonly ChartCandleFeature[];
+  /**
+   * 数值横轴（时序图）的 x 格式化。
+   *
+   * 与 `format`（数值轴）分开：时序图的横轴是时间戳，用数值格式化会输出
+   * `1759660800000`。缺省时时序图显示本地 `HH:mm`，散点 / 气泡显示数值。
+   */
+  xFormat?: (value: number) => string;
 }
 
 /** 标准化后的数据点，保留原下标用于缺测占位与回调。 */
@@ -193,6 +245,13 @@ export interface ChartDatumPoint {
   size: number;
   /** K 线完整数据；仅 candle 有 */
   candle?: ChartCandleInput;
+  /**
+   * 连续 5 期收盘均价；仅 K 线有。
+   *
+   * 缺测会打断窗口：不足 5 期或中间有缺测时不给值，绘制时按断点拆成多段，
+   * 而不是把缺口连成直线（那会让「数据缺失」看起来像「价格平稳」）。
+   */
+  candleAverage?: number;
   /** mix 系列的绘制形态 */
   seriesType?: 'column' | 'line' | 'area';
 }
@@ -202,7 +261,16 @@ export interface ChartDatumPoint {
 // ============================================
 
 export type ChartShape =
-  | { kind: 'rect'; x: number; y: number; width: number; height: number; rx: number; fill: string }
+  | {
+      kind: 'rect';
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      rx: number;
+      fill: string;
+      fillOpacity?: number;
+    }
   | {
       kind: 'path';
       d: string;
@@ -377,6 +445,14 @@ export interface ChartLayout {
   width: number;
   height: number;
   plot: ChartPlot;
+  /**
+   * 价格区的下边界（用户坐标）。
+   *
+   * 开启成交量副图后价格区被压缩，`plot.bottom` 仍是整块绘图区的底边（十字
+   * 准线、命中测试要用），而价格到 y 的映射要用这个值。手绘线也必须用它，
+   * 否则在副图上画出来的线会落到价格区之外。
+   */
+  priceBottom?: number;
   /** 数值轴网格与刻度 */
   ticks: ChartTick[];
   /** 分类轴标签 */
@@ -559,6 +635,23 @@ export function normalizeChartData(options: ChartOptions): ChartDatumPoint[] {
     });
   });
 
+  // K 线的 MA5：按系列各算各的，窗口内不足 5 期或中间有缺测时不给值。
+  if (type === 'candle') {
+    const MA_PERIOD = 5;
+    for (let index = 0; index < points.length; index += 1) {
+      const first = points[index - MA_PERIOD + 1];
+      const point = points[index];
+      if (!first || !point || first.seriesIndex !== point.seriesIndex) continue;
+      // 同一系列在下标上连续才成窗口：跨系列或中间缺测都不算。
+      if (point.dataIndex - first.dataIndex !== MA_PERIOD - 1) continue;
+      let sum = 0;
+      for (let offset = index - MA_PERIOD + 1; offset <= index; offset += 1) {
+        sum += points[offset]!.value / MA_PERIOD;
+      }
+      point.candleAverage = sum;
+    }
+  }
+
   // 单项图例的类型只取第一个系列：多系列的扇区 / 漏斗 / 词云没有可读的叠加方式。
   return ITEM_TYPES.has(type) ? points.filter((point) => point.seriesIndex === 0) : points;
 }
@@ -681,8 +774,20 @@ function cartesianLayout(
   const right = width - 24;
   const top = 28;
   const bottom = height - 44;
+
+  // ---- K 线工具：成交量副图会把价格区压缩到底部 ----
+  const candleFeatures =
+    type === 'candle' ? (options.candleFeatures ?? []) : ([] as readonly ChartCandleFeature[]);
+  const volumeOn = candleFeatures.includes('volume');
+  // 副图高度取价格区的 27%，夹在 46–96px：太小读不出量、太大抢走价格空间。
+  const volumeHeight = volumeOn
+    ? Math.max(46, Math.min(96, Math.round((bottom - top) * 0.27)))
+    : 0;
+  /** 价格区的下边界。没有副图时就是整个绘图区底边。 */
+  const priceBottom = bottom - volumeHeight;
   const plotWidth = right - left;
-  const plotHeight = bottom - top;
+  /** 价格区的纵向跨度。所有价格到 y 的映射都用它，而不是整块绘图区。 */
+  const plotHeight = priceBottom - top;
 
   const seriesIndexes = [...new Set(allPoints.map((point) => point.seriesIndex))];
   const categoryCount = Math.max(
@@ -720,7 +825,7 @@ function cartesianLayout(
   const high = ticks[ticks.length - 1];
 
   const clamp = (value: number): number => Math.max(0, Math.min(1, (value - low) / (high - low)));
-  const yAt = (value: number): number => bottom - clamp(value) * plotHeight;
+  const yAt = (value: number): number => priceBottom - clamp(value) * plotHeight;
   const barX = (value: number): number => left + clamp(value) * plotWidth;
   const base = yAt(0);
 
@@ -742,6 +847,7 @@ function cartesianLayout(
     width,
     height,
     plot: { left, right, top, bottom, horizontal },
+    priceBottom: priceBottom === bottom ? undefined : priceBottom,
     ticks: [],
     categories: [],
     background: [],
@@ -759,9 +865,9 @@ function cartesianLayout(
         x1: horizontal ? x : left,
         x2: horizontal ? x : right,
         y1: horizontal ? top : y,
-        y2: horizontal ? bottom : y,
+        y2: horizontal ? priceBottom : y,
         textX: horizontal ? x : left - 10,
-        textY: horizontal ? bottom + 23 : y + 4,
+        textY: horizontal ? priceBottom + 23 : y + 4,
         anchor: horizontal ? 'middle' : 'end',
         text: shortLabel(format(value), 10),
       });
@@ -783,7 +889,7 @@ function cartesianLayout(
         x1: horizontal ? barX(0) : left,
         x2: horizontal ? barX(0) : right,
         y1: horizontal ? top : base,
-        y2: horizontal ? bottom : base,
+        y2: horizontal ? priceBottom : base,
       };
       layout.background.push({
         kind: 'path',
@@ -793,10 +899,15 @@ function cartesianLayout(
     }
 
     if (numericX) {
-      // 数值横轴的刻度与数值轴不同：这里显示 x 的值（时序图显示 HH:mm）。
+      // 数值横轴的刻度与数值轴不同：这里显示 x 的值（时序图默认 HH:mm）。
+      // 用 `xFormat` 而不是 `format`：后端返回的时间戳按数值格式化会变成
+      // `1759660800000` 这种没法读的刻度。
+      const xLabel =
+        options.xFormat ??
+        (type === 'time' ? (value: number) => hourMinute(value) : format);
       for (let index = 0; index <= 4; index += 1) {
         const value = xLow + ((xHigh - xLow) * index) / 4;
-        const text = shortLabel(format(value), 10);
+        const text = shortLabel(xLabel(value), 10);
         layout.categories.push({
           x: left + (plotWidth * index) / 4,
           y: bottom + 24,
@@ -1068,7 +1179,195 @@ function cartesianLayout(
     }
   }
 
+  // ---- K 线工具：成交量副图与 MA5 ----
+  // 两者都作为「整组图层」渲染在图形之下：它们不参与命中，也不该抢焦点。
+  if (type === 'candle') {
+    if (volumeOn) {
+      const volumeTop = priceBottom + 22;
+      const volumeBottom = bottom;
+      const volumes = allPoints
+        .map((point) => point.candle?.volume)
+        .filter((value): value is number => finite(value) && value > 0);
+      const volumeMax = volumes.length ? Math.max(...volumes) : 0;
+
+      // 副图标题与量刻度：没有成交量时明说「暂无成交量」，比留一片空白清楚。
+      layout.background.push({
+        kind: 'text',
+        x: left,
+        y: volumeTop - 6,
+        text: volumeMax > 0 ? '成交量' : '暂无成交量',
+        fill: '#9f927d',
+        fontSize: 11,
+        fontWeight: 600,
+        anchor: 'start',
+        role: 'axis-label',
+      });
+      if (volumeMax > 0) {
+        layout.background.push({
+          kind: 'text',
+          x: left - 10,
+          y: volumeTop + 4,
+          text: formatVolume(volumeMax),
+          fill: '#9f927d',
+          fontSize: 10,
+          fontWeight: 600,
+          anchor: 'end',
+          role: 'axis-label',
+        });
+        layout.background.push({
+          kind: 'text',
+          x: left - 10,
+          y: volumeBottom + 4,
+          text: '0',
+          fill: '#9f927d',
+          fontSize: 10,
+          fontWeight: 600,
+          anchor: 'end',
+          role: 'axis-label',
+        });
+      }
+
+      const breadth = Math.max(2, Math.min(24, (plotWidth / categoryCount) * 0.6));
+      const bars: ChartShape[] = [];
+      for (const point of allPoints) {
+        const volume = point.candle?.volume;
+        if (!finite(volume)) continue;
+        const x = xAt(point) - breadth / 2;
+        const height = volumeMax > 0 ? (volume / volumeMax) * (volumeBottom - volumeTop) : 0;
+        bars.push({
+          kind: 'rect',
+          x,
+          y: volumeBottom - height,
+          width: breadth,
+          // 零量也给 1px 的可见细线：完全消失会让人以为那一根没有成交数据。
+          height: Math.max(volume > 0 ? 1 : 0.5, height),
+          rx: 0,
+          fill: point.color,
+          fillOpacity: 0.7,
+        });
+      }
+      layout.layers.push({ seriesIndex: -1, shapes: bars });
+    }
+
+    if (candleFeatures.includes('movingAverage')) {
+      // 均线按系列各画一条；窗口断开处分成多段，不跨缺口连线。
+      const seriesIndexesAll = [...new Set(allPoints.map((point) => point.seriesIndex))];
+      for (const seriesIndex of seriesIndexesAll) {
+        const series = allPoints.filter((point) => point.seriesIndex === seriesIndex);
+        const runs: [number, number][][] = [];
+        let previousIndex = Number.NEGATIVE_INFINITY;
+        for (const point of series) {
+          if (point.candleAverage === undefined) continue;
+          if (point.dataIndex !== previousIndex + 1) runs.push([]);
+          runs[runs.length - 1]!.push([xAt(point), yAt(point.candleAverage)]);
+          previousIndex = point.dataIndex;
+        }
+        const shapes: ChartShape[] = runs.map((run) =>
+          run.length === 1
+            ? { kind: 'circle', cx: run[0]![0], cy: run[0]![1], r: 2.5, fill: CANDLE_MA_COLOR }
+            : { kind: 'path', d: linePath(run), fill: 'none', stroke: CANDLE_MA_COLOR, strokeWidth: 2 },
+        );
+        if (shapes.length) layout.layers.push({ seriesIndex, shapes });
+      }
+    }
+  }
+
   return layout;
+}
+
+/**
+ * 提示里每个数据点的「占比 / 转化率」。
+ *
+ * 抽到 core 的理由：四个框架必须给出同样的百分比，否则同一份数据在不同框架
+ * 里的提示内容会不一样。
+ *
+ * - `percentage`：扇区族与漏斗都算，但**分母不同** —— 扇区用「可见合计」
+ *   （隐藏图例后分母随之变化），漏斗用**首阶段**（漏斗的起点才是 100%）。
+ * - `conversion`：漏斗里相对上一可见阶段的转化率。上一阶段为 0 时不给
+ *   （除零没有意义，也不该显示 0%）。
+ *
+ * 返回与 `related` 等长、同序的数组。
+ */
+export function tooltipExtras(
+  type: ChartType,
+  marks: readonly ChartMarkLayout[],
+  related: readonly ChartMarkLayout[],
+): { percentage?: number; conversion?: number }[] {
+  const showsShare = SECTOR_TYPES.has(type) || type === 'funnel';
+  if (!showsShare) return related.map(() => ({}));
+
+  const total = marks.reduce((sum, mark) => sum + Math.max(0, mark.point.value), 0);
+  const denominator = type === 'funnel' ? (marks[0]?.point.value ?? 0) : total;
+
+  return related.map((mark) => {
+    const index = marks.indexOf(mark);
+    const previous = index > 0 ? (marks[index - 1]?.point.value ?? 0) : 0;
+    return {
+      percentage: denominator > 0 ? (mark.point.value / denominator) * 100 : undefined,
+      conversion:
+        type === 'funnel' && index > 0 && previous > 0
+          ? (mark.point.value / previous) * 100
+          : undefined,
+    };
+  });
+}
+
+/** 趋势线端点：锚在「第几根 K 线 + 什么价格」上，而不是像素。 */
+export interface ChartCandleAnchor {
+  index: number;
+  label: string;
+  price: number;
+}
+
+/**
+ * 价格坐标 <-> 屏幕坐标的投影，四个框架共用。
+ *
+ * 端点存「下标 + 价格」而不是像素：重新测量宽度、窗口缩放、数据右移之后线
+ * 仍然钉在同一根 K 线的同一价位上。价格区用 `priceBottom`（开了成交量副图时
+ * 它比 `plot.bottom` 高），否则线会画进副图里。
+ */
+export function candleProjection(layout: ChartLayout, labels: readonly string[]) {
+  const priceTop = layout.plot.top;
+  const priceBottom = layout.priceBottom ?? layout.plot.bottom;
+  const low = layout.ticks[0]?.value ?? 0;
+  const high = layout.ticks[layout.ticks.length - 1]?.value ?? 0;
+  const count = labels.length;
+
+  const project = (anchor: ChartCandleAnchor): { x: number; y: number } | undefined => {
+    if (count === 0) return undefined;
+    let index = anchor.index;
+    // 数据前移（新增一根、移除最旧一根）后按下标钉住的点会漂；按标签重定位。
+    // 找不到或标签重复时返回 undefined（这一条不画），而不是画到错位置。
+    if (labels[index] !== anchor.label) {
+      index = labels.indexOf(anchor.label);
+      if (index < 0 || labels.lastIndexOf(anchor.label) !== index) return undefined;
+    }
+    const { left, right } = layout.plot;
+    return {
+      x: left + ((index + 0.5) / count) * (right - left),
+      y: priceBottom - ((anchor.price - low) / (high - low || 1)) * (priceBottom - priceTop),
+    };
+  };
+
+  /** 屏幕坐标 → 端点。`rect` 是绘图面（划线矩形）的包围盒。 */
+  const anchorAt = (
+    clientX: number,
+    clientY: number,
+    rect: { left: number; top: number; width: number; height: number },
+  ): ChartCandleAnchor => {
+    const index = Math.max(
+      0,
+      Math.min(count - 1, Math.floor(((clientX - rect.left) / rect.width) * count)),
+    );
+    const ratio = rect.height ? (clientY - rect.top) / rect.height : 0;
+    return {
+      index,
+      label: labels[index] ?? String(index + 1),
+      price: Math.max(low, Math.min(high, low + (high - low) * (1 - ratio))),
+    };
+  };
+
+  return { project, anchorAt, low, high, count };
 }
 
 export { percentOf } from './chart-radial.js';

@@ -247,6 +247,7 @@ export {
   CHART_COLORS,
   SUPPORTED_CHART_TYPES,
   UNSUPPORTED_CHART_TYPES,
+  type ChartCandleFeature,
   type ChartCandleInput,
   type ChartCategoryLabel,
   type ChartDataRow,
@@ -278,10 +279,15 @@ export {
   linePath,
   normalizeChartData,
   percentOf,
+  tooltipExtras,
+  hourMinute,
   polar,
   relatedMarks,
   sector,
   shortLabel,
+  CANDLE_FEATURES,
+  candleProjection,
+  type ChartCandleAnchor,
 } from './chart.js';
 
 export {

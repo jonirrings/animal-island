@@ -329,8 +329,9 @@ test.describe('Chart 契约', () => {
     const fw = frameworkOf(testInfo);
     await openFixture(page, fw, { c: 'chart', type: 'candle' });
 
-    await expect(page.locator(marks)).toHaveCount(3);
-    await expect(page.locator(`${marks} rect`)).toHaveCount(3);
+    // 夹具给了六根交易日：少于五根算不出 MA5，成交量副图也无从验证。
+    await expect(page.locator(marks)).toHaveCount(6);
+    await expect(page.locator(`${marks} rect`)).toHaveCount(6);
 
     const strokes = await page
       .locator(`${marks} path`)

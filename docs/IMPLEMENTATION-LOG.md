@@ -3919,3 +3919,44 @@ typecheck           5 包 + tests 包
 - 配色已不再与原站逐像素一致 —— 这是有意的偏离，记在下面。
 - 主题切换（`--animal-*` 覆盖）的文档没有同步说明新增的
   `--animal-primary-color-strong`，需要补到主题说明里。
+
+## 2026-12-07 补齐 Chart 剩余能力、集中记录偏离
+
+### 补齐的四项
+
+1. **`candleFeatures` / `defaultCandleFeatures` / `onCandleFeaturesChange`**：
+   成交量副图（占价格区 27%，夹在 46–96px，带量刻度的万/亿紧凑写法）、
+   MA5 均线（连续五期收盘均值，缺测断成多段不连线）、手绘趋势线
+   （两次点击，端点锚在「第几根 + 价格」，Escape 取消，可撤销）。
+   受控 / 非受控两种用法与原生表单一致。几何放 core，四个框架只负责渲染。
+2. **`tooltip.showPercentage`**：占比与漏斗转化率由 core 的 `tooltipExtras` 统一算
+   （扇区分母是可见合计，漏斗是首阶段），四框架渲染同形。
+3. **`xFormatter`**：数值横轴与提示标题的格式化。此前时序图横轴用数值格式化，
+   时间戳会输出 `1759660800000`；现在缺省显示本地「时:分」。
+4. **刻度算法**：两端都显式才四等分；只给一端时走 1/2/2.5/5 易读步长，
+   显式端向内收、不在网格上时补为首末刻度。`max=120` 现在是 0/50/100/120。
+
+### 过程中修掉的三个坑
+
+- `ChartShape.rect` 没有 `fillOpacity`，成交量柱只能画成实心 —— 与 K 线实体分不开。
+- `ChartLayout` 没有 `priceBottom`，开了副图后手绘线会被画进副图区域。
+- Solid 的 `Button` 不透传 `class` / `data-*`，`aria-pressed` 只接受字符串；
+  Svelte 的 `Button` 同样不透传 `data-*`，选择器需要挂在外层。
+
+### 偏离清单
+
+新增 `docs/DEVIATIONS.md`：配色压深、仪表盘刻度、日期无障碍名、日历 ARIA 结构、
+划线交互、刻度步长，以及刻意不移植的两项。每条都写了原因与回退方式。
+文档站 `/components/guide#deviations` 同步展示。
+
+### 验证
+
+```
+candle-tools 契约     12 passed（3 项 × 4 框架）
+tests/specs 全量      1984 passed
+test:visual           224 passed（chart-candle / chart-time 基线随夹具更新）
+test:components       338 / 464 / 450 / 449 / 427
+typecheck             5 包 + tests
+contracts / exports   同步
+站点                  184 页
+```

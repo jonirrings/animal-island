@@ -1589,6 +1589,7 @@
         "min": "number?",
         "max": "number?",
         "valueFormatter": "callback?",
+        "xFormatter": "callback?",
         "regions": "ChartMapRegion[]?",
         "loading": "boolean = false",
         "emptyText": "node",
@@ -1598,6 +1599,9 @@
         "style": "style?",
         "animated": "boolean = true",
         "entryDuration": "number?",
+        "candleFeatures": "'advanced' | ChartCandleFeature[]?",
+        "defaultCandleFeatures": "'advanced' | ChartCandleFeature[]?",
+        "onCandleFeaturesChange": "callback?",
         "arcbarAnimation": "boolean | ChartArcbarAnimationOptions = true",
         "gaugeNeedleAnimation": "boolean | ChartGaugeNeedleAnimationOptions = true"
       },
@@ -1653,6 +1657,12 @@
           "defaultValue": null
         },
         {
+          "name": "candleFeatures",
+          "desc": null,
+          "type": "'advanced' | ChartCandleFeature[]?",
+          "defaultValue": null
+        },
+        {
           "name": "categories",
           "desc": "分类标签；缺省时取数据点自带的名字，再缺省用从 1 开始的序号",
           "type": "string[]?",
@@ -1668,6 +1678,12 @@
           "name": "colors",
           "desc": "配色组；系列色与单点色优先于此值",
           "type": "string[]?",
+          "defaultValue": null
+        },
+        {
+          "name": "defaultCandleFeatures",
+          "desc": null,
+          "type": "'advanced' | ChartCandleFeature[]?",
           "defaultValue": null
         },
         {
@@ -1734,6 +1750,12 @@
           "name": "min",
           "desc": "数值轴下限",
           "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "onCandleFeaturesChange",
+          "desc": null,
+          "type": "callback?",
           "defaultValue": null
         },
         {
@@ -1812,6 +1834,12 @@
           "name": "width",
           "desc": "绘图区宽度；缺省时实测容器宽度，仅在无布局环境（SSR 首帧、测试）需要显式传",
           "type": "number?",
+          "defaultValue": null
+        },
+        {
+          "name": "xFormatter",
+          "desc": null,
+          "type": "callback?",
           "defaultValue": null
         }
       ],

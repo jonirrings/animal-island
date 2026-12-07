@@ -6,8 +6,13 @@
     createChartEntry,
     fillTemplate,
     normalizeChartData,
-    percentOf,
+    hourMinute,
+    tooltipExtras,
     relatedMarks,
+    CANDLE_FEATURES,
+    candleProjection,
+    type ChartCandleAnchor,
+    type ChartCandleFeature,
     type ChartEntryController,
     type ChartEntryPhase,
     type ChartLayout,
@@ -17,6 +22,8 @@
   } from '@animal-island/core';
 
   import { cx } from '../internal/attrs.js';
+  import { Button } from '../button/index.js';
+  import { Switch } from '../switch/index.js';
   import { scopedMessages, useLocale } from '../internal/environment.js';
   import { type ChartContent, type ChartProps, type ChartTooltipOptions } from './types.js';
 
@@ -54,6 +61,7 @@
     min,
     max,
     valueFormatter,
+    xFormatter,
     loading = false,
     emptyText,
     messages,
@@ -64,6 +72,9 @@
     onDatumClick,
     animated = true,
     entryDuration,
+    candleFeatures,
+    defaultCandleFeatures,
+    onCandleFeaturesChange,
     arcbarAnimation,
     gaugeNeedleAnimation,
     ...rest
@@ -78,6 +89,64 @@
   let activeKey = $state<string | null>(null);
   let selectedKey = $state<string | null>(null);
   let entryPhase = $state<ChartEntryPhase>('idle');
+
+  // ---- K 线工具 ----
+  // 传了 `candleFeatures` 就是受控：用户操作只发回调，状态由调用方维护。
+  // 只取初值：`defaultCandleFeatures` 后续变化不应该覆盖用户已经点过的选择
+  // （与原生非受控输入一致）。
+  // svelte-ignore state_referenced_locally
+  let localCandleFeatures = $state<'advanced' | readonly ChartCandleFeature[]>(
+    defaultCandleFeatures ?? [],
+  );
+  const requestedFeatures = $derived(candleFeatures ?? localCandleFeatures);
+  const visibleCandleFeatures = $derived<readonly ChartCandleFeature[]>(
+    type !== 'candle'
+      ? []
+      : requestedFeatures === 'advanced'
+        ? CANDLE_FEATURES
+        : requestedFeatures,
+  );
+
+  function changeCandleFeatures(next: ChartCandleFeature[]): void {
+    if (candleFeatures === undefined) localCandleFeatures = next;
+    onCandleFeaturesChange?.(next);
+  }
+
+  function toggleFeature(feature: ChartCandleFeature): void {
+    const current = visibleCandleFeatures;
+    changeCandleFeatures(
+      current.includes(feature)
+        ? current.filter((item) => item !== feature)
+        : // 固定顺序：切换顺序不同不该让按钮换位置
+          CANDLE_FEATURES.filter((item) => item === feature || current.includes(item)),
+    );
+  }
+
+  // 划线状态：点两次画一条，Escape 取消。
+  let drawing = $state(false);
+  let pendingAnchor = $state<ChartCandleAnchor | null>(null);
+  let trendLines = $state<ReadonlyArray<readonly [ChartCandleAnchor, ChartCandleAnchor]>>([]);
+
+  const drawingOn = $derived(visibleCandleFeatures.includes('drawing'));
+  const candlesOn = $derived(type === 'candle');
+
+  function onSurfaceClick(event: MouseEvent): void {
+    const surface = event.currentTarget as SVGRectElement;
+    const rect = surface.getBoundingClientRect();
+    const proj = projection;
+    if (!proj || !rect.width) return;
+    const anchor = proj.anchorAt(event.clientX, event.clientY, rect);
+    if (!pendingAnchor) {
+      pendingAnchor = anchor;
+      return;
+    }
+    const from = proj.project(pendingAnchor);
+    const to = proj.project(anchor);
+    if (from && to && (from.x !== to.x || anchor.price !== pendingAnchor.price)) {
+      trendLines = [...trendLines, [pendingAnchor, anchor] as const];
+    }
+    pendingAnchor = null;
+  }
   let entryController: ChartEntryController | null = null;
 
   /** 指示器动画：只有 gauge / arcbar 认自己的开关，其余类型恒为 true。 */
@@ -169,6 +238,8 @@
     showLabels,
     min,
     max,
+    xFormat: xFormatter,
+    candleFeatures: visibleCandleFeatures,
   });
 
   /**
@@ -204,6 +275,11 @@
   );
 
   const marks = $derived(layout?.marks ?? []);
+
+  // 划线的投影与 core 一致（价格区用 priceBottom）。
+  const projection = $derived(
+    layout && candlesOn ? candleProjection(layout, marks.map((mark) => mark.point.name)) : null,
+  );
   const empty = $derived(marks.length === 0);
 
   // 首次画出 SVG 之后才开始观测。
@@ -255,8 +331,16 @@
       : [activeMark];
   });
 
-  const pieTotal = $derived(marks.reduce((sum, mark) => sum + Math.max(0, mark.point.value), 0));
-  const tipTitle = $derived(activeMark?.point.name ?? '');
+  // 时序图的标题是时间点，与横轴刻度用同一个格式化。
+  const tipTitle = $derived.by(() => {
+    const active = activeMark;
+    if (!active) return '';
+    if (type === 'time') return (xFormatter ?? hourMinute)(active.point.x);
+    return active.point.name;
+  });
+
+  // 占比与漏斗转化率由 core 统一计算。
+  const tipExtras = $derived(tooltipExtras(type, marks, tipItems));
 
   const showEmpty = $derived(
     !loading && (!supported || empty || hiddenKeys.length === layout?.legend.length),
@@ -417,6 +501,7 @@
       height={shape.height}
       rx={shape.rx}
       fill={shape.fill}
+      fill-opacity={shape.fillOpacity}
     />
   {:else if shape.kind === 'circle'}
     <circle
@@ -513,6 +598,61 @@
   >
     {#if title !== undefined || description !== undefined}
       {@render headerBlock()}
+    {/if}
+
+    <!-- K 线工具条 -->
+    {#if candlesOn}
+      <div
+        class="animal-chart__candle-toolbar"
+        data-part="candle-toolbar"
+        role="group"
+        aria-label="K 线工具"
+      >
+        <label class="animal-chart__candle-advanced">
+          高级模式
+          <Switch
+            size="small"
+            ariaLabel="高级模式"
+            checked={visibleCandleFeatures.length === CANDLE_FEATURES.length}
+            onChange={(checked) => changeCandleFeatures(checked ? [...CANDLE_FEATURES] : [])}
+          />
+        </label>
+        <div class="animal-chart__candle-features">
+          {#each CANDLE_FEATURES as feature (feature)}
+            <Button
+              size="small"
+              class="animal-chart__candle-feature"
+              aria-pressed={visibleCandleFeatures.includes(feature)}
+              data-feature={feature}
+              onclick={() => toggleFeature(feature)}
+            >
+              {feature === 'volume' ? '成交量' : feature === 'movingAverage' ? 'MA5 均线' : '划线'}
+            </Button>
+          {/each}
+        </div>
+        {#if drawingOn}
+          <!-- Button 不透传 data-*，选择器挂在外层这层 -->
+          <span data-part="drawing-toggle">
+            <Button
+              size="small"
+              aria-pressed={drawing}
+              onclick={() => {
+                drawing = !drawing;
+                pendingAnchor = null;
+              }}
+            >
+              {drawing ? '结束划线' : '开始划线'}
+            </Button>
+          </span>
+          {#if trendLines.length > 0}
+            <span data-part="drawing-undo">
+              <Button size="small" onclick={() => (trendLines = trendLines.slice(0, -1))}>
+                撤销划线
+              </Button>
+            </span>
+          {/if}
+        {/if}
+      </div>
     {/if}
 
     <div
@@ -678,6 +818,50 @@
             </g>
           {/each}
           </g>
+
+          <!-- 手绘趋势线：最上层 -->
+          {#if projection}
+            {#each trendLines as line, index (index)}
+              {@const from = projection.project(line[0])}
+              {@const to = projection.project(line[1])}
+              {#if from && to}
+                <line
+                  class="animal-chart__trend-line"
+                  data-part="trend-line"
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                />
+              {/if}
+            {/each}
+          {/if}
+
+          <!-- 划线面：透明矩形，坐标直接用用户坐标系 -->
+          {#if drawingOn && drawing && layout}
+            <!-- role=application 让它成为可聚焦的交互面，这是刻意的 -->
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <rect
+              class="animal-chart__drawing-surface"
+              data-part="drawing-surface"
+              x={layout.plot.left}
+              y={layout.plot.top}
+              width={Math.max(0, layout.plot.right - layout.plot.left)}
+              height={Math.max(0, layout.plot.bottom - layout.plot.top)}
+              fill="transparent"
+              tabindex="0"
+              role="application"
+              aria-label="划线区域：点击两次画一条趋势线，按 Escape 取消"
+              onclick={onSurfaceClick}
+              onkeydown={(event) => {
+                if (event.key === 'Escape') {
+                  event.stopPropagation();
+                  pendingAnchor = null;
+                }
+              }}
+            />
+          {/if}
         </svg>
       {/if}
 
@@ -690,7 +874,7 @@
           style={`left: ${activeMark.x}px; top: ${activeMark.y - 10}px;`}
         >
           <div class="animal-chart__tooltip-title" data-part="tooltip-title">{tipTitle}</div>
-          {#each tipItems as item (item.key)}
+          {#each tipItems as item, index (item.key)}
             <div class="animal-chart__tooltip-item" data-part="tooltip-item"><span
                 class="animal-chart__swatch"
                 data-part="swatch"
@@ -699,9 +883,11 @@
               ></span>{#if type !== 'pie'}<span>{item.point.seriesName}</span>{/if}<span
                 class="animal-chart__tooltip-value"
                 data-part="tooltip-value"
-              >{format(item.point.value)}{type === 'pie'
-                  ? ` · ${percentOf(item.point.value, pieTotal)}%`
-                  : ''}</span></div>
+              >{format(item.point.value)}{#if tipOptions.showPercentage !== false && tipExtras[index]?.percentage !== undefined}<small
+                    data-part="tooltip-percentage"
+                  >{type === 'funnel' ? '较首阶段' : '占比'} {format(tipExtras[index]!.percentage!)}%</small>{/if}{#if tipOptions.showPercentage !== false && tipExtras[index]?.conversion !== undefined}<small
+                    data-part="tooltip-conversion"
+                  >较上阶段 {format(tipExtras[index]!.conversion!)}%</small>{/if}</span></div>
           {/each}
         </div>
       {/if}

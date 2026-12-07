@@ -1,5 +1,6 @@
 import type { DeepPartial, Messages } from '@animal-island/messages';
 import type {
+  ChartCandleFeature,
   ChartCandleInput,
   ChartDatumInput,
   ChartLayout,
@@ -12,6 +13,7 @@ import type {
 import type { CSSProperties, ReactNode } from 'react';
 
 export type {
+  ChartCandleFeature,
   ChartCandleInput,
   ChartDatumInput,
   ChartLayout,
@@ -35,6 +37,12 @@ export interface ChartTooltipOptions {
   trigger?: 'axis' | 'item';
   /** 显示十字准线 */
   crosshair?: boolean;
+  /**
+   * 在提示里显示占比与漏斗转化率，默认 true。
+   *
+   * 扇区族的分母是「可见合计」，漏斗的分母是**首阶段**。
+   */
+  showPercentage?: boolean;
 }
 
 /** gauge 指针动画配置。`false` 关闭；对象里的 duration 同时是读数更新时长。 */
@@ -97,6 +105,24 @@ export interface ChartProps {
   max?: number;
   /** 刻度、提示与标签共用的格式化 */
   valueFormatter?: (value: number) => string;
+  /**
+   * 数值横轴（时序图）的格式化。
+   *
+   * 与 `valueFormatter` 分开：时序图横轴是时间戳，用数值格式化会输出
+   * `1759660800000`。缺省时时序图显示本地「时:分」。
+   */
+  xFormatter?: (value: number) => string;
+  /**
+   * K 线工具（受控）。`'advanced'` 等价于开启全部三项。
+   *
+   * 只在 `type="candle"` 下生效；传了它就是受控，用户点工具栏只会触发
+   * `onCandleFeaturesChange`，状态由调用方维护。
+   */
+  candleFeatures?: 'advanced' | ChartCandleFeature[];
+  /** K 线工具的初始值（非受控），默认不开启任何工具 */
+  defaultCandleFeatures?: 'advanced' | ChartCandleFeature[];
+  /** 用户切换工具后请求的列表 */
+  onCandleFeaturesChange?: (features: ChartCandleFeature[]) => void;
   /** 地图轮廓，仅 map 使用；组件不内置也不请求任何地理数据 */
   regions?: ChartMapRegionInput[];
   /** 加载状态 */

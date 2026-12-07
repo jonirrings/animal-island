@@ -26,6 +26,8 @@
     smooth?: boolean;
     animated?: boolean;
     entryDuration?: number;
+    /** `'advanced'` 或工具列表；透传给 Chart */
+    defaultCandleFeatures?: 'advanced' | ('volume' | 'movingAverage' | 'drawing')[];
   }
 
   let {
@@ -41,6 +43,7 @@
     smooth = false,
     animated = false,
     entryDuration = 800,
+    defaultCandleFeatures,
   }: Props = $props();
 
   const resolved = $derived(type === UNKNOWN_TYPE ? UNKNOWN_TYPE : type);
@@ -70,6 +73,7 @@
     {loading}
     {animated}
     {entryDuration}
+    {defaultCandleFeatures}
     onDatumClick={(datum) => (clicked = `${datum.name}:${datum.value}`)}
   />
   {#if clicked}

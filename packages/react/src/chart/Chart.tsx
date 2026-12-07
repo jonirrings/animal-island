@@ -4,11 +4,16 @@ import {
   SUPPORTED_CHART_TYPES,
   chartDataRows,
   computeChartLayout,
+  CANDLE_FEATURES,
   createChartEntry,
   fillTemplate,
   normalizeChartData,
-  percentOf,
+  hourMinute,
+  tooltipExtras,
   relatedMarks,
+  type ChartCandleAnchor,
+  type ChartCandleFeature,
+  candleProjection,
   type ChartEntryController,
   type ChartEntryPhase,
   type ChartLayout,
@@ -29,6 +34,8 @@ import {
 } from 'react';
 
 import { cx } from '../internal/attrs.js';
+import { Button } from '../button/index.js';
+import { CandleToolbar, TrendLines, type CandleTrendLine } from './CandleTools.js';
 import { useScopedMessages } from '../internal/environment.js';
 import type { ChartProps } from './types.js';
 
@@ -66,6 +73,7 @@ function renderShape(shape: ChartShape, key: string, extra: Record<string, unkno
         height={shape.height}
         rx={shape.rx}
         fill={shape.fill}
+        fillOpacity={shape.fillOpacity}
         {...extra}
       />
     );
@@ -186,6 +194,7 @@ export function Chart(props: ChartProps): ReactNode {
     min,
     max,
     valueFormatter,
+    xFormatter,
     regions,
     loading = false,
     emptyText,
@@ -196,6 +205,9 @@ export function Chart(props: ChartProps): ReactNode {
     onDatumClick,
     animated = true,
     entryDuration,
+    candleFeatures,
+    defaultCandleFeatures,
+    onCandleFeaturesChange,
     arcbarAnimation,
     gaugeNeedleAnimation,
   } = props;
@@ -208,6 +220,46 @@ export function Chart(props: ChartProps): ReactNode {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [entryPhase, setEntryPhase] = useState<ChartEntryPhase>('idle');
+
+  // ---- K 线工具 ----
+  //
+  // 受控 / 非受控两种用法与原生表单一致：传了 `candleFeatures` 就是受控，
+  // 用户操作只发回调；没传则内部维护，初值取 `defaultCandleFeatures`。
+  const [localCandleFeatures, setLocalCandleFeatures] = useState<
+    'advanced' | readonly ChartCandleFeature[]
+  >(defaultCandleFeatures ?? []);
+  const requestedFeatures = candleFeatures ?? localCandleFeatures;
+  // 稳定引用：每次渲染都新建数组会让 `options` / `layout` 的 memo 每次重算。
+  const candleFeatureKey =
+    requestedFeatures === 'advanced' ? CANDLE_FEATURES.join(',') : requestedFeatures.join(',');
+  const visibleCandleFeatures = useMemo<readonly ChartCandleFeature[]>(
+    () =>
+      type !== 'candle'
+        ? []
+        : (candleFeatureKey ? (candleFeatureKey.split(',') as ChartCandleFeature[]) : []),
+    [type, candleFeatureKey],
+  );
+
+  const changeCandleFeatures = (next: ChartCandleFeature[]): void => {
+    // 受控时不改内部状态，只通知；非受控时自己记住。
+    if (candleFeatures === undefined) setLocalCandleFeatures(next);
+    onCandleFeaturesChange?.(next);
+  };
+
+  // 划线状态。点两次画一条，Escape 取消；端点锚在「第几根 + 价格」上，
+  // 所以数据前移或重新测量宽度后线仍然跟着 K 线走。
+  const [drawing, setDrawing] = useState(false);
+  const [pendingAnchor, setPendingAnchor] = useState<ChartCandleAnchor | null>(null);
+  const [trendLines, setTrendLines] = useState<readonly CandleTrendLine[]>([]);
+  const surfaceRef = useRef<SVGRectElement | null>(null);
+
+  // 关掉划线工具就退出编辑态，避免留下一个看不见但吃掉指针的透明面。
+  useEffect(() => {
+    if (!visibleCandleFeatures.includes('drawing')) {
+      setDrawing(false);
+      setPendingAnchor(null);
+    }
+  }, [visibleCandleFeatures]);
 
   // 指示器动画：只有 gauge / arcbar 认自己的开关，其余类型恒为 true。
   const indicatorAnimation =
@@ -286,8 +338,13 @@ export function Chart(props: ChartProps): ReactNode {
       min,
       max,
       regions,
+      xFormat: xFormatter,
+      candleFeatures: visibleCandleFeatures,
     }),
-    [type, series, categories, colors, stacked, smooth, showAxes, showLabels, min, max, regions],
+    [
+      type, series, categories, colors, stacked, smooth,
+      showAxes, showLabels, min, max, regions, xFormatter, visibleCandleFeatures,
+    ],
   );
 
   const layout = useMemo<ChartLayout | null>(() => {
@@ -343,6 +400,14 @@ export function Chart(props: ChartProps): ReactNode {
     if (trigger === 'item' || type === 'pie') return new Set([activeMark.key]);
     return new Set(relatedMarks(layout.marks, activeMark).map((mark) => mark.key));
   }, [activeMark, layout, tooltip, type]);
+
+  // 划线的投影：与 core 的价格区一致（开了成交量副图时用 priceBottom）。
+  const candleLabels = useMemo(
+    () => (layout ? layout.marks.map((mark) => mark.point.name) : []),
+    [layout],
+  );
+  const projection = layout ? candleProjection(layout, candleLabels) : null;
+  const drawingOn = type === 'candle' && visibleCandleFeatures.includes('drawing');
 
   const tipEnabled = tooltip !== false;
   const tipOptions = typeof tooltip === 'object' ? tooltip : {};
@@ -432,10 +497,15 @@ export function Chart(props: ChartProps): ReactNode {
       ? marks.filter((mark) => relatedKeys.has(mark.key))
       : [activeMark]
     : [];
+  // 占比与漏斗转化率由 core 统一计算：四个框架必须给出同样的数字。
+  const tipExtras = tooltipExtras(type, marks, tipItems);
 
-  const pieTotal = marks.reduce((sum, mark) => sum + Math.max(0, mark.point.value), 0);
-
-  const tipTitle = activeMark?.point.name ?? '';
+  // 时序图的标题是时间点，不是数据项名称：横轴格式化与刻度必须一致。
+  const tipTitle = activeMark
+    ? type === 'time'
+      ? (xFormatter ?? hourMinute)(activeMark.point.x)
+      : activeMark.point.name
+    : '';
 
   const emptyNode = (): ReactNode => {
     if (loading) return null;
@@ -477,6 +547,39 @@ export function Chart(props: ChartProps): ReactNode {
       aria-label={ariaLabel ?? (typeof title === 'string' ? title : text.ariaLabel)}
     >
       {renderHeader(title, description)}
+
+      {type === 'candle' && visibleCandleFeatures.length >= 0 ? (
+        <CandleToolbar
+          features={visibleCandleFeatures}
+          onChange={changeCandleFeatures}
+          actions={
+            drawingOn ? (
+              <>
+                <Button
+                  size="small"
+                  aria-pressed={drawing}
+                  data-part="drawing-toggle"
+                  onClick={() => {
+                    setDrawing((current) => !current);
+                    setPendingAnchor(null);
+                  }}
+                >
+                  {drawing ? '结束划线' : '开始划线'}
+                </Button>
+                {trendLines.length > 0 ? (
+                  <Button
+                    size="small"
+                    data-part="drawing-undo"
+                    onClick={() => setTrendLines((current) => current.slice(0, -1))}
+                  >
+                    撤销划线
+                  </Button>
+                ) : null}
+              </>
+            ) : null
+          }
+        />
+      ) : null}
 
       <div
         ref={plotRef}
@@ -673,6 +776,52 @@ export function Chart(props: ChartProps): ReactNode {
               );
             })}
             </g>
+
+            {/* 手绘趋势线：放在最上层，盖住图形与提示锚点 */}
+            {projection ? (
+              <TrendLines lines={trendLines} project={projection.project} format={format} />
+            ) : null}
+
+            {/* 划线面：透明矩形，只在编辑态出现。
+                用 rect 而不是 CSS 覆盖层，坐标就能直接用用户坐标系，不必再
+                换算缩放；与图形共用同一个 viewBox，缩放/响应式都不用管。 */}
+            {drawingOn && drawing && layout ? (
+              <rect
+                ref={surfaceRef}
+                className="animal-chart__drawing-surface"
+                data-part="drawing-surface"
+                x={layout.plot.left}
+                y={layout.plot.top}
+                width={Math.max(0, layout.plot.right - layout.plot.left)}
+                height={Math.max(0, layout.plot.bottom - layout.plot.top)}
+                fill="transparent"
+                tabIndex={0}
+                role="application"
+                aria-label="划线区域：点击两次画一条趋势线，按 Escape 取消"
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  if (!projection || !rect.width) return;
+                  const anchor = projection.anchorAt(event.clientX, event.clientY, rect);
+                  if (!pendingAnchor) {
+                    setPendingAnchor(anchor);
+                    return;
+                  }
+                  const from = projection.project(pendingAnchor);
+                  const to = projection.project(anchor);
+                  // 同一个点构不成线：忽略，不画零长度的线
+                  if (from && to && (from.x !== to.x || anchor.price !== pendingAnchor.price)) {
+                    setTrendLines((current) => [...current, [pendingAnchor, anchor] as const]);
+                  }
+                  setPendingAnchor(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    setPendingAnchor(null);
+                  }
+                }}
+              />
+            ) : null}
           </svg>
         ) : null}
 
@@ -687,7 +836,7 @@ export function Chart(props: ChartProps): ReactNode {
             <div className="animal-chart__tooltip-title" data-part="tooltip-title">
               {tipTitle}
             </div>
-            {tipItems.map((item) => (
+            {tipItems.map((item, index) => (
               <div
                 key={item.key}
                 className="animal-chart__tooltip-item"
@@ -702,7 +851,17 @@ export function Chart(props: ChartProps): ReactNode {
                 {type === 'pie' ? null : <span>{item.point.seriesName}</span>}
                 <span className="animal-chart__tooltip-value" data-part="tooltip-value">
                   {format(item.point.value)}
-                  {type === 'pie' ? ` · ${percentOf(item.point.value, pieTotal)}%` : ''}
+                  {/* 占比从 core 统一算：扇区分母是可见合计，漏斗是首阶段 */}
+                  {tipOptions.showPercentage !== false && tipExtras[index]?.percentage !== undefined ? (
+                    <small data-part="tooltip-percentage">
+                      {type === 'funnel' ? '较首阶段' : '占比'} {format(tipExtras[index]!.percentage!)}%
+                    </small>
+                  ) : null}
+                  {tipOptions.showPercentage !== false && tipExtras[index]?.conversion !== undefined ? (
+                    <small data-part="tooltip-conversion">
+                      较上阶段 {format(tipExtras[index]!.conversion!)}%
+                    </small>
+                  ) : null}
                 </span>
               </div>
             ))}

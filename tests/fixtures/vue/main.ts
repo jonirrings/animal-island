@@ -61,6 +61,14 @@ import {
   chartSeriesFor,
 } from '../chart-data.js';
 
+// `?candle=volume,movingAverage,drawing` 或 `?candle=advanced`
+const candleParam = (): 'advanced' | ('volume' | 'movingAverage' | 'drawing')[] => {
+  const raw = text('candle', '');
+  return raw === 'advanced'
+    ? 'advanced'
+    : (raw.split(',').filter(Boolean) as ('volume' | 'movingAverage' | 'drawing')[]);
+};
+
 /**
  * Vue fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
  * 例：/vue/?c=button&type=primary&size=small&danger=1
@@ -558,6 +566,7 @@ const ChartFixture = defineComponent({
           // 视觉基线截末态：默认不播入场，`?animated=1` 才开。
           animated: flag('animated'),
           entryDuration: Number(text('duration', '800')),
+          defaultCandleFeatures: candleParam(),
           onDatumClick: (datum: { name: string; value: number }) => {
             clicked.value = `${datum.name}:${datum.value}`;
           },

@@ -1097,6 +1097,14 @@ function ChartFixture() {
         // 视觉基线截末态：默认不播入场，`?animated=1` 才开。
         animated={flag('animated')}
         entryDuration={Number(text('duration', '800'))}
+        // `?candle=volume,movingAverage,drawing` 或 `?candle=advanced`
+        defaultCandleFeatures={
+          text('candle', '') === 'advanced'
+            ? 'advanced'
+            : (text('candle', '')
+                .split(',')
+                .filter(Boolean) as ('volume' | 'movingAverage' | 'drawing')[])
+        }
         onDatumClick={(datum) => setClicked(`${datum.name}:${datum.value}`)}
       />
       {clicked ? <output data-part="clicked">{clicked}</output> : null}

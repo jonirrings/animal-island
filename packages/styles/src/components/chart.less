@@ -611,6 +611,58 @@
         }
     }
 
+    // ---------- K 线工具 ----------
+    //
+    // 工具条在标题与绘图区之间，一行放得下就一行；窄屏换行而不是横向滚动
+    // （横向滚动里的按钮在小屏上很难点）。
+    .animal-chart__candle-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 4px;
+    }
+
+    .animal-chart__candle-advanced {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--animal-text-color-secondary);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .animal-chart__candle-features {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    // 选中的工具要能一眼看出来：只看颜色不够（对比度压力），再加粗边框。
+    .animal-chart__candle-feature[aria-pressed='true'] {
+        border-color: var(--animal-primary-color);
+        background: var(--animal-primary-color-bg);
+        color: var(--animal-text-color);
+    }
+
+    // 手绘趋势线：与 K 线的绿红都不同色相（紫），在涨跌之间都能看清。
+    .animal-chart__trend-line {
+        stroke: #8a63b8;
+        stroke-width: 2;
+        stroke-linecap: round;
+        pointer-events: stroke;
+    }
+
+    .animal-chart__drawing-surface {
+        cursor: crosshair;
+        outline: none;
+    }
+
+    .animal-chart__drawing-surface:focus-visible {
+        outline: 2px solid var(--animal-primary-color);
+        outline-offset: 2px;
+    }
+
     @media (max-width: 480px) {
         .animal-chart {
             padding: 12px;

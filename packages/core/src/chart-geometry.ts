@@ -99,7 +99,10 @@ export function chartExtent(
 export function chartTicks(values: readonly number[], min?: number, max?: number): number[] {
   const [low, high] = chartExtent(values, min, max);
 
-  if (finite(min) || finite(max)) {
+  // 两端都显式时才等分：调用方给的是精确区间，四等分最贴合。
+  // 只给一端时要走「易读步长」，否则 max=120 会得到 0/30/60/90/120 这种
+  // 不像刻度的刻度；参考站给的是 0/50/100/120。
+  if (finite(min) && finite(max)) {
     return Array.from({ length: 5 }, (_, index) => low + ((high - low) * index) / 4);
   }
 
@@ -107,12 +110,18 @@ export function chartTicks(values: readonly number[], min?: number, max?: number
   const magnitude = 10 ** Math.floor(Math.log10(target));
   const step =
     ([1, 2, 2.5, 5, 10].find((candidate) => candidate * magnitude >= target) ?? 10) * magnitude;
-  const start = Math.floor(low / step);
-  const end = Math.ceil(high / step);
+  // 显式的一端向内收（不越出调用方指定的范围），自动的一端向外取整。
+  const start = finite(min) ? Math.ceil(low / step - 1e-9) : Math.floor(low / step);
+  const end = finite(max) ? Math.floor(high / step + 1e-9) : Math.ceil(high / step);
 
-  return Array.from({ length: end - start + 1 }, (_, index) =>
+  const ticks = Array.from({ length: Math.max(0, end - start + 1) }, (_, index) =>
     // 去掉浮点尾差（0.30000000000000004 这类）
     Number(((start + index) * step).toPrecision(12)),
   );
+  // 显式边界不在步长网格上时（min=5、step=10），保留它作为首/末刻度，
+  // 否则坐标轴的端点会与被要求的范围对不上。
+  if (finite(min) && (ticks[0] ?? low) > low + 1e-9) ticks.unshift(low);
+  if (finite(max) && (ticks[ticks.length - 1] ?? high) < high - 1e-9) ticks.push(high);
+  return ticks;
 }
 

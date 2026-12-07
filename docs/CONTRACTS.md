@@ -515,9 +515,11 @@ _无状态属性_
 | `animated` | `boolean = true` | 首次可见时的入场动画；系统开启减少动效时自动关闭 |
 | `arcbarAnimation` | `boolean \| ChartArcbarAnimationOptions = true` | arcbar 进度弧从空轨道过渡到当前进度；对象形式可改读数更新时长，false 关闭 |
 | `ariaLabel` | `string?` | 无可见标题时的无障碍名 |
+| `candleFeatures` | `'advanced' \| ChartCandleFeature[]?` | — |
 | `categories` | `string[]?` | 分类标签；缺省时取数据点自带的名字，再缺省用从 1 开始的序号 |
 | `className` | `string?` | 使用方类名，追加在 root 类名之后 |
 | `colors` | `string[]?` | 配色组；系列色与单点色优先于此值 |
+| `defaultCandleFeatures` | `'advanced' \| ChartCandleFeature[]?` | — |
 | `description` | `node` | 辅助说明 |
 | `emptyText` | `node` | 空态内容 |
 | `entryDuration` | `number?` | 入场时长（毫秒），默认 800；显式传 0 跳过动画 |
@@ -529,6 +531,7 @@ _无状态属性_
 | `max` | `number?` | 数值轴上限 |
 | `messages` | `DeepPartial<Messages.chart>?` | 文案覆盖（§6.6 三层合并的第一层） |
 | `min` | `number?` | 数值轴下限 |
+| `onCandleFeaturesChange` | `callback?` | — |
 | `regions` | `ChartMapRegion[]?` | 地图轮廓，仅 map 使用；组件不内置也不请求任何地理数据 |
 | `selectable` | `boolean = true` | 点击 / Enter / Space 锁定读数，Escape 解除 |
 | `series` | `ChartSeries[]` | 数据系列；饼图只读第一个系列 |
@@ -542,6 +545,7 @@ _无状态属性_
 | `type` | `'column' \| 'bar' \| 'line' \| 'area' \| 'mount' \| 'mix' \| 'scatter' \| 'bubble' \| 'pie' \| 'ring' \| 'rose' \| 'radar' \| 'arcbar' \| 'gauge' \| 'funnel' \| 'word' \| 'candle' \| 'map' \| 'time' = 'column'` | 图表类型，19 种全部可用；按笛卡尔 / 极坐标 / 特殊三类组织 |
 | `valueFormatter` | `callback?` | 刻度、提示与数值中心共用的格式化 |
 | `width` | `number?` | 绘图区宽度；缺省时实测容器宽度，仅在无布局环境（SSR 首帧、测试）需要显式传 |
+| `xFormatter` | `callback?` | — |
 
 ### state
 

@@ -60,6 +60,14 @@ import {
   chartSeriesFor,
 } from '../chart-data.js';
 
+// `?candle=volume,movingAverage,drawing` 或 `?candle=advanced`
+const candleParam = (): 'advanced' | ('volume' | 'movingAverage' | 'drawing')[] => {
+  const raw = text('candle', '');
+  return raw === 'advanced'
+    ? 'advanced'
+    : (raw.split(',').filter(Boolean) as ('volume' | 'movingAverage' | 'drawing')[]);
+};
+
 /**
  * Solid fixture。URL 参数与其余三个框架完全一致（PORTING-PLAN §8.1）。
  * 注意 Solid 不解构 props：这里把参数读成局部常量后再传，属于 fixture 侧的自由。
@@ -504,6 +512,7 @@ function ChartFixture() {
         // 视觉基线截末态：默认不播入场，`?animated=1` 才开。
         animated={flag('animated')}
         entryDuration={Number(text('duration', '800'))}
+        defaultCandleFeatures={candleParam()}
         onDatumClick={(datum) => setClicked(`${datum.name}:${datum.value}`)}
       />
       {clicked() ? <output data-part="clicked">{clicked()}</output> : null}

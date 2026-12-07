@@ -167,4 +167,73 @@ import LabeledTable from '../../components/docs/LabeledTable.astro';
       每个组件可覆盖的键见该组件页的「文案」小节。
     </p>
   </section>
+  <section class="docs-section" id="deviations">
+    <h2 class="docs-section__title">与 animal-island-ui 的差异</h2>
+    <p class="docs-empty">
+      这套组件是从 <code>animal-island-ui</code> 移植的，绝大多数行为逐项对齐。
+      下面是**有意不同**的地方 —— 每一处都能在原仓库找到原因与取值，
+      不是移植遗漏。判定标准是「改了它，用户在使用时会察觉」，所以
+      纯粹的内部实现差异不在此列。
+    </p>
+
+    <h3 class="docs-section__title">视觉</h3>
+    <ul>
+      <li>
+        <strong>配色整体压深。</strong>
+        原站的浅色文字在 WCAG AA 下不达标（次级文字 2.5–3.0:1、头像文字 1.92:1）。
+        这里把 <code>--animal-text-color-secondary</code> 从 <code>#9f927d</code>
+        压到 <code>#6f6657</code>，并新增
+        <code>--animal-primary-color-strong</code>（<code>#0d7d73</code>）供
+        「主色作文字 + 浅青底」的场景使用。主色 <code>--animal-primary-color</code>
+        本身未改。
+        <em>后果：所有次级说明文字比原站明显更深。</em>
+      </li>
+      <li>
+        <strong>仪表盘 50% 刻度上移 3px。</strong>
+        原站三个刻度都在 <code>radius + 16</code>，顶部那个离轨道外缘只有 1px。
+        这里只抬高顶部刻度（<code>GAUGE_TOP_TICK_LIFT</code>），
+        0% / 100% 不动。把常量改成 <code>0</code> 即回到原站位置。
+      </li>
+    </ul>
+
+    <h3 class="docs-section__title">行为</h3>
+    <ul>
+      <li>
+        <strong>日历与日期选择器的无障碍名是自然语言日期。</strong>
+        原站用 <code>YYYY-MM-DD</code>，语音控制用户念「点击 1」匹配不到格子。
+        这里读作「2026年6月1日」（英文 <code>June 1, 2026</code>）。
+      </li>
+      <li>
+        <strong>日历的 ARIA 结构是 <code>group &gt; grid &gt; row &gt; gridcell</code>。</strong>
+        原站把 <code>grid</code> 挂在根节点上（里面还有 header / nav），
+        屏幕阅读器会报结构错误。
+      </li>
+      <li>
+        <strong>K 线的「划线」用两次点击，不是拖拽。</strong>
+        拖拽在小屏容易误触，指针离开画布还会丢终点。端点锚在
+        「第几根 K 线 + 价格」上，数据前移或缩放窗口后线仍跟着 K 线走；
+        <kbd>Escape</kbd> 取消，撤销按钮删除最后一条。
+      </li>
+      <li>
+        <strong>刻度只在一端显式时走易读步长。</strong>
+        例如只给 <code>max=120</code> 时是 0 / 50 / 100 / 120，
+        而不是把 0–120 四等分。
+      </li>
+    </ul>
+
+    <h3 class="docs-section__title">仍缺的</h3>
+    <ul>
+      <li>
+        <strong>没有 <code>tooltip.render</code> 与 <code>onDataClick</code> 的历史别名。</strong>
+        自定义提示请用 <code>messages</code> 与本包的
+        <code>tooltip.showPercentage</code> / <code>tooltip.crosshair</code>。
+      </li>
+      <li>
+        <strong>主题切换</strong>只覆盖 55 个 <code>--animal-*</code> 变量；
+        自定义主题时如果只改 <code>--animal-primary-color</code>，
+        头像与时间卡的深青色不会跟着变，需要一并覆盖
+        <code>--animal-primary-color-strong</code>。
+      </li>
+    </ul>
+  </section>
 </DocsLayout>

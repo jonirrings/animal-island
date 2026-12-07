@@ -1,5 +1,6 @@
 import type { DeepPartial, Messages } from '@animal-island/messages';
 import type {
+  ChartCandleFeature,
   ChartDatumInput,
   ChartLayout,
   ChartMapRegionInput,
@@ -31,6 +32,8 @@ export interface ChartTooltipOptions {
   trigger?: 'axis' | 'item';
   /** 显示十字准线 */
   crosshair?: boolean;
+  /** 在提示里显示占比与漏斗转化率，默认 true */
+  showPercentage?: boolean;
 }
 
 /** gauge 指针动画配置。`false` 关闭；对象里的 duration 同时是读数更新时长。 */
@@ -66,6 +69,12 @@ export interface ChartProps
   /** 分类标签 */
   categories?: string[];
   /** 地图轮廓；仅 map 使用，组件不内置也不请求任何地理数据 */
+  /** K 线工具（受控）；`'advanced'` 等价于全部开启 */
+  candleFeatures?: 'advanced' | ChartCandleFeature[];
+  /** K 线工具的初值（非受控） */
+  defaultCandleFeatures?: 'advanced' | ChartCandleFeature[];
+  /** 用户切换工具后请求的列表 */
+  onCandleFeaturesChange?: (features: ChartCandleFeature[]) => void;
   regions?: ChartMapRegionInput[];
   /** 标题 */
   title?: ChartContent;
@@ -99,6 +108,8 @@ export interface ChartProps
   max?: number;
   /** 刻度、提示与标签共用的格式化 */
   valueFormatter?: (value: number) => string;
+  /** 数值横轴（时序图）的格式化；缺省显示本地「时:分」 */
+  xFormatter?: (value: number) => string;
   /** 加载状态 */
   loading?: boolean;
   /** 空态内容 */

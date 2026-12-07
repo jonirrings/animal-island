@@ -52,13 +52,18 @@ const radar: ChartSeries[] = [
   { name: '甲', data: [8, 6, 4, 7] },
   { name: '乙', data: [5, 9, 7, 3] },
 ];
+// 六根 K 线 + 成交量：少于五根算不出 MA5，没有 volume 则成交量副图永远是
+// 「暂无成交量」—— 两项 K 线工具都测不到。数据本身仍是虚构的演示值。
 const candles: ChartSeries[] = [
   {
     name: '股价',
     data: [
-      { name: '周一', open: 10, close: 14, low: 8, high: 16 },
-      { name: '周二', open: 14, close: 11, low: 9, high: 15 },
-      { name: '周三', open: 11, close: 16, low: 10, high: 18 },
+      { name: '周一', open: 10, close: 14, low: 8, high: 16, volume: 12000 },
+      { name: '周二', open: 14, close: 11, low: 9, high: 15, volume: 8000 },
+      { name: '周三', open: 11, close: 16, low: 10, high: 18, volume: 21000 },
+      { name: '周四', open: 16, close: 13, low: 12, high: 17, volume: 15000 },
+      { name: '周五', open: 13, close: 15, low: 11, high: 16, volume: 9000 },
+      { name: '周六', open: 15, close: 17, low: 14, high: 19, volume: 26000 },
     ],
   },
 ];
@@ -193,7 +198,11 @@ export function chartSeriesFor(type: string, preset: string | null): ChartSeries
 
 /** 分类轴：雷达用四个维度名，其余用月份。 */
 export function chartCategoriesFor(type: string): string[] {
-  return type === 'radar' ? ['速度', '力量', '耐力', '技巧'] : ['一月', '二月', '三月'];
+  if (type === 'radar') return ['速度', '力量', '耐力', '技巧'];
+  // K 线的横轴是交易日：用月份会让轴标签（一月…）与数据点名称（周一…）
+  // 对不上，画线时按名称重定位也会错位。
+  if (type === 'candle') return ['周一', '周二', '周三', '周四', '周五', '周六'];
+  return ['一月', '二月', '三月'];
 }
 
 /** 只有 map 需要轮廓；其余传空数组。 */

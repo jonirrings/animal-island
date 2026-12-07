@@ -38,6 +38,14 @@ import {
   Image,
   Tooltip,
 } from '@animal-island/svelte';
+
+// `?candle=volume,movingAverage,drawing` 或 `?candle=advanced`
+const candleParam = (): 'advanced' | ('volume' | 'movingAverage' | 'drawing')[] => {
+  const raw = text('candle', '');
+  return raw === 'advanced'
+    ? 'advanced'
+    : (raw.split(',').filter(Boolean) as ('volume' | 'movingAverage' | 'drawing')[]);
+};
 import { createRawSnippet, mount } from 'svelte';
 
 import DrawerFixture from './DrawerFixture.svelte';
@@ -716,6 +724,7 @@ async function bootstrap() {
       // 视觉基线截末态：默认不播入场，`?animated=1` 才开。
       animated: flag('animated'),
       entryDuration: Number(text('duration', '800')),
+      defaultCandleFeatures: candleParam(),
     },
   });
 } else if (component === 'form') {

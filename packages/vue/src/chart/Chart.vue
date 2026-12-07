@@ -5,7 +5,8 @@ import {
   createChartEntry,
   fillTemplate,
   normalizeChartData,
-  percentOf,
+  hourMinute,
+  tooltipExtras,
   relatedMarks,
   type ChartEntryController,
   type ChartEntryPhase,
@@ -13,6 +14,14 @@ import {
   type ChartMarkLayout,
   type ChartOptions,
   type ChartShape,
+} from '@animal-island/core';
+import { Button } from '../button/index.js';
+import { Switch } from '../switch/index.js';
+import {
+  CANDLE_FEATURES,
+  candleProjection,
+  type ChartCandleAnchor,
+  type ChartCandleFeature,
 } from '@animal-island/core';
 import {
   computed,
@@ -60,6 +69,10 @@ const props = withDefaults(defineProps<ChartProps>(), {
   max: undefined,
   regions: undefined,
   valueFormatter: undefined,
+  xFormatter: undefined,
+  candleFeatures: undefined,
+  defaultCandleFeatures: undefined,
+  onCandleFeaturesChange: undefined,
   loading: false,
   emptyText: undefined,
   messages: undefined,
@@ -92,6 +105,73 @@ const hidden = ref<string[]>([]);
 const activeKey = ref<string | null>(null);
 const selectedKey = ref<string | null>(null);
 const entryPhase = ref<ChartEntryPhase>('idle');
+
+// ---- K 线工具 ----
+// 传了 `candleFeatures` 就是受控：用户操作只发回调，状态由调用方维护。
+const localCandleFeatures = ref<'advanced' | readonly ChartCandleFeature[]>(
+  props.defaultCandleFeatures ?? [],
+);
+const requestedFeatures = computed(() => props.candleFeatures ?? localCandleFeatures.value);
+const visibleCandleFeatures = computed<readonly ChartCandleFeature[]>(() => {
+  if (props.type !== 'candle') return [];
+  const requested = requestedFeatures.value;
+  return requested === 'advanced' ? CANDLE_FEATURES : requested;
+});
+
+function changeCandleFeatures(next: ChartCandleFeature[]): void {
+  if (props.candleFeatures === undefined) localCandleFeatures.value = next;
+  props.onCandleFeaturesChange?.(next);
+}
+
+// 划线状态：点两次画一条，Escape 取消。
+const drawing = ref(false);
+const pendingAnchor = ref<ChartCandleAnchor | null>(null);
+const trendLines = ref<ReadonlyArray<readonly [ChartCandleAnchor, ChartCandleAnchor]>>([]);
+
+watch(visibleCandleFeatures, (features) => {
+  // 关掉划线工具就退出编辑态，避免留下一个看不见却吃掉指针的透明面。
+  if (!features.includes('drawing')) {
+    drawing.value = false;
+    pendingAnchor.value = null;
+  }
+});
+
+const candlesOn = computed(() => props.type === 'candle');
+const drawingOn = computed(() => visibleCandleFeatures.value.includes('drawing'));
+const candleLabels = computed(() =>
+  layout.value ? layout.value.marks.map((mark) => mark.point.name) : [],
+);
+const projection = computed(() =>
+  layout.value && candlesOn.value ? candleProjection(layout.value, candleLabels.value) : null,
+);
+
+function toggleFeature(feature: ChartCandleFeature) {
+  const current = visibleCandleFeatures.value;
+  changeCandleFeatures(
+    current.includes(feature)
+      ? current.filter((item) => item !== feature)
+      // 固定顺序：切换顺序不同不该让按钮换位置
+      : CANDLE_FEATURES.filter((item) => item === feature || current.includes(item)),
+  );
+}
+
+function onSurfaceClick(event: MouseEvent) {
+  const surface = event.currentTarget as SVGRectElement;
+  const rect = surface.getBoundingClientRect();
+  const proj = projection.value;
+  if (!proj || !rect.width) return;
+  const anchor = proj.anchorAt(event.clientX, event.clientY, rect);
+  if (!pendingAnchor.value) {
+    pendingAnchor.value = anchor;
+    return;
+  }
+  const from = proj.project(pendingAnchor.value);
+  const to = proj.project(anchor);
+  if (from && to && (from.x !== to.x || anchor.price !== pendingAnchor.value.price)) {
+    trendLines.value = [...trendLines.value, [pendingAnchor.value, anchor] as const];
+  }
+  pendingAnchor.value = null;
+}
 let entryController: ChartEntryController | null = null;
 
 /** 指示器动画：只有 gauge / arcbar 认自己的开关，其余类型恒为 true。 */
@@ -141,6 +221,8 @@ const options = computed<ChartOptions>(() => ({
   min: props.min,
   max: props.max,
   regions: props.regions,
+  xFormat: props.xFormatter,
+  candleFeatures: visibleCandleFeatures.value,
 }));
 
 const layout = computed<ChartLayout | null>(() => {
@@ -198,11 +280,19 @@ const tipItems = computed<ChartMarkLayout[]>(() => {
   return [active];
 });
 
-const pieTotal = computed(() =>
-  marks.value.reduce((sum, mark) => sum + Math.max(0, mark.point.value), 0),
-);
+// 时序图的标题是时间点，不是数据项名称：与横轴刻度用同一个格式化。
+const tipTitle = computed(() => {
+  const active = activeMark.value;
+  if (!active) return '';
+  return props.type === 'time'
+    ? (props.xFormatter ?? hourMinute)(active.point.x)
+    : active.point.name;
+});
 
-const tipTitle = computed(() => activeMark.value?.point.name ?? '');
+// 占比与漏斗转化率由 core 统一计算。
+const tipExtras = computed(() =>
+  tooltipExtras(props.type, marks.value, tipItems.value as ChartMarkLayout[]),
+);
 
 /** 十字准线：分类图在活动列上画一条竖线，饼图没有「列」。 */
 const crosshairLine = computed<{ x: number; y1: number; y2: number } | null>(() => {
@@ -426,10 +516,8 @@ function markLabel(mark: ChartMarkLayout) {
 
 /** 提示里的数值；饼图额外附占比。 */
 function tipValue(mark: ChartMarkLayout) {
-  const value = format.value(mark.point.value);
-  return props.type === 'pie'
-    ? `${value} · ${percentOf(mark.point.value, pieTotal.value)}%`
-    : value;
+  // 占比由 `tooltipExtras` 统一给出（含漏斗转化率），这里只返回数值本身。
+  return format.value(mark.point.value);
 }
 
 // 键盘导航：按 DOM 顺序在图形之间移动，两端不循环。
@@ -504,6 +592,7 @@ const ChartShapeNode = defineComponent({
           height: shape.height,
           rx: shape.rx,
           fill: shape.fill,
+          'fill-opacity': shape.fillOpacity,
         });
       }
       if (shape.kind === 'circle') {
@@ -596,6 +685,67 @@ const ChartShapeNode = defineComponent({
       >
         <DescriptionContent />
       </div>
+    </div>
+
+    <!-- K 线工具条：只有 candle 才有 -->
+    <div
+      v-if="candlesOn"
+      class="animal-chart__candle-toolbar"
+      data-part="candle-toolbar"
+      role="group"
+      aria-label="K 线工具"
+    >
+      <label class="animal-chart__candle-advanced">
+        高级模式
+        <Switch
+          size="small"
+          aria-label="高级模式"
+          :checked="visibleCandleFeatures.length === CANDLE_FEATURES.length"
+          :on-change="
+            (checked: boolean) => changeCandleFeatures(checked ? [...CANDLE_FEATURES] : [])
+          "
+        />
+      </label>
+      <div class="animal-chart__candle-features">
+        <Button
+          v-for="feature in CANDLE_FEATURES"
+          :key="feature"
+          size="small"
+          class="animal-chart__candle-feature"
+          :aria-pressed="visibleCandleFeatures.includes(feature)"
+          :data-feature="feature"
+          @click="toggleFeature(feature)"
+        >
+          {{
+            feature === 'volume'
+              ? '成交量'
+              : feature === 'movingAverage'
+                ? 'MA5 均线'
+                : '划线'
+          }}
+        </Button>
+      </div>
+      <template v-if="drawingOn">
+        <Button
+          size="small"
+          data-part="drawing-toggle"
+          :aria-pressed="drawing"
+          @click="
+            drawing = !drawing;
+            pendingAnchor = null;
+          "
+        >
+          {{ drawing ? '结束划线' : '开始划线' }}
+        </Button>
+        <Button
+          v-if="trendLines.length"
+          size="small"
+          data-part="drawing-undo"
+          @click="trendLines = trendLines.slice(0, -1)"
+        >
+          撤销划线
+        </Button>
+      </template>
     </div>
 
     <div
@@ -761,6 +911,38 @@ const ChartShapeNode = defineComponent({
             </text>
           </g>
           </g>
+
+          <!-- 手绘趋势线：最上层，盖住图形 -->
+          <template v-if="projection">
+            <line
+              v-for="(line, index) in trendLines"
+              :key="`trend-${index}`"
+              v-show="projection.project(line[0]) && projection.project(line[1])"
+              class="animal-chart__trend-line"
+              data-part="trend-line"
+              :x1="projection.project(line[0])?.x"
+              :y1="projection.project(line[0])?.y"
+              :x2="projection.project(line[1])?.x"
+              :y2="projection.project(line[1])?.y"
+            />
+          </template>
+
+          <!-- 划线面：透明矩形，只在编辑态出现；坐标直接用用户坐标系 -->
+          <rect
+            v-if="drawingOn && drawing && layout"
+            class="animal-chart__drawing-surface"
+            data-part="drawing-surface"
+            :x="layout.plot.left"
+            :y="layout.plot.top"
+            :width="Math.max(0, layout.plot.right - layout.plot.left)"
+            :height="Math.max(0, layout.plot.bottom - layout.plot.top)"
+            fill="transparent"
+            tabindex="0"
+            role="application"
+            aria-label="划线区域：点击两次画一条趋势线，按 Escape 取消"
+            @click="onSurfaceClick"
+            @keydown.escape.stop="pendingAnchor = null"
+          />
         </svg>
 
         <!-- 提示 -->
@@ -775,7 +957,7 @@ const ChartShapeNode = defineComponent({
             {{ tipTitle }}
           </div>
           <div
-            v-for="item in tipItems"
+            v-for="(item, index) in tipItems"
             :key="item.key"
             class="animal-chart__tooltip-item"
             data-part="tooltip-item"
@@ -787,9 +969,28 @@ const ChartShapeNode = defineComponent({
               aria-hidden="true"
             />
             <span v-if="type !== 'pie'">{{ item.point.seriesName }}</span>
-            <span class="animal-chart__tooltip-value" data-part="tooltip-value">{{
-              tipValue(item)
-            }}</span>
+            <span class="animal-chart__tooltip-value" data-part="tooltip-value">
+              {{ tipValue(item) }}
+              <small
+                v-if="
+                  tipOptions.showPercentage !== false &&
+                  tipExtras[index]?.percentage !== undefined
+                "
+                data-part="tooltip-percentage"
+              >
+                {{ type === 'funnel' ? '较首阶段' : '占比' }}
+                {{ format(tipExtras[index]!.percentage!) }}%
+              </small>
+              <small
+                v-if="
+                  tipOptions.showPercentage !== false &&
+                  tipExtras[index]?.conversion !== undefined
+                "
+                data-part="tooltip-conversion"
+              >
+                较上阶段 {{ format(tipExtras[index]!.conversion!) }}%
+              </small>
+            </span>
           </div>
         </div>
 

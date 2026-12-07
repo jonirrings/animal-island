@@ -180,10 +180,13 @@ pnpm --filter @animal-island/styles exec npm version patch --no-git-tag-version
   4 框架，跑在真实 Chromium 上（连 `color-contrast` 也检查）。
   44 个组件的用例全部无违规，包括 `color-contrast`：结构性问题（calendar 的
   ARIA 角色层级、switch 缺可访问名）与配色问题都已修掉。
-- Chart 仍缺 `candleFeatures` / `defaultCandleFeatures` / `tooltip.showPercentage`，
-  柱状图刻度档位与原版不同。
+- ~~Chart 缺 `candleFeatures` / `tooltip.showPercentage`，刻度档位与原版不同~~
+  —— 2026-12-07 已补齐（成交量副图 / MA5 / 划线、提示占比与转化率、`xFormatter`、
+  易读刻度），见实施日志。
 - 组件形态已定（类名与 `data-*` 已声明为公共 API），缺的是验收项而非设计，
   所以用 `1.0.0-alpha.N` 而不是 `0.x`：目标是 1.0.0，只差收尾。
+- 与参考站的有意差异集中记在 `docs/DEVIATIONS.md`，并在文档站
+  `/components/guide#deviations` 公开展示。
 
 alpha 期间仍可能 breaking，但每次都要写进 `docs/IMPLEMENTATION-LOG.md`。
 升到 `1.0.0` 的条件就是上面两条补齐。

@@ -933,6 +933,7 @@
         "min": "number?",
         "max": "number?",
         "valueFormatter": "callback?",
+        "xFormatter": "callback?",
         "regions": "ChartMapRegion[]?",
         "loading": "boolean = false",
         "emptyText": "node",
@@ -942,6 +943,9 @@
         "style": "style?",
         "animated": "boolean = true",
         "entryDuration": "number?",
+        "candleFeatures": "'advanced' | ChartCandleFeature[]?",
+        "defaultCandleFeatures": "'advanced' | ChartCandleFeature[]?",
+        "onCandleFeaturesChange": "callback?",
         "arcbarAnimation": "boolean | ChartArcbarAnimationOptions = true",
         "gaugeNeedleAnimation": "boolean | ChartGaugeNeedleAnimationOptions = true"
       },

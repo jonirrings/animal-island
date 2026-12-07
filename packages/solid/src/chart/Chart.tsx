@@ -1,11 +1,16 @@
 import {
+  CANDLE_FEATURES,
+  candleProjection,
   chartDataRows,
   computeChartLayout,
   createChartEntry,
   fillTemplate,
+  hourMinute,
   normalizeChartData,
-  percentOf,
+  tooltipExtras,
   relatedMarks,
+  type ChartCandleAnchor,
+  type ChartCandleFeature,
   type ChartEntry,
   type ChartEntryController,
   type ChartEntryPhase,
@@ -30,6 +35,9 @@ import {
 import type { JSX } from '@solidjs/web';
 
 import { useScopedMessages } from '../internal/environment.js';
+import { Button } from '../button/index.js';
+// 与 solid-js 的条件渲染组件同名，改名避免冲突。
+import { Switch as SwitchControl } from '../switch/index.js';
 import {
   SUPPORTED_CHART_TYPES,
   type ChartProps,
@@ -69,6 +77,7 @@ function renderShape(shape: ChartShape): JSX.Element {
         height={shape.height}
         rx={shape.rx}
         fill={shape.fill}
+        fill-opacity={shape.fillOpacity}
       />
     );
   }
@@ -161,6 +170,7 @@ function ShapeView(props: { shape: () => ChartShape }): JSX.Element {
           height={(shape() as Extract<ChartShape, { kind: 'rect' }>).height}
           rx={(shape() as Extract<ChartShape, { kind: 'rect' }>).rx}
           fill={(shape() as Extract<ChartShape, { kind: 'rect' }>).fill}
+          fill-opacity={(shape() as Extract<ChartShape, { kind: 'rect' }>).fillOpacity}
         />
       </Match>
       <Match when={shape().kind === 'circle'}>
@@ -286,6 +296,60 @@ export function Chart(props: ChartProps): JSX.Element {
   let plotEl: HTMLDivElement | undefined;
 
   const [entryPhase, setEntryPhase] = createSignal<ChartEntryPhase>('idle');
+
+  // ---- K 线工具 ----
+  // 传了 `candleFeatures` 就是受控：用户操作只发回调，状态由调用方维护。
+  const [localCandleFeatures, setLocalCandleFeatures] = createSignal<
+    'advanced' | readonly ChartCandleFeature[]
+  >(props.defaultCandleFeatures ?? []);
+  const visibleCandleFeatures = (): readonly ChartCandleFeature[] => {
+    if (type() !== 'candle') return [];
+    const requested = props.candleFeatures ?? localCandleFeatures();
+    return requested === 'advanced' ? CANDLE_FEATURES : requested;
+  };
+
+  const changeCandleFeatures = (next: ChartCandleFeature[]): void => {
+    if (props.candleFeatures === undefined) setLocalCandleFeatures(next);
+    props.onCandleFeaturesChange?.(next);
+  };
+
+  const toggleFeature = (feature: ChartCandleFeature): void => {
+    const current = visibleCandleFeatures();
+    changeCandleFeatures(
+      current.includes(feature)
+        ? current.filter((item) => item !== feature)
+        : // 固定顺序：切换顺序不同不该让按钮换位置
+          CANDLE_FEATURES.filter((item) => item === feature || current.includes(item)),
+    );
+  };
+
+  // 划线状态：点两次画一条，Escape 取消。
+  const [drawing, setDrawing] = createSignal(false);
+  const [pendingAnchor, setPendingAnchor] = createSignal<ChartCandleAnchor | null>(null);
+  const [trendLines, setTrendLines] = createSignal<
+    ReadonlyArray<readonly [ChartCandleAnchor, ChartCandleAnchor]>
+  >([]);
+  const drawingOn = (): boolean => visibleCandleFeatures().includes('drawing');
+  const candlesOn = (): boolean => type() === 'candle';
+
+  const onSurfaceClick = (event: MouseEvent): void => {
+    const surface = event.currentTarget as SVGRectElement;
+    const rect = surface.getBoundingClientRect();
+    const proj = projection();
+    if (!proj || !rect.width) return;
+    const anchor = proj.anchorAt(event.clientX, event.clientY, rect);
+    const pending = pendingAnchor();
+    if (!pending) {
+      setPendingAnchor(anchor);
+      return;
+    }
+    const from = proj.project(pending);
+    const to = proj.project(anchor);
+    if (from && to && (from.x !== to.x || anchor.price !== pending.price)) {
+      setTrendLines((current) => [...current, [pending, anchor] as const]);
+    }
+    setPendingAnchor(null);
+  };
   let entryController: ChartEntryController | null = null;
 
   const type = (): ChartType => props.type ?? 'column';
@@ -354,6 +418,8 @@ export function Chart(props: ChartProps): JSX.Element {
     min: props.min,
     max: props.max,
     regions: props.regions,
+    xFormat: props.xFormatter,
+    candleFeatures: visibleCandleFeatures(),
   }));
 
   const layout = createMemo<ChartLayout | null>(() => {
@@ -385,6 +451,13 @@ export function Chart(props: ChartProps): JSX.Element {
     });
 
   const marks = (): ChartMarkLayout[] => layout()?.marks ?? [];
+
+  // 划线的投影与 core 一致（价格区用 priceBottom）。
+  const projection = (): ReturnType<typeof candleProjection> | null => {
+    const current = layout();
+    if (!current || !candlesOn()) return null;
+    return candleProjection(current, current.marks.map((mark) => mark.point.name));
+  };
 
   /**
    * 数据图形按 key 复用「槽位」对象。
@@ -585,10 +658,17 @@ export function Chart(props: ChartProps): JSX.Element {
     return [mark];
   };
 
-  const pieTotal = (): number =>
-    marks().reduce((sum, mark) => sum + Math.max(0, mark.point.value), 0);
+  // 时序图的标题是时间点，与横轴刻度用同一个格式化。
+  const tipTitle = (): string => {
+    const active = activeMark();
+    if (!active) return '';
+    if (type() === 'time') return (props.xFormatter ?? hourMinute)(active.point.x);
+    return active.point.name;
+  };
 
-  const tipTitle = (): string => activeMark()?.point.name ?? '';
+  // 占比与漏斗转化率由 core 统一计算。
+  const tipExtras = (): { percentage?: number; conversion?: number }[] =>
+    tooltipExtras(type(), marks(), tipItems());
 
   const emptyNode = (): JSX.Element => {
     if (props.loading) return null;
@@ -643,6 +723,64 @@ export function Chart(props: ChartProps): JSX.Element {
       aria-label={rootLabel()}
     >
       {header()}
+
+      {/* K 线工具条 */}
+      <Show when={candlesOn()}>
+        <div
+          class="animal-chart__candle-toolbar"
+          data-part="candle-toolbar"
+          role="group"
+          aria-label="K 线工具"
+        >
+          <label class="animal-chart__candle-advanced">
+            高级模式
+            <SwitchControl
+              size="small"
+              ariaLabel="高级模式"
+              checked={visibleCandleFeatures().length === CANDLE_FEATURES.length}
+              onChange={(checked) => changeCandleFeatures(checked ? [...CANDLE_FEATURES] : [])}
+            />
+          </label>
+          <div class="animal-chart__candle-features">
+            <For each={CANDLE_FEATURES}>
+              {(feature) => (
+                // `class` / `data-*` 不在 Button 的 props 类型里（它 Omit 掉了
+                // class），所以选择器挂在外面这层；按下态仍在按钮自己身上。
+                <span class="animal-chart__candle-feature" data-feature={feature}>
+                  <Button
+                    size="small"
+                    aria-pressed={visibleCandleFeatures().includes(feature) ? 'true' : 'false'}
+                    onClick={() => toggleFeature(feature)}
+                  >
+                    {feature === 'volume' ? '成交量' : feature === 'movingAverage' ? 'MA5 均线' : '划线'}
+                  </Button>
+                </span>
+              )}
+            </For>
+          </div>
+          <Show when={drawingOn()}>
+            <span data-part="drawing-toggle">
+              <Button
+                size="small"
+                aria-pressed={drawing() ? 'true' : 'false'}
+                onClick={() => {
+                  setDrawing((current) => !current);
+                  setPendingAnchor(null);
+                }}
+              >
+                {drawing() ? '结束划线' : '开始划线'}
+              </Button>
+            </span>
+            <Show when={trendLines().length > 0}>
+              <span data-part="drawing-undo">
+                <Button size="small" onClick={() => setTrendLines((current) => current.slice(0, -1))}>
+                  撤销划线
+                </Button>
+              </span>
+            </Show>
+          </Show>
+        </div>
+      </Show>
 
       <div
         ref={(element) => {
@@ -839,6 +977,54 @@ export function Chart(props: ChartProps): JSX.Element {
               }}
             </For>
             </g>
+
+            {/* 手绘趋势线：最上层 */}
+            <Show when={projection()}>
+              {(proj) => (
+                <For each={trendLines()}>
+                  {(line, index) => {
+                    const from = () => proj().project(line[0]);
+                    const to = () => proj().project(line[1]);
+                    return (
+                      <Show when={from() && to()}>
+                        <line
+                          class="animal-chart__trend-line"
+                          data-part="trend-line"
+                          x1={from()!.x}
+                          y1={from()!.y}
+                          x2={to()!.x}
+                          y2={to()!.y}
+                          data-line={index()}
+                        />
+                      </Show>
+                    );
+                  }}
+                </For>
+              )}
+            </Show>
+
+            {/* 划线面：透明矩形，坐标直接用用户坐标系 */}
+            <Show when={drawingOn() && drawing() && layout()}>
+              <rect
+                class="animal-chart__drawing-surface"
+                data-part="drawing-surface"
+                x={layout()!.plot.left}
+                y={layout()!.plot.top}
+                width={Math.max(0, layout()!.plot.right - layout()!.plot.left)}
+                height={Math.max(0, layout()!.plot.bottom - layout()!.plot.top)}
+                fill="transparent"
+                tabindex={0}
+                role="application"
+                aria-label="划线区域：点击两次画一条趋势线，按 Escape 取消"
+                onClick={onSurfaceClick}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    setPendingAnchor(null);
+                  }
+                }}
+              />
+            </Show>
           </svg>
         </Show>
 
@@ -857,7 +1043,7 @@ export function Chart(props: ChartProps): JSX.Element {
               {tipTitle()}
             </div>
             <For each={tipItems()}>
-              {(item) => (
+              {(item, index) => (
                 <div class="animal-chart__tooltip-item" data-part="tooltip-item">
                   <span
                     class="animal-chart__swatch"
@@ -870,7 +1056,27 @@ export function Chart(props: ChartProps): JSX.Element {
                   </Show>
                   <span class="animal-chart__tooltip-value" data-part="tooltip-value">
                     {format()(item.point.value)}
-                    {type() === 'pie' ? ` · ${percentOf(item.point.value, pieTotal())}%` : ''}
+                    <Show
+                      when={
+                        tipOptions().showPercentage !== false &&
+                        tipExtras()[index()]?.percentage !== undefined
+                      }
+                    >
+                      <small data-part="tooltip-percentage">
+                        {type() === 'funnel' ? '较首阶段' : '占比'}{' '}
+                        {format()(tipExtras()[index()]!.percentage!)}%
+                      </small>
+                    </Show>
+                    <Show
+                      when={
+                        tipOptions().showPercentage !== false &&
+                        tipExtras()[index()]?.conversion !== undefined
+                      }
+                    >
+                      <small data-part="tooltip-conversion">
+                        较上阶段 {format()(tipExtras()[index()]!.conversion!)}%
+                      </small>
+                    </Show>
                   </span>
                 </div>
               )}
