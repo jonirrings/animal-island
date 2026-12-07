@@ -41,7 +41,8 @@ export function resolveStrokeWidth(strokeWidth?: number | string | null): number
  * function that scales a designed width.
  *
  * The root `<svg>` alone is not enough: a child element that carries its own
- * `stroke-width` no longer inherits, and 220 nodes in this set do. Without this,
+ * `stroke-width` no longer inherits, and most of this set does (1,483 nodes across
+ * 740 of the 936 icons, counted from the generated data). Without this,
  * `<Icon strokeWidth={7} />` would thicken the outline while inner lines stay thin.
  *
  * The default 3.5 gives scale 1, so designed values pass through untouched.

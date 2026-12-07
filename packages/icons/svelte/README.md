@@ -19,18 +19,18 @@ pnpm add @animal-island/svelte-icons
 
 ```svelte
 <script>
-  import { Bear, MapPin } from '@animal-island/svelte-icons';
+  import { BearIcon, MapPinIcon } from '@animal-island/svelte-icons';
 </script>
 
-<Bear size={48} />
-<MapPin size={32} class="text-accent" />
+<BearIcon size={48} />
+<MapPinIcon size={32} class="text-accent" />
 ```
 
 按需深层导入（只需一个图标时更省）：
 
 ```svelte
 <script>
-  import Bear from '@animal-island/svelte-icons/icons/bear';
+  import BearIcon from '@animal-island/svelte-icons/icons/BearIcon';
 </script>
 ```
 
@@ -39,6 +39,8 @@ pnpm add @animal-island/svelte-icons
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `size` | `number \| string` | `24` | 宽高等值。图标原始画布是 48×48，传 48 可得到 1:1 像素 |
+| `color` | `string` | `#2A2A2A` | 描边颜色；传 `currentColor` 跟随父级文字颜色 |
+| `strokeWidth` | `number \| string` | `3.5` | 描边宽度，以 3.5 为 1 倍；传 7 让根与内层一起加倍 |
 | `class` | `string` | — | 透传到根 `<svg>` |
 | `children` | `Snippet` | — | 追加到 `<svg>` 末尾，可用于加 `<title>` |
 
@@ -50,8 +52,17 @@ pnpm add @animal-island/svelte-icons
 ## 图标是彩色的
 
 每个图标自带配色（`fill="#8B5E3C"` 之类），不是 lucide 那种 `currentColor`
-单色描边。因此本包**不提供** `color` / `strokeWidth` 这类 prop —— 颜色是图标本身
-的组成部分。
+单色描边。所以默认外观就是这个图标设计的样子。
+
+`color` 与 `strokeWidth` 作用在**描边**上，不会改掉图元自带的 `fill`：
+
+- 把 `color` 设为 `currentColor`，线条就跟随父级文字颜色。
+- 把 `strokeWidth` 设为 `7`（基准的 2 倍），外轮廓与内部线条会**一起**加倍。
+  这套图里有上千个节点自带 `stroke-width`，只改根 `<svg>` 会出现「外粗内细」，
+  所以内层也按同一比例缩放。
+
+想把整幅图改成单色，得连 `fill` 一起覆盖 —— 那属于改造图标本身，不是这里的
+一个 prop 能做到的。
 
 ## 分类与元数据
 
