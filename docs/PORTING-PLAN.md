@@ -655,10 +655,10 @@ Playwright projects：`react`、`vue`、`solid`、`svelte`（+ `*-ssr`）。
 1. 契约文件存在且字段完整（parts/props/state/messages/keyboard）；
 2. 四个框架包都有实现，且都能在 playground 里跑起来；
 
-   **当前状态（2026-12-07）**：`apps/playground` 只有 `package.json`，没有任何
-   源码 —— 这一条没有满足。四个框架的可运行验证目前靠 `tests/fixtures` 的
-   44 个组件 × 4 框架夹具（1984 条契约测试），覆盖的是同样的「能跑起来」，
-   但 playground 作为给人手动试的入口仍然缺位。
+   **已满足（2026-12-07）**：`apps/playground` 是一个可交互的调试台，
+   四个框架挂载同一份与框架无关的预览规格（`src/specs.ts`，44 个组件），
+   实测 44 × 4 = 176 个组合全部渲染成功、无运行时错误。
+   `pnpm run dev:playground` 启动，URL 上是 `?fw=<框架>&c=<组件>`。
 3. 四份 fixture + 四个 project 的 `spec.ts` 全绿；
 4. `specs/a11y.spec.ts` 里该组件的用例无 axe violation（WCAG 2.1 A + AA）。
 

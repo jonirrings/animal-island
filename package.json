@@ -36,7 +36,9 @@
     "check:ledger": "node tools/scripts/api-diff-ledger.mjs --check",
     "test:visual": "pnpm --filter @animal-island/tests run test:visual",
     "test:visual:update": "pnpm --filter @animal-island/tests run test:visual:update",
-    "check:package-exports": "node tools/scripts/verify-package-exports.mjs"
+    "check:package-exports": "node tools/scripts/verify-package-exports.mjs",
+    "dev:playground": "pnpm run build:components && pnpm --filter @animal-island/playground run dev",
+    "typecheck:playground": "pnpm --filter @animal-island/playground run typecheck"
   },
   "devDependencies": {
     "@typescript/lib-dom": "npm:modern-web-types",

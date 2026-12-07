@@ -3960,3 +3960,63 @@ typecheck             5 包 + tests
 contracts / exports   同步
 站点                  184 页
 ```
+
+## 2026-12-07 建 playground
+
+DoD 第 2 条要求的「四个框架都能在 playground 里跑起来」此前一直缺位：
+`apps/playground` 只有一个 `package.json`。现在它是一个可交互的调试台。
+
+### 结构
+
+一个 vite 服务同时供应四个框架（与 `tests/fixtures` 同样的插件隔离方式），
+按 URL 上的 `?fw=<框架>&c=<组件>` 挂载。四个挂载层各只有几行：
+
+- React：`createRoot` + `createElement`
+- Vue：`createApp` + `h(Comp, props, { default: () => text })`
+- Solid：`render` + spread props
+- Svelte：`mount(Preview)`，`Preview.svelte` 用 Svelte 5 的动态组件标签
+
+壳（侧栏、控件面板、预览容器）用原生 DOM 写，不引入第五个框架。壳里没有一行
+组件代码，所以换框架只换挂载层，面板行为完全一致 —— 对比时不会有「这个框架的
+面板少一个控件」的干扰。
+
+### 数据从哪来
+
+- 组件清单：直接读文档站的 `apps/website/src/data/components.json`，不维护第二份。
+- 可调控件：把该文件里的 props 签名字符串机械翻译成布尔 / 数字 / 文本 / 枚举；
+  翻不动的（node、callback、复杂联合）计入「面板不支持」并**显示出来**，
+  静默丢掉会让人以为组件没有那个 prop。
+- 预览数据：`src/specs.ts`，44 条与框架无关的 `{ props, text }`。这里不能出现
+  JSX / VNode / Snippet，否则另外三份就依赖它了。
+
+### 撞到的四个坑
+
+1. **`render` 不在 `solid-js/web`**。Solid 2.0 的 `solid-js` 根本没有 `./web`
+   子路径，`render` 来自 `@solidjs/web`。写错会得到「Failed to fetch dynamically
+   imported module」，而 dev server 日志里只有一条被截断的解析错误。
+2. **`optimizeDeps` 扫描会报 solid-js 的 `./web` 不存在**。它的 `solid` 条件指向
+   未编译源码，预构建扫描器按 node 条件解析必然失败。`optimizeDeps.exclude` 掉
+   solid-js / @solidjs/web / svelte / vue 后启动日志才干净。
+3. **`place-items: center` 会让图表塌成一条**。网格项被收缩成内容宽度，
+   「宽度交给父级」的组件因此只剩几十像素。改成块级容器 + `text-align: center`：
+   块级铺满、行内居中。
+4. **`number?` 不能当 0**。图表的 `width` 传 0 与不传是两回事（前者塌陷，后者自适应）。
+   面板对没有默认值的数字/文本显示「未设置」，用户清空输入也走「删键」而不是传 0。
+
+另外记一笔组件侧的行为：`Carousel` 在 `items` 为 `undefined` 时抛
+`Cannot read properties of undefined (reading 'length')`。契约把 `items` 标为必填，
+传 undefined 属于误用，playground 因此传 `[]`。是否让它在缺省时渲染空态，
+留待单独决定 —— 那会改变组件的防御行为。
+
+### 验证
+
+```
+typecheck              tsc --noEmit 通过
+vite build             ✓ 4416 modules；四个框架各自独立 chunk
+44 × 4 = 176 组合       全部渲染成功，无 pageerror
+                          （判据：预览区有元素 / 浮层渲染到 body / 有文本）
+面板改值               chart.type column → pie，path 数 4 → 5
+框架切换               React → Vue，组件与改过的值都保留
+```
+
+截图目视核对：Chart（柱状与饼图）、Tabs（Svelte）、Table（Solid）、Avatar（四框架）。

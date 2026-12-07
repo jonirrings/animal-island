@@ -1,0 +1,245 @@
+/*
+ * playground 自己的样式。
+ *
+ * 只覆盖「壳」的部分，组件的样子一律交给 @animal-island/styles —— 这里如果
+ * 重定义颜色，四个框架的对比就不可信了。
+ */
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    'Nunito', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(circle at 8% 0%, rgb(255 245 224 / 70%), transparent 42%),
+    var(--animal-bg-color, #fdf9ef);
+  color: var(--animal-text-color, #5b5343);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 24px;
+  border-bottom: 1.5px solid var(--animal-border-color, #e8e0cd);
+  background: var(--animal-bg-color, #fffdf7);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar__title {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+
+.topbar__link {
+  margin-left: auto;
+  color: var(--animal-primary-color-strong, #0d7d73);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.topbar__link:hover {
+  text-decoration: underline;
+}
+
+.framework-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f1ecdd;
+}
+
+.framework-tabs__item {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: #6f6657;
+  background: transparent;
+  cursor: pointer;
+}
+
+.framework-tabs__item[aria-selected='true'] {
+  background: var(--animal-bg-color, #fffdf7);
+  color: var(--animal-primary-color-strong, #0d7d73);
+  box-shadow: 0 1px 3px rgb(90 80 60 / 18%);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px;
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.sidebar__title,
+.panel__title {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6f6657;
+}
+
+.sidebar__group {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #8d8471;
+}
+
+.sidebar__link {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #5b5343;
+  text-decoration: none;
+}
+
+.sidebar__link:hover {
+  background: #f1ecdd;
+}
+
+.sidebar__link[aria-current='page'] {
+  background: #dff0ec;
+  color: var(--animal-primary-color-strong, #0d7d73);
+  font-weight: 600;
+}
+
+.stage {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.stage__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.stage__desc {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #6f6657;
+}
+
+.stage__preview {
+  min-height: 220px;
+  padding: 28px;
+  border-radius: 16px;
+  border: 1.5px dashed #ded5c1;
+  background: var(--animal-bg-color, #fffdf7);
+  overflow: auto;
+}
+
+/*
+ * 块级铺满、行内居中。
+ *
+ * 这里不能用 `place-items: center`：网格项会被收缩成内容宽度，图表这类
+ * 「宽度交给父级」的组件会塌成一条。块级容器让它们拿到 100%，按钮、标签
+ * 这些行内元素则靠 text-align 居中。
+ */
+.stage__canvas {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.stage__note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fdf3d8;
+  border: 1px solid #eddcaa;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b5a2e;
+}
+
+.panel {
+  border-radius: 14px;
+  border: 1.5px solid var(--animal-border-color, #e8e0cd);
+  background: var(--animal-bg-color, #fffdf7);
+  padding: 16px 18px;
+}
+
+.panel__body {
+  display: grid;
+  gap: 8px;
+}
+
+.panel__row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.panel__name {
+  font-family: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+  font-size: 12px;
+  color: #6f6657;
+}
+
+.panel__input {
+  width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid #ded5c1;
+  background: #fffdf7;
+  color: inherit;
+}
+
+.panel__empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6f6657;
+}
+
+.panel__skipped {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6f6657;
+}
+
+.panel__skipped p {
+  margin: 6px 0 0;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    max-height: none;
+  }
+}
